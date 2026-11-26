@@ -133,7 +133,7 @@ describe('the Repeat panel and the player', () => {
     await flush();
     played.length = 0;
     played.push('2:10');
-    expect(document.getElementById('quranPlayerLabel').textContent).toBe('Ayah 2:10 · 10–12 · round 1 of 3');
+    expect(document.getElementById('quranPlayerLabel').textContent).toBe('2:10 · 10–12 · round 1/3');
     for (let i = 0; i < 27; i += 1) await finishAyah();
     expect(played).toEqual(Array.from({ length: 3 }, () => ['2:10', '2:10', '2:10', '2:11', '2:11', '2:11', '2:12', '2:12', '2:12']).flat());
     expect(audioModule.isPlaying()).toBe(false);

@@ -189,7 +189,7 @@ _2026-11-26_
   short Repeat panel (Off / This ayah / This surah / A range of ayahs) instead of cycling through
   modes. A range takes From and To ayahs (suggested: the ayah playing and the four after it), how
   many times each ayah plays (1-10), how many rounds (1-10 or until stopped) and an optional pause
-  after each ayah for reciting it back. The player shows `Ayah 2:12 · 10–15 · round 2 of 5`; previous
+  after each ayah for reciting it back. The player shows `2:12 · 10–15 · round 2/5`; previous
   and next stay inside the range; playing an ayah outside it by hand leaves it. Works offline for a
   downloaded surah, adds no buttons to the reader, and stays within one surah.
   - `pwa-website/js/quran-audio.js` (`nextRangeStep`, `normaliseRange`, the panel), the
