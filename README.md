@@ -181,6 +181,21 @@ Every platform release must:
 
 ## Platform Releases
 
+### 0.51.0
+
+_2026-11-26_
+
+- **Repeat a range of ayahs, for learning and hifz.** The Quran player's repeat button now opens a
+  short Repeat panel (Off / This ayah / This surah / A range of ayahs) instead of cycling through
+  modes. A range takes From and To ayahs (suggested: the ayah playing and the four after it), how
+  many times each ayah plays (1-10), how many rounds (1-10 or until stopped) and an optional pause
+  after each ayah for reciting it back. The player shows `Ayah 2:12 · 10–15 · round 2 of 5`; previous
+  and next stay inside the range; playing an ayah outside it by hand leaves it. Works offline for a
+  downloaded surah, adds no buttons to the reader, and stays within one surah.
+  - `pwa-website/js/quran-audio.js` (`nextRangeStep`, `normaliseRange`, the panel), the
+    `#quranRepeatDialog` in `index.html`, styles in `css/online.css`;
+    `test/quran-repeat-range.test.js` drives the real panel and player.
+
 ### 0.50.4
 
 _2026-11-06_
@@ -1804,6 +1819,10 @@ The service worker build/cache version is stamped from the current commit SHA. T
 uploading to Bluehost.
 
 ## Release Notes
+
+### Unreleased — Repeat a range of ayahs
+
+- Learning or memorising? Tap the repeat button in the Quran player and choose "A range of ayahs" -- for example Al-Baqarah 10 to 15 -- with how many times each ayah plays, how many rounds, and an optional pause to recite it back.
 
 ### Unreleased — Sources after the answer in Ask
 

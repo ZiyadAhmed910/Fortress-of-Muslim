@@ -1090,6 +1090,40 @@
   font-size: 0.74rem;
 }
 
+/* The Repeat panel. The range fields only appear once "A range of ayahs" is chosen, so the
+   everyday choices stay one tap each. */
+.repeat-modes { display: grid; gap: 0.35rem; margin-bottom: 0.9rem; }
+.repeat-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.repeat-mode:has(input:checked) { border-color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent-strong); }
+.repeat-mode input { accent-color: var(--accent-strong); margin: 0; }
+.repeat-range { display: grid; gap: 0.7rem; margin: 0 0 0.9rem; padding: 0; border: 0; min-width: 0; }
+.repeat-range[hidden] { display: none; }
+.repeat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.repeat-field { display: grid; gap: 0.3rem; min-width: 0; font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+.repeat-field input,
+.repeat-field select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.repeat-hint { margin: 0; color: var(--muted); font-size: 0.78rem; }
+
 body.has-player .reader-controls {
   bottom: max(0.7rem, env(safe-area-inset-bottom));
 }
