@@ -557,8 +557,8 @@ function renderPlayerBar() {
   const paused = !audio || audio.paused;
   const inRange = range && range.surah === playing.surah;
   els.quranPlayerLabel.textContent = inRange
-    ? `Ayah ${playing.surah}:${playing.ayah} · ${range.from}–${range.to}`
-      + (range.rounds === 1 ? '' : ` · round ${range.round}${range.rounds ? ` of ${range.rounds}` : ''}`)
+    ? `${playing.surah}:${playing.ayah} · ${range.from}–${range.to}`
+      + (range.rounds === 1 ? '' : ` · round ${range.round}${range.rounds ? `/${range.rounds}` : ''}`)
     : `Ayah ${playing.surah}:${playing.ayah}` + (playing.total ? ` of ${playing.total}` : '');
   els.quranPlayerToggle.textContent = paused ? '▶' : '❚❚';
   els.quranPlayerToggle.setAttribute('aria-label', paused ? 'Play recitation' : 'Pause recitation');

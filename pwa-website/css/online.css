@@ -1043,6 +1043,9 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  /* A grid item, so without this a long label widened the whole row past a phone's edge and pushed
+     the stop button off screen; with it the label is the part that gives way. */
+  min-width: 0;
 }
 
 .quran-player-button {
