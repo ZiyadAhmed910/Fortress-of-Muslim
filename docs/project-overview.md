@@ -182,7 +182,8 @@ What it actually contains today:
   only ever disagree and never supply. The offline check runs in `npm run data:safety`, and
   `test/quran-juz.test.js` enforces the same invariant at test time.
 - **Recitation** — ayah-by-ayah playback (six reciters) that advances through the surah, with
-  repeat modes and a cancellable per-surah offline download in `fortress-quran-audio-v1`. Served
+  a Repeat panel (this ayah, this surah, or a range of ayahs repeated per ayah and per round, for
+  learning and hifz -- 0.51.0) and a cancellable per-surah offline download in `fortress-quran-audio-v1`. Served
   from our own media host since 0.50.3, with a switch: Admin Console -> App settings -> Quran audio
   source chooses our host (default) or the external hosts it came from (everyayah.com,
   audio.qurancdn.com). The PWA reads it once per launch in the background (`js/app-config.js`,

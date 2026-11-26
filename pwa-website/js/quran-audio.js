@@ -56,6 +56,8 @@ export const RECITERS = [
 export const DEFAULT_RECITER = 'Alafasy_128kbps';
 export const REPEAT_MODES = ['off', 'ayah', 'surah'];
 const REPEAT_LABELS = { off: 'Repeat off', ayah: 'Repeating this ayah', surah: 'Repeating this surah' };
+const RANGE_CHOICES = { perAyah: [1, 3, 5, 7, 10], rounds: [1, 3, 5, 10, 0], pause: [0, 2, 5] };
+const RANGE_DEFAULTS = { perAyah: 1, rounds: 0, pause: 0 };
 
 const pad = (value, length) => String(value).padStart(length, '0');
 export const ayahAudioUrl = (reciter, surah, ayah, source = audioSource()) => `${SOURCES[source].ayah()}/${reciter}/${pad(surah, 3)}${pad(ayah, 3)}.mp3`;
@@ -99,10 +101,16 @@ let wakeLockPending = false;
 // mean a cold start resumes audio nobody asked to hear.
 let playing = null;
 
+// A range being repeated -- for learning and hifz: { surah, from, to, perAyah, rounds (0 = until
+// stopped), pause (seconds), play, round }. Like `playing`, never stored: a range is something
+// started on purpose, not resumed on the next launch. The counts chosen for it are stored (prefs).
+let range = null;
+let pauseTimer = null;
+
 let prefs = loadPrefs();
 
 function loadPrefs() {
-  const fallback = { reciter: DEFAULT_RECITER, repeat: 'off', wordMode: false, autoScroll: true };
+  const fallback = { reciter: DEFAULT_RECITER, repeat: 'off', wordMode: false, autoScroll: true, range: RANGE_DEFAULTS };
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     return {
@@ -110,6 +118,9 @@ function loadPrefs() {
       repeat: REPEAT_MODES.includes(raw.repeat) ? raw.repeat : fallback.repeat,
       wordMode: Boolean(raw.wordMode),
       autoScroll: raw.autoScroll !== false,
+      range: Object.fromEntries(Object.entries(RANGE_CHOICES).map(([key, allowed]) => (
+        [key, allowed.includes(raw.range?.[key]) ? raw.range[key] : RANGE_DEFAULTS[key]]
+      ))),
     };
   } catch {
     return fallback;
@@ -150,6 +161,25 @@ export function currentReciter() {
  * (which would be circular), the reader registers what the player needs from it: a way to make an
  * ayah visible, which in paginated mode means turning the page first.
  */
+/**
+ * What plays after an ayah of a repeated range has finished: the same ayah again until it has played
+ * `perAyah` times, then the next, then back to `from` for another round -- or null once the last
+ * round is done. `rounds` of 0 means until stopped.
+ */
+export function nextRangeStep(spec, ayah, play, round) {
+  if (play < spec.perAyah) return { ayah, play: play + 1, round };
+  if (ayah < spec.to) return { ayah: ayah + 1, play: 1, round };
+  if (spec.rounds === 0 || round < spec.rounds) return { ayah: spec.from, play: 1, round: round + 1 };
+  return null;
+}
+
+/** A range typed into the Repeat panel, put in order and kept inside the surah. */
+export function normaliseRange(from, to, ayahCount) {
+  const clamp = (value) => Math.min(Math.max(Math.trunc(Number(value)) || 1, 1), ayahCount);
+  const [a, b] = [clamp(from), clamp(to)];
+  return { from: Math.min(a, b), to: Math.max(a, b) };
+}
+
 export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) {
   context = { ensureAyahVisible, onAyahChange, onSurahEnd };
 
@@ -184,6 +214,7 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
     .map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
     .join('');
   els.quranPlayer.addEventListener('click', onPlayerClick);
+  initRepeatDialog();
   els.quranPlayerReciter.addEventListener('change', () => {
     prefs.reciter = els.quranPlayerReciter.value;
     savePrefs();
@@ -262,6 +293,7 @@ export function setPlaybackSurah(surah) {
   // Opening a different surah ends playback rather than carrying it: hearing Al-Baqarah while
   // looking at Yasin is never what was meant.
   if (playing && playing.surah !== surah.number) stopPlayback();
+  if (range && range.surah !== surah.number) range = null;
   if (playing) playing.total = surah.ayahCount;
 }
 
@@ -279,11 +311,12 @@ export const opensWithBismillah = (surah) => Boolean(surah?.bismillahPre);
 // has that file, and it is the same words.
 const bismillahUrl = (reciter) => ayahAudioUrl(reciter, 1, 1);
 
-export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total } = {}) {
+export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total, bismillah = true } = {}) {
   if (!audio) return;
+  clearTimeout(pauseTimer);
   // Starting a surah plays its Bismillah first. Tracked on `playing` rather than by juggling a
   // queue: when it ends, onAyahEnded sees the flag and moves on to the ayah itself.
-  const openingBismillah = ayahNumber === 1
+  const openingBismillah = bismillah && ayahNumber === 1
     && surahNumber === surahMeta?.number
     && opensWithBismillah(surahMeta);
   playing = {
@@ -312,12 +345,16 @@ export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total
 
 export function togglePlayback() {
   if (!audio || !playing) return;
+  // Pausing during a range's silent pause holds it there.
+  clearTimeout(pauseTimer);
   if (audio.paused) audio.play().catch(() => {});
   else audio.pause();
   renderPlayerBar();
 }
 
 export function stopPlayback() {
+  clearTimeout(pauseTimer);
+  range = null;
   if (audio) {
     audio.pause();
     audio.removeAttribute('src');
@@ -342,6 +379,12 @@ function onAyahEnded() {
     playing.retried = false;
     audio.src = ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah);
     audio.play().catch(() => {});
+    return;
+  }
+  // Playing an ayah outside the range by hand leaves it: that is a choice to listen elsewhere.
+  if (range && (range.surah !== playing.surah || playing.ayah < range.from || playing.ayah > range.to)) range = null;
+  if (range) {
+    advanceRange();
     return;
   }
   if (prefs.repeat === 'ayah') {
@@ -387,8 +430,44 @@ function onAudioError() {
     : 'Recitation needs a connection unless this surah has been downloaded.');
 }
 
+function advanceRange() {
+  const next = nextRangeStep(range, playing.ayah, range.play, range.round);
+  if (!next) {
+    const done = range;
+    stopPlayback();
+    const times = done.rounds === 1 ? 'once' : `${done.rounds} times`;
+    toast(`Finished ${done.surah}:${done.from}–${done.to}, ${times}.`);
+    return;
+  }
+  Object.assign(range, { play: next.play, round: next.round });
+  const go = () => goToAyah(next.ayah, { bismillah: false });
+  // The pause is time to recite the ayah back. It is a silent gap, which a locked phone may treat as
+  // the end of playback; with the screen on, as when learning, it is reliable.
+  if (range.pause) {
+    renderPlayerBar();
+    pauseTimer = setTimeout(go, range.pause * 1000);
+  } else {
+    go();
+  }
+}
+
+async function goToAyah(ayah, options) {
+  if (!playing) return;
+  if (!document.hidden) await context?.ensureAyahVisible?.(playing.surah, ayah);
+  playAyah(playing.surah, ayah, options);
+}
+
 async function step(delta) {
   if (!playing) return;
+  // Skipping inside a range keeps to it: past the end comes round to the start, and back again.
+  if (range && range.surah === playing.surah) {
+    let target = playing.ayah + delta;
+    if (target > range.to) target = range.from;
+    if (target < range.from) target = range.to;
+    range.play = 1;
+    goToAyah(target, { bismillah: false });
+    return;
+  }
   const next = playing.ayah + delta;
   if (next < 1) return;
   if (playing.total && next > playing.total) return;
@@ -476,13 +555,16 @@ function renderPlayerBar() {
   document.body.classList.add('has-player');
   measureReaderControls();
   const paused = !audio || audio.paused;
-  els.quranPlayerLabel.textContent = `Ayah ${playing.surah}:${playing.ayah}`
-    + (playing.total ? ` of ${playing.total}` : '');
+  const inRange = range && range.surah === playing.surah;
+  els.quranPlayerLabel.textContent = inRange
+    ? `Ayah ${playing.surah}:${playing.ayah} · ${range.from}–${range.to}`
+      + (range.rounds === 1 ? '' : ` · round ${range.round}${range.rounds ? ` of ${range.rounds}` : ''}`)
+    : `Ayah ${playing.surah}:${playing.ayah}` + (playing.total ? ` of ${playing.total}` : '');
   els.quranPlayerToggle.textContent = paused ? '▶' : '❚❚';
   els.quranPlayerToggle.setAttribute('aria-label', paused ? 'Play recitation' : 'Pause recitation');
-  els.quranPlayerRepeat.classList.toggle('active', prefs.repeat !== 'off');
-  els.quranPlayerRepeat.setAttribute('aria-label', REPEAT_LABELS[prefs.repeat]);
-  els.quranPlayerRepeat.textContent = prefs.repeat === 'ayah' ? '↻1' : '↻';
+  els.quranPlayerRepeat.classList.toggle('active', Boolean(inRange) || prefs.repeat !== 'off');
+  els.quranPlayerRepeat.setAttribute('aria-label', inRange ? `Repeating ayahs ${range.from} to ${range.to}` : REPEAT_LABELS[prefs.repeat]);
+  els.quranPlayerRepeat.textContent = !inRange && prefs.repeat === 'ayah' ? '↻1' : '↻';
   els.quranPlayerReciter.value = prefs.reciter;
 }
 
@@ -555,8 +637,11 @@ function updateMediaSession() {
  * shorter window in which nothing is sounding.
  */
 function preloadNextAyah() {
-  if (!playing || prefs.repeat === 'ayah') return;
-  const next = playing.ayah + 1;
+  if (!playing) return;
+  const inRange = range && range.surah === playing.surah;
+  if (!inRange && prefs.repeat === 'ayah') return;
+  const next = inRange ? nextRangeStep(range, playing.ayah, range.play, range.round)?.ayah : playing.ayah + 1;
+  if (!next || next === playing.ayah) return;
   if (playing.total && next > playing.total) return;
   if (!preloader) {
     preloader = new Audio();
@@ -611,12 +696,79 @@ function onPlayerClick(event) {
   if (action === 'previous') playPrevious();
   if (action === 'next') playNext();
   if (action === 'close') stopPlayback();
-  if (action === 'repeat') {
-    prefs.repeat = REPEAT_MODES[(REPEAT_MODES.indexOf(prefs.repeat) + 1) % REPEAT_MODES.length];
+  if (action === 'repeat') openRepeatDialog();
+}
+
+// ---------------------------------------------------------------------------
+// The Repeat panel
+// ---------------------------------------------------------------------------
+
+// The repeat button used to cycle off -> ayah -> surah. A fourth mode with its own settings does not
+// fit a cycle, so the button opens a short panel instead: the three old choices are one tap each,
+// and the range fields only appear when a range is chosen.
+function openRepeatDialog() {
+  const dialog = els.quranRepeatDialog;
+  if (!dialog || !playing) return;
+  const form = els.quranRepeatForm;
+  const count = playing.total || surahMeta?.ayahCount || playing.ayah;
+  const inRange = range && range.surah === playing.surah;
+  setRepeatMode(inRange ? 'range' : prefs.repeat);
+  // A new range starts at the ayah playing and covers the next few: the usual stretch learned at once.
+  const from = inRange ? range.from : playing.ayah;
+  const to = inRange ? range.to : Math.min(playing.ayah + 4, count);
+  for (const name of ['from', 'to']) form.elements[name].max = String(count);
+  form.elements.from.value = String(from);
+  form.elements.to.value = String(to);
+  for (const name of ['perAyah', 'rounds', 'pause']) form.elements[name].value = String(inRange ? range[name] : prefs.range[name]);
+  const name = surahMeta?.number === playing.surah ? `Surah ${surahMeta.nameSimple}` : `Surah ${playing.surah}`;
+  els.quranRepeatHint.textContent = `${name} has ${count} ayahs.`;
+  syncRepeatRangeFields();
+  dialog.showModal();
+}
+
+// The mode radios, read and set directly rather than through form.elements.mode.value.
+const repeatMode = () => els.quranRepeatForm.querySelector('input[name="mode"]:checked')?.value ?? 'off';
+function setRepeatMode(mode) {
+  for (const input of els.quranRepeatForm.querySelectorAll('input[name="mode"]')) input.checked = input.value === mode;
+}
+
+function syncRepeatRangeFields() {
+  const show = repeatMode() === 'range';
+  els.quranRepeatRange.hidden = !show;
+  els.quranRepeatRange.disabled = !show;
+}
+
+function initRepeatDialog() {
+  const form = els.quranRepeatForm;
+  if (!form) return;
+  form.addEventListener('change', (event) => {
+    if (event.target.name === 'mode') syncRepeatRangeFields();
+  });
+  els.quranRepeatDialog.addEventListener('close', () => {
+    if (els.quranRepeatDialog.returnValue === 'apply') applyRepeatChoice();
+  });
+}
+
+function applyRepeatChoice() {
+  if (!playing) return;
+  const fields = els.quranRepeatForm.elements;
+  const mode = repeatMode();
+  if (mode !== 'range') {
+    range = null;
+    prefs.repeat = REPEAT_MODES.includes(mode) ? mode : 'off';
     savePrefs();
     renderPlayerBar();
     toast(REPEAT_LABELS[prefs.repeat]);
+    return;
   }
+  const count = playing.total || surahMeta?.ayahCount || playing.ayah;
+  const choice = Object.fromEntries(Object.keys(RANGE_CHOICES).map((key) => [key, Number(fields[key].value)]));
+  prefs.range = choice;
+  savePrefs();
+  range = { surah: playing.surah, ...normaliseRange(fields.from.value, fields.to.value, count), ...choice, play: 1, round: 1 };
+  // Starts the range from its first ayah, without the Bismillah: it is a passage being learned, not
+  // the surah being opened.
+  goToAyah(range.from, { bismillah: false });
 }
 
 // ---------------------------------------------------------------------------
