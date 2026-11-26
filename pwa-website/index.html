@@ -949,6 +949,43 @@
           <select id="quranPlayerReciter"></select>
         </label>
       </div>
+      <dialog class="settings-dialog repeat-dialog" id="quranRepeatDialog">
+        <form method="dialog" id="quranRepeatForm">
+          <div class="dialog-head">
+            <h2>Repeat</h2>
+            <button class="icon-button" type="submit" value="cancel" formnovalidate aria-label="Close">×</button>
+          </div>
+          <div class="repeat-modes" role="radiogroup" aria-label="What to repeat">
+            <label class="repeat-mode"><input type="radio" name="mode" value="off"><span>Off</span></label>
+            <label class="repeat-mode"><input type="radio" name="mode" value="ayah"><span>This ayah</span></label>
+            <label class="repeat-mode"><input type="radio" name="mode" value="surah"><span>This surah</span></label>
+            <label class="repeat-mode"><input type="radio" name="mode" value="range"><span>A range of ayahs</span></label>
+          </div>
+          <fieldset class="repeat-range" id="quranRepeatRange" hidden disabled>
+            <legend class="visually-hidden">Range</legend>
+            <div class="repeat-row">
+              <label class="repeat-field">From ayah<input name="from" type="number" inputmode="numeric" min="1" required></label>
+              <label class="repeat-field">To ayah<input name="to" type="number" inputmode="numeric" min="1" required></label>
+            </div>
+            <div class="repeat-row">
+              <label class="repeat-field">Each ayah
+                <select name="perAyah"><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="7">7 times</option><option value="10">10 times</option></select>
+              </label>
+              <label class="repeat-field">Whole range
+                <select name="rounds"><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="0">Until I stop</option></select>
+              </label>
+            </div>
+            <label class="repeat-field">Pause after each ayah
+              <select name="pause"><option value="0">None</option><option value="2">2 seconds</option><option value="5">5 seconds</option></select>
+            </label>
+            <p class="repeat-hint" id="quranRepeatHint"></p>
+          </fieldset>
+          <div class="tasbih-preset-form-actions">
+            <button class="small-action-button secondary" type="submit" value="cancel" formnovalidate>Cancel</button>
+            <button class="small-action-button" type="submit" value="apply">Done</button>
+          </div>
+        </form>
+      </dialog>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <div class="update-banner" id="installBanner" role="status" aria-live="polite">
         <span>Install Fortress of Muslim on this device?</span>

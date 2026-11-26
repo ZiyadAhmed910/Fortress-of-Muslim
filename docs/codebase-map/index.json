@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-06T10:46:17.176Z",
+  "generatedAt": "2026-11-26T14:23:50.889Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1017,7 +1017,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 180,
+      "lines": 184,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1121,7 +1121,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 700,
+      "lines": 852,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1402,6 +1402,14 @@
     {
       "path": "pwa-website/test/quran-juz.test.js",
       "lines": 111,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quran-repeat-range.test.js",
+      "lines": 178,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3789,7 +3797,8 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "pwa-website/test/boot-theme.test.js"
+        "pwa-website/test/boot-theme.test.js",
+        "pwa-website/test/quran-repeat-range.test.js"
       ]
     },
     {
@@ -3835,6 +3844,7 @@
         "apps/auth/src/admin-plane.ts",
         "apps/media/src/index.ts",
         "pwa-website/js/assistant.js",
+        "pwa-website/js/quran-audio.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-bismillah.test.js"
@@ -4772,6 +4782,7 @@
         "pwa-website/test/qibla-compass.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-juz.test.js",
+        "pwa-website/test/quran-repeat-range.test.js",
         "pwa-website/test/quran-words.test.js",
         "pwa-website/test/reading-roles.test.js",
         "pwa-website/test/sky.test.js",
