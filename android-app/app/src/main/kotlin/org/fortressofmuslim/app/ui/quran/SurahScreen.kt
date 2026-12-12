@@ -345,13 +345,13 @@ private fun RangeDialog(ayahCount: Int, start: Int, onDismiss: () -> Unit, onSta
                 Text("Each ayah", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     org.fortressofmuslim.core.RangeSpec.perAyahChoices.forEach { n ->
-                        androidx.compose.material3.FilterChip(selected = perAyah == n, onClick = { perAyah = n }, label = { Text("${n}×") })
+                        org.fortressofmuslim.app.ui.components.FilterChip(selected = perAyah == n, onClick = { perAyah = n }, label = { Text("${n}×") })
                     }
                 }
                 Text("Whole range", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     org.fortressofmuslim.core.RangeSpec.roundChoices.forEach { n ->
-                        androidx.compose.material3.FilterChip(selected = rounds == n, onClick = { rounds = n }, label = { Text(if (n == 0) "∞" else "${n}×") })
+                        org.fortressofmuslim.app.ui.components.FilterChip(selected = rounds == n, onClick = { rounds = n }, label = { Text(if (n == 0) "∞" else "${n}×") })
                     }
                 }
             }

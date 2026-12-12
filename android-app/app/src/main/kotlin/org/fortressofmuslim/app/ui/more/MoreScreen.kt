@@ -40,7 +40,7 @@ fun MoreScreen(nav: NavHostController) {
 }
 
 @Composable
-private fun Entry(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
+internal fun Entry(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(subtitle) },

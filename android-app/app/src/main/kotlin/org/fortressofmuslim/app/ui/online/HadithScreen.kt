@@ -1,7 +1,26 @@
 package org.fortressofmuslim.app.ui.online
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import org.fortressofmuslim.app.ui.components.ModeSwitch
+import org.fortressofmuslim.app.ui.theme.LocalPwa
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +35,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import org.fortressofmuslim.app.ui.components.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +58,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
@@ -80,46 +98,101 @@ fun HadithScreen(nav: NavHostController) {
     LaunchedEffect(Unit) { runCatching { collections = Api.collections() } }
     LaunchedEffect(collection, submitted) { load(true) }
 
+    val p = LocalPwa.current
     Column(Modifier.fillMaxSize()) {
-        AppBar("Hadith", onBack = { nav.popBackStack() }, subtitle = total?.let { "%,d hadith".format(it) } ?: "Needs an internet connection")
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            leadingIcon = { Icon(Icons.Filled.Search, null) },
-            placeholder = { Text("Search hadith") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        )
-        if (collections.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-            item { FilterChip(selected = collection == "", onClick = { collection = "" }, label = { Text("All") }, modifier = Modifier.padding(end = 8.dp)) }
-            items(collections, key = { it.slug }) { c ->
-                FilterChip(selected = collection == c.slug, onClick = { collection = c.slug }, label = { Text(c.title) }, modifier = Modifier.padding(end = 8.dp))
-            }
-        }
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(rows, key = { it.id }) { h ->
-                Column(Modifier.fillMaxWidth().clickable { nav.navigate("hadith/${android.net.Uri.encode(h.id)}") }.padding(16.dp)) {
-                    Text("${h.collection.title} ${h.displayNumber}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(h.chapter?.title?.takeIf { it.isNotBlank() } ?: h.title, style = MaterialTheme.typography.bodyLarge)
-                    val where = listOfNotNull(h.book?.title, h.chapter?.title).filter { it.isNotBlank() }.joinToString(" | ").ifBlank { h.narrator.orEmpty() }
-                    if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AppBar("Hadith", subtitle = total?.let { "%,d hadith".format(it) } ?: "Needs an internet connection")
+        ModeSwitch("hadith")
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            item {
+                // The website's online search: a field with a filled round search button (.online-search).
+                val shape = RoundedCornerShape(12.dp)
+                Row(
+                    Modifier.fillMaxWidth().shadow(8.dp, shape, ambientColor = p.shadow, spotColor = p.shadow).clip(shape)
+                        .background(p.paperStrong).border(1.dp, p.line, shape).padding(end = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.Search, null, tint = p.accentStrong, modifier = Modifier.padding(start = 12.dp, end = 8.dp).size(20.dp))
+                    BasicTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        textStyle = TextStyle(color = p.ink, fontSize = 16.sp),
+                        cursorBrush = SolidColor(p.accent),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { submitted = query.trim() }),
+                        modifier = Modifier.weight(1f).padding(vertical = 15.dp),
+                        decorationBox = { inner -> Box { if (query.isEmpty()) Text("Search Hadith", color = p.muted, fontSize = 16.sp); inner() } },
+                    )
+                    Box(
+                        Modifier.size(35.dp).clip(CircleShape).background(p.accentStrong).clickable { submitted = query.trim() },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Search Hadith", tint = p.onAccentStrong) }
                 }
-                HorizontalDivider()
+            }
+            if (collections.isNotEmpty()) item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+                    item { FilterChip(selected = collection == "", onClick = { collection = "" }, label = { Text("All") }) }
+                    items(collections, key = { it.slug }) { c ->
+                        FilterChip(selected = collection == c.slug, onClick = { collection = c.slug }, label = { Text(c.title) })
+                    }
+                }
+            }
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        when { error != null && rows.isEmpty() -> "Connect to browse Hadith"; total != null -> "%,d results".format(total); else -> "Loading" },
+                        color = p.muted, fontSize = 14.5.sp, modifier = Modifier.weight(1f),
+                    )
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF1A7650)))
+                    Text("Online", color = Color(0xFF1A7650), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 5.dp))
+                }
+            }
+            items(rows, key = { it.id }) { h ->
+                // .hadith-row: reference in blue, the chapter in bold, where it sits in muted text, a chevron.
+                val shape = RoundedCornerShape(10.dp)
+                Row(
+                    Modifier.fillMaxWidth().clip(shape).background(p.paperStrong).border(1.dp, p.line, shape)
+                        .clickable { nav.navigate("hadith/${android.net.Uri.encode(h.id)}") }
+                        .padding(start = 14.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("${h.collection.title} ${h.displayNumber}", color = p.accentStrong, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(h.chapter?.title?.takeIf { it.isNotBlank() } ?: h.title, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp, modifier = Modifier.padding(top = 3.dp))
+                        val where = listOfNotNull(h.book?.title, h.chapter?.title).filter { it.isNotBlank() }.joinToString(" | ").ifBlank { h.narrator.orEmpty() }
+                        if (where.isNotBlank()) Text(where, color = p.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = p.accentStrong)
+                }
             }
             item {
                 Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     when {
-                        loading -> CircularProgressIndicator()
-                        error != null -> { Text(error!!, color = MaterialTheme.colorScheme.error); OutlinedButton(onClick = { load(rows.isEmpty()) }) { Text("Try again") } }
-                        cursor != null -> OutlinedButton(onClick = { load(false) }) { Text("Load more") }
-                        rows.isEmpty() -> Text("No hadith matched this search.")
+                        loading -> CircularProgressIndicator(color = p.accentStrong)
+                        error != null -> { Text(error!!, color = MaterialTheme.colorScheme.error); LoadMoreButton("Try again") { load(rows.isEmpty()) } }
+                        cursor != null -> LoadMoreButton("Load more") { load(false) }
+                        rows.isEmpty() -> Text("No hadith matched this search.", color = p.muted)
                     }
                 }
             }
         }
     }
+}
+
+/** The website's centred pill button for more results (.load-more-button). */
+@Composable
+fun LoadMoreButton(label: String, onClick: () -> Unit) {
+    val p = LocalPwa.current
+    val shape = RoundedCornerShape(50)
+    Box(
+        Modifier.widthIn(min = 200.dp).shadow(4.dp, shape, ambientColor = p.shadow, spotColor = p.shadow).clip(shape)
+            .background(p.paperStrong).border(1.dp, p.line, shape).clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = p.accentStrong, fontWeight = FontWeight.ExtraBold) }
 }
 
 @Composable

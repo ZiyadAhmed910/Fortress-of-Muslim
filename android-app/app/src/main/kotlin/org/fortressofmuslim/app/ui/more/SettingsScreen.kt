@@ -1,5 +1,8 @@
 package org.fortressofmuslim.app.ui.more
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,7 +56,9 @@ fun SettingsScreen(nav: NavHostController) {
         }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        AppBar("Settings", onBack = { nav.popBackStack() })
+        AppBar("Settings", onBack = { nav.popBackStack() }, showSettings = false)
+        Entry("Downloads", "Save recitations for offline listening", Icons.Filled.Download) { nav.navigate("downloads") }
+        Entry("About", "Sources, credits and licences", Icons.Filled.Info) { nav.navigate("about") }
 
         SectionTitle("Appearance")
         ChoiceRow("Theme", listOf("system" to "Follow the phone", "light" to "Light", "dark" to "Dark", "dynamic" to "Wallpaper colours"), s.theme) { app.settings.setTheme(it) }

@@ -1,5 +1,9 @@
 package org.fortressofmuslim.app.ui.prayer
 
+import androidx.compose.foundation.layout.Box
+import org.fortressofmuslim.app.ui.components.WorshipNav
+import org.fortressofmuslim.app.ui.components.ModeSwitch
+import org.fortressofmuslim.app.ui.components.FloatingNavClearance
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -92,98 +96,100 @@ fun PrayerScreen(nav: NavHostController) {
         scope.launch { app.settings.setRemindersEnabled(granted); reschedule() }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item {
-            AppBar("Prayer times", subtitle = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())), actions = {
-                IconButton(onClick = { nav.navigate("qibla") }) { Icon(Icons.Filled.Explore, "Qibla") }
-            })
-        }
-        if (times == null) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = FloatingNavClearance)) {
             item {
-                Card(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Prayer times are worked out on your phone from your location. It isn't sent anywhere.", style = MaterialTheme.typography.bodyMedium)
-                        Button(onClick = {
-                            locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
-                        }, enabled = !locating) {
-                            Icon(Icons.Filled.MyLocation, null); Text("  Use my location")
+                AppBar("Prayer times", subtitle = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault())))
+                ModeSwitch("prayer")
+            }
+            if (times == null) {
+                item {
+                    Card(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Prayer times are worked out on your phone from your location. It isn't sent anywhere.", style = MaterialTheme.typography.bodyMedium)
+                            Button(onClick = {
+                                locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
+                            }, enabled = !locating) {
+                                Icon(Icons.Filled.MyLocation, null); Text("  Use my location")
+                            }
+                            if (locating) CircularProgressIndicator()
+                            locateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         }
-                        if (locating) CircularProgressIndicator()
+                    }
+                }
+            } else {
+                item {
+                    next?.let {
+                        Card(Modifier.fillMaxWidth().padding(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text(if (it.isTomorrow) "Next prayer, tomorrow" else "Next prayer", style = MaterialTheme.typography.labelLarge)
+                                Text("${it.label} · ${it.time.format12()}", style = MaterialTheme.typography.headlineSmall)
+                                Text(minutesLabel(it.minutesUntil), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+                item {
+                    Column(Modifier.padding(horizontal = 16.dp)) {
+                        times.list().forEach { (key, label, time) ->
+                            val isNext = next?.key == key && next?.isTomorrow == false
+                            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = if (isNext) FontWeight.Bold else null, modifier = Modifier.weight(1f))
+                                if (key in times.estimated) Text("estimated  ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(time?.format12() ?: "—", style = MaterialTheme.typography.titleMedium, fontWeight = if (isNext) FontWeight.Bold else null)
+                            }
+                            HorizontalDivider()
+                        }
+                        if (times.estimated.isNotEmpty()) {
+                            Text(
+                                "Some times are estimated because the sun doesn't reach the needed angle here today.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                            val p = s.place!!
+                            Text("%.3f, %.3f".format(p.latitude, p.longitude), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) }, enabled = !locating) {
+                                Text(if (locating) "Locating…" else "Update location")
+                            }
+                        }
                         locateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
-        } else {
-            item {
-                next?.let {
-                    Card(Modifier.fillMaxWidth().padding(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(if (it.isTomorrow) "Next prayer, tomorrow" else "Next prayer", style = MaterialTheme.typography.labelLarge)
-                            Text("${it.label} · ${it.time.format12()}", style = MaterialTheme.typography.headlineSmall)
-                            Text(minutesLabel(it.minutesUntil), style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
-            }
-            item {
-                Column(Modifier.padding(horizontal = 16.dp)) {
-                    times.list().forEach { (key, label, time) ->
-                        val isNext = next?.key == key && next?.isTomorrow == false
-                        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = if (isNext) FontWeight.Bold else null, modifier = Modifier.weight(1f))
-                            if (key in times.estimated) Text("estimated  ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(time?.format12() ?: "—", style = MaterialTheme.typography.titleMedium, fontWeight = if (isNext) FontWeight.Bold else null)
-                        }
-                        HorizontalDivider()
-                    }
-                    if (times.estimated.isNotEmpty()) {
-                        Text(
-                            "Some times are estimated because the sun doesn't reach the needed angle here today.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                        val p = s.place!!
-                        Text("%.3f, %.3f".format(p.latitude, p.longitude), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) }, enabled = !locating) {
-                            Text(if (locating) "Locating…" else "Update location")
-                        }
-                    }
-                    locateError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                }
-            }
-        }
 
-        item { SectionTitle("Reminders", Modifier.padding(top = 8.dp)) }
-        item {
-            SwitchRow("Prayer and adhkar reminders", s.remindersEnabled, { on ->
-                if (on && Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                else scope.launch { app.settings.setRemindersEnabled(on); reschedule() }
-            }, subtitle = if (s.place == null) "Set your location first" else null)
-        }
-        if (s.remindersEnabled) {
-            Reminders.prayerKinds.forEach { (key, label) ->
-                item(key) { SwitchRow(label, key in s.prayerReminders, { on -> scope.launch { app.settings.setPrayerReminder(key, on); reschedule() } }) }
+            item { SectionTitle("Reminders", Modifier.padding(top = 8.dp)) }
+            item {
+                SwitchRow("Prayer and adhkar reminders", s.remindersEnabled, { on ->
+                    if (on && Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    else scope.launch { app.settings.setRemindersEnabled(on); reschedule() }
+                }, subtitle = if (s.place == null) "Set your location first" else null)
             }
-            item { SwitchRow("Morning adhkar", s.morningAdhkar, { on -> scope.launch { app.settings.setMorningAdhkar(on); reschedule() } }, subtitle = "15 minutes after Fajr") }
-            item { SwitchRow("Evening adhkar", s.eveningAdhkar, { on -> scope.launch { app.settings.setEveningAdhkar(on); reschedule() } }, subtitle = "15 minutes after Asr") }
-            if (!Reminders.canUseExactAlarms(context) && Build.VERSION.SDK_INT >= 31) item {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text("Reminders may arrive a few minutes late until you allow exact alarms.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedButton(onClick = {
-                        context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
-                    }) { Text("Allow exact alarms") }
+            if (s.remindersEnabled) {
+                Reminders.prayerKinds.forEach { (key, label) ->
+                    item(key) { SwitchRow(label, key in s.prayerReminders, { on -> scope.launch { app.settings.setPrayerReminder(key, on); reschedule() } }) }
+                }
+                item { SwitchRow("Morning adhkar", s.morningAdhkar, { on -> scope.launch { app.settings.setMorningAdhkar(on); reschedule() } }, subtitle = "15 minutes after Fajr") }
+                item { SwitchRow("Evening adhkar", s.eveningAdhkar, { on -> scope.launch { app.settings.setEveningAdhkar(on); reschedule() } }, subtitle = "15 minutes after Asr") }
+                if (!Reminders.canUseExactAlarms(context) && Build.VERSION.SDK_INT >= 31) item {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Text("Reminders may arrive a few minutes late until you allow exact alarms.", style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(onClick = {
+                            context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+                        }) { Text("Allow exact alarms") }
+                    }
                 }
             }
-        }
 
-        item { SectionTitle("Calculation", Modifier.padding(top = 8.dp)) }
-        item {
-            ChoiceRow("Method", PrayerTimes.methods.map { it.key to it.label }, s.method) { app.settings.setMethod(it); reschedule() }
-            ChoiceRow("Asr", PrayerTimes.asrMethods.map { it.key to it.label }, s.asr) { app.settings.setAsr(it); reschedule() }
-            ChoiceRow("High latitudes", PrayerTimes.highLatitudeRules, s.highLatitude) { app.settings.setHighLatitude(it); reschedule() }
+            item { SectionTitle("Calculation", Modifier.padding(top = 8.dp)) }
+            item {
+                ChoiceRow("Method", PrayerTimes.methods.map { it.key to it.label }, s.method) { app.settings.setMethod(it); reschedule() }
+                ChoiceRow("Asr", PrayerTimes.asrMethods.map { it.key to it.label }, s.asr) { app.settings.setAsr(it); reschedule() }
+                ChoiceRow("High latitudes", PrayerTimes.highLatitudeRules, s.highLatitude) { app.settings.setHighLatitude(it); reschedule() }
+            }
         }
+        WorshipNav("prayer", Modifier.align(Alignment.BottomCenter))
     }
 }

@@ -1,155 +1,160 @@
 package org.fortressofmuslim.app.ui.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import kotlinx.coroutines.delay
 import org.fortressofmuslim.app.FortressApp
-import org.fortressofmuslim.app.data.Hijri
-import org.fortressofmuslim.app.data.minutesLabel
-import org.fortressofmuslim.app.data.nextPrayer
+import org.fortressofmuslim.app.data.AppSettings
 import org.fortressofmuslim.app.ui.Routes
-import org.fortressofmuslim.app.ui.openTab
+import org.fortressofmuslim.app.ui.components.AppBar
+import org.fortressofmuslim.app.ui.components.DuasNavItems
+import org.fortressofmuslim.app.ui.components.FloatingNav
+import org.fortressofmuslim.app.ui.components.FloatingNavClearance
+import org.fortressofmuslim.app.ui.components.ModeSwitch
+import org.fortressofmuslim.app.ui.components.rememberSvgArt
+import org.fortressofmuslim.app.ui.duas.duasInGroup
+import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.core.Categories
-import java.time.LocalDate
+import org.fortressofmuslim.core.Dua
 
-@OptIn(ExperimentalLayoutApi::class)
+/** One artwork tile on the home page, the same nine the website shows (index.html .advanced-card). */
+private data class ArtCard(val key: String, val title: String, val sub: String, val art: String)
+
+private val cards = listOf(
+    ArtCard("all", "All Duas", "Every supplication in the collection", "all-duas"),
+    ArtCard("morning", "Morning", "Morning and waking remembrances", "morning"),
+    ArtCard("evening", "Evening", "Evening remembrances", "evening"),
+    ArtCard("sleep", "Sleep", "Before sleep and night protection", "before-sleep"),
+    ArtCard("salah", "Salah", "Prayer, mosque, and ablution", "salah"),
+    ArtCard("travel", "Travel", "Travel, pilgrimage, and journeys", "travel"),
+    ArtCard("favourites", "Favourites", "The duas you have saved", "favourites"),
+    ArtCard("moods", "Moods", "Duas by feeling", "moods"),
+    ArtCard("ruqyah", "Ruqyah", "Protection and healing", "ruqyah"),
+)
+
+/** The badge on each tile, worded as the website words it (js/home.js renderAdvancedCardCounts). */
+private fun countLabel(key: String, duas: List<Dua>, s: AppSettings): String = when (key) {
+    "favourites" -> s.favouriteDuas.size.let { if (it > 0) "$it saved" else "None saved yet" }
+    "moods" -> "${Categories.moods.count { m -> duas.any { Categories.inMood(it, m.key) } }} moods"
+    else -> duasInGroup(duas, key, s).sumOf { it.parts.size.coerceAtLeast(1) }.let { "$it ${if (it == 1) "reading" else "readings"}" }
+}
+
 @Composable
 fun HomeScreen(nav: NavHostController) {
     val app = FortressApp.instance
     val s by app.settings.state.collectAsStateWithLifecycle()
-    // Ticks once a minute so the countdown to the next prayer stays true.
-    var tick by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); tick++ } }
-    val next = remember(s, tick) { nextPrayer(s) }
-    val hijri = remember(s, tick) { Hijri.of(LocalDate.now(), Hijri.adjustment(s).days) }
+    val counts = remember(s.favouriteDuas) { cards.associate { it.key to countLabel(it.key, app.content.duas, s) } }
 
-    LazyColumn(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item {
-            Column {
-                Text("Fortress of Muslim", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                Text(hijri.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item {
-            Card(
-                onClick = { nav.openTab("prayer") },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.fillMaxWidth(),
+    Column(Modifier.fillMaxSize()) {
+        AppBar("Fortress of Muslim", subtitle = "Supplications and remembrances")
+        ModeSwitch("home")
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.widthIn(max = 540.dp).fillMaxSize(),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = FloatingNavClearance),
+                horizontalArrangement = Arrangement.spacedBy(13.dp),
+                verticalArrangement = Arrangement.spacedBy(13.dp),
             ) {
-                Column(Modifier.padding(16.dp)) {
-                    if (next != null) {
-                        Text("Next prayer", style = MaterialTheme.typography.labelLarge)
-                        Text("${next.label} · ${next.time.format12()}", style = MaterialTheme.typography.headlineSmall)
-                        Text(minutesLabel(next.minutesUntil), style = MaterialTheme.typography.bodyMedium)
-                    } else {
-                        Text("Prayer times", style = MaterialTheme.typography.titleMedium)
-                        Text("Set your location to see today's times and the qibla.", style = MaterialTheme.typography.bodyMedium)
+                items(cards, key = { it.key }, span = { GridItemSpan(if (it.key == "all") maxLineSpan else 1) }) { card ->
+                    ArtTile(card, counts[card.key], featured = card.key == "all") {
+                        nav.navigate(Routes.duas(card.key))
                     }
                 }
             }
-        }
-        s.lastReadSurah?.let { surah ->
-            item {
-                val info = app.content.surahInfo(surah)
-                Card(onClick = { nav.navigate(Routes.surah(surah, s.lastReadAyah)) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.MenuBook, null)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text("Continue reading", style = MaterialTheme.typography.labelLarge)
-                            Text("${info?.nameSimple ?: "Surah $surah"} · Ayah ${s.lastReadAyah}", style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            Text("Duas", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Categories.categories.forEach { group ->
-                    val count = app.content.duas.count { Categories.inCategory(it, group.key) }
-                    AssistChip(onClick = { nav.navigate(Routes.duas(group.key)) }, label = { Text("${group.label} · $count") })
-                }
-                if (s.favouriteDuas.isNotEmpty()) {
-                    AssistChip(
-                        onClick = { nav.navigate(Routes.duas("favourites")) },
-                        label = { Text("Favourites · ${s.favouriteDuas.size}") },
-                        leadingIcon = { Icon(Icons.Filled.Favorite, null) },
-                    )
-                }
-            }
-        }
-        item {
-            Text("How are you feeling?", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Categories.moods.forEach { mood ->
-                    AssistChip(onClick = { nav.navigate(Routes.duas("mood:${mood.key}")) }, label = { Text(mood.label) })
-                }
-            }
-        }
-        item {
-            Text("Tools", style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Tool("Quran", Icons.Filled.MenuBook, Modifier.weight(1f)) { nav.openTab("quran") }
-                    Tool("Prayer times", Icons.Filled.Schedule, Modifier.weight(1f)) { nav.openTab("prayer") }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Tool("Qibla", Icons.Filled.Explore, Modifier.weight(1f)) { nav.navigate("qibla") }
-                    Tool("Tasbih", Icons.Filled.Fingerprint, Modifier.weight(1f)) { nav.navigate("tasbih") }
-                    Tool("Calendar", Icons.Filled.CalendarMonth, Modifier.weight(1f)) { nav.navigate("calendar") }
-                }
-            }
+            FloatingNav(
+                items = DuasNavItems,
+                selected = "home",
+                onSelect = { if (it != "home") nav.navigate(Routes.duas(it)) },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 }
 
+private val labelShadow = Shadow(Color(0x73000000), Offset(0f, 2f), 6f)
+
 @Composable
-private fun Tool(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    Card(modifier = modifier.clickable(onClick = onClick)) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.height(6.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge)
+private fun ArtTile(card: ArtCard, count: String?, featured: Boolean, onClick: () -> Unit) {
+    val p = LocalPwa.current
+    val shape = RoundedCornerShape(15.dp)
+    // The artwork is 1200 by 520; tiles crop it to fill, as the website's object-fit: cover does.
+    val art = rememberSvgArt("art/cards/${card.art}.svg", if (featured) 1080 else 720, if (featured) 468 else 312)
+    Box(
+        Modifier.fillMaxWidth()
+            .aspectRatio(if (featured) 30f / 13f else 1.65f)
+            .shadow(9.dp, shape, ambientColor = p.shadow, spotColor = p.shadow)
+            .clip(shape)
+            .background(p.paperStrong)
+            .border(1.dp, p.line, shape)
+            .clickable(onClick = onClick),
+    ) {
+        if (art != null) Image(art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Column(
+            Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.58f to Color(0x9E050B16), 1f to Color(0xDB050B16)))
+                .padding(start = if (featured) 17.dp else 13.dp, end = 13.dp, top = if (featured) 38.dp else 26.dp, bottom = if (featured) 14.dp else 10.dp),
+        ) {
+            Text(
+                card.title,
+                style = TextStyle(color = Color.White, fontSize = if (featured) 22.sp else 16.sp, fontWeight = FontWeight.Bold, lineHeight = 1.15.em, shadow = labelShadow),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                card.sub,
+                style = TextStyle(color = Color(0xD6FFFFFF), fontSize = if (featured) 13.sp else 11.sp, lineHeight = 1.28.em, shadow = labelShadow),
+                maxLines = 2,
+                minLines = if (featured) 1 else 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        if (count != null) {
+            Text(
+                count,
+                color = Color.White,
+                fontSize = if (featured) 11.sp else 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.TopEnd).padding(if (featured) 11.dp else 8.dp)
+                    .clip(RoundedCornerShape(50)).background(Color(0x80050B16)).padding(horizontal = 8.dp, vertical = 3.dp),
+            )
         }
     }
 }

@@ -1,30 +1,18 @@
 package org.fortressofmuslim.app.ui
 
-import androidx.compose.foundation.layout.Column
+import org.fortressofmuslim.app.ui.components.pageBackground
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoStories
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,16 +32,6 @@ import org.fortressofmuslim.app.ui.prayer.PrayerScreen
 import org.fortressofmuslim.app.ui.prayer.QiblaScreen
 import org.fortressofmuslim.app.ui.quran.QuranScreen
 import org.fortressofmuslim.app.ui.quran.SurahScreen
-
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
-
-private val tabs = listOf(
-    Tab("home", "Home", Icons.Filled.Home),
-    Tab("duas", "Duas", Icons.Filled.AutoStories),
-    Tab("quran", "Quran", Icons.Filled.MenuBook),
-    Tab("prayer", "Prayer", Icons.Filled.Schedule),
-    Tab("more", "More", Icons.Filled.Menu),
-)
 
 /** Navigation for the whole app. Routes double as deep-link targets from shortcuts and reminders. */
 object Routes {
@@ -78,7 +56,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         when {
             screen.startsWith("duas/") -> nav.navigate(Routes.duas(screen.removePrefix("duas/")))
             screen in listOf("prayer", "quran", "duas", "more", "home") -> nav.openTab(screen)
-            screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.navigate(screen)
+            screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)
         }
     }
     val settings = org.fortressofmuslim.app.FortressApp.instance.settings
@@ -90,30 +68,18 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         }
         return
     }
-    val backStack by nav.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route
-
+    val pwa = org.fortressofmuslim.app.ui.theme.LocalPwa.current
+    androidx.compose.runtime.CompositionLocalProvider(org.fortressofmuslim.app.ui.components.LocalNav provides nav) {
     Scaffold(
+        modifier = Modifier.pageBackground(pwa.dark, pwa.bg),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
-            Column {
-                MiniPlayer(onOpen = { key ->
-                    when (key) {
-                        is org.fortressofmuslim.app.playback.MediaKey.Ayah -> nav.navigate(Routes.surah(key.surah, key.ayah))
-                        is org.fortressofmuslim.app.playback.MediaKey.DuaPart -> Unit
-                    }
-                })
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        val selected = currentRoute?.substringBefore('?') == tab.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { nav.openTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) },
-                        )
-                    }
+            MiniPlayer(onOpen = { key ->
+                when (key) {
+                    is org.fortressofmuslim.app.playback.MediaKey.Ayah -> nav.navigate(Routes.surah(key.surah, key.ayah))
+                    is org.fortressofmuslim.app.playback.MediaKey.DuaPart -> Unit
                 }
-            }
+            })
         },
     ) { padding ->
         NavHost(nav, startDestination = "home", modifier = Modifier.padding(padding)) {
@@ -146,5 +112,6 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             composable("hadith/{id}") { entry -> HadithDetailScreen(nav, entry.arguments?.getString("id").orEmpty()) }
             composable("ask") { AskScreen(nav) }
         }
+    }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 // The PWA's own palette (css/base.css): warm paper, near-black ink, a clear blue accent.
 private val Light = lightColorScheme(
@@ -30,7 +31,11 @@ private val Light = lightColorScheme(
     onSurfaceVariant = Color(0xFF62635F),
     surfaceContainer = Color(0xFFFFFFFF),
     surfaceContainerHigh = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xFFF8F8F5),
+    surfaceContainerLow = Color(0xFFF8F8F5),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
     outline = Color(0xFFC9C8C1),
+    outlineVariant = Color(0x47827968),
 )
 
 private val Dark = darkColorScheme(
@@ -50,8 +55,48 @@ private val Dark = darkColorScheme(
     onSurfaceVariant = Color(0xFFC5BEB1),
     surfaceContainer = Color(0xFF171C20),
     surfaceContainerHigh = Color(0xFF1B2125),
+    surfaceContainerHighest = Color(0xFF151A1D),
+    surfaceContainerLow = Color(0xFF151A1D),
+    surfaceContainerLowest = Color(0xFF111518),
     outline = Color(0xFF3A4247),
+    outlineVariant = Color(0x24FFF4DE),
 )
+
+/**
+ * The PWA's own design tokens (css/base.css), for the parts of the app drawn to match the website:
+ * paper and paper-strong surfaces, ink and muted text, the hairline, and the two blues.
+ */
+data class Pwa(
+    val bg: Color,
+    val paper: Color,
+    val paperStrong: Color,
+    val ink: Color,
+    val muted: Color,
+    val line: Color,
+    val accent: Color,
+    val accentStrong: Color,
+    /** Text on an accent-strong fill (active chips, the mode switch, the favourites button). */
+    val onAccentStrong: Color,
+    val star: Color,
+    val shadow: Color,
+    val dark: Boolean,
+)
+
+private val PwaLight = Pwa(
+    bg = Color(0xFFF3F3F0), paper = Color(0xFFF6F6F2), paperStrong = Color.White,
+    ink = Color(0xFF1F211F), muted = Color(0xFF62635F), line = Color(0x47827968),
+    accent = Color(0xFF0D7ABF), accentStrong = Color(0xFF075B91), onAccentStrong = Color.White,
+    star = Color(0xFFD99A1F), shadow = Color(0x2E373A37), dark = false,
+)
+
+private val PwaDark = Pwa(
+    bg = Color(0xFF080B0D), paper = Color(0xFF111518), paperStrong = Color(0xFF171C20),
+    ink = Color(0xFFF7F3EA), muted = Color(0xFFC5BEB1), line = Color(0x24FFF4DE),
+    accent = Color(0xFF6FB6E8), accentStrong = Color(0xFFB7DCF5), onAccentStrong = Color(0xFF062B44),
+    star = Color(0xFFE3A93A), shadow = Color(0x8C000000), dark = true,
+)
+
+val LocalPwa = staticCompositionLocalOf { PwaLight }
 
 /** Whether the app is drawing dark right now, for things colour schemes don't cover (tajweed). */
 val LocalDarkTheme = staticCompositionLocalOf { false }
@@ -72,7 +117,17 @@ fun FortressTheme(theme: String, content: @Composable () -> Unit) {
         else -> Light
     }
     val isDark = if (theme == "dynamic") isSystemInDarkTheme() else dark
-    androidx.compose.runtime.CompositionLocalProvider(LocalDarkTheme provides isDark) {
-        MaterialTheme(colorScheme = scheme, content = content)
+    val shapes = androidx.compose.material3.Shapes(
+        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+        small = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        medium = androidx.compose.foundation.shape.RoundedCornerShape(13.dp),
+        large = androidx.compose.foundation.shape.RoundedCornerShape(15.dp),
+        extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+    )
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalDarkTheme provides isDark,
+        LocalPwa provides if (isDark) PwaDark else PwaLight,
+    ) {
+        MaterialTheme(colorScheme = scheme, shapes = shapes, content = content)
     }
 }

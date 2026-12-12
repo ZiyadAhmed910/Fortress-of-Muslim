@@ -9,15 +9,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.sp
+import org.fortressofmuslim.app.ui.theme.LocalPwa
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,29 +31,47 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The website's top bar (.topbar): a round back button on the left, the logo and title centred with
+ * a muted subtitle under it, and the round settings button on the right.
+ */
 @Composable
 fun AppBar(
     title: String,
     onBack: (() -> Unit)? = null,
     subtitle: String? = null,
     actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    showLogo: Boolean = onBack == null,
+    showSettings: Boolean = true,
 ) {
-    TopAppBar(
-        title = {
-            Column {
-                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val p = LocalPwa.current
+    val nav = LocalNav.current
+    Row(
+        Modifier.fillMaxWidth().background(p.paperStrong.copy(alpha = 0.86f)).padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+            if (onBack != null) CircleIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Back", onBack)
+        }
+        Column(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (showLogo) {
+                    Logo(30.dp)
+                    Spacer(Modifier.width(7.dp))
+                }
+                Text(title, color = p.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        },
-        navigationIcon = {
-            if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-        // The scaffold already keeps content clear of the status bar.
-        windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-    )
+            if (subtitle != null) Text(subtitle, color = p.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            actions()
+            if (showSettings && nav != null) {
+                CircleIconButton(Icons.Outlined.Settings, "Settings", { nav.navigate("settings") { launchSingleTop = true } })
+            } else if (onBack != null) {
+                Spacer(Modifier.width(44.dp))
+            }
+        }
+    }
 }
 
 @Composable
@@ -69,6 +89,9 @@ fun arabicStyle(size: TextUnit): TextStyle = TextStyle(
     fontSize = size,
     lineHeight = 1.9.em,
     textDirection = TextDirection.Rtl,
+    // The website asks for Traditional Arabic, then Scheherazade, then Noto Naskh: Android's serif
+    // family falls back to Noto Naskh Arabic for Arabic script.
+    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
 )
 
 @Composable

@@ -9,11 +9,15 @@ on:
     paths:
       - "android-app/**"
       - "pwa-website/data/**"
+      - "pwa-website/assets/cards/**"
+      - "pwa-website/icons/logo.svg"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
       - "android-app/**"
       - "pwa-website/data/**"
+      - "pwa-website/assets/cards/**"
+      - "pwa-website/icons/logo.svg"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 

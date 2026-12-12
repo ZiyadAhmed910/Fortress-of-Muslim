@@ -1,5 +1,9 @@
 package org.fortressofmuslim.app.ui.more
 
+import androidx.compose.foundation.layout.Box
+import org.fortressofmuslim.app.ui.components.WorshipNav
+import org.fortressofmuslim.app.ui.components.ModeSwitch
+import org.fortressofmuslim.app.ui.components.FloatingNavClearance
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,43 +43,46 @@ fun CalendarScreen(nav: NavHostController) {
     val events = remember(adjustment) { Hijri.upcoming(app.content.hijriEvents, today, adjustment.days) }
     val dateFormat = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault())
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { AppBar("Islamic calendar", onBack = { nav.popBackStack() }) }
-        item {
-            Card(Modifier.fillMaxWidth().padding(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(hijri.toString(), style = MaterialTheme.typography.headlineSmall)
-                    Text(today.format(dateFormat), style = MaterialTheme.typography.bodyMedium)
-                    val note = when (adjustment.source) {
-                        "manual" -> "Adjusted by ${signed(adjustment.days)} in Settings"
-                        "region" -> "Umm al-Qura, ${signed(adjustment.days)} for ${adjustment.regionName}"
-                        else -> "Umm al-Qura calendar"
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = FloatingNavClearance)) {
+            item { AppBar("Islamic calendar"); ModeSwitch("prayer") }
+            item {
+                Card(Modifier.fillMaxWidth().padding(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(hijri.toString(), style = MaterialTheme.typography.headlineSmall)
+                        Text(today.format(dateFormat), style = MaterialTheme.typography.bodyMedium)
+                        val note = when (adjustment.source) {
+                            "manual" -> "Adjusted by ${signed(adjustment.days)} in Settings"
+                            "region" -> "Umm al-Qura, ${signed(adjustment.days)} for ${adjustment.regionName}"
+                            else -> "Umm al-Qura calendar"
+                        }
+                        Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-        }
-        item {
-            Text("Upcoming", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-        }
-        items(events, key = { it.event.key }) { e ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(e.event.name, style = MaterialTheme.typography.bodyLarge)
-                    Text("${e.event.day} ${HijriRegions.months[e.event.month - 1]} · ${e.date.format(dateFormat)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Text(Hijri.countdown(e.daysUntil), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            item {
+                Text("Upcoming", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
-            HorizontalDivider()
+            items(events, key = { it.event.key }) { e ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(e.event.name, style = MaterialTheme.typography.bodyLarge)
+                        Text("${e.event.day} ${HijriRegions.months[e.event.month - 1]} · ${e.date.format(dateFormat)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(Hijri.countdown(e.daysUntil), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                }
+                HorizontalDivider()
+            }
+            item {
+                Text(
+                    "Dates are calculated and can differ by a day from moon sightings where you live. You can shift them in Settings.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
         }
-        item {
-            Text(
-                "Dates are calculated and can differ by a day from moon sightings where you live. You can shift them in Settings.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
+        WorshipNav("calendar", Modifier.align(Alignment.BottomCenter))
     }
 }
 

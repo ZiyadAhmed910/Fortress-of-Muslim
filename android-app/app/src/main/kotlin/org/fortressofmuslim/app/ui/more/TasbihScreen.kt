@@ -1,5 +1,8 @@
 package org.fortressofmuslim.app.ui.more
 
+import org.fortressofmuslim.app.ui.components.WorshipNav
+import org.fortressofmuslim.app.ui.components.ModeSwitch
+import org.fortressofmuslim.app.ui.components.FloatingNavClearance
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
+import org.fortressofmuslim.app.ui.components.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -63,39 +66,43 @@ fun TasbihScreen(nav: NavHostController) {
 
     fun save() = app.settings.setTasbih(json.encodeToString(TasbihState.serializer(), TasbihState(presetKey, count, rounds)), lifetime)
 
-    Column(Modifier.fillMaxSize()) {
-        AppBar("Tasbih", onBack = { nav.popBackStack() }, subtitle = "Lifetime: $lifetime")
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            presets.forEach { p ->
-                FilterChip(selected = p.key == presetKey, onClick = { presetKey = p.key; count = 0; rounds = 0; save() }, label = { Text(p.label) })
-            }
-        }
-        Column(Modifier.fillMaxWidth().weight(1f).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(preset.arabic, style = arabicStyle(32.sp).copy(textAlign = TextAlign.Center))
-            Text(preset.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 24.dp))
-            Box(
-                Modifier
-                    .size(220.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
-                    .clickable {
-                        count++
-                        lifetime++
-                        if (count >= preset.target) {
-                            count = 0
-                            rounds++
-                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                        } else view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                        save()
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$count", fontSize = 64.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Text("of ${preset.target}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(bottom = FloatingNavClearance)) {
+            AppBar("Tasbih", subtitle = "Lifetime: $lifetime")
+            ModeSwitch("prayer")
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                presets.forEach { p ->
+                    FilterChip(selected = p.key == presetKey, onClick = { presetKey = p.key; count = 0; rounds = 0; save() }, label = { Text(p.label) })
                 }
             }
-            Text("Rounds: $rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 24.dp))
-            OutlinedButton(onClick = { count = 0; rounds = 0; save() }, modifier = Modifier.padding(top = 8.dp)) { Text("Reset") }
+            Column(Modifier.fillMaxWidth().weight(1f).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(preset.arabic, style = arabicStyle(32.sp).copy(textAlign = TextAlign.Center))
+                Text(preset.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 24.dp))
+                Box(
+                    Modifier
+                        .size(220.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                        .clickable {
+                            count++
+                            lifetime++
+                            if (count >= preset.target) {
+                                count = 0
+                                rounds++
+                                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            } else view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            save()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("$count", fontSize = 64.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("of ${preset.target}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+                Text("Rounds: $rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 24.dp))
+                OutlinedButton(onClick = { count = 0; rounds = 0; save() }, modifier = Modifier.padding(top = 8.dp)) { Text("Reset") }
+            }
         }
+        WorshipNav("tasbih", Modifier.align(Alignment.BottomCenter))
     }
 }

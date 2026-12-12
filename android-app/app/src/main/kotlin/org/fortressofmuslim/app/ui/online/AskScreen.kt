@@ -1,5 +1,6 @@
 package org.fortressofmuslim.app.ui.online
 
+import org.fortressofmuslim.app.ui.components.ModeSwitch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import org.fortressofmuslim.app.ui.components.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,7 +76,8 @@ fun AskScreen(nav: NavHostController) {
     }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        AppBar("Ask", onBack = { nav.popBackStack() }, subtitle = "Answers cite the published sources")
+        AppBar("Ask", subtitle = "Answers cite the published sources")
+        ModeSwitch("ask")
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (turns.isEmpty()) item {
                 Text(

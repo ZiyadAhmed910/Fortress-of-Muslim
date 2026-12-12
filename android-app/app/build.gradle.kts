@@ -9,11 +9,22 @@ plugins {
 // time, so a corrected dua or translation reaches both apps from one change.
 val pwaData = rootProject.layout.projectDirectory.dir("../pwa-website/data")
 val contentDir = layout.buildDirectory.dir("generated/pwaContent")
+val pwaSite = rootProject.layout.projectDirectory.dir("../pwa-website")
 val copyPwaContent by tasks.registering(Sync::class) {
+    into(contentDir)
     from(pwaData) {
         include("duas.json", "dua-audio.json", "hijri-events.json", "quran/*.json")
+        into("content")
     }
-    into(contentDir.map { it.dir("content") })
+    // The home cards and logo are the website's own artwork, drawn from the same SVG files.
+    from(pwaSite.dir("assets/cards/living/still")) {
+        include("*.svg")
+        into("art/cards")
+    }
+    from(pwaSite.dir("icons")) {
+        include("logo.svg")
+        into("art")
+    }
 }
 
 // versionCode comes from CI's run number so every build installs over the last one.
@@ -86,6 +97,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
+    implementation(libs.androidsvg)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 

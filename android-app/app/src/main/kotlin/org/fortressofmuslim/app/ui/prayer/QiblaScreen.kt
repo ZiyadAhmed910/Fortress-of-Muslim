@@ -1,5 +1,8 @@
 package org.fortressofmuslim.app.ui.prayer
 
+import org.fortressofmuslim.app.ui.components.WorshipNav
+import org.fortressofmuslim.app.ui.components.ModeSwitch
+import org.fortressofmuslim.app.ui.components.FloatingNavClearance
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -72,53 +75,57 @@ fun QiblaScreen(nav: NavHostController) {
         onDispose { sm.unregisterListener(listener) }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        AppBar("Qibla", onBack = { nav.popBackStack() })
-        if (place == null) {
-            Text("Set your location on the Prayer screen first.", modifier = Modifier.padding(24.dp))
-            return@Column
-        }
-        val bearing = PrayerTimes.qiblaBearing(place.latitude, place.longitude).toFloat()
-        val turn = ((bearing - heading + 540f) % 360f) - 180f
-        val aligned = hasSensor && abs(turn) < 5
-        val primary = MaterialTheme.colorScheme.primary
-        val outline = MaterialTheme.colorScheme.outline
-        val good = MaterialTheme.colorScheme.tertiary
-        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("${bearing.roundToInt()}° ${PrayerTimes.compassLabel(bearing.toDouble())} from true north", style = MaterialTheme.typography.titleMedium)
-            Box(Modifier.size(280.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val r = size.minDimension / 2
-                    drawCircle(outline, radius = r - 4, style = Stroke(4f))
-                    rotate(if (hasSensor) -heading else 0f) {
-                        // North tick
-                        drawLine(outline, Offset(center.x, center.y - r + 8), Offset(center.x, center.y - r + 36), strokeWidth = 6f)
-                        rotate(bearing) {
-                            val path = Path().apply {
-                                moveTo(center.x, center.y - r + 24)
-                                lineTo(center.x - 22, center.y)
-                                lineTo(center.x + 22, center.y)
-                                close()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(bottom = FloatingNavClearance)) {
+            AppBar("Qibla")
+            ModeSwitch("prayer")
+            if (place == null) {
+                Text("Set your location on the Prayer screen first.", modifier = Modifier.padding(24.dp))
+                return@Column
+            }
+            val bearing = PrayerTimes.qiblaBearing(place.latitude, place.longitude).toFloat()
+            val turn = ((bearing - heading + 540f) % 360f) - 180f
+            val aligned = hasSensor && abs(turn) < 5
+            val primary = MaterialTheme.colorScheme.primary
+            val outline = MaterialTheme.colorScheme.outline
+            val good = MaterialTheme.colorScheme.tertiary
+            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("${bearing.roundToInt()}° ${PrayerTimes.compassLabel(bearing.toDouble())} from true north", style = MaterialTheme.typography.titleMedium)
+                Box(Modifier.size(280.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val r = size.minDimension / 2
+                        drawCircle(outline, radius = r - 4, style = Stroke(4f))
+                        rotate(if (hasSensor) -heading else 0f) {
+                            // North tick
+                            drawLine(outline, Offset(center.x, center.y - r + 8), Offset(center.x, center.y - r + 36), strokeWidth = 6f)
+                            rotate(bearing) {
+                                val path = Path().apply {
+                                    moveTo(center.x, center.y - r + 24)
+                                    lineTo(center.x - 22, center.y)
+                                    lineTo(center.x + 22, center.y)
+                                    close()
+                                }
+                                drawPath(path, if (aligned) good else primary)
                             }
-                            drawPath(path, if (aligned) good else primary)
                         }
                     }
                 }
+                Text(
+                    when {
+                        !hasSensor -> "This phone has no compass. Face ${bearing.roundToInt()}° from north."
+                        aligned -> "You're facing the qibla."
+                        turn > 0 -> "Turn right ${turn.roundToInt()}°"
+                        else -> "Turn left ${(-turn).roundToInt()}°"
+                    },
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
+                if (hasSensor && accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
+                    Text("The compass needs calibrating: move your phone in a figure of eight.", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+                Text("Keep the phone flat and away from metal and magnets.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
-            Text(
-                when {
-                    !hasSensor -> "This phone has no compass. Face ${bearing.roundToInt()}° from north."
-                    aligned -> "You're facing the qibla."
-                    turn > 0 -> "Turn right ${turn.roundToInt()}°"
-                    else -> "Turn left ${(-turn).roundToInt()}°"
-                },
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-            )
-            if (hasSensor && accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
-                Text("The compass needs calibrating: move your phone in a figure of eight.", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-            }
-            Text("Keep the phone flat and away from metal and magnets.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
+        WorshipNav("qibla", Modifier.align(Alignment.BottomCenter))
     }
 }
