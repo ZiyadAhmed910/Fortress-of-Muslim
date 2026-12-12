@@ -19,6 +19,21 @@
   transform: translate(-50%, 0);
 }
 
+/* The install and update banners sit in the same strip above the bottom bar and stack above the
+   toast, so while either was showing every toast ("Saved for offline listening", "Download
+   cancelled", ...) appeared underneath it and could not be read. Lift the toast clear of the banner
+   and above it. */
+body:has(.update-banner.visible) .toast {
+  z-index: 46;
+  bottom: max(9rem, calc(env(safe-area-inset-bottom) + 9rem));
+}
+
+/* The first-run walkthrough is a modal; the install offer appeared on top of it on a first visit,
+   asking two things at once. It waits until the walkthrough is closed. */
+body:has(#onboarding:not([hidden])) #installBanner {
+  display: none;
+}
+
 .update-banner {
   position: fixed;
   left: 50%;

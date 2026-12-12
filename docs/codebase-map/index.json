@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T14:23:50.889Z",
+  "generatedAt": "2026-12-12T09:57:32.163Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -596,7 +596,7 @@
         "./types",
         "./editorial-plane"
       ],
-      "routeCount": 29
+      "routeCount": 28
     },
     {
       "path": "apps/auth/src/auth.ts",
@@ -631,7 +631,7 @@
         "./taxonomy",
         "./notifications"
       ],
-      "routeCount": 34
+      "routeCount": 33
     },
     {
       "path": "apps/auth/src/index.ts",
@@ -1121,7 +1121,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 852,
+      "lines": 867,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 999,
+      "lines": 1100,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1241,7 +1241,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 305,
+      "lines": 308,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1393,7 +1393,7 @@
     },
     {
       "path": "pwa-website/test/quran-download.test.js",
-      "lines": 119,
+      "lines": 140,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1402,6 +1402,14 @@
     {
       "path": "pwa-website/test/quran-juz.test.js",
       "lines": 111,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quran-offline-text.test.js",
+      "lines": 98,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1474,6 +1482,14 @@
     {
       "path": "pwa-website/test/sw-navigation.test.js",
       "lines": 70,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/sw-recitation-range.test.js",
+      "lines": 63,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2254,14 +2270,6 @@
     {
       "style": "manual",
       "method": "(any)",
-      "path": "\r",
-      "matchKind": "pattern",
-      "file": "apps/auth/src/admin-plane.ts",
-      "line": 176
-    },
-    {
-      "style": "manual",
-      "method": "(any)",
       "path": "/^\\/v1\\/admin\\/alerts\\/([^/]+",
       "matchKind": "pattern",
       "file": "apps/auth/src/admin-plane.ts",
@@ -2498,14 +2506,6 @@
       "matchKind": "pattern",
       "file": "apps/auth/src/editorial-plane.ts",
       "line": 175
-    },
-    {
-      "style": "manual",
-      "method": "(any)",
-      "path": "\r",
-      "matchKind": "pattern",
-      "file": "apps/auth/src/editorial-plane.ts",
-      "line": 180
     },
     {
       "style": "manual",
@@ -2933,6 +2933,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "pwa-website/js/quran-audio.js",
         "pwa-website/js/seo.js"
       ]
     },
@@ -2943,6 +2944,14 @@
       "referencedBy": [
         "apps/admin/public/app.js",
         "pwa-website/test/hijri.test.js"
+      ]
+    },
+    {
+      "name": "anything",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/quran.js"
       ]
     },
     {
@@ -4035,7 +4044,8 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/test/quran-audio-host.test.js",
-        "pwa-website/test/sw-navigation.test.js"
+        "pwa-website/test/sw-navigation.test.js",
+        "pwa-website/test/sw-recitation-range.test.js"
       ]
     },
     {
@@ -4672,6 +4682,14 @@
       ]
     },
     {
+      "name": "storage",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/quran.js"
+      ]
+    },
+    {
       "name": "sunset",
       "kind": "unknown",
       "definedIn": [],
@@ -4787,6 +4805,7 @@
         "pwa-website/test/reading-roles.test.js",
         "pwa-website/test/sky.test.js",
         "pwa-website/test/storage.test.js",
+        "pwa-website/test/sw-recitation-range.test.js",
         "pwa-website/test/worship-nav.test.js"
       ]
     },
@@ -4957,7 +4976,9 @@
       "referencedBy": [
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/reading-roles-migration.test.ts",
-        "apps/auth/test/editorial-pilot.test.ts"
+        "apps/auth/test/editorial-pilot.test.ts",
+        "pwa-website/js/quran.js",
+        "pwa-website/test/quran-offline-text.test.js"
       ]
     },
     {
@@ -4968,6 +4989,14 @@
         "apps/api/src/rag.ts",
         "apps/api/test/ask-quran-sources.test.ts",
         "pwa-website/js/prayer.js"
+      ]
+    },
+    {
+      "name": "when",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/quran.js"
       ]
     },
     {
