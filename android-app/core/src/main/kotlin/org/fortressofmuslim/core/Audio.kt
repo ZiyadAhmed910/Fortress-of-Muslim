@@ -1,0 +1,57 @@
+package org.fortressofmuslim.core
+
+data class Reciter(val id: String, val name: String)
+
+/**
+ * Where recitation comes from: the same files, laid out the same way, as the PWA uses
+ * (js/quran-audio.js). 'own' is the media host and the default; 'external' is everyayah.com and
+ * audio.qurancdn.com. The Admin Console picks one through GET /v1/app-config.
+ */
+object QuranAudio {
+    val reciters = listOf(
+        Reciter("Alafasy_128kbps", "Mishary Rashid Alafasy"),
+        Reciter("Husary_128kbps", "Mahmoud Khalil Al-Husary"),
+        Reciter("Abdul_Basit_Murattal_192kbps", "Abdul Basit (Murattal)"),
+        Reciter("Minshawy_Murattal_128kbps", "Mohamed Siddiq El-Minshawi"),
+        Reciter("Abdurrahmaan_As-Sudais_192kbps", "Abdul Rahman Al-Sudais"),
+        Reciter("Saood_ash-Shuraym_128kbps", "Saud Al-Shuraim"),
+    )
+    const val DEFAULT_RECITER = "Alafasy_128kbps"
+    const val MEDIA_HOST = "https://media.fortressofmuslim.org"
+    const val API_BASE = "https://api.fortressofmuslim.org"
+
+    fun reciter(id: String): Reciter = reciters.firstOrNull { it.id == id } ?: reciters.first()
+
+    private fun pad(value: Int) = value.toString().padStart(3, '0')
+
+    fun fileName(surah: Int, ayah: Int) = "${pad(surah)}${pad(ayah)}.mp3"
+
+    fun ayahUrl(reciter: String, surah: Int, ayah: Int, source: String = "own"): String = when (source) {
+        "external" -> "https://everyayah.com/data/$reciter/${fileName(surah, ayah)}"
+        else -> "$MEDIA_HOST/quran/$reciter/${fileName(surah, ayah)}"
+    }
+
+    fun wordUrl(surah: Int, ayah: Int, position: Int, source: String = "own"): String {
+        val name = "${pad(surah)}_${pad(ayah)}_${pad(position)}.mp3"
+        return if (source == "external") "https://audio.qurancdn.com/wbw/$name" else "$MEDIA_HOST/quran/wbw/$name"
+    }
+
+    /** The same file from the other source, for a retry when one fails. */
+    fun otherSource(source: String) = if (source == "own") "external" else "own"
+
+    /** The Bismillah, as this reciter recited it at the head of Al-Fatihah. */
+    fun bismillahUrl(reciter: String, source: String = "own") = ayahUrl(reciter, 1, 1, source)
+
+    /**
+     * The items a surah plays as, in order: the Bismillah first where the surah opens with one
+     * (ayah 0 stands for it), then each ayah from [fromAyah].
+     */
+    fun playlist(surah: Surah, fromAyah: Int = 1, toAyah: Int = surah.ayahCount): List<Int> {
+        val ayahs = (fromAyah..toAyah).toList()
+        return if (surah.bismillahPre && fromAyah == 1) listOf(0) + ayahs else ayahs
+    }
+}
+
+object DuaAudio {
+    fun url(base: String, track: DuaTrack) = "${base.trimEnd('/')}/${track.path}"
+}

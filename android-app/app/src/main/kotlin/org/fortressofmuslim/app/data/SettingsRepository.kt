@@ -1,0 +1,180 @@
+package org.fortressofmuslim.app.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.fortressofmuslim.core.PrayerTimes
+import org.fortressofmuslim.core.QuranAudio
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+data class Place(val latitude: Double, val longitude: Double)
+
+data class AppSettings(
+    val theme: String = "system",
+    val arabicSize: Float = 28f,
+    val showTransliteration: Boolean = true,
+    val showTranslation: Boolean = true,
+    val tajweed: Boolean = true,
+    val quranTranslation: Boolean = true,
+    val wordByWord: Boolean = false,
+    val reciter: String = QuranAudio.DEFAULT_RECITER,
+    val repeat: String = "off",
+    val autoScroll: Boolean = true,
+    val method: String = PrayerTimes.DEFAULT_METHOD,
+    val asr: String = PrayerTimes.DEFAULT_ASR,
+    val highLatitude: String = PrayerTimes.DEFAULT_HIGH_LATITUDE,
+    val hijriAdjust: Int? = null,
+    val place: Place? = null,
+    val remindersEnabled: Boolean = false,
+    val prayerReminders: Set<String> = setOf("fajr", "dhuhr", "asr", "maghrib", "isha"),
+    val morningAdhkar: Boolean = true,
+    val eveningAdhkar: Boolean = true,
+    val favouriteDuas: Set<Int> = emptySet(),
+    val favouriteSurahs: Set<Int> = emptySet(),
+    /** "surah:ayah" */
+    val favouriteAyahs: Set<String> = emptySet(),
+    val lastReadSurah: Int? = null,
+    val lastReadAyah: Int = 1,
+    val tasbihJson: String = "",
+    val tasbihLifetime: Long = 0,
+)
+
+/** Settings and personal data, kept in DataStore and read as one value the whole UI observes. */
+class SettingsRepository(context: Context, private val scope: CoroutineScope) {
+    private val store = context.applicationContext.dataStore
+
+    private object K {
+        val theme = stringPreferencesKey("theme")
+        val arabicSize = floatPreferencesKey("arabicSize")
+        val translit = booleanPreferencesKey("showTransliteration")
+        val translation = booleanPreferencesKey("showTranslation")
+        val tajweed = booleanPreferencesKey("tajweed")
+        val quranTranslation = booleanPreferencesKey("quranTranslation")
+        val wordByWord = booleanPreferencesKey("wordByWord")
+        val reciter = stringPreferencesKey("reciter")
+        val repeat = stringPreferencesKey("repeat")
+        val autoScroll = booleanPreferencesKey("autoScroll")
+        val method = stringPreferencesKey("method")
+        val asr = stringPreferencesKey("asr")
+        val highLatitude = stringPreferencesKey("highLatitude")
+        val hijriAdjust = intPreferencesKey("hijriAdjust")
+        val lat = doublePreferencesKey("latitude")
+        val lng = doublePreferencesKey("longitude")
+        val reminders = booleanPreferencesKey("remindersEnabled")
+        val prayerReminders = stringSetPreferencesKey("prayerReminders")
+        val morning = booleanPreferencesKey("morningAdhkar")
+        val evening = booleanPreferencesKey("eveningAdhkar")
+        val favDuas = stringSetPreferencesKey("favouriteDuas")
+        val favSurahs = stringSetPreferencesKey("favouriteSurahs")
+        val favAyahs = stringSetPreferencesKey("favouriteAyahs")
+        val lastSurah = intPreferencesKey("lastReadSurah")
+        val lastAyah = intPreferencesKey("lastReadAyah")
+        val tasbih = stringPreferencesKey("tasbih")
+        val tasbihLifetime = longPreferencesKey("tasbihLifetime")
+    }
+
+    private fun read(p: Preferences): AppSettings {
+        val d = AppSettings()
+        val lat = p[K.lat]
+        val lng = p[K.lng]
+        return AppSettings(
+            theme = p[K.theme] ?: d.theme,
+            arabicSize = p[K.arabicSize] ?: d.arabicSize,
+            showTransliteration = p[K.translit] ?: d.showTransliteration,
+            showTranslation = p[K.translation] ?: d.showTranslation,
+            tajweed = p[K.tajweed] ?: d.tajweed,
+            quranTranslation = p[K.quranTranslation] ?: d.quranTranslation,
+            wordByWord = p[K.wordByWord] ?: d.wordByWord,
+            reciter = p[K.reciter]?.takeIf { id -> QuranAudio.reciters.any { it.id == id } } ?: d.reciter,
+            repeat = p[K.repeat]?.takeIf { it in listOf("off", "ayah", "surah") } ?: d.repeat,
+            autoScroll = p[K.autoScroll] ?: d.autoScroll,
+            method = p[K.method] ?: d.method,
+            asr = p[K.asr] ?: d.asr,
+            highLatitude = p[K.highLatitude] ?: d.highLatitude,
+            hijriAdjust = p[K.hijriAdjust],
+            place = if (lat != null && lng != null) Place(lat, lng) else null,
+            remindersEnabled = p[K.reminders] ?: d.remindersEnabled,
+            prayerReminders = p[K.prayerReminders] ?: d.prayerReminders,
+            morningAdhkar = p[K.morning] ?: d.morningAdhkar,
+            eveningAdhkar = p[K.evening] ?: d.eveningAdhkar,
+            favouriteDuas = p[K.favDuas]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
+            favouriteSurahs = p[K.favSurahs]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
+            favouriteAyahs = p[K.favAyahs] ?: emptySet(),
+            lastReadSurah = p[K.lastSurah],
+            lastReadAyah = p[K.lastAyah] ?: 1,
+            tasbihJson = p[K.tasbih] ?: "",
+            tasbihLifetime = p[K.tasbihLifetime] ?: 0,
+        )
+    }
+
+    // Read once up front (a few hundred bytes) so the first frame already has the right theme.
+    private val initial = runBlocking { read(store.data.first()) }
+    val state: StateFlow<AppSettings> = store.data.map(::read).stateIn(scope, SharingStarted.Eagerly, initial)
+    val current: AppSettings get() = state.value
+
+    private fun edit(block: (MutablePreferences) -> Unit) {
+        scope.launch { store.edit { block(it) } }
+    }
+
+    suspend fun editNow(block: (MutablePreferences) -> Unit) {
+        store.edit { block(it) }
+    }
+
+    fun setTheme(v: String) = edit { it[K.theme] = v }
+    fun setArabicSize(v: Float) = edit { it[K.arabicSize] = v.coerceIn(18f, 48f) }
+    fun setShowTransliteration(v: Boolean) = edit { it[K.translit] = v }
+    fun setShowTranslation(v: Boolean) = edit { it[K.translation] = v }
+    fun setTajweed(v: Boolean) = edit { it[K.tajweed] = v }
+    fun setQuranTranslation(v: Boolean) = edit { it[K.quranTranslation] = v }
+    fun setWordByWord(v: Boolean) = edit { it[K.wordByWord] = v }
+    fun setReciter(v: String) = edit { it[K.reciter] = v }
+    fun setRepeat(v: String) = edit { it[K.repeat] = v }
+    fun setAutoScroll(v: Boolean) = edit { it[K.autoScroll] = v }
+    fun setMethod(v: String) = edit { it[K.method] = v }
+    fun setAsr(v: String) = edit { it[K.asr] = v }
+    fun setHighLatitude(v: String) = edit { it[K.highLatitude] = v }
+    fun setHijriAdjust(v: Int?) = edit { if (v == null) it.remove(K.hijriAdjust) else it[K.hijriAdjust] = v }
+    suspend fun setPlace(v: Place) = editNow { it[K.lat] = v.latitude; it[K.lng] = v.longitude }
+    suspend fun setRemindersEnabled(v: Boolean) = editNow { it[K.reminders] = v }
+    suspend fun setPrayerReminder(key: String, on: Boolean) = editNow {
+        val now = it[K.prayerReminders] ?: AppSettings().prayerReminders
+        it[K.prayerReminders] = if (on) now + key else now - key
+    }
+    suspend fun setMorningAdhkar(v: Boolean) = editNow { it[K.morning] = v }
+    suspend fun setEveningAdhkar(v: Boolean) = editNow { it[K.evening] = v }
+
+    fun toggleFavouriteDua(id: Int) = edit {
+        val now = it[K.favDuas] ?: emptySet()
+        it[K.favDuas] = if (id.toString() in now) now - id.toString() else now + id.toString()
+    }
+    fun toggleFavouriteSurah(n: Int) = edit {
+        val now = it[K.favSurahs] ?: emptySet()
+        it[K.favSurahs] = if (n.toString() in now) now - n.toString() else now + n.toString()
+    }
+    fun toggleFavouriteAyah(surah: Int, ayah: Int) = edit {
+        val key = "$surah:$ayah"
+        val now = it[K.favAyahs] ?: emptySet()
+        it[K.favAyahs] = if (key in now) now - key else now + key
+    }
+    fun setLastRead(surah: Int, ayah: Int) = edit { it[K.lastSurah] = surah; it[K.lastAyah] = ayah }
+    fun setTasbih(json: String, lifetime: Long) = edit { it[K.tasbih] = json; it[K.tasbihLifetime] = lifetime }
+}

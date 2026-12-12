@@ -1,0 +1,117 @@
+package org.fortressofmuslim.app.playback
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.fortressofmuslim.app.FortressApp
+import org.fortressofmuslim.core.QuranAudio
+
+data class NowPlaying(
+    val key: MediaKey? = null,
+    val title: String = "",
+    val subtitle: String = "",
+    val isPlaying: Boolean = false,
+    val isBuffering: Boolean = false,
+    val hasNext: Boolean = false,
+    val hasPrevious: Boolean = false,
+)
+
+/** The app's side of the player: a MediaController on the playback service, plus what's playing. */
+class PlayerConnection(private val context: Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mutex = Mutex()
+    private var controller: MediaController? = null
+    private val _state = MutableStateFlow(NowPlaying())
+    val state: StateFlow<NowPlaying> = _state
+
+    private suspend fun controller(): MediaController = mutex.withLock {
+        controller?.takeIf { it.isConnected } ?: run {
+            val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+            MediaController.Builder(context, token).buildAsync().await().also {
+                it.addListener(listener)
+                controller = it
+                publish(it)
+            }
+        }
+    }
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) = publish(player)
+    }
+
+    private fun publish(player: Player) {
+        val item = player.currentMediaItem
+        _state.value = NowPlaying(
+            key = MediaKey.parse(item?.mediaId),
+            title = item?.mediaMetadata?.title?.toString().orEmpty(),
+            subtitle = item?.mediaMetadata?.artist?.toString().orEmpty(),
+            isPlaying = player.isPlaying,
+            isBuffering = player.playbackState == Player.STATE_BUFFERING,
+            hasNext = player.hasNextMediaItem(),
+            hasPrevious = player.hasPreviousMediaItem(),
+        )
+    }
+
+    private fun applyRepeat(c: MediaController) {
+        c.repeatMode = when ((context.applicationContext as FortressApp).settings.current.repeat) {
+            "ayah" -> Player.REPEAT_MODE_ONE
+            "surah" -> Player.REPEAT_MODE_ALL
+            else -> Player.REPEAT_MODE_OFF
+        }
+    }
+
+    /** Plays a surah from [fromAyah], with its Bismillah first when starting at the top. */
+    fun playSurah(surah: Int, fromAyah: Int = 1) = scope.launch {
+        val app = context.applicationContext as FortressApp
+        val data = app.content.surah(surah)
+        val ids = QuranAudio.playlist(data, fromAyah)
+        val c = controller()
+        c.setMediaItems(ids.map { MediaItem.Builder().setMediaId(MediaKey.Ayah(surah, it).id()).build() })
+        applyRepeat(c)
+        c.prepare()
+        c.play()
+    }
+
+    /** Plays one part of a dua: its recording, or each recording in turn where there are several. */
+    fun playDuaPart(uid: String, part: Int, count: Int) = scope.launch {
+        val c = controller()
+        c.setMediaItems((0 until count).map { MediaItem.Builder().setMediaId(MediaKey.DuaPart(uid, part, it).id()).build() })
+        c.repeatMode = Player.REPEAT_MODE_OFF
+        c.prepare()
+        c.play()
+    }
+
+    fun refreshRepeat() = scope.launch { applyRepeat(controller()) }
+
+    /** Applies the repeat setting once DataStore has saved it. */
+    fun refreshRepeatLater() = scope.launch { kotlinx.coroutines.delay(150); applyRepeat(controller()) }
+
+    fun toggle() = scope.launch {
+        val c = controller()
+        if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_IDLE) c.prepare(); c.play() }
+    }
+
+    fun next() = scope.launch { controller().seekToNextMediaItem() }
+    fun previous() = scope.launch { controller().seekToPreviousMediaItem() }
+
+    fun stop() = scope.launch {
+        val c = controller()
+        c.stop()
+        c.clearMediaItems()
+    }
+
+    /** Connect early so the mini player shows a session that outlived the activity. */
+    fun connect() = scope.launch { controller() }
+}

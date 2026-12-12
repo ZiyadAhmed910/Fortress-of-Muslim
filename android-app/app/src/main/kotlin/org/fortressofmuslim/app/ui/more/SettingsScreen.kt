@@ -1,0 +1,72 @@
+package org.fortressofmuslim.app.ui.more
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import org.fortressofmuslim.app.FortressApp
+import org.fortressofmuslim.app.data.Hijri
+import org.fortressofmuslim.app.ui.components.AppBar
+import org.fortressofmuslim.app.ui.components.SectionTitle
+import org.fortressofmuslim.app.ui.components.SwitchRow
+import org.fortressofmuslim.app.ui.components.arabicStyle
+import org.fortressofmuslim.core.HijriRegions
+import org.fortressofmuslim.core.QuranAudio
+
+@Composable
+fun SettingsScreen(nav: NavHostController) {
+    val app = FortressApp.instance
+    val s by app.settings.state.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        AppBar("Settings", onBack = { nav.popBackStack() })
+
+        SectionTitle("Appearance")
+        ChoiceRow("Theme", listOf("system" to "Follow the phone", "light" to "Light", "dark" to "Dark", "dynamic" to "Wallpaper colours"), s.theme) { app.settings.setTheme(it) }
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text("Arabic text size: ${s.arabicSize.toInt()}", style = MaterialTheme.typography.bodyLarge)
+            Slider(value = s.arabicSize, onValueChange = { app.settings.setArabicSize(it) }, valueRange = 18f..48f, steps = 14)
+            Text("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", style = arabicStyle(s.arabicSize.sp), modifier = Modifier.fillMaxWidth())
+        }
+
+        SectionTitle("Duas")
+        SwitchRow("Transliteration", s.showTransliteration, { app.settings.setShowTransliteration(it) })
+        SwitchRow("Translation", s.showTranslation, { app.settings.setShowTranslation(it) })
+
+        SectionTitle("Quran")
+        SwitchRow("Tajweed colours", s.tajweed, { app.settings.setTajweed(it) })
+        SwitchRow("Translation", s.quranTranslation, { app.settings.setQuranTranslation(it) })
+        SwitchRow("Word by word", s.wordByWord, { app.settings.setWordByWord(it) }, subtitle = "Tap a word to hear it")
+        SwitchRow("Follow the recitation", s.autoScroll, { app.settings.setAutoScroll(it) })
+        ChoiceRow("Reciter", QuranAudio.reciters.map { it.id to it.name }, s.reciter) { app.settings.setReciter(it) }
+        ChoiceRow("Repeat", listOf("off" to "No repeat", "ayah" to "Repeat each ayah", "surah" to "Repeat the surah"), s.repeat) {
+            app.settings.setRepeat(it); app.player.refreshRepeatLater()
+        }
+
+        SectionTitle("Hijri calendar")
+        val auto = Hijri.adjustment(s.copy(hijriAdjust = null))
+        val autoLabel = "Automatic (" + (auto.regionName?.let { "${signed(auto.days)} for $it" } ?: "Umm al-Qura") + ")"
+        ChoiceRow(
+            "Date adjustment",
+            listOf("auto" to autoLabel) + HijriRegions.adjustChoices.map { it.toString() to signed(it) },
+            s.hijriAdjust?.toString() ?: "auto",
+        ) { app.settings.setHijriAdjust(it.toIntOrNull()) }
+        Text(
+            "Prayer time settings and reminders are on the Prayer screen.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
