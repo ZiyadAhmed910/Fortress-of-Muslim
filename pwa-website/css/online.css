@@ -554,6 +554,8 @@
 
 .surah-names strong, .surah-names small { display: block; }
 .surah-names small { margin-top: 0.12rem; color: var(--muted); font-size: 0.79rem; }
+/* Recitation for this surah is saved on the device, in the selected reciter. */
+.surah-saved-audio { color: var(--accent-strong); font-weight: 600; }
 
 .surah-arabic {
   font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;

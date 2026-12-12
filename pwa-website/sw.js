@@ -54,6 +54,7 @@ const ASSETS = [
   `./js/data.js?v=${APP_VERSION}`,
   `./js/dom.js?v=${APP_VERSION}`,
   `./js/dua-audio.js?v=${APP_VERSION}`,
+  `./js/offline-library.js?v=${APP_VERSION}`,
   `./js/filters.js?v=${APP_VERSION}`,
   `./js/home.js?v=${APP_VERSION}`,
   `./js/hijri.js?v=${APP_VERSION}`,
@@ -176,8 +177,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(AUDIO_CACHE)
         .then(async (cache) => {
+          // A direct hit is cut to the asked-for range too. Returned whole, a 200 to a ranged request
+          // is exactly what Safari refuses to play, so a surah downloaded while the external source
+          // was active would not play offline there.
           const direct = await cache.match(url.href);
-          if (direct) return direct;
+          if (direct) return rangedResponse(direct, event.request);
           for (const own of ownQuranUrls(url)) {
             const copy = await cache.match(own);
             if (copy) return rangedResponse(copy, event.request);

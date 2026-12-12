@@ -88,6 +88,9 @@ let audio = null;
 let wordAudio = null;
 let context = null;
 let downloadAbort = null;
+// Which surah the running download is for, so the reader can show its progress again after someone
+// leaves the surah and comes back, and can tell "cancel this one" apart from "another one is running".
+let downloadingSurahNumber = null;
 // Names for the lock screen: set when a surah opens, so the OS can say "Al-Kahf · Ayah 10" rather
 // than a bare number.
 let surahMeta = null;
@@ -106,6 +109,11 @@ let playing = null;
 // started on purpose, not resumed on the next launch. The counts chosen for it are stored (prefs).
 let range = null;
 let pauseTimer = null;
+// Whether someone is listening: true from the moment the recitation plays until it is paused or
+// stopped. Unlike audio.paused it stays true across the short gap between one ayah's file and the
+// next, which is what the keep-alive and the lock screen need to know.
+let listening = false;
+let keepAlive = null;
 
 let prefs = loadPrefs();
 
@@ -187,7 +195,12 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
   audio.preload = 'auto';
   audio.addEventListener('ended', onAyahEnded);
   audio.addEventListener('error', onAudioError);
+  audio.addEventListener('play', () => setListening(true));
   audio.addEventListener('play', renderPlayerBar);
+  // An ayah reaching its end also fires 'pause', with ended set; that is the player moving on, not
+  // someone pausing. A new src does not fire 'pause' at all. So any other pause is a real one: the
+  // button, the lock screen, headphones coming out, or the dua player taking over.
+  audio.addEventListener('pause', () => { if (!audio.ended) setListening(false); });
   audio.addEventListener('pause', renderPlayerBar);
   audio.addEventListener('playing', preloadNextAyah);
   // The dua reader has its own player (dua-audio.js). Only one should sound at a time, and the lock
@@ -198,7 +211,13 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
     bindMediaSession();
   });
   document.addEventListener('fortress:audio-start', (event) => {
-    if (event.detail !== 'quran' && !audio.paused) audio.pause();
+    // listening rather than !audio.paused: a dua that starts in the gap between two ayahs has to
+    // stop the recitation too, or the next ayah would start over it.
+    if (event.detail === 'quran' || !listening) return;
+    clearTimeout(pauseTimer);
+    audio.pause();
+    setListening(false);
+    renderPlayerBar();
   });
   bindMediaSession();
   // Visual sync is skipped while the screen is off (see step), so catch the page up to wherever the
@@ -355,6 +374,7 @@ export function togglePlayback() {
 export function stopPlayback() {
   clearTimeout(pauseTimer);
   range = null;
+  setListening(false);
   if (audio) {
     audio.pause();
     audio.removeAttribute('src');
@@ -368,6 +388,22 @@ export function stopPlayback() {
 
 export function isPlaying() {
   return Boolean(playing);
+}
+
+/**
+ * Carries the recitation into the next surah the moment the last one ends.
+ *
+ * The reader used to open the next surah first and start its audio afterwards. Opening meant a fetch
+ * and a render, and on the way it told the player a different surah was open -- which stops
+ * playback, by design, when someone picks another surah themselves. So every surah boundary was a
+ * full stop, then a fresh start once the page had caught up; in the background the page never caught
+ * up, and the recitation ended at the end of the surah. Starting the next surah's audio here first
+ * means the reader, when it does open that surah, finds it already playing and leaves it alone.
+ */
+export function continueIntoSurah(surah) {
+  surahMeta = surah;
+  range = null;
+  return playAyah(surah.number, 1, { total: surah.ayahCount ?? null });
 }
 
 function onAyahEnded() {
@@ -575,6 +611,11 @@ function measureReaderControls() {
   if (!strip) return;
   const { height } = strip.getBoundingClientRect();
   if (height > 0) document.body.style.setProperty('--reader-controls-height', `${Math.round(height)}px`);
+  // How far up the screen the player reaches, so the install and update banners can sit above it.
+  // They used to sit in the same strip and cover its pause button on a phone.
+  const { top } = els.quranPlayer.getBoundingClientRect();
+  const clearance = window.innerHeight - top;
+  if (top > 0 && clearance > 0) document.body.style.setProperty('--quran-player-clearance', `${Math.round(clearance)}px`);
 }
 
 // ---------------------------------------------------------------------------
@@ -627,7 +668,68 @@ function updateMediaSession() {
       ],
     });
   }
-  session.playbackState = audio && !audio.paused ? 'playing' : 'paused';
+  // listening, not audio.paused: between two ayahs nothing is technically playing, and a lock screen
+  // that flicked to "paused" there would invite the system to treat the session as finished.
+  session.playbackState = listening ? 'playing' : 'paused';
+}
+
+/**
+ * A WAV file of silence: 8-bit mono PCM, where silence is the midpoint 0x80. Built in memory so the
+ * keep-alive below needs no file to download, cache or keep offline.
+ */
+export function silentWavBytes(seconds = 10, rate = 8000) {
+  const samples = Math.round(seconds * rate);
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const text = (offset, value) => [...value].forEach((ch, i) => view.setUint8(offset + i, ch.charCodeAt(0)));
+  text(0, 'RIFF');
+  view.setUint32(4, 36 + samples, true);
+  text(8, 'WAVE');
+  text(12, 'fmt ');
+  view.setUint32(16, 16, true); // size of the format chunk
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, rate, true); // samples per second
+  view.setUint32(28, rate, true); // bytes per second
+  view.setUint16(32, 1, true); // bytes per sample
+  view.setUint16(34, 8, true); // bits per sample
+  text(36, 'data');
+  view.setUint32(40, samples, true);
+  bytes.fill(0x80, 44);
+  return bytes;
+}
+
+/**
+ * Keeps the page counted as playing audio for as long as someone is listening.
+ *
+ * Each ayah is its own file, and many are only a few seconds long. Chrome on Android gives a page a
+ * media notification, and with it permission to keep running in the background, only for media at
+ * least five seconds long -- so with the phone locked or another app open, short ayahs left the page
+ * looking idle, and the system paused or froze it at the next ayah boundary. That is why switching
+ * away stopped the recitation and coming back was the only way to restart it. A silent track that
+ * loops alongside the recitation keeps one long, audible-to-the-system stream going the whole time,
+ * across ayah boundaries, the Bismillah, a repeat range's pause and the step into the next surah.
+ * It never makes a sound, and it stops the moment the recitation is paused or stopped.
+ */
+function setListening(on) {
+  listening = on;
+  if (!on) {
+    keepAlive?.pause();
+    return;
+  }
+  if (!keepAlive) {
+    if (typeof Blob === 'undefined' || typeof URL?.createObjectURL !== 'function') return;
+    keepAlive = new Audio();
+    keepAlive.loop = true;
+    keepAlive.preload = 'auto';
+    keepAlive.src = URL.createObjectURL(new Blob([silentWavBytes()], { type: 'audio/wav' }));
+  }
+  if (keepAlive.paused) keepAlive.play().catch(() => {});
+}
+
+/** Whether the silent keep-alive is running; for tests. */
+export function isKeepingAlive() {
+  return Boolean(keepAlive && !keepAlive.paused);
 }
 
 /**
@@ -779,9 +881,14 @@ export function isDownloadingAudio() {
   return Boolean(downloadAbort);
 }
 
+export function downloadingSurah() {
+  return downloadAbort ? downloadingSurahNumber : null;
+}
+
 export function cancelAudioDownload() {
   downloadAbort?.abort();
   downloadAbort = null;
+  downloadingSurahNumber = null;
 }
 
 /**
@@ -800,6 +907,7 @@ export async function downloadSurahAudio(surahNumber, ayahCount, onProgress) {
   cancelAudioDownload();
   const controller = new AbortController();
   downloadAbort = controller;
+  downloadingSurahNumber = surahNumber;
   const { signal } = controller;
   const cache = await caches.open(AUDIO_CACHE);
   let bytes = 0;
@@ -836,7 +944,13 @@ export async function downloadSurahAudio(surahNumber, ayahCount, onProgress) {
     controller.abort();   // stop whatever the other workers still have in flight
     throw error;
   } finally {
-    downloadAbort = null;
+    // Only clear the state if it is still this download's. A cancelled download unwinds after the
+    // next one has started, and clearing unconditionally here wiped the new download's controller:
+    // it could no longer be cancelled and the reader showed it as not running.
+    if (downloadAbort === controller) {
+      downloadAbort = null;
+      downloadingSurahNumber = null;
+    }
   }
   return bytes;
 }

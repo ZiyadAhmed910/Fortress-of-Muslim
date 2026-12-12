@@ -1820,6 +1820,44 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Recitation keeps playing in the background
+
+- Quran recitation no longer stops when you switch to another app, another tab or lock the phone,
+  on Android and desktop browsers and in the installed app. Short ayahs used to leave the page
+  looking idle to the system; the player now runs a silent track alongside the recitation while you
+  listen, and stops it the moment you pause.
+- Listening carries straight on into the next surah, in the background too, instead of stopping at
+  the end of each surah.
+- The Bismillah now plays before a surah started from its page, as it already did in the design.
+- The install and update messages no longer cover the recitation player's pause button on a phone;
+  they sit above the player while it is showing.
+- iPhone and iPad can still pause web audio when the app is in the background, especially when
+  installed to the home screen; that is a limit of iOS, not of the site.
+
+### Unreleased — See and manage what is saved offline
+
+- Settings > Data lists saved Quran recitation surah by surah for each reciter, with its size, and
+  each one can be removed on its own instead of clearing all recitation at once.
+- Surahs with recitation saved in the selected reciter say "Audio saved" in the surah list, and the
+  reader says when a surah is saved in a different reciter.
+- "Download the full Quran" now saves the word-by-word data too (about 9 MB in all), so word mode
+  works offline. A Quran saved before this only fetches the word files.
+- While recitation downloads, the button says how much has arrived and about how big the surah will
+  be in all.
+- After a download, the app asks the browser to keep downloads even when the device is low on
+  space, and Settings > Data says whether it agreed.
+
+### Unreleased — More dependable offline downloads
+
+- "Download the full Quran" now really saves every surah, even right after a hard refresh or on a
+  first visit, picks up where it left off if the connection drops, and Settings shows how many
+  surahs are already saved.
+- Leaving a surah while its recitation downloads, then coming back, shows the progress again, and
+  pressing download on another surah no longer cancels the running one by surprise.
+- Saved recitation plays offline in Safari in every case.
+- Messages like "Saved for offline listening" are no longer hidden behind the install or update
+  banner, and the install offer waits until the first-run walkthrough is closed.
+
 ### Unreleased — Repeat a range of ayahs
 
 - Learning or memorising? Tap the repeat button in the Quran player and choose "A range of ayahs" -- for example Al-Baqarah 10 to 15 -- with how many times each ayah plays, how many rounds, and an optional pause to recite it back.

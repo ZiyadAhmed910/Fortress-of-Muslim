@@ -4,6 +4,14 @@ import { searchVerses, versePrompt } from './quran-verse-search.js';
 import { state } from './state.js';
 import { escapeHtml, toast } from './utils.js';
 import { setFontScale } from './settings.js';
+import { CACHES, formatBytes } from './storage.js';
+import {
+  completeSurahs,
+  estimateDownloadBytes,
+  keepDownloads,
+  recitersWithSurah,
+  savedRecitation,
+} from './offline-library.js';
 import {
   initQuranAudio,
   isWordMode,
@@ -12,14 +20,17 @@ import {
   playWord,
   renderAyahWords,
   restoreHighlight,
+  continueIntoSurah,
   setPlaybackSurah,
   stopPlayback,
   isPlaying,
   downloadSurahAudio,
   cancelAudioDownload,
   isDownloadingAudio,
+  downloadingSurah,
   surahAudioDownloaded,
   currentReciter,
+  RECITERS,
 } from './quran-audio.js';
 import {
   juzContaining,
@@ -35,6 +46,7 @@ import {
 // build-independent cache, so a surah read once stays readable offline across deploys.
 const INDEX_URL = './data/quran/index.json';
 const surahUrl = (number) => `./data/quran/surah-${number}.json`;
+const wordsUrl = (number) => `./data/quran/words-${number}.json`;
 // How many surah files the offline download keeps in flight -- the same reasoning as the audio
 // download's window, over 114 static files instead of one surah's ayahs.
 const SURAH_CONCURRENCY = 5;
@@ -188,9 +200,15 @@ export function initQuran() {
     },
     // Listening continues past the end of a surah the way reading does. The reader has to follow
     // the recitation there, so the continuation lives here rather than in the player.
-    onSurahEnd: async (next) => {
-      await openSurah(next);
-      playAyah(next, 1, { total: index?.surahs.find((s) => s.number === next)?.ayahCount ?? null });
+    //
+    // The audio goes first and the page follows (see continueIntoSurah): waiting for the next surah
+    // to load before starting it left a silent gap, and with the app in the background that gap
+    // was where the recitation ended. The index has no bismillahPre, but every surah after
+    // Al-Fatihah opens with the Bismillah except At-Tawbah.
+    onSurahEnd: (next) => {
+      const meta = index?.surahs.find((s) => s.number === next);
+      continueIntoSurah({ ...(meta ?? { number: next, nameSimple: `Surah ${next}` }), bismillahPre: next !== 9 });
+      openSurah(next);
     },
   });
 }
@@ -311,6 +329,17 @@ export function initQuranSettings() {
     savePrefs();
     if (state.quranSurah) renderSurah(loaded.get(state.quranSurah));
   });
+  // What is "saved" depends on the reciter: the list's badges and the reader's download button both
+  // describe the one selected, so they are worked out again when it changes.
+  els.quranReciterSelect?.addEventListener('change', () => {
+    refreshSavedAudioBadges();
+    const surah = state.quranSurah && loaded.get(state.quranSurah);
+    if (surah) {
+      audioDownloadButton()?.classList.remove('active');
+      showDownloadProgress(surah.number);
+      refreshAudioDownloadState(surah);
+    }
+  });
   syncQuranSettingsControls();
 }
 
@@ -405,6 +434,25 @@ export function showSurahList() {
   els.quranBrowse.hidden = false;
   setScreen('Quran', 'Arabic with English translation - works offline');
   renderQuranList();
+  refreshSavedAudioBadges();
+}
+
+// Surahs whose recitation is saved whole in the selected reciter, so the list can say so. Worked out
+// from the audio cache itself after the list is drawn, and the list redrawn only if it changed.
+let savedAudioSurahs = new Set();
+
+async function refreshSavedAudioBadges() {
+  if (!index) return;
+  try {
+    const library = await savedRecitation();
+    const ayahCountOf = (number) => index.surahs.find((surah) => surah.number === number)?.ayahCount ?? Infinity;
+    const next = completeSurahs(library, currentReciter().id, ayahCountOf);
+    const changed = next.size !== savedAudioSurahs.size || [...next].some((number) => !savedAudioSurahs.has(number));
+    savedAudioSurahs = next;
+    if (changed && prefs.browseMode !== 'juz') renderSurahList();
+  } catch {
+    // Best-effort: the list is complete without the badges.
+  }
 }
 
 /** True when a surah is open, so the shared topbar back button knows what to close. */
@@ -518,7 +566,7 @@ function renderSurahList() {
           <span class="surah-number">${surah.number}</span>
           <span class="surah-names">
             <strong>${highlightMatch(surah.nameSimple, query)}</strong>
-            <small>${highlightMatch(surah.nameEnglish, query)} &middot; ${surah.ayahCount} ayahs &middot; ${surah.revelationPlace === 'makkah' ? 'Meccan' : 'Medinan'}</small>
+            <small>${highlightMatch(surah.nameEnglish, query)} &middot; ${surah.ayahCount} ayahs &middot; ${surah.revelationPlace === 'makkah' ? 'Meccan' : 'Medinan'}${savedAudioSurahs.has(surah.number) ? ' &middot; <span class="surah-saved-audio">Audio saved</span>' : ''}</small>
           </span>
           <span class="surah-arabic">${escapeHtml(surah.nameArabic)}</span>
           <button class="star-toggle${faved ? ' active' : ''}" type="button" data-fav-surah="${surah.number}"
@@ -614,7 +662,9 @@ export async function openSurah(number, scrollToAyah = null) {
     }
     if (state.quranSurah !== number) return;
   }
-  setPlaybackSurah(meta);
+  // The surah file, not the index, says whether the Bismillah opens it; without it the player never
+  // recited the Bismillah when a surah was started from the page.
+  setPlaybackSurah({ ...meta, bismillahPre: Boolean(surah.bismillahPre) });
 
   if (scrollToAyah && prefs.paginated) page = Math.floor((scrollToAyah - 1) / PAGE_SIZE);
   // Seeds the position on open. It used to be the ONLY place lastRead was ever written, which is
@@ -830,15 +880,54 @@ async function ensureAyahVisible(surahNumber, ayahNumber) {
 
 // The download button reports state rather than firing and forgetting: a surah of recitation can be
 // tens of megabytes, so "already have it", "downloading", and "how far along" all need to be visible.
+//
+// The reader re-renders its controls (page turns, word mode, leaving and coming back), so progress is
+// never written to a button held from when the download started: that element may already be gone.
+// It goes to whichever button is on screen now, and only while the surah being downloaded is open.
+const audioDownloadButton = () => els.quranReader.querySelector('[data-download-audio]');
+const downloadProgress = new Map();
+
+function showDownloadProgress(surahNumber) {
+  const button = audioDownloadButton();
+  if (!button || state.quranSurah !== surahNumber) return;
+  const progress = downloadProgress.get(surahNumber);
+  if (progress == null) {
+    button.textContent = '⬇';
+    button.setAttribute('aria-label', 'Download this recitation for offline listening');
+    button.title = '';
+    return;
+  }
+  // How big it will end up, once enough has arrived to say -- people on mobile data want to know
+  // before Al-Baqarah has eaten into their allowance, and cancelling is one press away.
+  const estimate = estimateDownloadBytes(progress);
+  const size = estimate ? `, about ${formatBytes(estimate)} in all` : '';
+  button.textContent = `${progress.percent}%`;
+  button.title = `Downloading: ${formatBytes(progress.bytes)} so far${size}. Press to cancel.`;
+  button.setAttribute('aria-label', `Downloading recitation, ${progress.percent}%${size}. Press to cancel`);
+}
+
 async function refreshAudioDownloadState(surah) {
-  const button = els.quranReader.querySelector('[data-download-audio]');
+  const button = audioDownloadButton();
   if (!button) return;
-  if (isDownloadingAudio()) return;
+  if (isDownloadingAudio()) {
+    if (downloadingSurah() === surah.number) showDownloadProgress(surah.number);
+    return;
+  }
   try {
     if (await surahAudioDownloaded(surah.number, surah.ayahCount)) {
       button.classList.add('active');
       button.setAttribute('aria-label', `Recitation of ${surah.nameSimple} is saved offline`);
       button.title = `Saved offline in ${currentReciter().name}`;
+      return;
+    }
+    // Saved in another reciter only: say so, so switching reciter does not look like the download
+    // vanished, and so nobody downloads a second copy without meaning to.
+    const others = recitersWithSurah(await savedRecitation(), surah.number, surah.ayahCount)
+      .map((id) => RECITERS.find((reciter) => reciter.id === id)?.name)
+      .filter(Boolean);
+    if (others.length && state.quranSurah === surah.number && !isDownloadingAudio()) {
+      button.title = `Saved offline in ${others.join(', ')}. Press to save it in ${currentReciter().name} too.`;
+      button.setAttribute('aria-label', `Saved offline in ${others.join(', ')}. Download in ${currentReciter().name} too`);
     }
   } catch {
     // Cache inspection is best-effort; the button still works without it.
@@ -848,27 +937,40 @@ async function refreshAudioDownloadState(surah) {
 async function downloadAudioForOpenSurah() {
   const surah = loaded.get(state.quranSurah);
   if (!surah) return;
-  const button = els.quranReader.querySelector('[data-download-audio]');
-  if (isDownloadingAudio()) {
+  const running = downloadingSurah();
+  if (running === surah.number) {
     cancelAudioDownload();
+    downloadProgress.delete(surah.number);
+    showDownloadProgress(surah.number);
     toast('Download cancelled.');
-    if (button) button.textContent = '⬇';
     return;
   }
-  const original = button ? button.textContent : '';
+  // One download at a time. Pressing download on another surah used to cancel the running one and
+  // say "Download cancelled" without starting anything, which read as this surah failing.
+  if (running != null) {
+    toast(`${surahNameOf(running)} is still downloading. Open it to cancel, or wait for it to finish.`);
+    return;
+  }
+  downloadProgress.set(surah.number, { percent: 0, done: 0, total: surah.ayahCount, bytes: 0 });
+  showDownloadProgress(surah.number);
   try {
-    const bytes = await downloadSurahAudio(surah.number, surah.ayahCount, ({ done, total }) => {
-      if (button) button.textContent = `${Math.round((done / total) * 100)}%`;
+    const bytes = await downloadSurahAudio(surah.number, surah.ayahCount, ({ done, total, bytes: soFar }) => {
+      downloadProgress.set(surah.number, { percent: Math.round((done / total) * 100), done, total, bytes: soFar });
+      showDownloadProgress(surah.number);
     });
-    if (button) {
-      button.textContent = original;
-      button.classList.add('active');
-    }
-    toast(`${surah.nameSimple} saved for offline listening (${(bytes / 1024 / 1024).toFixed(1)} MB).`);
+    downloadProgress.delete(surah.number);
+    showDownloadProgress(surah.number);
+    if (state.quranSurah === surah.number) audioDownloadButton()?.classList.add('active');
+    refreshAudioDownloadState(surah);
+    keepDownloads();
+    toast(`${surah.nameSimple} saved for offline listening (${formatBytes(bytes)}).`);
   } catch (error) {
-    if (button) button.textContent = original;
+    downloadProgress.delete(surah.number);
+    showDownloadProgress(surah.number);
     if (error.name === 'AbortError') return;
-    toast('Could not download this recitation. Check your connection and try again.');
+    toast(error.name === 'QuotaExceededError'
+      ? 'Not enough space on this device to save this recitation. Free some up in Settings > Data.'
+      : 'Could not download this recitation. Check your connection and try again.');
   }
 }
 
@@ -951,47 +1053,124 @@ function renderPager(current, total) {
 
 // Rendered once into Settings > About rather than under every surah: CC BY still requires the
 // credit, but repeating four lines of licensing under each reading session was visual noise.
-/** Fetches every surah so the whole Quran is readable offline. Reports progress as it goes. */
+// The same name sw.js stores surahs under. Taken from storage.js, whose list test/storage.test.js
+// checks against sw.js, so the download and the worker cannot drift apart.
+const QURAN_TEXT_CACHE = CACHES.find((cache) => cache.key === 'quranText').name;
+const absoluteUrl = (path) => new URL(path, document.baseURI).href;
+
+/**
+ * Which surahs are already stored for offline reading.
+ *
+ * Read straight from the cache rather than from anything remembered, because the cache is what
+ * actually opens a surah offline -- and Settings > Data or the browser can clear it at any time.
+ */
+export async function savedSurahNumbers({ withWords = false } = {}) {
+  if (typeof caches === 'undefined' || !(await caches.has(QURAN_TEXT_CACHE))) return new Set();
+  const cache = await caches.open(QURAN_TEXT_CACHE);
+  const text = new Set();
+  const words = new Set();
+  for (const request of await cache.keys()) {
+    const match = /\/data\/quran\/(surah|words)-(\d+)\.json$/.exec(new URL(request.url).pathname);
+    if (match) (match[1] === 'surah' ? text : words).add(Number(match[2]));
+  }
+  return withWords ? new Set([...text].filter((number) => words.has(number))) : text;
+}
+
+/**
+ * Saves every surah so the whole Quran is readable offline. Reports progress as it goes.
+ *
+ * Each file is written to the Quran cache here, rather than fetched and left for the service worker
+ * to store on the way past. That left the download depending on the page being controlled by the
+ * worker: after a hard reload, or on the very first visit before the worker took over, every surah
+ * was fetched, "Saved" was shown, and nothing was kept. It also kept all 114 parsed surahs (~9MB)
+ * in memory for the rest of the session, which nothing needed.
+ *
+ * Surahs already stored are skipped, so pressing it again after a dropped connection finishes the
+ * rest instead of starting over, and costs nothing once everything is saved.
+ *
+ * The word-by-word files come too (2.9MB for all 114, next to 5.9MB of text). They were only ever
+ * stored as a surah was opened in word mode, so someone who had "downloaded the full Quran" found
+ * word mode empty the first time they tried it offline. A surah counts as saved once both its files
+ * are; one saved before this change only fetches its word file.
+ */
 export async function downloadFullQuran(onProgress) {
+  if (typeof caches === 'undefined') throw new Error('This browser cannot store the Quran offline.');
   if (!index) index = await fetchJson(INDEX_URL);
   const surahs = index.surahs;
   const total = surahs.length;
-  let done = 0;
+  const cache = await caches.open(QURAN_TEXT_CACHE);
+  const [text, complete] = await Promise.all([savedSurahNumbers(), savedSurahNumbers({ withWords: true })]);
+  const pending = surahs.filter((surah) => !complete.has(surah.number));
+  let done = total - pending.length;
   let failed = 0;
+  let quotaExceeded = false;
   let next = 0;
+  onProgress?.(done, total, failed);
   // A few at a time, rather than one at a time or all 114 at once. All 114 would stall a phone on a
   // weak connection and make the progress readout meaningless, which is why this was sequential;
   // sequential then spent 114 round trips of latency to move 8.8MB of JSON, most of it waiting.
-  await Promise.all(Array.from({ length: Math.min(SURAH_CONCURRENCY, total) }, async () => {
-    while (next < total) {
-      const surah = surahs[next++];
+  await Promise.all(Array.from({ length: Math.min(SURAH_CONCURRENCY, pending.length) }, async () => {
+    while (next < pending.length && !quotaExceeded) {
+      const surah = pending[next++];
+      const paths = text.has(surah.number) ? [wordsUrl(surah.number)] : [surahUrl(surah.number), wordsUrl(surah.number)];
       try {
-        loaded.set(surah.number, await fetchJson(surahUrl(surah.number)));
-      } catch {
+        for (const path of paths) {
+          const url = absoluteUrl(path);
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          await cache.put(url, response);
+        }
+      } catch (error) {
         failed += 1;
+        if (error?.name === 'QuotaExceededError') quotaExceeded = true;
       }
       done += 1;
       onProgress?.(done, total, failed);
     }
   }));
-  return { total, failed };
+  return { total, failed, skipped: total - pending.length, quotaExceeded };
+}
+
+/** Sets the Settings button from what is actually stored. Run when the Quran section is opened. */
+export async function syncQuranDownloadButton() {
+  const button = els.quranDownloadButton;
+  if (!button || button.dataset.busy) return;
+  try {
+    const saved = (await savedSurahNumbers({ withWords: true })).size;
+    const total = index?.surahs.length ?? 114;
+    button.textContent = saved >= total ? 'Saved' : saved > 0 ? `Download (${saved}/${total} saved)` : 'Download';
+    button.title = saved >= total ? 'Every surah is saved on this device. Press to check again.' : '';
+  } catch {
+    // Best-effort: the button still works without the count.
+  }
 }
 
 export function initQuranDownload() {
+  // Opening Settings > Quran shows whether the Quran is already saved, rather than a bare Download
+  // that looks the same on a phone holding all 114 surahs as on one holding none.
+  els.settingsCategoryList?.addEventListener('click', (event) => {
+    if (event.target.closest('[data-settings-toggle="quran"]')) syncQuranDownloadButton();
+  });
   els.quranDownloadButton.addEventListener('click', async () => {
     const button = els.quranDownloadButton;
+    if (button.dataset.busy) return;
+    button.dataset.busy = '1';
     button.disabled = true;
     const original = button.textContent;
     try {
-      const { total, failed } = await downloadFullQuran((done, count) => {
+      const { total, failed, skipped, quotaExceeded } = await downloadFullQuran((done, count) => {
         button.textContent = `${done}/${count}`;
       });
       button.textContent = failed ? `${total - failed}/${total} saved` : 'Saved';
-      toast(failed ? `${failed} surah${failed === 1 ? '' : 's'} could not be downloaded.` : 'Full Quran saved for offline reading.');
+      if (!quotaExceeded && total - failed > 0) keepDownloads();
+      if (quotaExceeded) toast('Not enough space on this device to save the whole Quran.');
+      else if (failed) toast(`${failed} surah${failed === 1 ? '' : 's'} could not be downloaded. Press again to finish.`);
+      else toast(skipped === total ? 'The whole Quran is already saved on this device.' : 'Full Quran saved for offline reading.');
     } catch {
       button.textContent = original;
       toast('The Quran could not be downloaded.');
     } finally {
+      delete button.dataset.busy;
       button.disabled = false;
     }
   });
