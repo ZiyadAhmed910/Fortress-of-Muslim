@@ -1829,6 +1829,8 @@ uploading to Bluehost.
 - Listening carries straight on into the next surah, in the background too, instead of stopping at
   the end of each surah.
 - The Bismillah now plays before a surah started from its page, as it already did in the design.
+- The install and update messages no longer cover the recitation player's pause button on a phone;
+  they sit above the player while it is showing.
 - iPhone and iPad can still pause web audio when the app is in the background, especially when
   installed to the home screen; that is a limit of iOS, not of the site.
 

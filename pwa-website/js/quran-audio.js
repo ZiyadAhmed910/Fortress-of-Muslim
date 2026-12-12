@@ -611,6 +611,11 @@ function measureReaderControls() {
   if (!strip) return;
   const { height } = strip.getBoundingClientRect();
   if (height > 0) document.body.style.setProperty('--reader-controls-height', `${Math.round(height)}px`);
+  // How far up the screen the player reaches, so the install and update banners can sit above it.
+  // They used to sit in the same strip and cover its pause button on a phone.
+  const { top } = els.quranPlayer.getBoundingClientRect();
+  const clearance = window.innerHeight - top;
+  if (top > 0 && clearance > 0) document.body.style.setProperty('--quran-player-clearance', `${Math.round(clearance)}px`);
 }
 
 // ---------------------------------------------------------------------------
