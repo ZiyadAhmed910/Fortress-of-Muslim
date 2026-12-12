@@ -28,6 +28,16 @@ body:has(.update-banner.visible) .toast {
   bottom: max(9rem, calc(env(safe-area-inset-bottom) + 9rem));
 }
 
+/* While a recitation plays, its player bar sits in that strip too, and the install offer covered its
+   pause button. Banners go above the player then, and a toast above both. */
+body.has-player .update-banner {
+  bottom: calc(var(--quran-player-clearance, 11rem) + 0.5rem);
+}
+
+body.has-player:has(.update-banner.visible) .toast {
+  bottom: calc(var(--quran-player-clearance, 11rem) + 5rem);
+}
+
 /* The first-run walkthrough is a modal; the install offer appeared on top of it on a first visit,
    asking two things at once. It waits until the walkthrough is closed. */
 body:has(#onboarding:not([hidden])) #installBanner {
