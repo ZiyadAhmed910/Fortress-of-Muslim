@@ -56,6 +56,7 @@ data class AppSettings(
     val lastReadAyah: Int = 1,
     val tasbihJson: String = "",
     val tasbihLifetime: Long = 0,
+    val onboarded: Boolean = false,
 )
 
 /** Settings and personal data, kept in DataStore and read as one value the whole UI observes. */
@@ -90,6 +91,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val lastAyah = intPreferencesKey("lastReadAyah")
         val tasbih = stringPreferencesKey("tasbih")
         val tasbihLifetime = longPreferencesKey("tasbihLifetime")
+        val onboarded = booleanPreferencesKey("onboarded")
     }
 
     private fun read(p: Preferences): AppSettings {
@@ -123,6 +125,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             lastReadAyah = p[K.lastAyah] ?: 1,
             tasbihJson = p[K.tasbih] ?: "",
             tasbihLifetime = p[K.tasbihLifetime] ?: 0,
+            onboarded = p[K.onboarded] ?: false,
         )
     }
 
@@ -176,5 +179,32 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         it[K.favAyahs] = if (key in now) now - key else now + key
     }
     fun setLastRead(surah: Int, ayah: Int) = edit { it[K.lastSurah] = surah; it[K.lastAyah] = ayah }
+    fun setOnboarded() = edit { it[K.onboarded] = true }
+
+    /** Brings in a PWA backup. Returns how many favourite duas matched this app's duas. */
+    suspend fun importBackup(b: org.fortressofmuslim.core.BackupData, duaIdsByUid: Map<String, Int>): Int {
+        val duaIds = b.favouriteDuaUids.mapNotNull { duaIdsByUid[it] }
+        editNow { p ->
+            if (duaIds.isNotEmpty()) p[K.favDuas] = (p[K.favDuas] ?: emptySet()) + duaIds.map { it.toString() }
+            if (b.favouriteSurahs.isNotEmpty()) p[K.favSurahs] = (p[K.favSurahs] ?: emptySet()) + b.favouriteSurahs.map { it.toString() }
+            if (b.favouriteAyahs.isNotEmpty()) p[K.favAyahs] = (p[K.favAyahs] ?: emptySet()) + b.favouriteAyahs
+            b.method?.let { p[K.method] = it }
+            b.asr?.let { p[K.asr] = it }
+            b.highLatitude?.let { p[K.highLatitude] = it }
+            if (b.latitude != null && b.longitude != null) { p[K.lat] = b.latitude!!; p[K.lng] = b.longitude!! }
+            b.morningAdhkar?.let { p[K.morning] = it }
+            b.eveningAdhkar?.let { p[K.evening] = it }
+            b.lastRead?.let { (s, a) -> p[K.lastSurah] = s; p[K.lastAyah] = a }
+            b.tajweed?.let { p[K.tajweed] = it }
+            b.reciter?.let { p[K.reciter] = it }
+            b.repeat?.let { p[K.repeat] = it }
+            b.wordByWord?.let { p[K.wordByWord] = it }
+            b.autoScroll?.let { p[K.autoScroll] = it }
+            b.tasbihLifetime?.let { if (it > (p[K.tasbihLifetime] ?: 0)) p[K.tasbihLifetime] = it }
+            if (b.darkMode == true && p[K.theme] == null) p[K.theme] = "dark"
+        }
+        return duaIds.size
+    }
+
     fun setTasbih(json: String, lifetime: Long) = edit { it[K.tasbih] = json; it[K.tasbihLifetime] = lifetime }
 }

@@ -65,6 +65,7 @@ class PlayerConnection(private val context: Context) {
     }
 
     private fun applyRepeat(c: MediaController) {
+        if (PlaybackFlags.range != null) return
         c.repeatMode = when ((context.applicationContext as FortressApp).settings.current.repeat) {
             "ayah" -> Player.REPEAT_MODE_ONE
             "surah" -> Player.REPEAT_MODE_ALL
@@ -74,6 +75,7 @@ class PlayerConnection(private val context: Context) {
 
     /** Plays a surah from [fromAyah], with its Bismillah first when starting at the top. */
     fun playSurah(surah: Int, fromAyah: Int = 1) = scope.launch {
+        PlaybackFlags.range = null
         val app = context.applicationContext as FortressApp
         val data = app.content.surah(surah)
         val ids = QuranAudio.playlist(data, fromAyah)
@@ -86,9 +88,20 @@ class PlayerConnection(private val context: Context) {
 
     /** Plays one part of a dua: its recording, or each recording in turn where there are several. */
     fun playDuaPart(uid: String, part: Int, count: Int) = scope.launch {
+        PlaybackFlags.range = null
         val c = controller()
         c.setMediaItems((0 until count).map { MediaItem.Builder().setMediaId(MediaKey.DuaPart(uid, part, it).id()).build() })
         c.repeatMode = Player.REPEAT_MODE_OFF
+        c.prepare()
+        c.play()
+    }
+
+    /** Repeats ayahs [spec.from]..[spec.to] of [surah] for memorising; never moves on to the next surah. */
+    fun playRange(surah: Int, spec: org.fortressofmuslim.core.RangeSpec) = scope.launch {
+        PlaybackFlags.range = surah to spec
+        val c = controller()
+        c.setMediaItems(spec.sequence().map { MediaItem.Builder().setMediaId(MediaKey.Ayah(surah, it).id()).build() })
+        c.repeatMode = if (spec.rounds <= 0) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
         c.prepare()
         c.play()
     }
@@ -107,6 +120,7 @@ class PlayerConnection(private val context: Context) {
     fun previous() = scope.launch { controller().seekToPreviousMediaItem() }
 
     fun stop() = scope.launch {
+        PlaybackFlags.range = null
         val c = controller()
         c.stop()
         c.clearMediaItems()
@@ -114,4 +128,10 @@ class PlayerConnection(private val context: Context) {
 
     /** Connect early so the mini player shows a session that outlived the activity. */
     fun connect() = scope.launch { controller() }
+}
+
+/** Shared by the app and the playback service, which run in the same process. */
+object PlaybackFlags {
+    /** Set while a range is repeating, so the service doesn't carry on into the next surah. */
+    @Volatile var range: Pair<Int, org.fortressofmuslim.core.RangeSpec>? = null
 }

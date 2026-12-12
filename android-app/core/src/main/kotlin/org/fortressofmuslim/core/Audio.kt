@@ -55,3 +55,25 @@ object QuranAudio {
 object DuaAudio {
     fun url(base: String, track: DuaTrack) = "${base.trimEnd('/')}/${track.path}"
 }
+
+/**
+ * Repeating a range for learning and memorising, as the PWA's Repeat panel does: each ayah
+ * [perAyah] times, the whole range [rounds] times (0 = until stopped, which plays one round on a loop).
+ */
+data class RangeSpec(val from: Int, val to: Int, val perAyah: Int, val rounds: Int) {
+    fun sequence(): List<Int> {
+        val one = (from..to).flatMap { a -> List(perAyah.coerceAtLeast(1)) { a } }
+        return if (rounds <= 0) one else (1..rounds).flatMap { one }
+    }
+
+    companion object {
+        val perAyahChoices = listOf(1, 2, 3, 5, 7, 10)
+        val roundChoices = listOf(1, 2, 3, 5, 10, 0)
+
+        fun normalise(from: Int, to: Int, ayahCount: Int): Pair<Int, Int> {
+            val a = from.coerceIn(1, ayahCount)
+            val b = to.coerceIn(1, ayahCount)
+            return minOf(a, b) to maxOf(a, b)
+        }
+    }
+}

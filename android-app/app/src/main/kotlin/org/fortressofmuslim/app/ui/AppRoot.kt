@@ -32,6 +32,9 @@ import org.fortressofmuslim.app.ui.duas.DuaListScreen
 import org.fortressofmuslim.app.ui.duas.DuaReaderScreen
 import org.fortressofmuslim.app.ui.home.HomeScreen
 import org.fortressofmuslim.app.ui.more.AboutScreen
+import org.fortressofmuslim.app.ui.online.AskScreen
+import org.fortressofmuslim.app.ui.online.HadithDetailScreen
+import org.fortressofmuslim.app.ui.online.HadithScreen
 import org.fortressofmuslim.app.ui.more.CalendarScreen
 import org.fortressofmuslim.app.ui.more.DownloadsScreen
 import org.fortressofmuslim.app.ui.more.MoreScreen
@@ -75,8 +78,17 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         when {
             screen.startsWith("duas/") -> nav.navigate(Routes.duas(screen.removePrefix("duas/")))
             screen in listOf("prayer", "quran", "duas", "more", "home") -> nav.openTab(screen)
-            screen in listOf("qibla", "tasbih", "calendar") -> nav.navigate(screen)
+            screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.navigate(screen)
         }
+    }
+    val settings = org.fortressofmuslim.app.FortressApp.instance.settings
+    val s by settings.state.collectAsStateWithLifecycle()
+    if (!s.onboarded) {
+        Onboarding { openPrayer ->
+            settings.setOnboarded()
+            if (openPrayer) pendingScreen.value = "prayer"
+        }
+        return
     }
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
@@ -130,6 +142,9 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             composable("settings") { SettingsScreen(nav) }
             composable("downloads") { DownloadsScreen(nav) }
             composable("about") { AboutScreen(nav) }
+            composable("hadith") { HadithScreen(nav) }
+            composable("hadith/{id}") { entry -> HadithDetailScreen(nav, entry.arguments?.getString("id").orEmpty()) }
+            composable("ask") { AskScreen(nav) }
         }
     }
 }

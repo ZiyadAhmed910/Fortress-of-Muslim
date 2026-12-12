@@ -22,6 +22,9 @@ import org.fortressofmuslim.app.ui.components.AppBar
 import org.fortressofmuslim.app.ui.components.SectionTitle
 import org.fortressofmuslim.app.ui.components.SwitchRow
 import org.fortressofmuslim.app.ui.components.arabicStyle
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import org.fortressofmuslim.core.Backup
 import org.fortressofmuslim.core.HijriRegions
 import org.fortressofmuslim.core.QuranAudio
 
@@ -29,6 +32,26 @@ import org.fortressofmuslim.core.QuranAudio
 fun SettingsScreen(nav: NavHostController) {
     val app = FortressApp.instance
     val s by app.settings.state.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var importMessage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            importMessage = try {
+                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                }
+                val backup = Backup.parse(text)
+                val matched = app.settings.importBackup(backup, app.content.duas.associate { it.uid to it.id })
+                kotlinx.coroutines.delay(250)
+                org.fortressofmuslim.app.reminders.Reminders.schedule(context)
+                Backup.summary(backup, matched)
+            } catch (e: Exception) {
+                e.message ?: "The backup file could not be read."
+            }
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         AppBar("Settings", onBack = { nav.popBackStack() })
 
@@ -62,6 +85,13 @@ fun SettingsScreen(nav: NavHostController) {
             listOf("auto" to autoLabel) + HijriRegions.adjustChoices.map { it.toString() to signed(it) },
             s.hijriAdjust?.toString() ?: "auto",
         ) { app.settings.setHijriAdjust(it.toIntOrNull()) }
+        SectionTitle("Backup")
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Text("Bring in favourites, saved ayahs, your reading place and settings from a backup exported on fortressofmuslim.org.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            androidx.compose.material3.OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, modifier = Modifier.padding(top = 8.dp)) { Text("Import a website backup") }
+            importMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
+        }
+
         Text(
             "Prayer time settings and reminders are on the Prayer screen.",
             style = MaterialTheme.typography.bodySmall,

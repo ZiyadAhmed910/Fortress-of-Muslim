@@ -93,6 +93,7 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     val playingHere = current != null && now.isPlaying
     var menu by remember { mutableStateOf(false) }
     var reciterDialog by remember { mutableStateOf(false) }
+    var rangeDialog by remember { mutableStateOf(false) }
 
     val downloadName = Downloads.workName(s.reciter, number)
     val progress by remember(downloadName) { Downloads.progress(context, downloadName) }.collectAsStateWithLifecycle(null)
@@ -135,6 +136,7 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                             onClick = { app.settings.setRepeat(key); menu = false; app.player.refreshRepeatLater() },
                         )
                     }
+                    DropdownMenuItem(text = { Text("Repeat a range…") }, onClick = { menu = false; rangeDialog = true })
                     HorizontalDivider()
                     DropdownMenuItem(
                         text = { Text(if (s.wordByWord) "Hide word by word" else "Show word by word") },
@@ -190,6 +192,15 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                 HorizontalDivider()
             }
         }
+    }
+
+    if (rangeDialog) {
+        RangeDialog(
+            ayahCount = surah.ayahCount,
+            start = list.firstVisibleItemIndex.coerceIn(1, surah.ayahCount),
+            onDismiss = { rangeDialog = false },
+            onStart = { spec -> rangeDialog = false; app.player.playRange(number, spec) },
+        )
     }
 
     if (reciterDialog) {
@@ -314,4 +325,43 @@ private fun AyahItem(
             Text(ayah.en, style = MaterialTheme.typography.bodyLarge)
         }
     }
+}
+
+@Composable
+private fun RangeDialog(ayahCount: Int, start: Int, onDismiss: () -> Unit, onStart: (org.fortressofmuslim.core.RangeSpec) -> Unit) {
+    var from by remember { mutableStateOf(start.toString()) }
+    var to by remember { mutableStateOf(minOf(start + 4, ayahCount).toString()) }
+    var perAyah by remember { mutableIntStateOf(3) }
+    var rounds by remember { mutableIntStateOf(3) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Repeat a range") },
+        text = {
+            Column {
+                Row {
+                    androidx.compose.material3.OutlinedTextField(from, { from = it.filter(Char::isDigit).take(3) }, label = { Text("From ayah") }, singleLine = true, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                    androidx.compose.material3.OutlinedTextField(to, { to = it.filter(Char::isDigit).take(3) }, label = { Text("To ayah") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Text("Each ayah", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    org.fortressofmuslim.core.RangeSpec.perAyahChoices.forEach { n ->
+                        androidx.compose.material3.FilterChip(selected = perAyah == n, onClick = { perAyah = n }, label = { Text("${n}×") })
+                    }
+                }
+                Text("Whole range", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    org.fortressofmuslim.core.RangeSpec.roundChoices.forEach { n ->
+                        androidx.compose.material3.FilterChip(selected = rounds == n, onClick = { rounds = n }, label = { Text(if (n == 0) "∞" else "${n}×") })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val (a, b) = org.fortressofmuslim.core.RangeSpec.normalise(from.toIntOrNull() ?: 1, to.toIntOrNull() ?: 1, ayahCount)
+                onStart(org.fortressofmuslim.core.RangeSpec(a, b, perAyah, rounds))
+            }) { Text("Start") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

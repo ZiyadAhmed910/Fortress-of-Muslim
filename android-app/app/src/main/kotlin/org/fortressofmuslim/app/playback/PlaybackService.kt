@@ -110,6 +110,7 @@ class PlaybackService : MediaSessionService() {
     private fun continueIntoNextSurah() {
         val app = application as FortressApp
         if (app.settings.current.repeat != "off") return
+        if (PlaybackFlags.range != null) { PlaybackFlags.range = null; return }
         val last = MediaKey.parse(player.currentMediaItem?.mediaId) as? MediaKey.Ayah ?: return
         val info = app.content.surahInfo(last.surah) ?: return
         if (last.ayah != info.ayahCount || last.surah >= 114) return
