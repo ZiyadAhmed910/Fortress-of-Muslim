@@ -1820,6 +1820,19 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — See and manage what is saved offline
+
+- Settings > Data lists saved Quran recitation surah by surah for each reciter, with its size, and
+  each one can be removed on its own instead of clearing all recitation at once.
+- Surahs with recitation saved in the selected reciter say "Audio saved" in the surah list, and the
+  reader says when a surah is saved in a different reciter.
+- "Download the full Quran" now saves the word-by-word data too (about 9 MB in all), so word mode
+  works offline. A Quran saved before this only fetches the word files.
+- While recitation downloads, the button says how much has arrived and about how big the surah will
+  be in all.
+- After a download, the app asks the browser to keep downloads even when the device is low on
+  space, and Settings > Data says whether it agreed.
+
 ### Unreleased — More dependable offline downloads
 
 - "Download the full Quran" now really saves every surah, even right after a hard refresh or on a
