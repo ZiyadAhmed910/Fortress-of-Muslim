@@ -88,6 +88,9 @@ let audio = null;
 let wordAudio = null;
 let context = null;
 let downloadAbort = null;
+// Which surah the running download is for, so the reader can show its progress again after someone
+// leaves the surah and comes back, and can tell "cancel this one" apart from "another one is running".
+let downloadingSurahNumber = null;
 // Names for the lock screen: set when a surah opens, so the OS can say "Al-Kahf · Ayah 10" rather
 // than a bare number.
 let surahMeta = null;
@@ -779,9 +782,14 @@ export function isDownloadingAudio() {
   return Boolean(downloadAbort);
 }
 
+export function downloadingSurah() {
+  return downloadAbort ? downloadingSurahNumber : null;
+}
+
 export function cancelAudioDownload() {
   downloadAbort?.abort();
   downloadAbort = null;
+  downloadingSurahNumber = null;
 }
 
 /**
@@ -800,6 +808,7 @@ export async function downloadSurahAudio(surahNumber, ayahCount, onProgress) {
   cancelAudioDownload();
   const controller = new AbortController();
   downloadAbort = controller;
+  downloadingSurahNumber = surahNumber;
   const { signal } = controller;
   const cache = await caches.open(AUDIO_CACHE);
   let bytes = 0;
@@ -836,7 +845,13 @@ export async function downloadSurahAudio(surahNumber, ayahCount, onProgress) {
     controller.abort();   // stop whatever the other workers still have in flight
     throw error;
   } finally {
-    downloadAbort = null;
+    // Only clear the state if it is still this download's. A cancelled download unwinds after the
+    // next one has started, and clearing unconditionally here wiped the new download's controller:
+    // it could no longer be cancelled and the reader showed it as not running.
+    if (downloadAbort === controller) {
+      downloadAbort = null;
+      downloadingSurahNumber = null;
+    }
   }
   return bytes;
 }

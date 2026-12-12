@@ -1820,6 +1820,17 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — More dependable offline downloads
+
+- "Download the full Quran" now really saves every surah, even right after a hard refresh or on a
+  first visit, picks up where it left off if the connection drops, and Settings shows how many
+  surahs are already saved.
+- Leaving a surah while its recitation downloads, then coming back, shows the progress again, and
+  pressing download on another surah no longer cancels the running one by surprise.
+- Saved recitation plays offline in Safari in every case.
+- Messages like "Saved for offline listening" are no longer hidden behind the install or update
+  banner, and the install offer waits until the first-run walkthrough is closed.
+
 ### Unreleased — Repeat a range of ayahs
 
 - Learning or memorising? Tap the repeat button in the Quran player and choose "A range of ayahs" -- for example Al-Baqarah 10 to 15 -- with how many times each ayah plays, how many rounds, and an optional pause to recite it back.

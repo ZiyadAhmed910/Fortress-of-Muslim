@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cancelAudioDownload, downloadSurahAudio, surahAudioDownloaded } from '../js/quran-audio.js';
+import { cancelAudioDownload, downloadSurahAudio, downloadingSurah, isDownloadingAudio, surahAudioDownloaded } from '../js/quran-audio.js';
 
 // A surah download is one request per ayah -- everyayah's per-surah zips are served without a CORS
 // header, so a browser cannot read one -- and Al-Baqarah is 286 of them. Running them one at a time
@@ -114,5 +114,26 @@ describe('downloading a surah for offline listening', () => {
     await downloadSurahAudio(108, 3, () => {});
     expect(stored).toHaveLength(3);
     expect(await surahAudioDownloaded(108, 3)).toBe(true);
+  });
+  it('says which surah is downloading, and nothing once it is done', async () => {
+    const running = downloadSurahAudio(36, 20, () => {});
+    expect(downloadingSurah()).toBe(36);
+    await running;
+    expect(downloadingSurah()).toBe(null);
+    expect(isDownloadingAudio()).toBe(false);
+  });
+
+  it('does not let a cancelled download wipe out the one started after it', async () => {
+    // The cancelled download unwinds after the next one has begun. Its cleanup used to clear the
+    // shared state unconditionally, leaving the running download uncancellable and invisible.
+    const first = downloadSurahAudio(2, 40, () => {});
+    await new Promise((resolve) => setTimeout(resolve, 3));
+    const second = downloadSurahAudio(3, 40, () => {});
+    await expect(first).rejects.toThrow();
+    expect(isDownloadingAudio()).toBe(true);
+    expect(downloadingSurah()).toBe(3);
+    cancelAudioDownload();
+    await expect(second).rejects.toThrow();
+    expect(await surahAudioDownloaded(3, 40)).toBe(false);
   });
 });
