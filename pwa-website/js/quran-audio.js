@@ -94,9 +94,10 @@ let downloadingSurahNumber = null;
 // Names for the lock screen: set when a surah opens, so the OS can say "Al-Kahf · Ayah 10" rather
 // than a bare number.
 let surahMeta = null;
-// Fetches the next ayah while this one plays, so the gap between files is a cache hit rather than a
-// network round trip -- see preloadNextAyah.
-let preloader = null;
+// Fetch the next file(s) while this one plays, so the gap between files is a cache hit rather than a
+// network round trip -- see preloadNextAyah. Two, because the step into the next surah is two files
+// in a row: the Bismillah, then its first ayah.
+const preloaders = [];
 let wakeLock = null;
 let wakeLockPending = false;
 
@@ -381,13 +382,18 @@ export function stopPlayback() {
     audio.load();
   }
   playing = null;
-  if (preloader) preloader.removeAttribute('src');
+  preloaders.forEach((el) => el.removeAttribute('src'));
   clearHighlight();
   renderPlayerBar();
 }
 
 export function isPlaying() {
   return Boolean(playing);
+}
+
+/** Where the recitation is, so the reader can catch up with it: { surah, ayah }, or null. */
+export function playbackPosition() {
+  return playing ? { surah: playing.surah, ayah: playing.ayah } : null;
 }
 
 /**
@@ -733,25 +739,47 @@ export function isKeepingAlive() {
 }
 
 /**
- * Starts fetching the next ayah while this one plays. The recitation host sends
- * cache-control: max-age of roughly ten months, so when the player switches to that file it comes
- * straight from the HTTP cache: no stutter between ayahs in the foreground, and in the background a
- * shorter window in which nothing is sounding.
+ * The files that will play once the current one ends, in order.
+ *
+ * Usually that is just the next ayah. While a Bismillah plays it is the ayah it opens. At the last
+ * ayah of a surah it is the next surah's Bismillah and first ayah: those used to be fetched only
+ * once the surah had ended, so the one boundary that came straight from the network was the one
+ * where, with the phone locked, the recitation stopped.
+ */
+export function upcomingAyahUrls() {
+  if (!playing) return [];
+  const url = (surah, ayah) => ayahAudioUrl(prefs.reciter, surah, ayah);
+  if (playing.bismillah) return [url(playing.surah, playing.ayah)];
+  const inRange = range && range.surah === playing.surah;
+  if (!inRange && prefs.repeat === 'ayah') return [];
+  const next = inRange ? nextRangeStep(range, playing.ayah, range.play, range.round)?.ayah : playing.ayah + 1;
+  if (!next || next === playing.ayah) return [];
+  if (!inRange && playing.total && next > playing.total) {
+    if (prefs.repeat === 'surah' || playing.surah >= 114) return [];
+    const following = playing.surah + 1;
+    // Every surah after Al-Fatihah opens with the Bismillah except At-Tawbah (see onSurahEnd).
+    return following === 9 ? [url(9, 1)] : [bismillahUrl(prefs.reciter), url(following, 1)];
+  }
+  if (playing.total && next > playing.total) return [];
+  return [url(playing.surah, next)];
+}
+
+/**
+ * Starts fetching what plays next while this one plays. The recitation host sends cache-control:
+ * max-age of roughly ten months, so when the player switches to that file it comes straight from the
+ * HTTP cache: no stutter between ayahs in the foreground, and in the background a shorter window in
+ * which nothing is sounding.
  */
 function preloadNextAyah() {
-  if (!playing) return;
-  const inRange = range && range.surah === playing.surah;
-  if (!inRange && prefs.repeat === 'ayah') return;
-  const next = inRange ? nextRangeStep(range, playing.ayah, range.play, range.round)?.ayah : playing.ayah + 1;
-  if (!next || next === playing.ayah) return;
-  if (playing.total && next > playing.total) return;
-  if (!preloader) {
-    preloader = new Audio();
-    preloader.preload = 'auto';
-    preloader.muted = true;
-  }
-  const url = ayahAudioUrl(prefs.reciter, playing.surah, next);
-  if (preloader.getAttribute('src') !== url) preloader.src = url;
+  upcomingAyahUrls().forEach((url, i) => {
+    if (!preloaders[i]) {
+      const el = new Audio();
+      el.preload = 'auto';
+      el.muted = true;
+      preloaders[i] = el;
+    }
+    if (preloaders[i].getAttribute('src') !== url) preloaders[i].src = url;
+  });
 }
 
 /**
