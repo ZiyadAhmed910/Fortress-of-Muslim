@@ -1,5 +1,6 @@
 import { els } from './dom.js';
 import { escapeHtml, isTestHost, toast } from './utils.js';
+import { keepDownloads } from './offline-library.js';
 
 // Recorded recitation for the duas, served from our own media host (apps/media) out of R2.
 //
@@ -285,4 +286,5 @@ async function downloadAll() {
   if (cancelled) toast('Download stopped. What was saved stays saved.');
   else if (failed) toast(`${failed} recordings could not be saved. Try again when the connection is steadier.`);
   else toast('Dua recitation saved for offline listening.');
+  if (!cancelled && failed < tracks.length) keepDownloads();
 }

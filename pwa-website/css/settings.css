@@ -513,3 +513,11 @@
 .storage-row .storage-detail { font-size: 0.72rem; line-height: 1.35; }
 .storage-row button { flex: none; }
 .storage-note { margin: 0.4rem 0; color: var(--muted); font-size: 0.8rem; }
+/* Saved recitation, surah by surah, under the Quran recitation row. */
+.storage-breakdown { margin: 0 0 0.5rem; font-size: 0.82rem; }
+.storage-breakdown summary { cursor: pointer; color: var(--muted); padding: 0.25rem 0; }
+.storage-reciter { margin-top: 0.4rem; }
+.storage-reciter ul { list-style: none; margin: 0.2rem 0 0; padding: 0; display: grid; gap: 0.15rem; }
+.storage-surah { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.storage-surah small { color: var(--muted); font-size: 0.74rem; }
+.storage-surah button { flex: none; }

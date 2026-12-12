@@ -90,6 +90,25 @@ describe('downloading the whole Quran for offline reading', () => {
     expect(progress[progress.length - 1]).toEqual([SURAHS, SURAHS]);
   });
 
+  it('saves the word-by-word files too, so word mode works offline', async () => {
+    await downloadFullQuran();
+    const keys = [...stores.get('fortress-quran-v1').keys()];
+    expect(keys.filter((key) => /words-\d+\.json$/.test(key))).toHaveLength(SURAHS);
+    expect((await savedSurahNumbers({ withWords: true })).size).toBe(SURAHS);
+  });
+
+  it('only fetches the word file for a surah whose text was saved before', async () => {
+    const cache = await caches.open('fortress-quran-v1');
+    for (let number = 1; number <= SURAHS; number += 1) {
+      await cache.put(new URL(`./data/quran/surah-${number}.json`, document.baseURI).href, new Response('{}'));
+    }
+    requested = [];
+    const result = await downloadFullQuran();
+    expect(result).toMatchObject({ failed: 0, skipped: 0 });
+    expect(surahRequests()).toEqual([]);
+    expect(requested.filter((url) => /words-\d+\.json$/.test(url))).toHaveLength(SURAHS);
+  });
+
   it('reports nothing saved when the cache does not exist, without creating it', async () => {
     expect((await savedSurahNumbers()).size).toBe(0);
     expect(stores.has('fortress-quran-v1')).toBe(false);
