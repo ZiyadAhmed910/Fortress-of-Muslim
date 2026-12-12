@@ -154,7 +154,7 @@ pages anyone when a probe fails. Closing that gap is 0.20 Operations work (see b
 The flagship and still the primary user-facing product. Offline-first in the strong sense: only the
 Hadith browser and Ask need a network, and both are isolated from the offline caches so they can
 never take the offline content down with them. Shows its own display version (release version from
-`pwa-website/package.json`, with a `test` marker on test builds, stamped by `tools/stamp_version.py`) separate from `PLATFORM_VERSION`.
+`pwa-website/package.json`, the same on test and production, stamped by `tools/stamp_version.py`) separate from `PLATFORM_VERSION`.
 
 What it actually contains today:
 
