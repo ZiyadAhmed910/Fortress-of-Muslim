@@ -71,7 +71,7 @@ def stamp_brand(build_version: str) -> None:
 # different merge commits (each release to production adds one on main only), so test showed 1.382
 # while production showed 1.390 although test was the newer build. Now it is the release version in
 # pwa-website/package.json (bumped with each release), so the two sites read the same once a
-# release is promoted. Test builds add a "test" marker: production "0.51.0", test "0.51.0 · test".
+# release is promoted. Both sites show it alone, e.g. "0.51.0", with no build number or test marker.
 
 
 def release_version() -> str:
@@ -82,31 +82,20 @@ def release_version() -> str:
     return str(version).strip() or "0.0.0"
 
 
-def channel() -> str:
-    # The deploy workflows set APP_CHANNEL. Without it, a build from main is production and any
-    # other branch is a test build, so a hand-run stamp can't pass a test build off as production.
-    explicit = os.environ.get("APP_CHANNEL", "").strip().lower()
-    if explicit:
-        return explicit
-    branch = os.environ.get("GITHUB_REF_NAME") or git_value("rev-parse", "--abbrev-ref", "HEAD", fallback="")
-    return "production" if branch == "main" else "test"
-
-
-def display_version_for(release: str, deploy_channel: str) -> str:
-    if deploy_channel == "production":
-        return release
-    return f"{release} \u00b7 {deploy_channel}"
+def display_version() -> str:
+    # Test and production show the same text, so the test site reads exactly what production will.
+    return os.environ.get("APP_DISPLAY_VERSION") or release_version()
 
 
 def main() -> None:
     sha = git_value("rev-parse", "--short=10", "HEAD", fallback="local")
-    display_version = os.environ.get("APP_DISPLAY_VERSION") or display_version_for(release_version(), channel())
+    shown_version = display_version()
     build_version = os.environ.get("APP_BUILD_VERSION", f"build-{sha}")
 
     replace(
         ROOT / "js" / "constants.js",
         r"export const APP_VERSION = '[^']+';",
-        lambda _match: f"export const APP_VERSION = '{display_version}';",
+        lambda _match: f"export const APP_VERSION = '{shown_version}';",
     )
     replace(
         ROOT / "js" / "constants.js",
@@ -134,7 +123,7 @@ def main() -> None:
     replace(
         ROOT / "index.html",
         r'(id="appVersion"[^>]*>)Version [^<]*<',
-        lambda match: f"{match.group(1)}Version {display_version}<",
+        lambda match: f"{match.group(1)}Version {shown_version}<",
     )
     replace(
         ROOT / "styles.css",
@@ -146,7 +135,7 @@ def main() -> None:
     stamp_artwork(build_version)
     stamp_brand(build_version)
 
-    print(f"Stamped app version {display_version} ({build_version}); {stamped_modules} module file(s) re-imported at this build")
+    print(f"Stamped app version {shown_version} ({build_version}); {stamped_modules} module file(s) re-imported at this build")
 
 
 if __name__ == "__main__":
