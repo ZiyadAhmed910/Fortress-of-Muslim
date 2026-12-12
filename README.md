@@ -1828,6 +1828,9 @@ uploading to Bluehost.
   listen, and stops it the moment you pause.
 - Listening carries straight on into the next surah, in the background too, instead of stopping at
   the end of each surah.
+- The step into the next surah is ready before the surah ends: its Bismillah and first ayah are
+  fetched during the last ayah, as every other ayah already was, and with the screen off the page
+  no longer loads and draws the next surah in the background. It catches up when you come back.
 - The Bismillah now plays before a surah started from its page, as it already did in the design.
 - The install and update messages no longer cover the recitation player's pause button on a phone;
   they sit above the player while it is showing.
