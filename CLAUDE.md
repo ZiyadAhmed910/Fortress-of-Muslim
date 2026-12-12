@@ -104,11 +104,10 @@ Bump convention observed in the existing history (`README.md` Platform Releases 
   (precedent: `0.1.1`). Use this for things like the kind of single-file bug fix pattern below.
 
 The `pwa-website/` static app shows its own display version, stamped at deploy time by
-`pwa-website/tools/stamp_version.py`: the release version from `pwa-website/package.json`, a build
-number that counts non-merge commits (so dev and main give the same number for the same code), and
-a `test` marker on test builds, e.g. `0.51.0 · build 243` on production and `0.51.0 · build 245 · test`
-on test. The deploy workflows set `APP_CHANNEL`; a hand-run stamp treats `main` as production and any
-other branch as test. Don't confuse it with `PLATFORM_VERSION`. It gets its own `## Release Notes` entries in the README.
+`pwa-website/tools/stamp_version.py`: the release version from `pwa-website/package.json`, with a
+`test` marker on test builds, e.g. `0.51.0` on production and `0.51.0 · test` on test. The deploy
+workflows set `APP_CHANNEL`; a hand-run stamp treats `main` as production and any other branch as
+test. Don't confuse it with `PLATFORM_VERSION`. It gets its own `## Release Notes` entries in the README.
 
 ## 6. Keep `docs/project-overview.md` current
 
