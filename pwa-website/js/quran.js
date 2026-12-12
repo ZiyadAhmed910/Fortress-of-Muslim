@@ -20,6 +20,7 @@ import {
   playWord,
   renderAyahWords,
   restoreHighlight,
+  continueIntoSurah,
   setPlaybackSurah,
   stopPlayback,
   isPlaying,
@@ -199,9 +200,15 @@ export function initQuran() {
     },
     // Listening continues past the end of a surah the way reading does. The reader has to follow
     // the recitation there, so the continuation lives here rather than in the player.
-    onSurahEnd: async (next) => {
-      await openSurah(next);
-      playAyah(next, 1, { total: index?.surahs.find((s) => s.number === next)?.ayahCount ?? null });
+    //
+    // The audio goes first and the page follows (see continueIntoSurah): waiting for the next surah
+    // to load before starting it left a silent gap, and with the app in the background that gap
+    // was where the recitation ended. The index has no bismillahPre, but every surah after
+    // Al-Fatihah opens with the Bismillah except At-Tawbah.
+    onSurahEnd: (next) => {
+      const meta = index?.surahs.find((s) => s.number === next);
+      continueIntoSurah({ ...(meta ?? { number: next, nameSimple: `Surah ${next}` }), bismillahPre: next !== 9 });
+      openSurah(next);
     },
   });
 }
@@ -655,7 +662,9 @@ export async function openSurah(number, scrollToAyah = null) {
     }
     if (state.quranSurah !== number) return;
   }
-  setPlaybackSurah(meta);
+  // The surah file, not the index, says whether the Bismillah opens it; without it the player never
+  // recited the Bismillah when a surah was started from the page.
+  setPlaybackSurah({ ...meta, bismillahPre: Boolean(surah.bismillahPre) });
 
   if (scrollToAyah && prefs.paginated) page = Math.floor((scrollToAyah - 1) / PAGE_SIZE);
   // Seeds the position on open. It used to be the ONLY place lastRead was ever written, which is
