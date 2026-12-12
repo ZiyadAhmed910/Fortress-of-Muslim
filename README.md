@@ -1820,6 +1820,18 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Recitation keeps playing in the background
+
+- Quran recitation no longer stops when you switch to another app, another tab or lock the phone,
+  on Android and desktop browsers and in the installed app. Short ayahs used to leave the page
+  looking idle to the system; the player now runs a silent track alongside the recitation while you
+  listen, and stops it the moment you pause.
+- Listening carries straight on into the next surah, in the background too, instead of stopping at
+  the end of each surah.
+- The Bismillah now plays before a surah started from its page, as it already did in the design.
+- iPhone and iPad can still pause web audio when the app is in the background, especially when
+  installed to the home screen; that is a limit of iOS, not of the site.
+
 ### Unreleased — See and manage what is saved offline
 
 - Settings > Data lists saved Quran recitation surah by surah for each reciter, with its size, and
