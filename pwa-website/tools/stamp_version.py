@@ -69,11 +69,9 @@ def stamp_brand(build_version: str) -> None:
 # The version people see in Settings. It used to be "1." plus `git rev-list --count HEAD`, which
 # counts every commit on the branch being deployed. main and dev reach the same code through
 # different merge commits (each release to production adds one on main only), so test showed 1.382
-# while production showed 1.390 although test was the newer build. Now it is built from:
-#   - the release version in pwa-website/package.json (bumped with each release), and
-#   - a build number that counts only non-merge commits. Merge commits carry no code of their own,
-#     so the same code gives the same number on dev and on main, and a newer build is always higher.
-# Test builds add a "test" marker. Production: "0.51.0 · build 243". Test: "0.51.0 · build 245 · test".
+# while production showed 1.390 although test was the newer build. Now it is the release version in
+# pwa-website/package.json (bumped with each release), so the two sites read the same once a
+# release is promoted. Test builds add a "test" marker: production "0.51.0", test "0.51.0 · test".
 
 
 def release_version() -> str:
@@ -82,11 +80,6 @@ def release_version() -> str:
     except Exception:
         return "0.0.0"
     return str(version).strip() or "0.0.0"
-
-
-def build_number() -> str:
-    value = git_value("rev-list", "--count", "--no-merges", "HEAD", fallback="")
-    return value if value.isdigit() else ""
 
 
 def channel() -> str:
@@ -99,20 +92,15 @@ def channel() -> str:
     return "production" if branch == "main" else "test"
 
 
-def display_version_for(release: str, build: str, deploy_channel: str) -> str:
-    parts = [release]
-    if build:
-        parts.append(f"build {build}")
-    if deploy_channel != "production":
-        parts.append(deploy_channel)
-    return " \u00b7 ".join(parts)
+def display_version_for(release: str, deploy_channel: str) -> str:
+    if deploy_channel == "production":
+        return release
+    return f"{release} \u00b7 {deploy_channel}"
 
 
 def main() -> None:
     sha = git_value("rev-parse", "--short=10", "HEAD", fallback="local")
-    display_version = os.environ.get("APP_DISPLAY_VERSION") or display_version_for(
-        release_version(), build_number(), channel()
-    )
+    display_version = os.environ.get("APP_DISPLAY_VERSION") or display_version_for(release_version(), channel())
     build_version = os.environ.get("APP_BUILD_VERSION", f"build-{sha}")
 
     replace(
