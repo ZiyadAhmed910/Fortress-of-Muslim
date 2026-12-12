@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -17,7 +18,7 @@ def git_value(*args: str, fallback: str) -> str:
         return fallback
 
 
-def replace(path: Path, pattern: str, value: str) -> None:
+def replace(path: Path, pattern: str, value) -> None:
     text = path.read_text(encoding="utf-8")
     updated = re.sub(pattern, value, text)
     if updated != text:
@@ -65,16 +66,59 @@ def stamp_brand(build_version: str) -> None:
                 rf"\1?v={build_version}")
 
 
+# The version people see in Settings. It used to be "1." plus `git rev-list --count HEAD`, which
+# counts every commit on the branch being deployed. main and dev reach the same code through
+# different merge commits (each release to production adds one on main only), so test showed 1.382
+# while production showed 1.390 although test was the newer build. Now it is built from:
+#   - the release version in pwa-website/package.json (bumped with each release), and
+#   - a build number that counts only non-merge commits. Merge commits carry no code of their own,
+#     so the same code gives the same number on dev and on main, and a newer build is always higher.
+# Test builds add a "test" marker. Production: "0.51.0 · build 243". Test: "0.51.0 · build 245 · test".
+
+
+def release_version() -> str:
+    try:
+        version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+    except Exception:
+        return "0.0.0"
+    return str(version).strip() or "0.0.0"
+
+
+def build_number() -> str:
+    value = git_value("rev-list", "--count", "--no-merges", "HEAD", fallback="")
+    return value if value.isdigit() else ""
+
+
+def channel() -> str:
+    # The deploy workflows set APP_CHANNEL. Without it, a build from main is production and any
+    # other branch is a test build, so a hand-run stamp can't pass a test build off as production.
+    explicit = os.environ.get("APP_CHANNEL", "").strip().lower()
+    if explicit:
+        return explicit
+    branch = os.environ.get("GITHUB_REF_NAME") or git_value("rev-parse", "--abbrev-ref", "HEAD", fallback="")
+    return "production" if branch == "main" else "test"
+
+
+def display_version_for(release: str, build: str, deploy_channel: str) -> str:
+    parts = [release]
+    if build:
+        parts.append(f"build {build}")
+    if deploy_channel != "production":
+        parts.append(deploy_channel)
+    return " \u00b7 ".join(parts)
+
+
 def main() -> None:
-    count = int(git_value("rev-list", "--count", "HEAD", fallback="13"))
     sha = git_value("rev-parse", "--short=10", "HEAD", fallback="local")
-    display_version = os.environ.get("APP_DISPLAY_VERSION", f"1.{count:03d}")
+    display_version = os.environ.get("APP_DISPLAY_VERSION") or display_version_for(
+        release_version(), build_number(), channel()
+    )
     build_version = os.environ.get("APP_BUILD_VERSION", f"build-{sha}")
 
     replace(
         ROOT / "js" / "constants.js",
         r"export const APP_VERSION = '[^']+';",
-        f"export const APP_VERSION = '{display_version}';",
+        lambda _match: f"export const APP_VERSION = '{display_version}';",
     )
     replace(
         ROOT / "js" / "constants.js",
@@ -101,8 +145,8 @@ def main() -> None:
     )
     replace(
         ROOT / "index.html",
-        r"Version [0-9]+\.[0-9]+",
-        f"Version {display_version}",
+        r'(id="appVersion"[^>]*>)Version [^<]*<',
+        lambda match: f"{match.group(1)}Version {display_version}<",
     )
     replace(
         ROOT / "styles.css",
