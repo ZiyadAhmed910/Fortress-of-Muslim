@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +58,8 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         if (!s.onboarded) return@LaunchedEffect
         val screen = pending ?: return@LaunchedEffect
         pendingScreen.value = null
+        // On a cold start the first frame has not set the navigation graph yet.
+        nav.currentBackStackEntryFlow.first()
         when {
             // Any route, for the screenshot test that renders each screen.
             screen.startsWith("route:") -> nav.navigate(screen.removePrefix("route:"))
