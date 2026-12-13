@@ -151,11 +151,12 @@ private fun RepeatDialog(surah: Int, ayah: Int, total: Int, range: RangeSpec?, r
     var to by remember { mutableStateOf((range?.to ?: total).toString()) }
     var perAyah by remember { mutableStateOf(range?.perAyah ?: 1) }
     var rounds by remember { mutableStateOf(range?.rounds ?: 1) }
+    var pause by remember { mutableStateOf(range?.pause ?: 0) }
 
     fun apply() {
         if (mode == "range") {
             val (a, b) = RangeSpec.normalise(from.toIntOrNull() ?: 1, to.toIntOrNull() ?: total, total)
-            app.player.playRange(surah, RangeSpec(a, b, perAyah, rounds))
+            app.player.playRange(surah, RangeSpec(a, b, perAyah, rounds, pause))
         } else {
             app.settings.setRepeat(mode)
             if (range != null) app.player.playSurah(surah, ayah.coerceAtLeast(1)) else app.player.refreshRepeatLater()
@@ -201,6 +202,7 @@ private fun RepeatDialog(surah: Int, ayah: Int, total: Int, range: RangeSpec?, r
                         SelectField("Each ayah", listOf(1 to "Once", 3 to "3 times", 5 to "5 times", 7 to "7 times", 10 to "10 times"), perAyah, Modifier.weight(1f)) { perAyah = it }
                         SelectField("Whole range", listOf(1 to "Once", 3 to "3 times", 5 to "5 times", 10 to "10 times", 0 to "Until I stop"), rounds, Modifier.weight(1f)) { rounds = it }
                     }
+                    SelectField("Pause after each ayah", listOf(0 to "None", 2 to "2 seconds", 5 to "5 seconds"), pause, Modifier.fillMaxWidth()) { pause = it }
                     T("$name has $total ayahs.", 0.78.rsp, p.muted)
                 }
             }

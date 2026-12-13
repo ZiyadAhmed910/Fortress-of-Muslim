@@ -60,7 +60,8 @@ object DuaAudio {
  * Repeating a range for learning and memorising, as the PWA's Repeat panel does: each ayah
  * [perAyah] times, the whole range [rounds] times (0 = until stopped, which plays one round on a loop).
  */
-data class RangeSpec(val from: Int, val to: Int, val perAyah: Int, val rounds: Int) {
+/** [pause] is the silent gap in seconds after each ayah plays, time to recite it back (0, 2 or 5). */
+data class RangeSpec(val from: Int, val to: Int, val perAyah: Int, val rounds: Int, val pause: Int = 0) {
     fun sequence(): List<Int> {
         val one = (from..to).flatMap { a -> List(perAyah.coerceAtLeast(1)) { a } }
         return if (rounds <= 0) one else (1..rounds).flatMap { one }
@@ -69,6 +70,7 @@ data class RangeSpec(val from: Int, val to: Int, val perAyah: Int, val rounds: I
     companion object {
         val perAyahChoices = listOf(1, 2, 3, 5, 7, 10)
         val roundChoices = listOf(1, 2, 3, 5, 10, 0)
+        val pauseChoices = listOf(0, 2, 5)
 
         fun normalise(from: Int, to: Int, ayahCount: Int): Pair<Int, Int> {
             val a = from.coerceIn(1, ayahCount)

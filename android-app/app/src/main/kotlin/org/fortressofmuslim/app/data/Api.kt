@@ -60,6 +60,10 @@ data class AskSource(
 @Serializable data class AskFilters(val contentType: String)
 @Serializable data class AskRequest(val question: String, val filters: AskFilters? = null, val history: List<AskTurn> = emptyList())
 
+/** /v1/quran/search: references only; the words come from the copy the app ships. */
+@Serializable data class VerseMatch(val surah: Int, val ayah: Int, val surahName: String = "", val surahNameEnglish: String = "")
+@Serializable data class VerseMatches(val data: List<VerseMatch> = emptyList())
+
 @Serializable private data class ApiError(val error: ApiErrorBody? = null)
 @Serializable private data class ApiErrorBody(val message: String? = null)
 
@@ -107,6 +111,8 @@ object Api {
         }.joinToString("&")
         return call("/v1/hadith${if (query.length >= 2) "/search" else ""}?$params", HadithPage.serializer())
     }
+
+    suspend fun searchVerses(query: String) = call("/v1/quran/search?q=${enc(query)}&limit=12", VerseMatches.serializer()).data
 
     suspend fun hadithById(id: String) = call("/v1/hadith/${enc(id)}", HadithOne.serializer()).data
 

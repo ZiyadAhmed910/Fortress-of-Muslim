@@ -26,6 +26,10 @@ class PlaybackService : MediaSessionService() {
     private lateinit var player: ExoPlayer
     /** Items already retried from the other host, so a file missing on both doesn't loop. */
     private val retried = HashSet<String>()
+    /** A range's silent pause after each ayah (quran-audio.js advanceRange's pauseTimer). */
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val resumeAfterPause = Runnable { if (PlaybackFlags.range != null) player.play() }
+    private var pausingForRange = false
 
     override fun onCreate() {
         super.onCreate()
@@ -57,6 +61,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(resumeAfterPause)
         session?.run {
             player.release()
             release()
@@ -84,9 +89,29 @@ class PlaybackService : MediaSessionService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            handler.removeCallbacks(resumeAfterPause)
+            val gap = PlaybackFlags.range?.second?.pause ?: 0
+            if (gap > 0 && player.playWhenReady &&
+                (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT)
+            ) {
+                // The ayah just finished: hold the next one at its start for the pause, then go on.
+                // Posted, so the pause's own listener calls run now rather than after this one.
+                handler.post {
+                    pausingForRange = true
+                    player.pause()
+                    player.seekTo(player.currentMediaItemIndex, 0)
+                    pausingForRange = false
+                    handler.postDelayed(resumeAfterPause, gap * 1000L)
+                }
+            }
             val key = MediaKey.parse(mediaItem?.mediaId) as? MediaKey.Ayah ?: return
             // Listening is reading: tomorrow the Quran tab resumes where the recitation reached.
             if (key.ayah > 0) (application as FortressApp).settings.setLastRead(key.surah, key.ayah)
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            // Pausing or playing during the silent pause is the listener's choice; the timer gives way.
+            if (!pausingForRange) handler.removeCallbacks(resumeAfterPause)
         }
 
         override fun onPlayerError(error: PlaybackException) {

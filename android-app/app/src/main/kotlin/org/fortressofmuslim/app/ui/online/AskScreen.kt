@@ -299,7 +299,7 @@ private fun TurnView(turn: Turn, ruled: Boolean, nav: NavHostController) {
 
 /** .assistant-thinking: three dots that rise and fade in turn. */
 @Composable
-private fun Thinking(modifier: Modifier) {
+internal fun Thinking(modifier: Modifier) {
     val p = LocalPwa.current
     val t = rememberInfiniteTransition(label = "thinking")
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(0.32.rd)) {

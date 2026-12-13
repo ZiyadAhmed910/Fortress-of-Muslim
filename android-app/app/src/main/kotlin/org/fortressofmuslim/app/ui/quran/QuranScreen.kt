@@ -51,6 +51,11 @@ import org.fortressofmuslim.app.ui.web.press
 import org.fortressofmuslim.app.ui.web.rd
 import org.fortressofmuslim.app.ui.web.rsp
 import org.fortressofmuslim.core.Juz
+import org.fortressofmuslim.app.data.Api
+import org.fortressofmuslim.app.data.VerseMatch
+import org.fortressofmuslim.app.ui.online.Thinking
+import org.fortressofmuslim.app.ui.web.dashedBox
+import androidx.compose.runtime.produceState
 
 /** The website's Quran home: search, Surahs / Juz, the count with Clear and Saved, then the list. */
 @Composable
@@ -61,6 +66,8 @@ fun QuranScreen(nav: NavHostController) {
     var byJuz by rememberSaveable { mutableStateOf(false) }
     var savedOnly by rememberSaveable { mutableStateOf(false) }
     var input by rememberSaveable { mutableStateOf("") }
+    // A verse search runs only when asked (quran-verse-search.js); typing again goes back to the prompt.
+    var verseQuery by rememberSaveable { mutableStateOf<String?>(null) }
     val query = input.trim().lowercase()
     val surahs = app.content.quranIndex.surahs
     val nameOf = { n: Int -> app.content.surahInfo(n)?.nameSimple ?: "Surah $n" }
@@ -71,7 +78,7 @@ fun QuranScreen(nav: NavHostController) {
         item { ModeSwitch("quran") }
         item {
             Column(Modifier.padding(top = 0.2.rd)) {
-                SearchWrap(input, { input = it }, if (byJuz) "Search juz by number or surah" else "Search surah by name or number")
+                SearchWrap(input, { input = it; verseQuery = null }, if (byJuz) "Search juz by number or surah" else "Search surah by name or number")
                 // .quran-browse-modes, then .quran-filter-row. Its .6rem top margin collapses into
                 // the search box's larger .85rem bottom margin, so only the bottom one shows.
                 Row(Modifier.fillMaxWidth().padding(bottom = 0.6.rd), horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
@@ -102,11 +109,22 @@ fun QuranScreen(nav: NavHostController) {
                     surah.nameSimple.lowercase().contains(query) || surah.nameEnglish.lowercase().contains(query) ||
                     surah.nameArabic.contains(query)
             }
+            val searching = verseQuery
             item {
-                FilterRow("${matches.size} surah${if (matches.size == 1) "" else "s"}", query.isNotEmpty(), { input = "" }) {
+                FilterRow(
+                    if (searching != null) "" else "${matches.size} surah${if (matches.size == 1) "" else "s"}",
+                    query.isNotEmpty(), { input = ""; verseQuery = null },
+                ) {
                     QChip("☆ Saved", savedOnly) { savedOnly = !savedOnly }
                 }
             }
+            if (searching != null) {
+                // The surah list and its count are cleared; the resume card stays under the results.
+                item(key = "verses-$searching") { VerseResults(searching, nav, s.fontScale) }
+                if (savedOnly) savedAyahs(nav, s.favouriteAyahs) else resume(nav)
+                return@WebLazyPage
+            }
+            if (input.trim().length >= 3) item(key = "verse-prompt") { VersePrompt(input.trim()) { verseQuery = input.trim() } }
             if (savedOnly) savedAyahs(nav, s.favouriteAyahs) else resume(nav)
             if (matches.isEmpty()) item {
                 EmptyState(if (savedOnly) "No favourite surahs yet. Tap a star to save one." else "No surah matched that search.")
@@ -295,5 +313,98 @@ fun QNumber(n: Int) {
 fun QStar(glyph: String, color: Color, sizeRem: Double, onClick: () -> Unit) {
     Box(Modifier.size(2.2.rd).clip(RoundedCornerShape(50)).press(onClick = onClick), contentAlignment = Alignment.Center) {
         T(glyph, sizeRem.rsp, color, lineHeight = 1.0, align = TextAlign.Center)
+    }
+}
+
+/** .verse-search-prompt: offered under the surah matches, never run on its own. */
+@Composable
+private fun VersePrompt(query: String, onClick: () -> Unit) {
+    val p = LocalPwa.current
+    Row(
+        Modifier.padding(bottom = 0.6.rd).fillMaxWidth().clip(RoundedCornerShape(0.8.rd))
+            .dashedBox(0.8.rd, p.line, Color.Transparent)
+            .press(onClick = onClick).padding(horizontal = 0.9.rd, vertical = 0.7.rd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(0.55.rd),
+    ) {
+        T("⚲", 1.rsp, p.ink)
+        T(
+            androidx.compose.ui.text.buildAnnotatedString {
+                append("Search all verses for ")
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = p.accentStrong, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                append(query)
+                pop()
+            },
+            1.rsp, p.ink, Modifier.weight(1f),
+        )
+    }
+}
+
+private sealed interface VerseState {
+    data object Loading : VerseState
+    data class Failed(val message: String) : VerseState
+    data class Found(val matches: List<VerseMatch>) : VerseState
+}
+
+/** searchVerses(): the thinking dots, then the matches with their text from this device. */
+@Composable
+private fun VerseResults(query: String, nav: NavHostController, fontScale: Float) {
+    val p = LocalPwa.current
+    val app = FortressApp.instance
+    val state by produceState<VerseState>(VerseState.Loading, query) {
+        value = try {
+            val matches = Api.searchVerses(query)
+            if (matches.isEmpty()) VerseState.Failed("No verses matched \u201c$query\u201d.") else VerseState.Found(matches)
+        } catch (e: Exception) {
+            VerseState.Failed("Verse search needs a connection. Surah browsing works offline.")
+        }
+    }
+    Column(Modifier.fillMaxWidth().padding(bottom = 0.6.rd), verticalArrangement = Arrangement.spacedBy(0.6.rd)) {
+        when (val st = state) {
+            VerseState.Loading -> Row(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.3.rd, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Thinking(Modifier.padding(horizontal = 0.4.rd, vertical = 1.rd))
+                T("Searching all 6,236 verses", 1.rsp, p.muted)
+            }
+            is VerseState.Failed -> EmptyState(st.message)
+            is VerseState.Found -> {
+                T(
+                    "${st.matches.size} verse${if (st.matches.size == 1) "" else "s"} for \u201c$query\u201d",
+                    (0.82 * fontScale).rsp, p.muted, Modifier.padding(vertical = 0.2.rd),
+                )
+                st.matches.forEach { m ->
+                    val ayah = remember(m.surah, m.ayah) { runCatching { app.content.surah(m.surah).ayahs.firstOrNull { it.n == m.ayah } }.getOrNull() }
+                    Column(
+                        Modifier.fillMaxWidth().box(0.9.rd, Color.Transparent)
+                            .press { nav.navigate(Routes.surah(m.surah, m.ayah)) }
+                            .padding(horizontal = 0.95.rd, vertical = 0.85.rd),
+                        verticalArrangement = Arrangement.spacedBy(0.45.rd),
+                    ) {
+                        androidx.compose.foundation.layout.FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(0.5.rd),
+                            itemVerticalAlignment = Alignment.Bottom,
+                        ) {
+                            T("${m.surahName} ${m.surah}:${m.ayah}", 1.rsp, p.ink, weight = 700)
+                            T(m.surahNameEnglish, 0.83.rsp, p.muted)
+                        }
+                        if (ayah != null) {
+                            T(
+                                ayah.ar, (1.25 * fontScale).rsp, p.ink, Modifier.fillMaxWidth(), lineHeight = 2.0, align = TextAlign.Right,
+                                family = ArabicFamily, style = org.fortressofmuslim.app.ui.web.WebTextStyle.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl),
+                            )
+                            T(ayah.en, (0.92 * fontScale).rsp, p.ink, lineHeight = 1.6)
+                        } else {
+                            T("Open the surah to read this verse.", (0.92 * fontScale).rsp, p.ink, lineHeight = 1.6)
+                        }
+                    }
+                }
+                T(
+                    "Translation: Saheeh International. Arabic: Tanzil Project (CC BY 3.0). Search finds verses; it does not interpret them.",
+                    (0.75 * fontScale).rsp, p.muted, Modifier.padding(top = 0.3.rd), lineHeight = 1.5,
+                )
+            }
+        }
     }
 }
