@@ -127,10 +127,11 @@ private fun ArtTile(card: ArtCard, count: String?, featured: Boolean, onClick: (
             .box(radius, p.paperStrong)
             .press(onClick = onClick),
     ) {
-        if (art != null) Image(art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        // The art sits inside the 1px border, as an img inside a bordered button does.
+        if (art != null) Image(art, null, Modifier.fillMaxSize().padding(1.dp), contentScale = ContentScale.Crop)
         // .advanced-card-label: a scrim rising from the bottom edge under white text.
         Column(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth()
+            Modifier.align(Alignment.BottomStart).padding(1.dp).fillMaxWidth()
                 .background(Brush.verticalGradient(0f to Color(0x00050B16), 0.58f to Color(0x9E050B16), 1f to Color(0xDB050B16)))
                 .padding(start = if (featured) 1.05.rd else 0.8.rd, end = if (featured) 1.05.rd else 0.8.rd, top = if (featured) 2.4.rd else 1.6.rd, bottom = if (featured) 0.9.rd else 0.62.rd),
             verticalArrangement = Arrangement.spacedBy(0.12.rd),

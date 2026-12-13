@@ -109,7 +109,9 @@ fun T(
         fontSize = size,
         fontWeight = FontWeight(weight),
         fontStyle = if (italic) FontStyle.Italic else null,
-        lineHeight = lineHeight?.em ?: TextUnit.Unspecified,
+        // CSS "normal" for Roboto/Arial is the font's own ascent plus descent, 1.172em; leaving it
+        // unspecified would inherit Material's 24sp body line height instead.
+        lineHeight = (lineHeight ?: 1.172).em,
         textAlign = align,
         maxLines = maxLines,
         minLines = minLines,

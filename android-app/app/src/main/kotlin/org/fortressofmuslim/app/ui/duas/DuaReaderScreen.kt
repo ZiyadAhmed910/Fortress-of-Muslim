@@ -300,11 +300,12 @@ private fun BoxScope.ReaderControls(
     val button = if (narrow) 2.2.rd else 2.45.rd
     val gap = if (narrow) 0.26.rd else 0.42.rd
     Row(
-        Modifier.align(Alignment.BottomCenter).padding(bottom = 0.7.rd)
+        Modifier.align(Alignment.BottomCenter).padding(bottom = 0.7.rd, start = 0.5.rd, end = 0.5.rd)
+            .widthIn(max = 28.rd).fillMaxWidth()
             .themeShadow(0.dp, pill = true)
             .box(0.dp, mix(p.paperStrong, 0.9f), pill = true)
             .padding(0.42.rd),
-        horizontalArrangement = Arrangement.spacedBy(gap),
+        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
     ) {
         val tools: List<Triple<WebIcon, Boolean, () -> Unit>> = listOf(
             Triple(Icons.Previous, canPrevious, onPrevious),
