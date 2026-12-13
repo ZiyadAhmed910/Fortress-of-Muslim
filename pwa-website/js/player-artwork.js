@@ -1,9 +1,14 @@
 // The picture the lock screen and the notification shade show behind the Quran player.
 //
-// Every surah gets a name card: its Arabic name in a gold frame, drawn here on a canvas, so there
-// is nothing to download and it works offline. It is also the fallback for the per-surah pictures
-// planned next, for whenever a surah's picture has not been fetched or saved yet.
-// Where there is no canvas, or the surah's name is not known yet, the app icon is shown instead.
+// Every surah has its own picture (assets/surah-art/NNN.jpg, about 25KB each), drawn from its title
+// or its theme; the drawings are in tools/surah-art. They are not part of the installed app: a
+// surah's picture is fetched the first time it plays, or when its audio is downloaded, and kept in
+// its own cache that survives updates, so after that it shows offline too.
+//
+// Until a surah's picture has arrived, and whenever it cannot be fetched, the lock screen shows the
+// surah's name card instead: its Arabic name in a gold frame, drawn here on a canvas, so there is
+// nothing to download. Where there is no canvas, or the surah's name is not known yet, the app icon
+// is shown.
 const appIcon = () => [
   { src: 'icons/icon-192.png?v=build-dev', sizes: '192x192', type: 'image/png' },
   { src: 'icons/icon-512.png?v=build-dev', sizes: '512x512', type: 'image/png' },
@@ -13,6 +18,21 @@ const CARD_SIZE = 512;
 // A few recent cards are kept, not all 114: each is a data: URL of some tens of kilobytes.
 const KEEP_CARDS = 4;
 const cards = new Map();
+
+// Raise this when a picture is redrawn, so phones that already saved the old one fetch it again.
+export const SURAH_ART_VERSION = 1;
+// Not keyed by build, like the Quran audio caches: a deploy must not throw the saved pictures away.
+export const SURAH_ART_CACHE = 'fortress-surah-art-v1';
+export const surahPictureUrl = (number) =>
+  `assets/surah-art/${String(number).padStart(3, '0')}.jpg?v=${SURAH_ART_VERSION}`;
+const PICTURE_SIZE = 512;
+// Pictures ready to hand to the lock screen, as data: URLs; a few recent ones, like the cards.
+const pictures = new Map();
+const loading = new Map();
+// A picture that could not be fetched (offline, say) is tried again after this long, not on every
+// ayah: the lock screen is refreshed at each one.
+const RETRY_AFTER_MS = 60_000;
+const failedAt = new Map();
 
 // The fonts the reader already uses for Arabic. Nothing is downloaded for the card: on Android,
 // Noto Naskh Arabic is the system's own Arabic font.
@@ -101,14 +121,78 @@ export function drawNameCard(surah, doc = globalThis.document) {
   }
 }
 
-/** What MediaMetadata.artwork should be for this surah. */
-export function artworkFor(surah, doc) {
+const remember = (map, key, value) => {
+  map.delete(key);
+  map.set(key, value);
+  while (map.size > KEEP_CARDS) map.delete(map.keys().next().value);
+};
+
+function toDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * The surah's picture from its cache, fetched and saved first if it is not there yet. Resolves to
+ * the cached response, or null when it cannot be had (no Cache API, offline, or the fetch failed).
+ */
+export async function saveSurahPicture(number) {
+  if (!Number.isInteger(number) || number < 1 || number > 114) return null;
+  if (typeof caches === 'undefined') return null;
+  const url = surahPictureUrl(number);
+  const cache = await caches.open(SURAH_ART_CACHE);
+  const saved = await cache.match(url);
+  if (saved) return saved;
+  const response = await fetch(url);
+  if (!response.ok || !(response.headers.get('content-type') || '').startsWith('image/')) return null;
+  await cache.put(url, response.clone());
+  return response;
+}
+
+/**
+ * Gets the surah's picture ready for the lock screen. Resolves to true once it is, false when it
+ * cannot be had now. Asking again while a fetch is under way waits for that same fetch.
+ */
+export function loadSurahPicture(number) {
+  if (pictures.has(number)) return Promise.resolve(true);
+  if (loading.has(number)) return loading.get(number);
+  const attempt = (async () => {
+    try {
+      const response = await saveSurahPicture(number);
+      if (!response) throw new Error('not available');
+      remember(pictures, number, await toDataUrl(await response.blob()));
+      failedAt.delete(number);
+      return true;
+    } catch {
+      failedAt.set(number, Date.now());
+      return false;
+    } finally {
+      loading.delete(number);
+    }
+  })();
+  loading.set(number, attempt);
+  return attempt;
+}
+
+/**
+ * What MediaMetadata.artwork should be for this surah: its picture where it is ready, otherwise the
+ * name card. When the picture is not ready, it is fetched, and onPictureReady is called once it is,
+ * so the player can show it.
+ */
+export function artworkFor(surah, doc, onPictureReady) {
   const number = surah?.number;
-  if (!number || !surah.nameArabic) return appIcon();
-  if (!cards.has(number)) {
-    cards.set(number, drawNameCard(surah, doc));
-    while (cards.size > KEEP_CARDS) cards.delete(cards.keys().next().value);
+  if (number && pictures.has(number)) {
+    return [{ src: pictures.get(number), sizes: `${PICTURE_SIZE}x${PICTURE_SIZE}`, type: 'image/jpeg' }];
   }
+  if (number && !loading.has(number) && Date.now() - (failedAt.get(number) ?? -Infinity) >= RETRY_AFTER_MS) {
+    loadSurahPicture(number).then((ready) => { if (ready) onPictureReady?.(number); });
+  }
+  if (!number || !surah.nameArabic) return appIcon();
+  if (!cards.has(number)) remember(cards, number, drawNameCard(surah, doc));
   const card = cards.get(number);
   if (!card) return appIcon();
   return [{ src: card, sizes: `${CARD_SIZE}x${CARD_SIZE}`, type: 'image/jpeg' }];

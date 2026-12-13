@@ -1,7 +1,7 @@
 import { els } from './dom.js';
 import { escapeHtml, isTestHost, toast } from './utils.js';
 import { appConfig } from './app-config.js';
-import { artworkFor } from './player-artwork.js';
+import { artworkFor, saveSurahPicture } from './player-artwork.js';
 
 // Recitation is streamed one ayah at a time, as byte-range capable MP3s named SSSAAA.mp3. Streaming
 // per ayah rather than per surah is what makes the player usable on a phone connection: Al-Baqarah
@@ -703,7 +703,13 @@ function updateMediaSession() {
       title: `${name} · Ayah ${playing.ayah}`,
       artist: currentReciter().name,
       album: 'The Quran',
-      artwork: artworkFor(surahMeta?.number === playing.surah ? surahMeta : { number: playing.surah }),
+      // The surah's own picture once it has arrived; until then its name card. When the picture
+      // lands the lock screen is refreshed, if that surah is still the one playing.
+      artwork: artworkFor(
+        surahMeta?.number === playing.surah ? surahMeta : { number: playing.surah },
+        undefined,
+        (number) => { if (playing?.surah === number) updateMediaSession(); },
+      ),
     });
   }
   // listening, not audio.paused: between two ayahs nothing is technically playing, and a lock screen
@@ -1000,6 +1006,9 @@ export async function downloadSurahAudio(surahNumber, ayahCount, onProgress) {
       while (next < ayahCount) await store(next++);
     }));
     await store(ayahCount);
+    // The surah's lock-screen picture goes with its audio, so it shows when it plays offline. A
+    // picture that cannot be fetched leaves the name card in its place; the audio is what counts.
+    await saveSurahPicture(surahNumber).catch(() => null);
   } catch (error) {
     controller.abort();   // stop whatever the other workers still have in flight
     throw error;
