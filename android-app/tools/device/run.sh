@@ -7,7 +7,7 @@ set -u
 OUT="$1"; mkdir -p "$OUT"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APK="$(ls "$2"/*.apk | head -1)"
-PKG=org.fortressofmuslim.app
+PKG=org.fortressofmuslim.app.debug
 REPORT="$OUT/report.txt"; : > "$REPORT"
 log() { echo "$*" | tee -a "$REPORT"; }
 n=0
@@ -33,11 +33,14 @@ back() { adb shell input keyevent 4; log "system back"; sleep 2; }
 has() { dump && grep -q "$1" /tmp/ui.xml && log "screen has '$1'" || log "screen lacks '$1'"; }
 media() { log "--- media ($1)"; adb shell dumpsys media_session | grep -E "package=$PKG|state=PlaybackState" | head -4 | tee -a "$REPORT"; }
 allow() { for t in "While using the app" "Only this time" "Allow"; do dump && python3 "$HERE/find.py" /tmp/ui.xml "$t" >/dev/null && { tap "$t"; return 0; }; done; return 0; }
-start() { adb shell am start -W -n "$PKG/.MainActivity" >/dev/null; sleep "${1:-8}"; }
+start() { adb shell am start -W -n "$PKG/org.fortressofmuslim.app.MainActivity" | tee -a "$REPORT"; sleep "${1:-8}"; calm; }
+# The emulator's own launcher sometimes stops answering while it settles; keep waiting for it.
+calm() { dump && python3 "$HERE/find.py" /tmp/ui.xml "Wait" >/dev/null && { tap "Wait"; } ; return 0; }
 
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb install -r "$APK" | tee -a "$REPORT"
+sleep 20; calm; adb shell input keyevent 3; sleep 2; calm
 adb logcat -c
 
 log "== First run: the tour"
