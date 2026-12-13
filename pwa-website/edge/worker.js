@@ -137,7 +137,7 @@ export function cacheControlFor(url) {
   if (STAMPED.test(url.search.slice(1)) && /\.(?:js|css|svg|png|ico)$/.test(pathname)) {
     return 'public, max-age=31536000, immutable';
   }
-  if (/\.(?:png|webp|svg|ico)$/.test(pathname)) return 'public, max-age=86400';
+  if (/\.(?:png|jpg|webp|svg|ico)$/.test(pathname)) return 'public, max-age=86400';
   return 'no-cache';
 }
 

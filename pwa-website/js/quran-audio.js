@@ -1,6 +1,7 @@
 import { els } from './dom.js';
 import { escapeHtml, isTestHost, toast } from './utils.js';
 import { appConfig } from './app-config.js';
+import { artworkFor, saveSurahPicture } from './player-artwork.js';
 
 // Recitation is streamed one ayah at a time, as byte-range capable MP3s named SSSAAA.mp3. Streaming
 // per ayah rather than per surah is what makes the player usable on a phone connection: Al-Baqarah
@@ -34,6 +35,9 @@ const audioSource = () => appConfig().audioSource;
 const otherSource = (source) => (source === 'own' ? 'external' : 'own');
 const wordsUrl = (number) => `./data/quran/words-${number}.json`;
 const STORAGE_KEY = 'fortress_quran_audio';
+// What the lock screen's and the headphones' next and previous buttons move by. The player bar in
+// the app always moves by ayah; these are the buttons someone reaches for with the screen off.
+const SKIP_MODES = ['ayah', 'surah'];
 const AUDIO_CACHE = 'fortress-quran-audio-v1';
 // How many ayah files a surah download keeps in flight. One at a time laid Al-Baqarah's 286 round
 // trips end to end before a byte of the next one was asked for. Measured against everyayah, twenty
@@ -119,7 +123,7 @@ let keepAlive = null;
 let prefs = loadPrefs();
 
 function loadPrefs() {
-  const fallback = { reciter: DEFAULT_RECITER, repeat: 'off', wordMode: false, autoScroll: true, range: RANGE_DEFAULTS };
+  const fallback = { reciter: DEFAULT_RECITER, repeat: 'off', wordMode: false, autoScroll: true, skip: 'ayah', range: RANGE_DEFAULTS };
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     return {
@@ -127,6 +131,7 @@ function loadPrefs() {
       repeat: REPEAT_MODES.includes(raw.repeat) ? raw.repeat : fallback.repeat,
       wordMode: Boolean(raw.wordMode),
       autoScroll: raw.autoScroll !== false,
+      skip: SKIP_MODES.includes(raw.skip) ? raw.skip : fallback.skip,
       range: Object.fromEntries(Object.entries(RANGE_CHOICES).map(([key, allowed]) => (
         [key, allowed.includes(raw.range?.[key]) ? raw.range[key] : RANGE_DEFAULTS[key]]
       ))),
@@ -204,6 +209,11 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
   audio.addEventListener('pause', () => { if (!audio.ended) setListening(false); });
   audio.addEventListener('pause', renderPlayerBar);
   audio.addEventListener('playing', preloadNextAyah);
+  audio.addEventListener('playing', () => {
+    if (playing) playing.started = true;
+    clearTimeout(stallTimer);
+    stallTimer = null;
+  });
   // The dua reader has its own player (dua-audio.js). Only one should sound at a time, and the lock
   // screen's controls belong to whichever started last, so each announces when it starts and
   // re-registers the media session as its own.
@@ -266,6 +276,10 @@ export function initQuranAudioSettings({ onWordModeChange } = {}) {
     savePrefs();
     syncQuranAudioControls();
   });
+  els.quranSkipSelect?.addEventListener('change', () => {
+    prefs.skip = SKIP_MODES.includes(els.quranSkipSelect.value) ? els.quranSkipSelect.value : 'ayah';
+    savePrefs();
+  });
   syncQuranAudioControls();
 }
 
@@ -273,6 +287,7 @@ export function syncQuranAudioControls() {
   if (els.quranWordModeToggle) els.quranWordModeToggle.checked = prefs.wordMode;
   if (els.quranAutoScrollToggle) els.quranAutoScrollToggle.checked = prefs.autoScroll;
   if (els.quranReciterSelect) els.quranReciterSelect.value = prefs.reciter;
+  if (els.quranSkipSelect) els.quranSkipSelect.value = prefs.skip;
   if (els.quranPlayerReciter) els.quranPlayerReciter.value = prefs.reciter;
 }
 
@@ -331,9 +346,59 @@ export const opensWithBismillah = (surah) => Boolean(surah?.bismillahPre);
 // has that file, and it is the same words.
 const bismillahUrl = (reciter) => ayahAudioUrl(reciter, 1, 1);
 
-export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total, bismillah = true } = {}) {
+// Presses of the lock screen's next and previous that come close together are counted first and
+// the file loaded once they stop. Each press used to load its file straight away, so "next, next,
+// next" began and abandoned two downloads on the way to the third; on a phone with the screen off
+// that churn could leave the recitation stopped. The lock screen still shows each surah or ayah as
+// it is pressed: only the loading waits.
+const SKIP_SETTLE_MS = 350;
+let settleTimer = null;
+let settleNextStart = false;
+// A file that has not started a while after it was asked for is asked for once more: a slow or
+// dropped connection used to leave the player silent, waiting on a load that never finished.
+const STALL_MS = 9000;
+let stallTimer = null;
+
+function clearPendingStart() {
+  clearTimeout(settleTimer);
+  settleTimer = null;
+  clearTimeout(stallTimer);
+  stallTimer = null;
+}
+
+function watchForStall() {
+  clearTimeout(stallTimer);
+  const watched = playing;
+  stallTimer = setTimeout(() => {
+    stallTimer = null;
+    if (!playing || playing !== watched || playing.started || playing.reloaded || !listening) return;
+    playing.reloaded = true;
+    audio.load();
+    audio.play().catch(() => {});
+  }, STALL_MS);
+}
+
+async function startFile(src, autoplay) {
+  // The ayah still sounding during a settle can report 'playing'; that was not this file.
+  if (playing) playing.started = false;
+  audio.src = src;
+  if (!autoplay) return;
+  watchForStall();
+  try {
+    await audio.play();
+  } catch (error) {
+    // A rejected play() is nearly always the browser's autoplay policy, which only a user gesture
+    // clears. Saying so beats failing silently. An AbortError just means a newer src superseded
+    // this one, which is normal when stepping quickly.
+    if (error.name !== 'AbortError') toast('Tap play to start the recitation.');
+  }
+  renderPlayerBar();
+}
+
+export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total, bismillah = true, settle = false } = {}) {
   if (!audio) return;
   clearTimeout(pauseTimer);
+  clearPendingStart();
   // Starting a surah plays its Bismillah first. Tracked on `playing` rather than by juggling a
   // queue: when it ends, onAyahEnded sees the flag and moves on to the ayah itself.
   const openingBismillah = bismillah && ayahNumber === 1
@@ -348,19 +413,19 @@ export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total
   // Listening is reading. Someone who plays a surah and comes back tomorrow should resume where the
   // recitation reached, not where they last happened to scroll.
   context?.onAyahChange?.(surahNumber, ayahNumber);
-  audio.src = openingBismillah ? bismillahUrl(prefs.reciter) : ayahAudioUrl(prefs.reciter, surahNumber, ayahNumber);
+  const src = openingBismillah ? bismillahUrl(prefs.reciter) : ayahAudioUrl(prefs.reciter, surahNumber, ayahNumber);
   if (!document.hidden) highlightPlaying();
   renderPlayerBar();
-  if (!autoplay) return;
-  try {
-    await audio.play();
-  } catch (error) {
-    // A rejected play() is nearly always the browser's autoplay policy, which only a user gesture
-    // clears. Saying so beats failing silently. An AbortError just means a newer src superseded
-    // this one, which is normal when stepping quickly.
-    if (error.name !== 'AbortError') toast('Tap play to start the recitation.');
+  if (settle && autoplay) {
+    // The ayah before keeps sounding until the presses stop (see SKIP_SETTLE_MS).
+    const target = playing;
+    settleTimer = setTimeout(() => {
+      settleTimer = null;
+      if (playing === target) startFile(src, true);
+    }, SKIP_SETTLE_MS);
+    return;
   }
-  renderPlayerBar();
+  await startFile(src, autoplay);
 }
 
 export function togglePlayback() {
@@ -374,6 +439,7 @@ export function togglePlayback() {
 
 export function stopPlayback() {
   clearTimeout(pauseTimer);
+  clearPendingStart();
   range = null;
   setListening(false);
   if (audio) {
@@ -409,18 +475,26 @@ export function playbackPosition() {
 export function continueIntoSurah(surah) {
   surahMeta = surah;
   range = null;
-  return playAyah(surah.number, 1, { total: surah.ayahCount ?? null });
+  return playAyah(surah.number, 1, { total: surah.ayahCount ?? null, settle: settleNextStart });
 }
 
 function onAyahEnded() {
   if (!playing) return;
+  // The ayah that was sounding while skips were being pressed has ended; the one skipped to starts
+  // when the presses stop, not the one after it now.
+  if (settleTimer) return;
   // The Bismillah just played; the ayah it opens comes next, not the one after it.
   if (playing.bismillah) {
     playing.bismillah = false;
     // A new file, so it gets its own retry from the other source if it fails.
     playing.retried = false;
+    playing.started = false;
+    playing.reloaded = false;
     audio.src = ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah);
+    watchForStall();
     audio.play().catch(() => {});
+    if (!document.hidden) highlightPlaying();
+    renderPlayerBar();
     return;
   }
   // Playing an ayah outside the range by hand leaves it: that is a choice to listen elsewhere.
@@ -430,13 +504,15 @@ function onAyahEnded() {
     return;
   }
   if (prefs.repeat === 'ayah') {
-    playAyah(playing.surah, playing.ayah);
+    // Repeating ayah 1 repeats ayah 1, not the Bismillah before it every time.
+    playAyah(playing.surah, playing.ayah, { bismillah: false });
     return;
   }
   const next = playing.ayah + 1;
   if (playing.total && next > playing.total) {
     if (prefs.repeat === 'surah') {
-      step(1 - playing.ayah);
+      // The whole surah again, opened with its Bismillah as the first time.
+      goToAyah(1);
       return;
     }
     // Reading does not stop at the end of a surah, and neither should listening: the recitation
@@ -454,6 +530,10 @@ function onAyahEnded() {
 
 function onAudioError() {
   if (!playing || !audio.getAttribute('src')) return;
+  // Only a real failure of the file asked for now. A load given up because a newer one replaced it
+  // is MEDIA_ERR_ABORTED, and an error left over from a replaced file finds the new load's error
+  // empty; counting either as this ayah failing used to stop the recitation after a few quick skips.
+  if (!audio.error || audio.error.code === 1) return;
   // First failure for this ayah: the same file from the other source. Only once -- a second failure
   // means the ayah is not reachable from either, and saying so beats looping between them.
   if (!playing.retried) {
@@ -499,7 +579,7 @@ async function goToAyah(ayah, options) {
   playAyah(playing.surah, ayah, options);
 }
 
-async function step(delta) {
+async function step(delta, { settle = false } = {}) {
   if (!playing) return;
   // Skipping inside a range keeps to it: past the end comes round to the start, and back again.
   if (range && range.surah === playing.surah) {
@@ -507,7 +587,7 @@ async function step(delta) {
     if (target > range.to) target = range.from;
     if (target < range.from) target = range.to;
     range.play = 1;
-    goToAyah(target, { bismillah: false });
+    goToAyah(target, { bismillah: false, settle });
     return;
   }
   const next = playing.ayah + delta;
@@ -521,8 +601,21 @@ async function step(delta) {
   // nothing playing, and that gap is exactly when a locked phone decides the page is idle and
   // freezes it -- which stopped the recitation at the next ayah boundary. With the page hidden,
   // the next file starts immediately and the reader catches up on visibilitychange.
+  if (settle) {
+    // Quick presses each count from the one before, so the position moves at once and the page
+    // catches up during the settle, before the file starts.
+    const surah = playing.surah;
+    playAyah(surah, next, { settle, bismillah: false });
+    const target = playing;
+    if (document.hidden) return;
+    await context?.ensureAyahVisible?.(surah, next);
+    if (playing === target) highlightPlaying();
+    return;
+  }
   if (!document.hidden) await context?.ensureAyahVisible?.(playing.surah, next);
-  playAyah(playing.surah, next);
+  // Stepping back to ayah 1 lands on ayah 1. The Bismillah plays when a surah is opened or started
+  // from its Bismillah line, not every time ayah 1 comes round.
+  playAyah(playing.surah, next, { bismillah: false });
 }
 
 export function playPrevious() {
@@ -531,6 +624,40 @@ export function playPrevious() {
 
 export function playNext() {
   step(1);
+}
+
+/**
+ * Moves a whole surah: forward to the start of the next one; back to the start of this one, or to
+ * the previous surah when already at its start -- the way a music player's back button works.
+ */
+export function skipSurah(delta, { settle = false } = {}) {
+  if (!playing) return;
+  // The reader starts the surah through continueIntoSurah, synchronously, which picks this up.
+  const openSurah = (number) => {
+    settleNextStart = settle;
+    try {
+      context?.onSurahEnd?.(number);
+    } finally {
+      settleNextStart = false;
+    }
+  };
+  if (delta > 0) {
+    if (playing.surah < 114) openSurah(playing.surah + 1);
+    return;
+  }
+  const atStart = playing.ayah <= 1;
+  if (atStart && playing.surah > 1) {
+    openSurah(playing.surah - 1);
+    return;
+  }
+  range = null;
+  goToAyah(1, { settle });
+}
+
+/** The lock screen's and headphones' next and previous, by ayah or by surah as set. */
+export function skipTrack(delta) {
+  if (prefs.skip === 'surah') skipSurah(delta, { settle: true });
+  else step(delta, { settle: true });
 }
 
 export async function playWord(surahNumber, ayahNumber, position) {
@@ -564,14 +691,16 @@ export async function playWord(surahNumber, ayahNumber, position) {
 function highlightPlaying() {
   clearHighlight();
   if (!playing) return;
-  const el = document.getElementById(`ayah-${playing.surah}-${playing.ayah}`);
+  // While the Bismillah sounds, its own line is the one lit.
+  const el = (playing.bismillah && document.getElementById(`bismillah-${playing.surah}`))
+    || document.getElementById(`ayah-${playing.surah}-${playing.ayah}`);
   if (!el) return;
   el.classList.add('is-playing');
   if (prefs.autoScroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 function clearHighlight() {
-  document.querySelectorAll('.ayah.is-playing').forEach((el) => el.classList.remove('is-playing'));
+  document.querySelectorAll('.ayah.is-playing, .surah-bismillah.is-playing').forEach((el) => el.classList.remove('is-playing'));
 }
 
 /** Called by the reader after it re-renders, so the highlight survives a page turn. */
@@ -601,7 +730,9 @@ function renderPlayerBar() {
   els.quranPlayerLabel.textContent = inRange
     ? `${playing.surah}:${playing.ayah} · ${range.from}–${range.to}`
       + (range.rounds === 1 ? '' : ` · round ${range.round}${range.rounds ? `/${range.rounds}` : ''}`)
-    : `Ayah ${playing.surah}:${playing.ayah}` + (playing.total ? ` of ${playing.total}` : '');
+    : playing.bismillah
+      ? `Bismillah · Surah ${playing.surah}`
+      : `Ayah ${playing.surah}:${playing.ayah}` + (playing.total ? ` of ${playing.total}` : '');
   els.quranPlayerToggle.textContent = paused ? '▶' : '❚❚';
   els.quranPlayerToggle.setAttribute('aria-label', paused ? 'Play recitation' : 'Pause recitation');
   els.quranPlayerRepeat.classList.toggle('active', Boolean(inRange) || prefs.repeat !== 'off');
@@ -641,8 +772,8 @@ function bindMediaSession() {
   const handlers = {
     play: () => audio?.play().catch(() => {}),
     pause: () => audio?.pause(),
-    previoustrack: () => playPrevious(),
-    nexttrack: () => playNext(),
+    previoustrack: () => skipTrack(-1),
+    nexttrack: () => skipTrack(1),
     stop: () => stopPlayback(),
   };
   for (const [action, handler] of Object.entries(handlers)) {
@@ -665,13 +796,16 @@ function updateMediaSession() {
   const name = surahMeta?.number === playing.surah ? surahMeta.nameSimple : `Surah ${playing.surah}`;
   if (typeof MediaMetadata === 'function') {
     session.metadata = new MediaMetadata({
-      title: `${name} · Ayah ${playing.ayah}`,
+      title: playing.bismillah ? `${name} · Bismillah` : `${name} · Ayah ${playing.ayah}`,
       artist: currentReciter().name,
       album: 'The Quran',
-      artwork: [
-        { src: 'icons/icon-192.png?v=build-dev', sizes: '192x192', type: 'image/png' },
-        { src: 'icons/icon-512.png?v=build-dev', sizes: '512x512', type: 'image/png' },
-      ],
+      // The surah's own picture once it has arrived; until then its name card. When the picture
+      // lands the lock screen is refreshed, if that surah is still the one playing.
+      artwork: artworkFor(
+        surahMeta?.number === playing.surah ? surahMeta : { number: playing.surah },
+        undefined,
+        (number) => { if (playing?.surah === number) updateMediaSession(); },
+      ),
     });
   }
   // listening, not audio.paused: between two ayahs nothing is technically playing, and a lock screen
@@ -968,6 +1102,9 @@ export async function downloadSurahAudio(surahNumber, ayahCount, onProgress) {
       while (next < ayahCount) await store(next++);
     }));
     await store(ayahCount);
+    // The surah's lock-screen picture goes with its audio, so it shows when it plays offline. A
+    // picture that cannot be fetched leaves the name card in its place; the audio is what counts.
+    await saveSurahPicture(surahNumber).catch(() => null);
   } catch (error) {
     controller.abort();   // stop whatever the other workers still have in flight
     throw error;

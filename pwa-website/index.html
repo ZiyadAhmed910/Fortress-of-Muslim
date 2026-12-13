@@ -140,6 +140,7 @@
     <link rel="modulepreload" href="js/modes.js?v=build-dev">
     <link rel="modulepreload" href="js/onboarding.js?v=build-dev">
     <link rel="modulepreload" href="js/online.js?v=build-dev">
+    <link rel="modulepreload" href="js/player-artwork.js?v=build-dev">
     <link rel="modulepreload" href="js/prayer-times.js?v=build-dev">
     <link rel="modulepreload" href="js/prayer.js?v=build-dev">
     <link rel="modulepreload" href="js/pwa.js?v=build-dev">
@@ -770,6 +771,16 @@
               </span>
               <input id="quranAutoScrollToggle" type="checkbox">
             </label>
+            <div class="setting-row setting-row-stack">
+              <span>
+                <strong>Lock-screen next and previous</strong>
+                <small>What the skip buttons on the lock screen, in the notification and on headphones move by. By surah, previous first goes back to the start of the surah that is playing. The player in the app always moves by ayah.</small>
+              </span>
+              <select id="quranSkipSelect">
+                <option value="ayah">Skip by ayah</option>
+                <option value="surah">Skip by surah</option>
+              </select>
+            </div>
             <div class="setting-row">
               <span>
                 <strong>Offline Quran</strong>
