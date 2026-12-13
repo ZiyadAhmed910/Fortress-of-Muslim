@@ -22,6 +22,7 @@ import org.fortressofmuslim.app.ui.duas.DuaReaderScreen
 import org.fortressofmuslim.app.ui.home.HomeScreen
 import org.fortressofmuslim.app.ui.more.AboutScreen
 import org.fortressofmuslim.app.ui.online.AskScreen
+import org.fortressofmuslim.app.ui.quran.QuranPlayer
 import org.fortressofmuslim.app.ui.online.HadithDetailScreen
 import org.fortressofmuslim.app.ui.online.HadithScreen
 import org.fortressofmuslim.app.ui.more.CalendarScreen
@@ -113,7 +114,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             composable("ask") { AskScreen(nav) }
         }
         // The website's recitation player floats over every page while the Quran plays.
-        org.fortressofmuslim.app.ui.quran.QuranPlayer()
+        QuranPlayer()
       }
     }
     }
