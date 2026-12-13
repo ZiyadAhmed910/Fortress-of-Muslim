@@ -193,7 +193,10 @@ What it actually contains today:
   under the other (`legacyQuranUrl` / `ownQuranUrls` in `sw.js`). It keeps
   playing with the phone locked: lock-screen controls via the Media Session API, the next ayah
   preloaded, and no page render awaited between ayahs while hidden. The screen is held awake only
-  while "Follow the recitation" is on.
+  while "Follow the recitation" is on. The lock screen shows each surah's own picture
+  (`assets/surah-art/NNN.jpg`, drawn by `tools/surah-art`), fetched when the surah first plays or is
+  downloaded and kept in the `fortress-surah-art-v1` cache; until then, a name card drawn on a canvas
+  (`js/player-artwork.js`).
 - **Word by word** — every word with its English gloss, tappable for word audio. Segmentation is
   built from quran.com rather than derived from the text; see `tools/build-quran-words.mjs` for why
   that distinction is load-bearing.

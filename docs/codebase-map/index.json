@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T10:08:45.108Z",
+  "generatedAt": "2026-12-13T16:53:08.519Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "pwa-website/js/player-artwork.js",
-      "lines": 116,
+      "lines": 200,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 1026,
+      "lines": 1035,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1225,7 +1225,7 @@
     },
     {
       "path": "pwa-website/js/storage.js",
-      "lines": 133,
+      "lines": 140,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1257,7 +1257,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 310,
+      "lines": 326,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1369,7 +1369,7 @@
     },
     {
       "path": "pwa-website/test/player-artwork.test.js",
-      "lines": 67,
+      "lines": 149,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1433,7 +1433,7 @@
     },
     {
       "path": "pwa-website/test/quran-download.test.js",
-      "lines": 140,
+      "lines": 157,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3934,7 +3934,9 @@
         "apps/auth/src/admin-plane.ts",
         "apps/media/src/index.ts",
         "pwa-website/js/assistant.js",
+        "pwa-website/js/player-artwork.js",
         "pwa-website/js/quran-audio.js",
+        "pwa-website/sw.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-bismillah.test.js"

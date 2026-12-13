@@ -1820,6 +1820,18 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — A picture for every surah on the lock screen
+
+- Each of the 114 surahs now has its own picture behind the Quran player on the lock screen and in
+  the notification shade, drawn from the surah's title or theme: no people or animals, one still
+  picture each, about 25KB. The drawings are in `pwa-website/tools/surah-art` and render with
+  `node pwa-website/tools/surah-art/render.mjs <number|all>`.
+- The pictures are not part of the installed app. A surah's picture is fetched the first time it
+  plays, and saved with its audio when the surah is downloaded, into its own cache that survives
+  updates; after that it shows offline. Until it arrives, or when it cannot be fetched, the
+  surah's name card shows instead.
+- Settings > Storage lists the saved pictures as "Lock-screen pictures" and can clear them.
+
 ### Unreleased — Surah name on the lock screen, and skipping by surah
 
 - The picture behind the Quran player on the lock screen and in the notification shade is now a

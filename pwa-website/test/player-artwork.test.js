@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { artworkFor, drawNameCard } from '../js/player-artwork.js';
+import { readdirSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  artworkFor, drawNameCard, loadSurahPicture, saveSurahPicture, SURAH_ART_CACHE, surahPictureUrl,
+} from '../js/player-artwork.js';
 
-// The lock-screen picture behind the Quran player: the surah's name card, for every surah.
+// The lock-screen picture behind the Quran player: each surah's own picture once it is saved, and
+// its name card until then.
 
 const fatihah = { number: 1, nameArabic: 'الفاتحة' };
 const baqarah = { number: 2, nameArabic: 'البقرة' };
@@ -62,5 +66,83 @@ describe('the lock-screen picture', () => {
   it('keeps the module for offline use', () => {
     const sw = readFileSync(resolve(__dirname, '..', 'sw.js'), 'utf8');
     expect(sw).toContain('./js/player-artwork.js?v=${APP_VERSION}');
+  });
+
+  it('ships one picture for each of the 114 surahs, and keeps them out of the install', () => {
+    const files = readdirSync(resolve(__dirname, '..', 'assets', 'surah-art')).filter((f) => f.endsWith('.jpg'));
+    expect(files).toHaveLength(114);
+    expect(files).toContain('001.jpg');
+    expect(files).toContain('114.jpg');
+    const sw = readFileSync(resolve(__dirname, '..', 'sw.js'), 'utf8');
+    expect(sw).not.toMatch(/surah-art\/\d{3}\.jpg/);
+    expect(sw).toContain(`const SURAH_ART_CACHE = '${SURAH_ART_CACHE}'`);
+  });
+});
+
+// A Cache API and a network, in memory.
+function fakeStorage({ online = true } = {}) {
+  const stored = new Map();
+  const fetched = [];
+  const cache = {
+    match: async (url) => stored.get(url)?.clone() ?? undefined,
+    put: async (url, response) => { stored.set(url, response); },
+  };
+  vi.stubGlobal('caches', { open: async (name) => { expect(name).toBe(SURAH_ART_CACHE); return cache; } });
+  vi.stubGlobal('fetch', async (url) => {
+    fetched.push(url);
+    if (!online) throw new TypeError('Failed to fetch');
+    return new Response(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' }), {
+      headers: { 'content-type': 'image/jpeg' },
+    });
+  });
+  return { stored, fetched };
+}
+
+describe('each surah\'s own picture', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('names the picture by the surah\'s number', () => {
+    expect(surahPictureUrl(1)).toBe('assets/surah-art/001.jpg?v=1');
+    expect(surahPictureUrl(114)).toBe('assets/surah-art/114.jpg?v=1');
+  });
+
+  it('shows the name card first, then the picture once it has arrived', async () => {
+    const { stored } = fakeStorage();
+    const { doc } = fakeDocument();
+    const ready = vi.fn();
+    const [first] = artworkFor({ number: 113, nameArabic: 'الفلق' }, doc, ready);
+    expect(first.src).toBe('data:image/jpeg;base64,AAAA');
+    await vi.waitFor(() => expect(ready).toHaveBeenCalledWith(113));
+    const [picture] = artworkFor({ number: 113, nameArabic: 'الفلق' }, doc, ready);
+    expect(picture.src).toMatch(/^data:image\/jpeg;base64,/);
+    expect(picture.src).not.toBe(first.src);
+    expect(picture.sizes).toBe('512x512');
+    expect([...stored.keys()]).toEqual(['assets/surah-art/113.jpg?v=1']);
+  });
+
+  it('keeps the name card when the picture cannot be fetched, and does not ask again at every ayah', async () => {
+    const { fetched } = fakeStorage({ online: false });
+    const { doc } = fakeDocument();
+    expect(await loadSurahPicture(97)).toBe(false);
+    for (let i = 0; i < 5; i += 1) {
+      expect(artworkFor({ number: 97, nameArabic: 'القدر' }, doc)[0].src).toBe('data:image/jpeg;base64,AAAA');
+    }
+    await Promise.resolve();
+    expect(fetched).toEqual(['assets/surah-art/097.jpg?v=1']);
+  });
+
+  it('uses a saved picture without going to the network', async () => {
+    const { fetched } = fakeStorage();
+    await saveSurahPicture(36);
+    expect(fetched).toHaveLength(1);
+    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    expect(await loadSurahPicture(36)).toBe(true);
+  });
+
+  it('saves nothing for a number that is not a surah', async () => {
+    const { fetched } = fakeStorage();
+    expect(await saveSurahPicture(0)).toBeNull();
+    expect(await saveSurahPicture(115)).toBeNull();
+    expect(fetched).toEqual([]);
   });
 });

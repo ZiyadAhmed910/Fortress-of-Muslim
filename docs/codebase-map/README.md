@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-13T10:08:45.108Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-13T16:53:08.519Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -169,11 +169,11 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/offline-library.js` | js | 140 |  |  |
 | `pwa-website/js/onboarding.js` | js | 202 |  |  |
 | `pwa-website/js/online.js` | js | 22 |  |  |
-| `pwa-website/js/player-artwork.js` | js | 116 |  |  |
+| `pwa-website/js/player-artwork.js` | js | 200 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
 | `pwa-website/js/prayer.js` | js | 610 |  |  |
 | `pwa-website/js/pwa.js` | js | 146 |  |  |
-| `pwa-website/js/quran-audio.js` | js | 1026 |  |  |
+| `pwa-website/js/quran-audio.js` | js | 1035 |  |  |
 | `pwa-website/js/quran-juz.js` | js | 72 |  |  |
 | `pwa-website/js/quran-verse-search.js` | js | 91 |  |  |
 | `pwa-website/js/quran.js` | js | 1194 |  |  |
@@ -184,11 +184,11 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/settings.js` | js | 264 |  |  |
 | `pwa-website/js/sky.js` | js | 259 |  |  |
 | `pwa-website/js/state.js` | js | 48 |  |  |
-| `pwa-website/js/storage.js` | js | 133 |  |  |
+| `pwa-website/js/storage.js` | js | 140 |  |  |
 | `pwa-website/js/tasbih.js` | js | 205 |  |  |
 | `pwa-website/js/userData.js` | js | 160 |  |  |
 | `pwa-website/js/utils.js` | js | 33 |  |  |
-| `pwa-website/sw.js` | js | 310 | 2 |  |
+| `pwa-website/sw.js` | js | 326 | 2 |  |
 | `pwa-website/test/ask-scroll.test.js` | js | 114 |  |  |
 | `pwa-website/test/boot-theme.test.js` | js | 103 |  |  |
 | `pwa-website/test/calendar.test.js` | js | 43 |  |  |
@@ -202,7 +202,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/hijri.test.js` | js | 261 |  |  |
 | `pwa-website/test/install-affordance.test.js` | js | 70 |  |  |
 | `pwa-website/test/offline-library.test.js` | js | 126 |  |  |
-| `pwa-website/test/player-artwork.test.js` | js | 67 |  |  |
+| `pwa-website/test/player-artwork.test.js` | js | 149 |  |  |
 | `pwa-website/test/prayer-times.test.js` | js | 167 |  |  |
 | `pwa-website/test/preference-defaults.test.js` | js | 82 |  |  |
 | `pwa-website/test/preload.test.js` | js | 46 |  |  |
@@ -210,7 +210,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/quran-audio-host.test.js` | js | 186 |  |  |
 | `pwa-website/test/quran-background-playback.test.js` | js | 213 |  |  |
 | `pwa-website/test/quran-bismillah.test.js` | js | 41 |  |  |
-| `pwa-website/test/quran-download.test.js` | js | 140 |  |  |
+| `pwa-website/test/quran-download.test.js` | js | 157 |  |  |
 | `pwa-website/test/quran-juz.test.js` | js | 111 |  |  |
 | `pwa-website/test/quran-offline-text.test.js` | js | 117 |  |  |
 | `pwa-website/test/quran-repeat-range.test.js` | js | 178 |  |  |
@@ -460,7 +460,7 @@ Not all of these are bugs; verify before assuming.
 | invitation | table | `apps/auth/migrations/0001_identity.sql` | (none) |
 | is | unknown | `(not defined in scanned files)` | `apps/api/test/ask-policy.test.ts` |
 | it | unknown | `(not defined in scanned files)` | `pwa-website/js/quran-audio.js`, `pwa-website/sw.js`, `pwa-website/test/preload.test.js`, `pwa-website/test/quran-audio-host.test.js` |
-| its | unknown | `(not defined in scanned files)` | `apps/auth/src/admin-plane.ts`, `apps/media/src/index.ts`, `pwa-website/js/assistant.js`, `pwa-website/js/quran-audio.js`, `pwa-website/test/categories.test.js`, `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/quran-bismillah.test.js` |
+| its | unknown | `(not defined in scanned files)` | `apps/auth/src/admin-plane.ts`, `apps/media/src/index.ts`, `pwa-website/js/assistant.js`, `pwa-website/js/player-artwork.js`, `pwa-website/js/quran-audio.js`, `pwa-website/sw.js`, `pwa-website/test/categories.test.js`, `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/quran-bismillah.test.js` |
 | js | unknown | `(not defined in scanned files)` | `pwa-website/test/stamp.test.js` |
 | json_each | unknown | `(not defined in scanned files)` | `apps/auth/src/webhooks.ts` |
 | jwks | table | `apps/auth/migrations/0001_identity.sql` | (none) |
