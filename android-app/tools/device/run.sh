@@ -132,13 +132,10 @@ back; sleep 2
 log "== The launch intro (fresh start from the icon)"
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" >/dev/null
-sleep 0.5; adb exec-out screencap -p > "$OUT/intro-a.png"
-sleep 0.4; adb exec-out screencap -p > "$OUT/intro-b.png"
-sleep 0.4; adb exec-out screencap -p > "$OUT/intro-c.png"
-sleep 0.4; adb exec-out screencap -p > "$OUT/intro-d.png"
-sleep 0.4; adb exec-out screencap -p > "$OUT/intro-e.png"
+# The emulator takes about 3 s to draw the first frame, so keep taking pictures for 8 s.
+for i in $(seq -w 1 24); do adb exec-out screencap -p > "$OUT/intro-$i.png"; done
 sleep 3; shot after-intro
-log "intro frames: intro-a..e.png"
+log "intro frames: intro-01..24.png"
 
 log "== Prayer times after allowing location"
 adb emu geo fix 39.8262 21.4225
