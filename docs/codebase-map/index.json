@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:53:08.519Z",
+  "generatedAt": "2026-12-13T17:09:15.445Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 1035,
+      "lines": 1121,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1465,7 +1465,7 @@
     },
     {
       "path": "pwa-website/test/quran-skip-setting.test.js",
-      "lines": 150,
+      "lines": 253,
       "language": "js",
       "exports": [],
       "imports": [],
