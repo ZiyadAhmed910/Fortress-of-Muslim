@@ -116,7 +116,7 @@ fun Topbar(bar: Bar) {
             }
         }
         Box(Modifier.width(2.75.rd)) {
-            RoundButton(2.5.rd, { nav?.navigate("settings") { launchSingleTop = true } }) { Glyph("⚙", 1.45.rsp, p.accentStrong) }
+            RoundButton(2.5.rd, { org.fortressofmuslim.app.ui.more.SettingsSheet.open = true }) { Glyph("⚙", 1.45.rsp, p.accentStrong) }
         }
     }
 }

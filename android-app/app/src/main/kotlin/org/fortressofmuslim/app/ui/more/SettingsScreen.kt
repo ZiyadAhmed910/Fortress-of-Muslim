@@ -1,107 +1,378 @@
 package org.fortressofmuslim.app.ui.more
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Info
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import org.fortressofmuslim.app.FortressApp
-import org.fortressofmuslim.app.data.Hijri
-import org.fortressofmuslim.app.ui.components.AppBar
-import org.fortressofmuslim.app.ui.components.SectionTitle
-import org.fortressofmuslim.app.ui.components.SwitchRow
-import org.fortressofmuslim.app.ui.components.arabicStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.setValue
+import kotlinx.coroutines.withContext
+import org.fortressofmuslim.app.FortressApp
+import org.fortressofmuslim.app.reminders.Reminders
+import org.fortressofmuslim.app.ui.quran.SmallAction
+import org.fortressofmuslim.app.ui.theme.LocalDarkTheme
+import org.fortressofmuslim.app.ui.theme.LocalPwa
+import org.fortressofmuslim.app.ui.web.Glyph
+import org.fortressofmuslim.app.ui.web.RoundButton
+import org.fortressofmuslim.app.ui.web.SvgIcon
+import org.fortressofmuslim.app.ui.web.T
+import org.fortressofmuslim.app.ui.web.WebIcon
+import org.fortressofmuslim.app.ui.web.box
+import org.fortressofmuslim.app.ui.web.mix
+import org.fortressofmuslim.app.ui.web.press
+import org.fortressofmuslim.app.ui.web.rd
+import org.fortressofmuslim.app.ui.web.rsp
+import org.fortressofmuslim.app.ui.web.themeShadow
 import org.fortressofmuslim.core.Backup
-import org.fortressofmuslim.core.HijriRegions
+import org.fortressofmuslim.core.PrayerTimes
 import org.fortressofmuslim.core.QuranAudio
 
+/** The website's settings dialog opens over whatever page is showing, so it lives above the pages. */
+object SettingsSheet {
+    var open by mutableStateOf(false)
+}
+
+private val Warning = Color(0xFFB7791F)
+private val Tick = WebIcon("M5 12.5l4.5 4.5L19 7.5" to false)
+
+/** The old route still opens the dialog, over the page it was opened from. */
 @Composable
 fun SettingsScreen(nav: NavHostController) {
+    LaunchedEffect(Unit) { SettingsSheet.open = true; nav.popBackStack() }
+}
+
+/** .settings-dialog: a card of accordion groups over a dimmed page. */
+@Composable
+fun BoxScope.SettingsOverlay(nav: NavHostController) {
+    if (!SettingsSheet.open) return
+    val p = LocalPwa.current
+    val close = { SettingsSheet.open = false }
+    BackHandler(onBack = close)
+    var openGroup by remember { mutableStateOf<String?>(null) }
+    Box(
+        Modifier.matchParentSize().background(Color(0x61000000))
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = close)
+            .systemBarsPadding(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.widthIn(max = 27.rd).fillMaxWidth(0.92f).padding(vertical = 1.rd)
+                .themeShadow(1.rd).box(1.rd, p.paperStrong)
+                .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                .verticalScroll(rememberScrollState())
+                .padding(1.rd),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 0.75.rd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
+                T("Settings", 1.2.rsp, p.ink, Modifier.weight(1f), weight = 700)
+                RoundButton(2.5.rd, close) { Glyph("×", 1.45.rsp, p.accentStrong) }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(0.85.rd)).background(p.paper).border(1.dp, p.line, RoundedCornerShape(0.85.rd))) {
+                val toggle = { key: String -> openGroup = if (openGroup == key) null else key }
+                Group("appearance", "Appearance", "Dark mode, Arabic text size, home screen", openGroup, first = true, toggle) { AppearancePanel() }
+                Group("quran", "Quran", "Tajweed, reading mode, offline download", openGroup, first = false, toggle) { QuranPanel() }
+                Group("prayer", "Prayer & Qibla", "Calculation method, Asr method", openGroup, first = false, toggle) { PrayerPanel() }
+                Group("reminders", "Reminders", "Prayer notifications, morning & evening adhkar", openGroup, first = false, toggle) { RemindersPanel() }
+                Group("data", "Data", "Install app, backup, storage", openGroup, first = false, toggle) { DataPanel(nav, close) }
+                Group("about", "About", "Version info", openGroup, first = false, toggle) { AboutPanel(nav, close) }
+            }
+        }
+    }
+}
+
+/** .settings-group: the category row and, when open, its panel. */
+@Composable
+private fun Group(key: String, title: String, small: String, open: String?, first: Boolean, onToggle: (String) -> Unit, panel: @Composable ColumnScope.() -> Unit) {
+    val p = LocalPwa.current
+    val isOpen = open == key
+    Column(Modifier.fillMaxWidth().topRule(!first)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 3.5.rd).press { onToggle(key) }.padding(horizontal = 1.rd, vertical = 0.85.rd),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(1.rd),
+        ) {
+            Column(Modifier.weight(1f)) {
+                T(title, 1.rsp, if (isOpen) p.accentStrong else p.ink, weight = 700)
+                T(small, 0.8.rsp, p.muted, Modifier.padding(top = 0.15.rd), lineHeight = 1.35)
+            }
+            T("›", 1.35.rsp, p.muted, Modifier.rotate(if (isOpen) 90f else 0f), lineHeight = 1.0)
+        }
+        if (isOpen) Column(Modifier.fillMaxWidth().background(mix(p.accent, 0.05f)).topRule(true), content = panel)
+    }
+}
+
+@Composable
+private fun Modifier.topRule(on: Boolean): Modifier {
+    if (!on) return this
+    val line = LocalPwa.current.line
+    return drawBehind { drawLine(line, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1.dp.toPx()) }
+}
+
+/** .setting-row: a title and its note on the left, the control on the right. */
+@Composable
+private fun SettingRow(title: String, small: String?, ruled: Boolean, indent: Boolean = false, control: @Composable () -> Unit) {
+    val p = LocalPwa.current
+    Row(
+        Modifier.fillMaxWidth().topRule(ruled).heightIn(min = 3.5.rd)
+            .padding(start = if (indent) 1.9.rd else 1.rd, end = 1.rd, top = 0.85.rd, bottom = 0.85.rd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(1.rd),
+    ) {
+        Column(Modifier.weight(1f)) {
+            T(title, 1.rsp, p.ink, weight = 700)
+            if (small != null) T(small, 0.8.rsp, p.muted, Modifier.padding(top = 0.18.rd), lineHeight = 1.4)
+        }
+        control()
+    }
+}
+
+/** .setting-row.setting-row-stack: the control sits under the text, full width. */
+@Composable
+private fun StackRow(title: String, small: String?, ruled: Boolean, control: @Composable () -> Unit) {
+    val p = LocalPwa.current
+    Column(
+        Modifier.fillMaxWidth().topRule(ruled).heightIn(min = 3.5.rd).padding(horizontal = 1.rd, vertical = 0.85.rd),
+        verticalArrangement = Arrangement.spacedBy(0.55.rd),
+    ) {
+        Column {
+            T(title, 1.rsp, p.ink, weight = 700)
+            if (small != null) T(small, 0.8.rsp, p.muted, Modifier.padding(top = 0.18.rd), lineHeight = 1.4)
+        }
+        control()
+    }
+}
+
+/** A checkbox drawn the way Chrome draws one with accent-color set. */
+@Composable
+private fun Check(checked: Boolean, onChange: (Boolean) -> Unit) {
+    val p = LocalPwa.current
+    val shape = RoundedCornerShape(3.dp)
+    Box(
+        Modifier.size(1.4.rd).clip(shape)
+            .background(if (checked) p.accentStrong else p.paperStrong)
+            .then(if (checked) Modifier else Modifier.border(1.5.dp, p.muted, shape))
+            .press { onChange(!checked) },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) SvgIcon(Tick, 1.1.rd, if (p.dark) p.paperStrong else Color.White, stroke = 3f)
+    }
+}
+
+/** .setting-row select */
+@Composable
+private fun Select(options: List<Pair<String, String>>, value: String, onChange: (String) -> Unit) {
+    val p = LocalPwa.current
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().box(0.55.rd, p.paperStrong).press { open = true }.padding(horizontal = 0.7.rd, vertical = 0.6.rd),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            T(options.firstOrNull { it.first == value }?.second ?: options.firstOrNull()?.second.orEmpty(), 0.95.rsp, p.ink, Modifier.weight(1f), maxLines = 1)
+            SvgIcon(WebIcon("m6 9 6 6 6-6" to false), 0.95.rd, p.ink, stroke = 2.4f)
+        }
+        DropdownMenu(open, onDismissRequest = { open = false }, containerColor = p.paperStrong) {
+            options.forEach { (key, label) ->
+                DropdownMenuItem(text = { T(label, 0.95.rsp, if (key == value) p.accentStrong else p.ink, weight = if (key == value) 700 else 400) }, onClick = { onChange(key); open = false })
+            }
+        }
+    }
+}
+
+/** .reminder-note: an amber-edged line explaining why reminders can't fire yet. */
+@Composable
+private fun Note(text: String, onClick: (() -> Unit)? = null) {
+    val p = LocalPwa.current
+    T(
+        text, 0.8.rsp, p.muted,
+        Modifier.fillMaxWidth().background(mix(Warning, 0.1f, p.paper))
+            .drawBehind { drawRect(Warning, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
+            .then(if (onClick != null) Modifier.press(onClick = onClick) else Modifier)
+            .padding(start = 1.rd + 3.dp, end = 1.rd, top = 0.7.rd, bottom = 0.7.rd),
+        lineHeight = 1.45,
+    )
+}
+
+@Composable
+private fun AppearancePanel() {
     val app = FortressApp.instance
     val s by app.settings.state.collectAsStateWithLifecycle()
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var importMessage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
-    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+    val dark = LocalDarkTheme.current
+    SettingRow("Dark mode", "Use a low-light reading theme.", ruled = false) {
+        Check(dark) { app.settings.setTheme(if (it) "dark" else "light") }
+    }
+    SettingRow("Large Arabic", "Make Arabic text more prominent.", ruled = true) {
+        Check(s.largeArabic) { app.settings.setLargeArabic(it) }
+    }
+}
+
+@Composable
+private fun QuranPanel() {
+    val app = FortressApp.instance
+    val s by app.settings.state.collectAsStateWithLifecycle()
+    SettingRow("Tajweed colouring", "Colour the Arabic by recitation rule.", ruled = false) {
+        Check(s.tajweed) { app.settings.setTajweed(it) }
+    }
+    StackRow("Reciter", "Used for the ayah-by-ayah player.", ruled = true) {
+        Select(QuranAudio.reciters.map { it.id to it.name }, s.reciter) { app.settings.setReciter(it) }
+    }
+    SettingRow("Word by word", "Show each word with its meaning, and tap any word to hear it. Tajweed colouring is not shown in this mode.", ruled = true) {
+        Check(s.wordByWord) { app.settings.setWordByWord(it) }
+    }
+    SettingRow("Follow the recitation", "Scroll to each ayah as it is recited, and keep the screen awake while it plays. Turn off to listen with the screen locked.", ruled = true) {
+        Check(s.autoScroll) { app.settings.setAutoScroll(it) }
+    }
+}
+
+@Composable
+private fun PrayerPanel() {
+    val app = FortressApp.instance
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val s by app.settings.state.collectAsStateWithLifecycle()
+    val reschedule = { scope.launch { delay(250); Reminders.schedule(context) } }
+    StackRow("Calculation method", "Sets the Fajr/Isha angles used to compute your prayer times.", ruled = false) {
+        Select(PrayerTimes.methods.map { it.key to it.label }, s.method) { app.settings.setMethod(it); reschedule() }
+    }
+    StackRow("High latitude", "Above about 48° the sun does not always reach the Fajr and Isha angles. This chooses how those are estimated.", ruled = true) {
+        Select(PrayerTimes.highLatitudeRules, s.highLatitude) { app.settings.setHighLatitude(it); reschedule() }
+    }
+    StackRow("Asr calculation", "Hanafi uses a longer shadow length, so Asr falls later.", ruled = true) {
+        Select(PrayerTimes.asrMethods.map { it.key to it.label }, s.asr) { app.settings.setAsr(it); reschedule() }
+    }
+}
+
+@Composable
+private fun RemindersPanel() {
+    val app = FortressApp.instance
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val s by app.settings.state.collectAsStateWithLifecycle()
+    fun reschedule() = scope.launch { delay(250); Reminders.schedule(context) }
+    var blocked by remember { mutableStateOf(false) }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        blocked = !granted
+        scope.launch { app.settings.setRemindersEnabled(granted); reschedule() }
+    }
+    SettingRow(
+        "Prayer reminders",
+        "Reminders for prayer times and morning and evening adhkar, worked out on your phone -- no account, and nothing sent anywhere.",
+        ruled = false,
+    ) {
+        Check(s.remindersEnabled) { on ->
+            if (on && Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else scope.launch { app.settings.setRemindersEnabled(on); reschedule() }
+        }
+    }
+    if (blocked) Note("Notifications are blocked for this app -- allow them in the app's notification settings to use reminders.")
+    if (s.place == null) Note("Set your location on the Prayer Times or Qibla tab first so reminders know when to fire.")
+    if (s.remindersEnabled && Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) {
+        Note("Reminders may arrive a few minutes late until you allow exact alarms. Tap here to allow them.") {
+            context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+        }
+    }
+    if (s.remindersEnabled) {
+        val allPrayers = Reminders.prayerKinds.all { it.first in s.prayerReminders }
+        SettingRow("Prayer times", "Notify at Fajr, Dhuhr, Asr, Maghrib and Isha.", ruled = true, indent = true) {
+            Check(allPrayers) { on -> scope.launch { Reminders.prayerKinds.forEach { app.settings.setPrayerReminder(it.first, on) }; reschedule() } }
+        }
+        SettingRow("Morning adhkar", "15 minutes after Fajr.", ruled = true, indent = true) {
+            Check(s.morningAdhkar) { on -> scope.launch { app.settings.setMorningAdhkar(on); reschedule() } }
+        }
+        SettingRow("Evening adhkar", "15 minutes after Asr.", ruled = true, indent = true) {
+            Check(s.eveningAdhkar) { on -> scope.launch { app.settings.setEveningAdhkar(on); reschedule() } }
+        }
+    }
+}
+
+@Composable
+private fun DataPanel(nav: NavHostController, close: () -> Unit) {
+    val app = FortressApp.instance
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var message by remember { mutableStateOf<String?>(null) }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            importMessage = try {
-                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
-                }
+            message = try {
+                val text = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty() }
                 val backup = Backup.parse(text)
                 val matched = app.settings.importBackup(backup, app.content.duas.associate { it.uid to it.id })
-                kotlinx.coroutines.delay(250)
-                org.fortressofmuslim.app.reminders.Reminders.schedule(context)
+                delay(250)
+                Reminders.schedule(context)
                 Backup.summary(backup, matched)
             } catch (e: Exception) {
                 e.message ?: "The backup file could not be read."
             }
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        AppBar("Settings", onBack = { nav.popBackStack() }, showSettings = false)
-        Entry("Downloads", "Save recitations for offline listening", Icons.Filled.Download) { nav.navigate("downloads") }
-        Entry("About", "Sources, credits and licences", Icons.Filled.Info) { nav.navigate("about") }
-
-        SectionTitle("Appearance")
-        ChoiceRow("Theme", listOf("system" to "Follow the phone", "light" to "Light", "dark" to "Dark", "dynamic" to "Wallpaper colours"), s.theme) { app.settings.setTheme(it) }
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text("Arabic text size: ${s.arabicSize.toInt()}", style = MaterialTheme.typography.bodyLarge)
-            Slider(value = s.arabicSize, onValueChange = { app.settings.setArabicSize(it) }, valueRange = 18f..48f, steps = 14)
-            Text("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", style = arabicStyle(s.arabicSize.sp), modifier = Modifier.fillMaxWidth())
+    StackRow("Backup", message ?: "Restore favourites and settings from a backup exported on fortressofmuslim.org.", ruled = false) {
+        Row(horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
+            Box(Modifier.weight(1f)) {
+                SmallAction("Import", secondary = true) { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            }
         }
-
-        SectionTitle("Duas")
-        SwitchRow("Transliteration", s.showTransliteration, { app.settings.setShowTransliteration(it) })
-        SwitchRow("Translation", s.showTranslation, { app.settings.setShowTranslation(it) })
-
-        SectionTitle("Quran")
-        SwitchRow("Tajweed colours", s.tajweed, { app.settings.setTajweed(it) })
-        SwitchRow("Translation", s.quranTranslation, { app.settings.setQuranTranslation(it) })
-        SwitchRow("Word by word", s.wordByWord, { app.settings.setWordByWord(it) }, subtitle = "Tap a word to hear it")
-        SwitchRow("Follow the recitation", s.autoScroll, { app.settings.setAutoScroll(it) })
-        ChoiceRow("Reciter", QuranAudio.reciters.map { it.id to it.name }, s.reciter) { app.settings.setReciter(it) }
-        ChoiceRow("Repeat", listOf("off" to "No repeat", "ayah" to "Repeat each ayah", "surah" to "Repeat the surah"), s.repeat) {
-            app.settings.setRepeat(it); app.player.refreshRepeatLater()
-        }
-
-        SectionTitle("Hijri calendar")
-        val auto = Hijri.adjustment(s.copy(hijriAdjust = null))
-        val autoLabel = "Automatic (" + (auto.regionName?.let { "${signed(auto.days)} for $it" } ?: "Umm al-Qura") + ")"
-        ChoiceRow(
-            "Date adjustment",
-            listOf("auto" to autoLabel) + HijriRegions.adjustChoices.map { it.toString() to signed(it) },
-            s.hijriAdjust?.toString() ?: "auto",
-        ) { app.settings.setHijriAdjust(it.toIntOrNull()) }
-        SectionTitle("Backup")
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-            Text("Bring in favourites, saved ayahs, your reading place and settings from a backup exported on fortressofmuslim.org.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            androidx.compose.material3.OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, modifier = Modifier.padding(top = 8.dp)) { Text("Import a website backup") }
-            importMessage?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
-        }
-
-        Text(
-            "Prayer time settings and reminders are on the Prayer screen.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
-        )
     }
+    SettingRow("Storage on this device", "Recitations saved to listen without a connection.", ruled = true) {
+        SmallAction("Manage", secondary = false) { close(); nav.navigate("downloads") }
+    }
+}
+
+@Composable
+private fun AboutPanel(nav: NavHostController, close: () -> Unit) {
+    val p = LocalPwa.current
+    val app = FortressApp.instance
+    val context = LocalContext.current
+    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
+    SettingRow("Walkthrough", "Show the first-run introduction again.", ruled = false) {
+        SmallAction("Show", secondary = false) { close(); app.settings.replayOnboarding() }
+    }
+    SettingRow("Sources and licences", "Where the duas, Quran text, recitations and hadith come from.", ruled = true) {
+        SmallAction("Show", secondary = false) { close(); nav.navigate("about") }
+    }
+    T("Version $version", 0.86.rsp, p.muted, Modifier.fillMaxWidth().padding(1.rd), align = androidx.compose.ui.text.style.TextAlign.Center)
 }

@@ -23,6 +23,7 @@ import org.fortressofmuslim.app.ui.home.HomeScreen
 import org.fortressofmuslim.app.ui.more.AboutScreen
 import org.fortressofmuslim.app.ui.online.AskScreen
 import org.fortressofmuslim.app.ui.quran.QuranPlayer
+import org.fortressofmuslim.app.ui.more.SettingsOverlay
 import org.fortressofmuslim.app.ui.online.HadithDetailScreen
 import org.fortressofmuslim.app.ui.online.HadithScreen
 import org.fortressofmuslim.app.ui.more.CalendarScreen
@@ -63,6 +64,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         nav.currentBackStackEntryFlow.first()
         when {
             // Any route, for the screenshot test that renders each screen.
+            screen == "route:settings" -> org.fortressofmuslim.app.ui.more.SettingsSheet.open = true
             screen.startsWith("route:") -> nav.navigate(screen.removePrefix("route:"))
             screen.startsWith("duas/") -> nav.navigate(Routes.duas(screen.removePrefix("duas/")))
             screen in listOf("prayer", "quran", "duas", "more", "home") -> nav.openTab(screen)
@@ -115,6 +117,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         }
         // The website's recitation player floats over every page while the Quran plays.
         QuranPlayer()
+        SettingsOverlay(nav)
       }
     }
     }

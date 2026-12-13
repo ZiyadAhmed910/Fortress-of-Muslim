@@ -191,6 +191,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     }
     fun setLastRead(surah: Int, ayah: Int) = edit { it[K.lastSurah] = surah; it[K.lastAyah] = ayah }
     fun setOnboarded() = edit { it[K.onboarded] = true }
+    fun replayOnboarding() = edit { it[K.onboarded] = false }
 
     /** Brings in a PWA backup. Returns how many favourite duas matched this app's duas. */
     suspend fun importBackup(b: org.fortressofmuslim.core.BackupData, duaIdsByUid: Map<String, Int>): Int {
