@@ -233,6 +233,7 @@ internal suspend fun exportBackup(context: Context): String {
             put("repeat", s.repeat)
             put("wordMode", s.wordByWord)
             put("autoScroll", s.autoScroll)
+            put("skip", s.skip)
         })
     }
     return Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), root)

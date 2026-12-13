@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -47,7 +48,7 @@ class PlaybackService : MediaSessionService() {
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, player)
+        session = MediaSession.Builder(this, SkipPlayer(player))
             .setSessionActivity(open)
             .setCallback(callback)
             .build()
@@ -139,11 +140,66 @@ class PlaybackService : MediaSessionService() {
         val last = MediaKey.parse(player.currentMediaItem?.mediaId) as? MediaKey.Ayah ?: return
         val info = app.content.surahInfo(last.surah) ?: return
         if (last.ayah != info.ayahCount || last.surah >= 114) return
-        val next = app.content.surah(last.surah + 1)
-        val items = QuranAudio.playlist(next).mapNotNull { MediaItems.build(this, MediaKey.Ayah(next.number, it)) }
+        openSurah(last.surah + 1)
+    }
+
+    /** Plays [number] from its start, its Bismillah first unless [bismillah] is false. */
+    private fun openSurah(number: Int, bismillah: Boolean = true) {
+        val app = application as FortressApp
+        val data = app.content.surah(number)
+        val ids = QuranAudio.playlist(data, 1, bismillah = bismillah)
+        val items = ids.mapNotNull { MediaItems.build(this, MediaKey.Ayah(data.number, it)) }
         retried.clear()
         player.setMediaItems(items)
         player.prepare()
         player.play()
+    }
+
+    /**
+     * The lock screen's, notification's and headphones' next and previous (quran-audio.js skipTrack):
+     * by ayah, as the player does, or by surah when the setting says so. Forward goes to the start of
+     * the next surah; back goes to the start of this one, or to the previous surah when already
+     * there, the way a music player's back button works. The app's own player names the item it
+     * moves to, so it always moves by ayah.
+     */
+    private inner class SkipPlayer(base: Player) : ForwardingPlayer(base) {
+        private fun playingAyah(): MediaKey.Ayah? =
+            if ((application as FortressApp).settings.current.skip == "surah" && PlaybackFlags.range == null)
+                MediaKey.parse(player.currentMediaItem?.mediaId) as? MediaKey.Ayah
+            else null
+
+        private fun skipSurah(delta: Int): Boolean {
+            val now = playingAyah() ?: return false
+            if (delta > 0) {
+                if (now.surah < 114) openSurah(now.surah + 1)
+                return true
+            }
+            if (now.ayah <= 1 && now.surah > 1) { openSurah(now.surah - 1); return true }
+            // Back to this surah's first ayah: in the list already, or the list starts later on.
+            val first = (0 until player.mediaItemCount).firstOrNull {
+                (MediaKey.parse(player.getMediaItemAt(it).mediaId) as? MediaKey.Ayah)?.ayah == 1
+            }
+            if (first != null) player.seekToDefaultPosition(first) else openSurah(now.surah, bismillah = false)
+            return true
+        }
+
+        override fun seekToNext() { if (!skipSurah(1)) super.seekToNext() }
+        override fun seekToNextMediaItem() { if (!skipSurah(1)) super.seekToNextMediaItem() }
+        override fun seekToPrevious() { if (!skipSurah(-1)) super.seekToPrevious() }
+        override fun seekToPreviousMediaItem() { if (!skipSurah(-1)) super.seekToPreviousMediaItem() }
+
+        private val skips = listOf(
+            Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+        )
+
+        // By surah, next and previous stay on the lock screen at a surah's last and first ayah.
+        override fun isCommandAvailable(command: Int): Boolean =
+            (command in skips && playingAyah() != null) || super.isCommandAvailable(command)
+
+        override fun getAvailableCommands(): Player.Commands {
+            val base = super.getAvailableCommands()
+            return if (playingAyah() != null) base.buildUpon().addAll(*skips.toIntArray()).build() else base
+        }
     }
 }

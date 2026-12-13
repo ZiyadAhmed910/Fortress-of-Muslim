@@ -41,6 +41,8 @@ data class AppSettings(
     val reciter: String = QuranAudio.DEFAULT_RECITER,
     val repeat: String = "off",
     val autoScroll: Boolean = true,
+    /** What the lock screen's, notification's and headphones' next and previous move by. */
+    val skip: String = "ayah",
     val method: String = PrayerTimes.DEFAULT_METHOD,
     val asr: String = PrayerTimes.DEFAULT_ASR,
     val highLatitude: String = PrayerTimes.DEFAULT_HIGH_LATITUDE,
@@ -86,6 +88,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val reciter = stringPreferencesKey("reciter")
         val repeat = stringPreferencesKey("repeat")
         val autoScroll = booleanPreferencesKey("autoScroll")
+        val skip = stringPreferencesKey("skip")
         val method = stringPreferencesKey("method")
         val asr = stringPreferencesKey("asr")
         val highLatitude = stringPreferencesKey("highLatitude")
@@ -127,6 +130,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             reciter = p[K.reciter]?.takeIf { id -> QuranAudio.reciters.any { it.id == id } } ?: d.reciter,
             repeat = p[K.repeat]?.takeIf { it in listOf("off", "ayah", "surah") } ?: d.repeat,
             autoScroll = p[K.autoScroll] ?: d.autoScroll,
+            skip = p[K.skip]?.takeIf { it in listOf("ayah", "surah") } ?: d.skip,
             method = p[K.method] ?: d.method,
             asr = p[K.asr] ?: d.asr,
             highLatitude = p[K.highLatitude] ?: d.highLatitude,
@@ -180,6 +184,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     fun setReciter(v: String) = edit { it[K.reciter] = v }
     fun setRepeat(v: String) = edit { it[K.repeat] = v }
     fun setAutoScroll(v: Boolean) = edit { it[K.autoScroll] = v }
+    fun setSkip(v: String) = edit { it[K.skip] = v }
     fun setMethod(v: String) = edit { it[K.method] = v }
     fun setAsr(v: String) = edit { it[K.asr] = v }
     fun setHighLatitude(v: String) = edit { it[K.highLatitude] = v }
@@ -229,6 +234,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             b.repeat?.let { p[K.repeat] = it }
             b.wordByWord?.let { p[K.wordByWord] = it }
             b.autoScroll?.let { p[K.autoScroll] = it }
+            b.skip?.let { p[K.skip] = it }
             b.advancedUi?.let { p[K.advancedUi] = it }
             b.artMotion?.let { p[K.artMotion] = it }
             b.paginated?.let { p[K.paginated] = it }

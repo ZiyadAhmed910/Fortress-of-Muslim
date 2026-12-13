@@ -35,6 +35,8 @@ data class BackupData(
     val repeat: String?,
     val wordByWord: Boolean?,
     val autoScroll: Boolean?,
+    /** The lock screen's next and previous: "ayah" or "surah". */
+    val skip: String? = null,
     val tasbihLifetime: Long?,
     val advancedUi: Boolean? = null,
     val artMotion: String? = null,
@@ -97,6 +99,7 @@ object Backup {
             repeat = audio.str("repeat")?.takeIf { it in listOf("off", "ayah", "surah") },
             wordByWord = audio.bool("wordMode"),
             autoScroll = audio.bool("autoScroll"),
+            skip = audio.str("skip")?.takeIf { it in listOf("ayah", "surah") },
             tasbihLifetime = tasbih?.get("totalLifetimeCount").prim()?.longOrNull?.takeIf { it >= 0 },
             advancedUi = settings.bool("advancedUi"),
             artMotion = settings.str("artMotion")?.takeIf { it in listOf("optimized", "full", "still") },

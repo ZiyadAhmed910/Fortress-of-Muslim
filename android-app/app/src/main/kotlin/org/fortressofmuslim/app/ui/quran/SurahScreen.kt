@@ -245,14 +245,26 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                     )
                 }
                 if (surah.bismillahPre) {
-                    // .surah-bismillah
-                    T(
-                        BISMILLAH, (1.5 * fs * arabicScale).rsp, if (current?.ayah == 0) p.accentStrong else p.ink,
-                        Modifier.fillMaxWidth().padding(bottom = 1.3.rd)
+                    // .surah-bismillah: the line, then its own ▶ Play (the Bismillah, then the surah);
+                    // .is-playing tints it while the Bismillah is being recited.
+                    val bisPlaying = current?.ayah == 0
+                    Column(
+                        Modifier.padding(bottom = 1.3.rd)
+                            .then(if (bisPlaying) Modifier.bleed(0.5.rd).clip(RoundedCornerShape(0.6.rd)).background(mix(p.accent, 0.16f))
+                                .drawBehind { drawRect(p.accentStrong, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
+                            else Modifier.fillMaxWidth())
                             .drawBehind { drawLine(p.line, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                            .padding(horizontal = if (bisPlaying) 0.7.rd else 0.dp)
                             .padding(bottom = 1.rd),
-                        align = TextAlign.Center, family = ArabicFamily, style = TextStyle(textDirection = TextDirection.Rtl),
-                    )
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(0.5.rd),
+                    ) {
+                        T(
+                            BISMILLAH, (1.5 * fs * arabicScale).rsp, p.ink, Modifier.fillMaxWidth(),
+                            align = TextAlign.Center, family = ArabicFamily, style = TextStyle(textDirection = TextDirection.Rtl),
+                        )
+                        AyahAction("▶ Play", false) { app.player.playSurah(number, 1) }
+                    }
                 }
             }
         }
@@ -267,7 +279,7 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                 tajweed = s.tajweed,
                 translation = s.quranTranslation,
                 words = words?.wordsOf(ayah.n),
-                onPlay = { app.player.playSurah(number, ayah.n) },
+                onPlay = { app.player.playSurah(number, ayah.n, bismillah = false) },
                 onFavourite = { app.settings.toggleFavouriteAyah(number, ayah.n) },
                 onCopy = {
                     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(key, ayahText(ayah)))

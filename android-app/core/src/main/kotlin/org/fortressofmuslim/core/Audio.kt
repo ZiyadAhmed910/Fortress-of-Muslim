@@ -46,9 +46,9 @@ object QuranAudio {
      * The items a surah plays as, in order: the Bismillah first where the surah opens with one
      * (ayah 0 stands for it), then each ayah from [fromAyah].
      */
-    fun playlist(surah: Surah, fromAyah: Int = 1, toAyah: Int = surah.ayahCount): List<Int> {
+    fun playlist(surah: Surah, fromAyah: Int = 1, toAyah: Int = surah.ayahCount, bismillah: Boolean = true): List<Int> {
         val ayahs = (fromAyah..toAyah).toList()
-        return if (surah.bismillahPre && fromAyah == 1) listOf(0) + ayahs else ayahs
+        return if (bismillah && surah.bismillahPre && fromAyah == 1) listOf(0) + ayahs else ayahs
     }
 }
 

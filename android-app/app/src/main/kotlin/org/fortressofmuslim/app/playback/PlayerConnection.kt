@@ -2,6 +2,7 @@ package org.fortressofmuslim.app.playback
 
 import android.content.ComponentName
 import android.content.Context
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -76,12 +77,15 @@ class PlayerConnection(private val context: Context) {
         }
     }
 
-    /** Plays a surah from [fromAyah], with its Bismillah first when starting at the top. */
-    fun playSurah(surah: Int, fromAyah: Int = 1) = scope.launch {
+    /**
+     * Plays a surah from [fromAyah], with its Bismillah first when starting at the top. An ayah's own
+     * Play passes [bismillah] false, as the website does: the Bismillah line has its own button.
+     */
+    fun playSurah(surah: Int, fromAyah: Int = 1, bismillah: Boolean = true) = scope.launch {
         PlaybackFlags.range = null
         val app = context.applicationContext as FortressApp
         val data = app.content.surah(surah)
-        val ids = QuranAudio.playlist(data, fromAyah)
+        val ids = QuranAudio.playlist(data, fromAyah, bismillah = bismillah)
         val c = controller()
         c.setMediaItems(ids.map { MediaItem.Builder().setMediaId(MediaKey.Ayah(surah, it).id()).build() })
         applyRepeat(c)
@@ -132,8 +136,10 @@ class PlayerConnection(private val context: Context) {
         if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_IDLE) c.prepare(); c.play() }
     }
 
-    fun next() = scope.launch { controller().seekToNextMediaItem() }
-    fun previous() = scope.launch { controller().seekToPreviousMediaItem() }
+    // The app's own player always moves by ayah, whatever the lock-screen setting says, so these
+    // name the item rather than calling seekToNext, which the service turns into a surah skip.
+    fun next() = scope.launch { val c = controller(); c.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET }?.let(c::seekToDefaultPosition) }
+    fun previous() = scope.launch { val c = controller(); c.previousMediaItemIndex.takeIf { it != C.INDEX_UNSET }?.let(c::seekToDefaultPosition) }
 
     fun stop() = scope.launch {
         PlaybackFlags.range = null

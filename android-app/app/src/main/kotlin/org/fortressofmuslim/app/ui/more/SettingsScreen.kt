@@ -289,6 +289,13 @@ private fun QuranPanel() {
     SettingRow("Follow the recitation", "Scroll to each ayah as it is recited, and keep the screen awake while it plays. Turn off to listen with the screen locked.", ruled = true) {
         Check(s.autoScroll) { app.settings.setAutoScroll(it) }
     }
+    StackRow(
+        "Lock-screen next and previous",
+        "What the skip buttons on the lock screen, in the notification and on headphones move by. By surah, previous first goes back to the start of the surah that is playing. The player in the app always moves by ayah.",
+        ruled = true,
+    ) {
+        Select(listOf("ayah" to "Skip by ayah", "surah" to "Skip by surah"), s.skip) { app.settings.setSkip(it) }
+    }
 }
 
 @Composable
