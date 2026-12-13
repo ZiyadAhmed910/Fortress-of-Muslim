@@ -21,6 +21,15 @@ val copyPwaContent by tasks.registering(Sync::class) {
         include("*.svg")
         into("art/cards")
     }
+    // Artwork animation: Optimized plays the living cards, Full their richer versions (art-motion.js).
+    from(pwaSite.dir("assets/cards/living")) {
+        include("*.svg")
+        into("art/cards-living")
+    }
+    from(pwaSite.dir("assets/cards/living/full")) {
+        include("*.svg")
+        into("art/cards-full")
+    }
     from(pwaSite.dir("icons")) {
         include("logo.svg")
         into("art")

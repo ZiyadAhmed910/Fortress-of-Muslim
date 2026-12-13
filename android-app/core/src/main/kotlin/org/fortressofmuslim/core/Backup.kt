@@ -36,6 +36,9 @@ data class BackupData(
     val wordByWord: Boolean?,
     val autoScroll: Boolean?,
     val tasbihLifetime: Long?,
+    val advancedUi: Boolean? = null,
+    val artMotion: String? = null,
+    val paginated: Boolean? = null,
 )
 
 class BackupException(message: String) : Exception(message)
@@ -95,6 +98,9 @@ object Backup {
             wordByWord = audio.bool("wordMode"),
             autoScroll = audio.bool("autoScroll"),
             tasbihLifetime = tasbih?.get("totalLifetimeCount").prim()?.longOrNull?.takeIf { it >= 0 },
+            advancedUi = settings.bool("advancedUi"),
+            artMotion = settings.str("artMotion")?.takeIf { it in listOf("optimized", "full", "still") },
+            paginated = quran.bool("paginated"),
         )
     }
 

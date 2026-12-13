@@ -130,7 +130,13 @@ private fun NextCard(place: Place?, name: String?, time: ClockTime?, minutes: In
             .onGloballyPositioned { cardTop = it.positionInRoot().y },
         contentAlignment = Alignment.BottomStart,
     ) {
-        if (place != null) Sky(place.latitude, place.longitude, now, (labelAt - cardTop).coerceAtLeast(0f), Modifier.matchParentSize())
+        if (place != null) {
+            // Artwork animation set to Still (or the device's reduced motion) keeps the sky still, as .sky-static does.
+            val context = LocalContext.current
+            val motion by FortressApp.instance.settings.state.collectAsStateWithLifecycle()
+            val animate = org.fortressofmuslim.app.ui.more.ArtMotion.effective(context, motion.artMotion) != "still"
+            Sky(place.latitude, place.longitude, now, (labelAt - cardTop).coerceAtLeast(0f), Modifier.matchParentSize(), animate = animate)
+        }
         val style = TextStyle(shadow = CardShadow)
         Column(Modifier.fillMaxWidth().padding(horizontal = 1.4.rd, vertical = 1.25.rd), verticalArrangement = Arrangement.spacedBy(0.15.rd)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.8.rd)) {

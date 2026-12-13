@@ -248,6 +248,26 @@ private fun AppearancePanel() {
     SettingRow("Large Arabic", "Make Arabic text more prominent.", ruled = true) {
         Check(s.largeArabic) { app.settings.setLargeArabic(it) }
     }
+    SettingRow("Pictures on the home screen", "Show the home screen as cards with artwork. Turn off for a plain list, which is lighter on older phones.", ruled = true) {
+        Check(s.advancedUi) { app.settings.setAdvancedUi(it) }
+    }
+    // #artMotionRow: shown only with the pictures on. The label, the select, then what the choice does.
+    if (s.advancedUi) {
+        val p = LocalPwa.current
+        val reduced = reducedMotion(LocalContext.current)
+        Column(
+            Modifier.fillMaxWidth().topRule(true).heightIn(min = 3.5.rd).padding(horizontal = 1.rd, vertical = 0.85.rd),
+            verticalArrangement = Arrangement.spacedBy(0.55.rd),
+        ) {
+            T("Artwork animation", 1.rsp, p.ink, weight = 700)
+            Select(listOf("optimized" to "Optimized (default)", "full" to "Full animation", "still" to "Still"), s.artMotion) { app.settings.setArtMotion(it) }
+            T(ArtMotion.descriptions[s.artMotion].orEmpty(), 0.8.rsp, p.muted, Modifier.padding(top = 0.18.rd), lineHeight = 1.4)
+            if (reduced) T(
+                "Your device\u2019s reduced motion setting is on. Artwork stays still; your choice is saved.",
+                0.8.rsp, p.accentStrong, lineHeight = 1.4,
+            )
+        }
+    }
 }
 
 @Composable
@@ -256,6 +276,9 @@ private fun QuranPanel() {
     val s by app.settings.state.collectAsStateWithLifecycle()
     SettingRow("Tajweed colouring", "Colour the Arabic by recitation rule.", ruled = false) {
         Check(s.tajweed) { app.settings.setTajweed(it) }
+    }
+    StackRow("Reading mode", "Pages turn twenty ayahs at a time. Continuous scrolls the whole surah.", ruled = true) {
+        Select(listOf("pages" to "Pages", "scroll" to "Continuous scroll"), if (s.paginated) "pages" else "scroll") { app.settings.setPaginated(it == "pages") }
     }
     StackRow("Reciter", "Used for the ayah-by-ayah player.", ruled = true) {
         Select(QuranAudio.reciters.map { it.id to it.name }, s.reciter) { app.settings.setReciter(it) }
@@ -386,3 +409,19 @@ private fun AboutPanel(nav: NavHostController, close: () -> Unit) {
     }
     T("Version $version", 0.86.rsp, p.muted, Modifier.fillMaxWidth().padding(1.rd), align = androidx.compose.ui.text.style.TextAlign.Center)
 }
+
+/** art-motion.js: what each Artwork animation choice does. */
+object ArtMotion {
+    val descriptions = mapOf(
+        "optimized" to "Gentle light and limited movement, balanced for everyday devices.",
+        "full" to "Richer skies, drifting clouds and extra movement for more capable devices.",
+        "still" to "Keep every illustration still for the lightest experience.",
+    )
+
+    /** The mode the artwork actually uses: still whenever the device asks for reduced motion. */
+    fun effective(context: android.content.Context, choice: String): String = if (reducedMotion(context)) "still" else choice
+}
+
+/** Android's "Remove animations" (animator duration scale 0), the counterpart of prefers-reduced-motion. */
+fun reducedMotion(context: android.content.Context): Boolean =
+    android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

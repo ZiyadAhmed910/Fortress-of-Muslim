@@ -56,6 +56,11 @@ import org.fortressofmuslim.app.ui.web.WebLazyPage
 import org.fortressofmuslim.app.ui.web.rd
 import org.fortressofmuslim.app.ui.web.rsp
 import org.fortressofmuslim.app.ui.theme.LocalPwa
+import org.fortressofmuslim.app.ui.web.box
+import org.fortressofmuslim.app.ui.web.boxShadow
+import org.fortressofmuslim.app.ui.web.press
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.Color
 import org.fortressofmuslim.core.Categories
 import org.fortressofmuslim.core.Dua
 import org.fortressofmuslim.core.Search
@@ -108,7 +113,7 @@ fun listSubtitle(group: String, mood: String?): String = when (group) {
 private val quickFilters = listOf("all", "morning", "evening", "sleep", "salah", "travel", "protection", "ruqyah", "other")
 
 @Composable
-fun DuaListScreen(nav: NavHostController, initialGroup: String) {
+fun DuaListScreen(nav: NavHostController, initialGroup: String, plain: Boolean = false) {
     val app = FortressApp.instance
     val p = LocalPwa.current
     val s by app.settings.state.collectAsStateWithLifecycle()
@@ -116,10 +121,12 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String) {
     var group by rememberSaveable { mutableStateOf(if (initialGroup.startsWith("mood:")) "moods" else initialGroup) }
     var mood by rememberSaveable { mutableStateOf(if (initialGroup.startsWith("mood:")) initialGroup.removePrefix("mood:") else "anxious") }
     var query by rememberSaveable { mutableStateOf("") }
-    var visible by rememberSaveable(group, mood, query) { mutableStateOf(36) }
+    // The plain home's Favourites button (.favourites-fab): narrows whatever chip is chosen to the saved duas.
+    var favouritesOnly by rememberSaveable { mutableStateOf(false) }
+    var visible by rememberSaveable(group, mood, query, favouritesOnly) { mutableStateOf(36) }
     val effective = if (group == "moods") "mood:$mood" else group
-    val list = remember(effective, query, s.favouriteDuas) {
-        val inGroup = duasInGroup(app.content.duas, effective, s)
+    val list = remember(effective, query, s.favouriteDuas, favouritesOnly) {
+        val inGroup = duasInGroup(app.content.duas, effective, s).let { all -> if (favouritesOnly) all.filter { it.id in s.favouriteDuas } else all }
         val q = Search.normalize(query)
         if (q.isEmpty()) inGroup else inGroup.filter { (SearchIndex.map[it.uid] ?: "").contains(q) }
     }
@@ -132,18 +139,22 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String) {
     val state = rememberLazyListState()
     val scope = rememberCoroutineScope()
     fun open(g: String) {
-        if (g == "all" || g == "home") { nav.openTab("home"); return }
+        if (!plain && (g == "all" || g == "home")) { nav.openTab("home"); return }
         group = g
         query = ""
         scope.launch { state.scrollToItem(0) }
     }
-    val label = if (group == "favourites") "favourite" else "dua"
+    val label = if (group == "favourites" || favouritesOnly) "favourite" else "dua"
 
     WebLazyPage(
-        Bar(listTitle(group), listSubtitle(group, mood.takeIf { group == "moods" }), back = { nav.openTab("home") }),
+        if (plain) Bar("Fortress of Muslim", "Supplications and remembrances - works offline")
+        else Bar(listTitle(group), listSubtitle(group, mood.takeIf { group == "moods" }), back = { nav.openTab("home") }),
         state = state,
         bottom = DuasPageBottom,
-        overlay = { DuasBottomNav(group) { open(it) } },
+        overlay = {
+            if (plain) FavouritesFab(favouritesOnly, Modifier.align(Alignment.BottomCenter)) { favouritesOnly = !favouritesOnly }
+            else DuasBottomNav(group) { open(it) }
+        },
     ) {
         item(key = "modes") { ModeSwitch("duas") }
         item(key = "search") { SearchWrap(query, { query = it }, "Search all duas") }
@@ -173,5 +184,23 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String) {
         if (list.size > visible) item(key = "more") {
             LoadMoreButton("Load more (${list.size - visible})") { visible += 36 }
         }
+    }
+}
+
+/** .favourites-fab: the plain home's one floating button, Favourites or, once on, All duas. */
+@Composable
+private fun FavouritesFab(active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val p = LocalPwa.current
+    Row(
+        modifier.padding(bottom = 1.rd)
+            .boxShadow(0.dp, 12.dp, 34.dp, Color(0x5703395D), pill = true)
+            .box(0.dp, p.accentStrong, pill = true)
+            .press(onClick = onClick)
+            .heightIn(min = 3.rd).padding(horizontal = 1.1.rd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(0.45.rd),
+    ) {
+        T("\u2605", 1.rsp, Color.White)
+        T(if (active) "All duas" else "Favourites", 1.rsp, Color.White)
     }
 }

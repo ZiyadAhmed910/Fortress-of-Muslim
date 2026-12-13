@@ -74,6 +74,8 @@ fun QuranScreen(nav: NavHostController) {
     val arabicScale = if (s.largeArabic) 1.16f else 1f
     val mark = mix(p.accent, 0.34f)
 
+    // Back at the list, no juz is being read (showSurahList clears state.quranJuz).
+    androidx.compose.runtime.LaunchedEffect(Unit) { JuzReading.current = null }
     WebLazyPage(Bar("Quran", "Arabic with English translation - works offline"), bottom = 1.5.rd) {
         item { ModeSwitch("quran") }
         item {
@@ -93,10 +95,11 @@ fun QuranScreen(nav: NavHostController) {
             resume(nav)
             if (matches.isEmpty()) item { EmptyState("No juz matched that search.") }
             itemsIndexed(matches, key = { _, j -> "j${j.number}" }) { i, juz ->
-                ListRow(i == 0, i == matches.lastIndex, { nav.navigate(Routes.surah(juz.start.surah, juz.start.ayah)) }) {
+                ListRow(i == 0, i == matches.lastIndex, { JuzReading.current = juz.number; nav.navigate(Routes.surah(juz.start.surah, juz.start.ayah)) }) {
                     QNumber(juz.number)
                     Names(AnnotatedString("Juz ${juz.number}"), AnnotatedString("${juzRangeLabel(juz, nameOf)} · ${juz.ayahCount} ayahs"))
                     QStar("▶", p.accentStrong, 0.95) {
+                        JuzReading.current = juz.number
                         app.player.playSurah(juz.start.surah, juz.start.ayah)
                         nav.navigate(Routes.surah(juz.start.surah, juz.start.ayah))
                     }
@@ -146,7 +149,7 @@ fun QuranScreen(nav: NavHostController) {
 }
 
 /** quran-juz.js juzRangeLabel: "Al-Fatihah 1 – Al-Baqarah 141". */
-private fun juzRangeLabel(juz: Juz, nameOf: (Int) -> String): String {
+internal fun juzRangeLabel(juz: Juz, nameOf: (Int) -> String): String {
     val from = "${nameOf(juz.start.surah)} ${juz.start.ayah}"
     val to = if (juz.start.surah == juz.end.surah) juz.end.ayah.toString() else "${nameOf(juz.end.surah)} ${juz.end.ayah}"
     return "$from – $to"
@@ -408,3 +411,15 @@ private fun VerseResults(query: String, nav: NavHostController, fontScale: Float
         }
     }
 }
+
+/**
+ * quran.js state.quranJuz: the juz being read, once one was opened from the Juz list, so the
+ * reader shows the juz strip and keeps it on the juz the reading has reached. Null otherwise.
+ */
+object JuzReading {
+    var current by mutableStateOf<Int?>(null)
+}
+
+/** quran-juz.js juzContaining: the juz an ayah falls in, from each juz's per-surah ranges. */
+internal fun juzContaining(list: List<Juz>, surah: Int, ayah: Int): Int? =
+    list.firstOrNull { j -> j.surahs.any { it.surah == surah && ayah in it.from..it.to } }?.number

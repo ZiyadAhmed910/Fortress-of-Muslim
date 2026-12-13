@@ -63,6 +63,12 @@ data class AppSettings(
     val fontScale: Float = 1f,
     /** Settings > Larger Arabic text (--arabic-scale 1.16 on the website). */
     val largeArabic: Boolean = false,
+    /** Settings > Pictures on the home screen (state.advancedUi, on by default). */
+    val advancedUi: Boolean = true,
+    /** Settings > Artwork animation: optimized, full or still (art-motion.js). */
+    val artMotion: String = "optimized",
+    /** Settings > Reading mode: pages of twenty ayahs, or the whole surah (quran.js prefs.paginated). */
+    val paginated: Boolean = false,
 )
 
 /** Settings and personal data, kept in DataStore and read as one value the whole UI observes. */
@@ -101,6 +107,9 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val onboarded = booleanPreferencesKey("onboarded")
         val fontScale = floatPreferencesKey("fontScale")
         val largeArabic = booleanPreferencesKey("largeArabic")
+        val advancedUi = booleanPreferencesKey("advancedUi")
+        val artMotion = stringPreferencesKey("artMotion")
+        val paginated = booleanPreferencesKey("paginated")
     }
 
     private fun read(p: Preferences): AppSettings {
@@ -137,6 +146,9 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             onboarded = p[K.onboarded] ?: false,
             fontScale = p[K.fontScale] ?: d.fontScale,
             largeArabic = p[K.largeArabic] ?: d.largeArabic,
+            advancedUi = p[K.advancedUi] ?: d.advancedUi,
+            artMotion = p[K.artMotion]?.takeIf { it in listOf("optimized", "full", "still") } ?: d.artMotion,
+            paginated = p[K.paginated] ?: d.paginated,
         )
     }
 
@@ -156,6 +168,9 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     fun setTheme(v: String) = edit { it[K.theme] = v }
     fun setFontScale(v: Float) = edit { it[K.fontScale] = v.coerceIn(0.82f, 1.9f) }
     fun setLargeArabic(v: Boolean) = edit { it[K.largeArabic] = v }
+    fun setAdvancedUi(v: Boolean) = edit { it[K.advancedUi] = v }
+    fun setArtMotion(v: String) = edit { it[K.artMotion] = v }
+    fun setPaginated(v: Boolean) = edit { it[K.paginated] = v }
     fun setArabicSize(v: Float) = edit { it[K.arabicSize] = v.coerceIn(18f, 48f) }
     fun setShowTransliteration(v: Boolean) = edit { it[K.translit] = v }
     fun setShowTranslation(v: Boolean) = edit { it[K.translation] = v }
@@ -214,6 +229,9 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             b.repeat?.let { p[K.repeat] = it }
             b.wordByWord?.let { p[K.wordByWord] = it }
             b.autoScroll?.let { p[K.autoScroll] = it }
+            b.advancedUi?.let { p[K.advancedUi] = it }
+            b.artMotion?.let { p[K.artMotion] = it }
+            b.paginated?.let { p[K.paginated] = it }
             b.tasbihLifetime?.let { if (it > (p[K.tasbihLifetime] ?: 0)) p[K.tasbihLifetime] = it }
             if (b.darkMode == true && p[K.theme] == null) p[K.theme] = "dark"
         }

@@ -22,6 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +92,8 @@ private fun countLabel(key: String, duas: List<Dua>, s: AppSettings): String = w
 fun HomeScreen(nav: NavHostController) {
     val app = FortressApp.instance
     val s by app.settings.state.collectAsStateWithLifecycle()
+    // Pictures on the home screen off: the plain list home (.simple-home) in place of the cards.
+    if (!s.advancedUi) { org.fortressofmuslim.app.ui.duas.DuaListScreen(nav, "all", plain = true); return }
     val counts = remember(s.favouriteDuas) { cards.associate { it.key to countLabel(it.key, app.content.duas, s) } }
 
     WebLazyPage(
@@ -124,11 +131,11 @@ private fun ArtTile(card: ArtCard, count: String?, featured: Boolean, onClick: (
         Modifier.fillMaxWidth()
             .aspectRatio(if (featured) 30f / 13f else 1.65f)
             .then(if (p.dark) Modifier.boxShadow(radius, 12.dp, 28.dp, Color(0x73000000)) else Modifier.boxShadow(radius, 10.dp, 22.dp, Color(0x21373A37)))
-            .box(radius, p.paperStrong)
-            .press(onClick = onClick),
+            .box(radius, p.paperStrong),
     ) {
         // The art sits inside the 1px border, as an img inside a bordered button does.
         if (art != null) Image(art, null, Modifier.fillMaxSize().padding(1.dp), contentScale = ContentScale.Crop)
+        LivingArt(card.art, Modifier.fillMaxSize().padding(1.dp).clip(RoundedCornerShape(radius - 1.dp)))
         // .advanced-card-label: a scrim rising from the bottom edge under white text.
         Column(
             Modifier.align(Alignment.BottomStart).padding(1.dp).fillMaxWidth()
@@ -149,7 +156,66 @@ private fun ArtTile(card: ArtCard, count: String?, featured: Boolean, onClick: (
                     .box(0.dp, Color(0x80050B16), pill = true, border = null).padding(horizontal = 0.5.rd, vertical = 0.16.rd),
             )
         }
+        // The whole card is the button; it sits on top so the moving artwork can't take the tap.
+        Box(Modifier.matchParentSize().press(onClick = onClick))
     }
+}
+
+/**
+ * The website's living card art, animated by the CSS inside each SVG, which only a browser engine
+ * plays. Drawn by a WebView over the still picture, once loaded; Still (or the device's reduced
+ * motion) leaves just the still picture.
+ */
+@Composable
+private fun LivingArt(name: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val s by FortressApp.instance.settings.state.collectAsStateWithLifecycle()
+    val mode = org.fortressofmuslim.app.ui.more.ArtMotion.effective(context, s.artMotion)
+    if (mode == "still" || android.os.Build.FINGERPRINT == "robolectric") return
+    val folder = if (mode == "full") "cards-full" else "cards-living"
+    var loaded by remember { mutableStateOf(false) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var view by remember { mutableStateOf<android.webkit.WebView?>(null) }
+    DisposableEffect(lifecycle, view) {
+        val web = view
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> web?.onPause()
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> web?.onResume()
+                else -> {}
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    androidx.compose.ui.viewinterop.AndroidView(
+        factory = { ctx ->
+            android.webkit.WebView(ctx).apply {
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                isVerticalScrollBarEnabled = false
+                isHorizontalScrollBarEnabled = false
+                isClickable = false
+                isFocusable = false
+                overScrollMode = android.view.View.OVER_SCROLL_NEVER
+                settings.javaScriptEnabled = false
+                webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(v: android.webkit.WebView, url: String?) { loaded = true }
+                }
+                view = this
+            }
+        },
+        update = { web ->
+            val html = "<!doctype html><html><body style=\"margin:0;background:transparent;overflow:hidden\">" +
+                "<img src=\"art/$folder/$name.svg\" style=\"display:block;width:100vw;height:100vh;object-fit:cover\"></body></html>"
+            if (web.tag != html) {
+                web.tag = html
+                loaded = false
+                web.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "utf-8", null)
+            }
+        },
+        onRelease = { it.destroy() },
+        modifier = modifier.alpha(if (loaded) 1f else 0f),
+    )
 }
 
 @Composable

@@ -209,6 +209,8 @@ internal suspend fun exportBackup(context: Context): String {
             put("fontScale", s.fontScale)
             put("darkMode", s.theme == "dark")
             put("largeArabic", s.largeArabic)
+            put("advancedUi", s.advancedUi)
+            put("artMotion", s.artMotion)
             put("calculationMethod", s.method)
             put("asrMethod", s.asr)
             put("highLatitudeRule", s.highLatitude)
@@ -224,6 +226,7 @@ internal suspend fun exportBackup(context: Context): String {
             put("favouriteAyahs", buildJsonArray { s.favouriteAyahs.forEach { add(JsonPrimitive(it)) } })
             s.lastReadSurah?.let { surah -> put("lastRead", buildJsonObject { put("surah", surah); put("ayah", s.lastReadAyah) }) }
             put("tajweed", s.tajweed)
+            put("paginated", s.paginated)
         })
         put("quranAudio", buildJsonObject {
             put("reciter", s.reciter)

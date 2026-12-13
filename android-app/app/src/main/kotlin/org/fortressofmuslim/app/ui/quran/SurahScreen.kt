@@ -40,6 +40,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.alpha
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,6 +102,8 @@ import org.fortressofmuslim.core.arabicNumber
 private const val BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 private val Gold = Color(0xFFD0A215)
 
+private const val PAGE_SIZE = 20
+
 /** The rows WebLazyPage puts before the content: a spacer and the sticky top bar. */
 private const val LEAD = 2
 
@@ -122,16 +129,38 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     var savedTick by remember { mutableIntStateOf(0) }
     val saved = remember(s.reciter, number, progress, savedTick) { AudioFiles.savedCount(context, s.reciter, number, surah.ayahCount) }
 
-    LaunchedEffect(number, startAyah) { if (startAyah > 0) list.scrollToItem(startAyah.coerceIn(1, surah.ayahCount) + LEAD) }
-    // Follow the recitation.
+    // Reading mode Pages: twenty ayahs at a time (quran.js PAGE_SIZE), opening on the page that
+    // holds the ayah asked for.
+    val paged = s.paginated
+    val totalPages = (surah.ayahCount + PAGE_SIZE - 1) / PAGE_SIZE
+    var page by rememberSaveable(number) { mutableIntStateOf(if (startAyah > 0) (startAyah.coerceIn(1, surah.ayahCount) - 1) / PAGE_SIZE else 0) }
+    val visible = if (paged) surah.ayahs.drop(page * PAGE_SIZE).take(PAGE_SIZE) else surah.ayahs
+    val first = visible.firstOrNull()?.n ?: 1
+    // Ayah n is item LEAD + 1 + (n - first): the header is item LEAD.
+    fun itemOf(ayah: Int, from: Int = first) = LEAD + 1 + (ayah - from)
+    val firstNow by rememberUpdatedState(first)
+    val scope = rememberCoroutineScope()
+    val juzReading = JuzReading.current?.let { n -> app.content.juz.firstOrNull { it.number == n } }
+    val nameOf = { n: Int -> app.content.surahInfo(n)?.nameSimple ?: "Surah $n" }
+
+    LaunchedEffect(number, startAyah) { if (startAyah > 0) list.scrollToItem(itemOf(startAyah.coerceIn(1, surah.ayahCount))) }
+    // Follow the recitation: in Pages mode, turn to the page the next ayah is on first.
     LaunchedEffect(current?.ayah, s.autoScroll) {
         val ayah = current?.ayah ?: return@LaunchedEffect
-        if (s.autoScroll && ayah > 0) list.animateScrollToItem(ayah + LEAD)
+        if (ayah <= 0) return@LaunchedEffect
+        var from = firstNow
+        if (paged) {
+            val target = (ayah - 1) / PAGE_SIZE
+            if (target != page) { page = target; from = target * PAGE_SIZE + 1 }
+        }
+        if (s.autoScroll) list.animateScrollToItem(itemOf(ayah, from))
     }
-    // Remember where they are reading.
+    // Remember where they are reading, and keep the juz strip on the juz reached.
     LaunchedEffect(number) {
         snapshotFlow { list.firstVisibleItemIndex }.distinctUntilChanged().debounce(1500).collect { index ->
-            app.settings.setLastRead(number, (index - LEAD).coerceIn(1, surah.ayahCount))
+            val ayah = (index - LEAD - 1 + firstNow).coerceIn(1, surah.ayahCount)
+            app.settings.setLastRead(number, ayah)
+            if (JuzReading.current != null) juzContaining(app.content.juz, number, ayah)?.let { JuzReading.current = it }
         }
     }
 
@@ -172,6 +201,11 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     ) {
         item(key = "header") {
             Column(Modifier.fillMaxWidth()) {
+                if (juzReading != null) JuzStrip(juzReading, juzRangeLabel(juzReading, nameOf)) { n ->
+                    val juz = app.content.juz.firstOrNull { it.number == n } ?: return@JuzStrip
+                    JuzReading.current = n
+                    nav.navigate(Routes.surah(juz.start.surah, juz.start.ayah)) { popUpTo("surah/{n}?ayah={ayah}") { inclusive = true } }
+                }
                 // .surah-header
                 Column(Modifier.fillMaxWidth().padding(vertical = 0.9.rd), horizontalAlignment = Alignment.CenterHorizontally) {
                     T(
@@ -199,13 +233,13 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                 }
             }
         }
-        items(surah.ayahs, key = { it.n }) { ayah ->
+        items(visible, key = { it.n }) { ayah ->
             val key = "$number:${ayah.n}"
             AyahItem(
                 number, ayah,
                 playing = current?.ayah == ayah.n,
                 favourite = key in s.favouriteAyahs,
-                last = ayah.n == surah.ayahCount,
+                last = ayah.n == visible.last().n,
                 fs = fs, arabicScale = arabicScale,
                 tajweed = s.tajweed,
                 translation = s.quranTranslation,
@@ -218,6 +252,12 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                 },
                 onShare = { shareText(ayahText(ayah)) },
             )
+        }
+        if (paged) item(key = "pager") {
+            Pager(page, totalPages) { target ->
+                page = target
+                scope.launch { list.scrollToItem(LEAD) }
+            }
         }
         item(key = "nav") { SurahNav(number, nav) }
     }
@@ -440,4 +480,50 @@ private fun Modifier.bleed(dx: androidx.compose.ui.unit.Dp): Modifier = layout {
     val width = constraints.maxWidth + extra
     val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
     layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+}
+
+/** .juz-strip: which juz is open, above the surah it starts in, with a step either side. */
+@Composable
+private fun JuzStrip(juz: org.fortressofmuslim.core.Juz, range: String, onGo: (Int) -> Unit) {
+    val p = LocalPwa.current
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 0.7.rd).clip(RoundedCornerShape(0.8.rd)).background(mix(p.accent, 0.12f))
+            .padding(horizontal = 0.6.rd, vertical = 0.45.rd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(0.6.rd),
+    ) {
+        RoundButton(2.45.rd, { onGo(juz.number - 1) }, enabled = juz.number > 1) { SvgIcon(Icons.Previous, 1.35.rd, p.accentStrong, stroke = 2.15f) }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            T("Juz ${juz.number}", 0.92.rsp, p.accentStrong, weight = 700, align = TextAlign.Center)
+            T(range, 0.74.rsp, p.muted, Modifier.padding(top = 0.05.rd), align = TextAlign.Center)
+        }
+        RoundButton(2.45.rd, { onGo(juz.number + 1) }, enabled = juz.number < 30) { SvgIcon(Icons.Next, 1.35.rd, p.accentStrong, stroke = 2.15f) }
+    }
+}
+
+/** .ayah-pager: Previous, "Page n of m", Next, under a hairline. */
+@Composable
+private fun Pager(page: Int, total: Int, onPage: (Int) -> Unit) {
+    val p = LocalPwa.current
+    Row(
+        Modifier.fillMaxWidth().padding(top = 1.2.rd)
+            .drawBehind { drawLine(p.line, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1.dp.toPx()) }
+            .padding(top = 1.rd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(0.6.rd),
+    ) {
+        PagerButton("Previous", page > 0) { onPage(page - 1) }
+        T("Page ${page + 1} of $total", 0.85.rsp, p.muted, Modifier.weight(1f), align = TextAlign.Center)
+        PagerButton("Next", page < total - 1) { onPage(page + 1) }
+    }
+}
+
+@Composable
+private fun PagerButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    val p = LocalPwa.current
+    T(
+        text, 1.rsp, p.accentStrong, weight = 700, maxLines = 1,
+        modifier = Modifier.alpha(if (enabled) 1f else 0.4f).box(0.dp, p.paperStrong, pill = true)
+            .press(enabled, onClick).padding(horizontal = 1.rd, vertical = 0.55.rd),
+    )
 }
