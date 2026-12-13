@@ -66,6 +66,7 @@ const ASSETS = [
   `./js/prayer.js?v=${APP_VERSION}`,
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
+  `./js/player-artwork.js?v=${APP_VERSION}`,
   `./js/quran-verse-search.js?v=${APP_VERSION}`,
   `./js/onboarding.js?v=${APP_VERSION}`,
   `./js/prayer-times.js?v=${APP_VERSION}`,
@@ -96,6 +97,8 @@ const ASSETS = [
   `./icons/favicon.ico?v=${APP_VERSION}`,
   `./icons/icon-192.png?v=${APP_VERSION}`,
   `./icons/icon-512.png?v=${APP_VERSION}`,
+  // The lock-screen player's picture for the surahs that use it (js/player-artwork.js).
+  `./icons/player-mushaf.jpg?v=${APP_VERSION}`,
 ];
 
 // Decorative card art. Kept out of ASSETS deliberately: a single failed image must not fail the

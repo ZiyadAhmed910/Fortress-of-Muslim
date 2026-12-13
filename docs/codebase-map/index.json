@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T10:06:50.711Z",
+  "generatedAt": "2026-12-13T09:51:01.874Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1104,6 +1104,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/player-artwork.js",
+      "lines": 121,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/prayer-times.js",
       "lines": 344,
       "language": "js",
@@ -1129,7 +1137,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 867,
+      "lines": 992,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1153,7 +1161,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1169,
+      "lines": 1194,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1249,7 +1257,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 309,
+      "lines": 312,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1360,6 +1368,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/player-artwork.test.js",
+      "lines": 66,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/prayer-times.test.js",
       "lines": 167,
       "language": "js",
@@ -1394,6 +1410,14 @@
     {
       "path": "pwa-website/test/quran-audio-host.test.js",
       "lines": 186,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quran-background-playback.test.js",
+      "lines": 213,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1474,6 +1498,14 @@
     {
       "path": "pwa-website/test/sky.test.js",
       "lines": 232,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/stamp-version.test.js",
+      "lines": 44,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3082,6 +3114,14 @@
       ]
     },
     {
+      "name": "At",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/quran-background-playback.test.js"
+      ]
+    },
+    {
       "name": "audit_events",
       "kind": "table",
       "definedIn": [
@@ -3101,6 +3141,14 @@
       "referencedBy": [
         "pwa-website/sw.js",
         "pwa-website/test/install-affordance.test.js"
+      ]
+    },
+    {
+      "name": "banners",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/quran-audio.js"
       ]
     },
     {
@@ -4234,6 +4282,14 @@
       ]
     },
     {
+      "name": "package",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/stamp-version.test.js"
+      ]
+    },
+    {
       "name": "passkey",
       "kind": "table",
       "definedIn": [
@@ -4628,7 +4684,8 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/js/onboarding.js",
-        "pwa-website/js/quran.js"
+        "pwa-website/js/quran.js",
+        "pwa-website/test/stamp-version.test.js"
       ]
     },
     {
@@ -4826,6 +4883,7 @@
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",
         "pwa-website/test/quran-audio-host.test.js",
+        "pwa-website/test/quran-background-playback.test.js",
         "pwa-website/test/quran-juz.test.js",
         "pwa-website/test/quran-repeat-range.test.js",
         "pwa-website/test/quran-words.test.js",

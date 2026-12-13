@@ -1820,6 +1820,14 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Trying out pictures for the lock-screen player (test site)
+
+- The picture behind the Quran player on the lock screen and in the notification shade is being
+  tried three ways, to compare them on a phone before choosing one: Al-Fatihah and Al-Baqarah show a
+  new picture of an open mushaf under a lamp-lit arch, Aal-i-Imran shows a card with the surah's
+  name in Arabic, drawn in the app, and every other surah keeps the app icon. Once one is chosen it
+  will apply to every surah.
+
 ### Unreleased — Recitation keeps playing in the background
 
 - Quran recitation no longer stops when you switch to another app, another tab or lock the phone,

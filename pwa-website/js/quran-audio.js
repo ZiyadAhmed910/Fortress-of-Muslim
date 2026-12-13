@@ -1,6 +1,7 @@
 import { els } from './dom.js';
 import { escapeHtml, isTestHost, toast } from './utils.js';
 import { appConfig } from './app-config.js';
+import { artworkFor } from './player-artwork.js';
 
 // Recitation is streamed one ayah at a time, as byte-range capable MP3s named SSSAAA.mp3. Streaming
 // per ayah rather than per surah is what makes the player usable on a phone connection: Al-Baqarah
@@ -668,10 +669,7 @@ function updateMediaSession() {
       title: `${name} · Ayah ${playing.ayah}`,
       artist: currentReciter().name,
       album: 'The Quran',
-      artwork: [
-        { src: 'icons/icon-192.png?v=build-dev', sizes: '192x192', type: 'image/png' },
-        { src: 'icons/icon-512.png?v=build-dev', sizes: '512x512', type: 'image/png' },
-      ],
+      artwork: artworkFor(surahMeta?.number === playing.surah ? surahMeta : { number: playing.surah }),
     });
   }
   // listening, not audio.paused: between two ayahs nothing is technically playing, and a lock screen
