@@ -23,6 +23,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,17 +70,25 @@ fun WebLazyPage(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
+    // .topbar is position: sticky; top: 0 on the website, so it never scrolls away. A sticky header
+    // inside the list could still be carried off by a fling, so the bar is drawn over the list
+    // instead, and the list starts below it and scrolls on underneath it.
+    val density = LocalDensity.current
+    var barHeight by remember { mutableStateOf(0.dp) }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             state = state,
-            contentPadding = PaddingValues(start = 0.75.rd, end = 0.75.rd, bottom = 0.9.rd + bottom),
+            contentPadding = PaddingValues(start = 0.75.rd, end = 0.75.rd, top = barHeight, bottom = 0.9.rd + bottom),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item(key = "shell-top") { Spacer(Modifier.height(0.75.rd)) }
-            stickyHeader(key = "topbar") { Topbar(bar) }
             content()
         }
+        Box(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 0.75.rd)
+                .onSizeChanged { barHeight = with(density) { it.height.toDp() } },
+            contentAlignment = Alignment.TopCenter,
+        ) { Topbar(bar) }
         overlay()
     }
 }

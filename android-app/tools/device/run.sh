@@ -89,6 +89,16 @@ has "Al-Kawthar"; has "108:1"
 media "after moving on"
 back; sleep 2
 
+log "== The top bar stays at the top while a surah scrolls"
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "route:surah/2" | tee -a "$REPORT"; sleep 5; calm
+for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 500 120; sleep 1; done; sleep 2
+shot surah-scrolled-down
+dump && python3 "$HERE/find.py" /tmp/ui.xml "Al-Baqarah" | tee -a "$REPORT"
+adb shell input swipe 540 900 540 1700 150; sleep 2
+shot surah-scrolled-up-a-little
+dump && python3 "$HERE/find.py" /tmp/ui.xml "Al-Baqarah" | tee -a "$REPORT"
+back; sleep 2
+
 log "== Prayer times after allowing location"
 adb emu geo fix 39.8262 21.4225
 tap "Prayer"; shot prayer-before

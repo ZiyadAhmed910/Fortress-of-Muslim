@@ -107,7 +107,7 @@ private val Gold = Color(0xFFD0A215)
 private const val PAGE_SIZE = 20
 
 /** The rows WebLazyPage puts before the content: a spacer and the sticky top bar. */
-private const val LEAD = 2
+private const val LEAD = 0
 
 /** The website's surah page: header, bismillah, the ayahs, previous/next surah, and the control strip. */
 @OptIn(kotlinx.coroutines.FlowPreview::class)
@@ -120,7 +120,7 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     val now by app.player.state.collectAsStateWithLifecycle()
     val surah = remember(number) { app.content.surah(number) }
     val words = remember(number, s.wordByWord) { if (s.wordByWord) app.content.words(number) else null }
-    // Ayah n is item n + LEAD (the header is item LEAD).
+    // The surah header is item LEAD; ayah n is item LEAD + 1 + (n - first).
     val list = rememberLazyListState()
     val current = (now.key as? MediaKey.Ayah)?.takeIf { it.surah == number }
     val fs = s.fontScale
@@ -553,15 +553,15 @@ private fun PagerButton(text: String, enabled: Boolean, onClick: () -> Unit) {
 
 /**
  * Scrolls so the item sits in the middle of the part of the list that is not covered: below the
- * sticky top bar and above the bottom padding that the player and the reader controls cover. An
+ * top bar and above the bottom padding that the player and the reader controls cover. An
  * item taller than that space lines up its top just under the bar instead.
  */
 private suspend fun androidx.compose.foundation.lazy.LazyListState.centerOn(index: Int, animate: Boolean = true) {
     if (layoutInfo.visibleItemsInfo.none { it.index == index }) scrollToItem(index)
     val info = layoutInfo
     val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return
-    val bar = info.visibleItemsInfo.firstOrNull { it.key == "topbar" }
-    val top = (bar?.let { it.offset + it.size } ?: info.viewportStartOffset).coerceAtLeast(0)
+    // Offsets count from just below the top bar, which the list's top padding leaves room for.
+    val top = 0
     val bottom = info.viewportEndOffset - info.afterContentPadding
     val room = bottom - top
     val delta = if (room <= 0 || item.size >= room) (item.offset - top).toFloat()
