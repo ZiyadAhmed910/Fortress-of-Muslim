@@ -23,6 +23,7 @@ dump() {
 # tap "Text" [contains]: taps the first matching node, scrolling down up to three times to find it.
 tap() {
   for attempt in 0 1 2 3; do
+    calm
     if dump; then
       local xy; xy=$(python3 "$HERE/find.py" /tmp/ui.xml "$1" ${2:-}) && { adb shell input tap $xy; log "tap '$1' at $xy"; sleep 2; return 0; }
     fi
@@ -36,9 +37,18 @@ media() { log "--- media ($1)"; adb shell dumpsys media_session | grep -E "packa
 allow() { for t in "While using the app" "Only this time" "Allow"; do dump && python3 "$HERE/find.py" /tmp/ui.xml "$t" >/dev/null && { tap "$t"; return 0; }; done; return 0; }
 start() { adb shell am start -W -n "$PKG/org.fortressofmuslim.app.MainActivity" | tee -a "$REPORT"; sleep "${1:-8}"; calm; }
 # The emulator's own launcher sometimes stops answering while it settles; keep waiting for it.
-calm() { dump && python3 "$HERE/find.py" /tmp/ui.xml "Wait" >/dev/null && { tap "Wait"; } ; return 0; }
+# Closing the launcher is surer than waiting on it: it restarts on its own and the dialog goes.
+calm() {
+  dump || return 0
+  local xy
+  xy=$(python3 "$HERE/find.py" /tmp/ui.xml "Close app" 2>/dev/null) || xy=$(python3 "$HERE/find.py" /tmp/ui.xml "Wait" 2>/dev/null) || return 0
+  adb shell input tap $xy; log "closed a not-responding dialog at $xy"; sleep 2; return 0
+}
 
 adb shell settings put global window_animation_scale 0
+# The emulator launcher keeps stopping answering and its dialog hides the app from uiautomator.
+# Nothing here needs it, since the app is started with am start, so turn it off.
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher 2>&1 | tee -a "$REPORT"
 adb shell settings put global transition_animation_scale 0
 adb install -r "$APK" | tee -a "$REPORT"
 sleep 20; calm; adb shell input keyevent 3; sleep 2; calm
