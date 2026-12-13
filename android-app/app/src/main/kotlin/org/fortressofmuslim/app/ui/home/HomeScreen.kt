@@ -162,17 +162,18 @@ private fun ArtTile(card: ArtCard, count: String?, featured: Boolean, onClick: (
 }
 
 /**
- * The website's living card art, animated by the CSS inside each SVG, which only a browser engine
- * plays. Drawn by a WebView over the still picture, once loaded; Still (or the device's reduced
- * motion) leaves just the still picture.
+ * The website's card art, drawn by the phone's browser engine as the website draws it: the living
+ * versions move by the CSS inside each SVG, which only a browser plays, and the scenes use masks
+ * and patterns the SVG library draws only in part. It sits over the library's picture, which shows
+ * until it has loaded. Still (or the device's reduced motion) shows the still versions.
  */
 @Composable
 private fun LivingArt(name: String, modifier: Modifier) {
     val context = LocalContext.current
     val s by FortressApp.instance.settings.state.collectAsStateWithLifecycle()
     val mode = org.fortressofmuslim.app.ui.more.ArtMotion.effective(context, s.artMotion)
-    if (mode == "still" || android.os.Build.FINGERPRINT == "robolectric") return
-    val folder = if (mode == "full") "cards-full" else "cards-living"
+    if (android.os.Build.FINGERPRINT == "robolectric") return
+    val folder = when (mode) { "full" -> "cards-full"; "still" -> "cards"; else -> "cards-living" }
     var loaded by remember { mutableStateOf(false) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     var view by remember { mutableStateOf<android.webkit.WebView?>(null) }
