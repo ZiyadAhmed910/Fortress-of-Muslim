@@ -33,10 +33,13 @@ class ScreensTest(private val name: String, private val route: String, private v
     fun capture() {
         val out = System.getenv("SCREENSHOTS")?.takeIf { it.isNotBlank() } ?: return
         val app = ApplicationProvider.getApplicationContext<FortressApp>()
-        app.settings.setOnboarded()
+        kotlinx.coroutines.runBlocking {
+            app.settings.editNow { it[androidx.datastore.preferences.core.booleanPreferencesKey("onboarded")] = true }
+        }
         kotlinx.coroutines.runBlocking { app.settings.setPlace(Place(21.4225, 39.8262)) }
         Thread.sleep(400)
         val pending = MutableStateFlow<String?>(route.takeIf { it.isNotEmpty() }?.let { "route:$it" })
+        compose.mainClock.autoAdvance = false
         compose.setContent { FortressTheme(theme) { AppRoot(pending) } }
         repeat(6) { Thread.sleep(400); compose.mainClock.advanceTimeBy(500); compose.waitForIdle() }
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()

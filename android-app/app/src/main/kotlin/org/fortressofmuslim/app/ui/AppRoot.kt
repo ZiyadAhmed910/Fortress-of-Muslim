@@ -50,7 +50,11 @@ fun NavHostController.openTab(route: String) = navigate(route) {
 fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
     val nav = rememberNavController()
     val pending by pendingScreen.collectAsStateWithLifecycle()
-    LaunchedEffect(pending) {
+    val settings = org.fortressofmuslim.app.FortressApp.instance.settings
+    val s by settings.state.collectAsStateWithLifecycle()
+    // Waits for the walkthrough to finish: until then there is no navigation graph to open a screen in.
+    LaunchedEffect(pending, s.onboarded) {
+        if (!s.onboarded) return@LaunchedEffect
         val screen = pending ?: return@LaunchedEffect
         pendingScreen.value = null
         when {
@@ -61,8 +65,6 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)
         }
     }
-    val settings = org.fortressofmuslim.app.FortressApp.instance.settings
-    val s by settings.state.collectAsStateWithLifecycle()
     if (!s.onboarded) {
         Onboarding { openPrayer ->
             settings.setOnboarded()
