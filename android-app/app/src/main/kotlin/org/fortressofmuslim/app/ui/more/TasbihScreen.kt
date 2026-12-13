@@ -287,7 +287,7 @@ private fun ProgressRing(count: Int, target: Int) {
 
 /** .settings-dialog as used for the tasbih forms. */
 @Composable
-private fun WebDialog(title: String?, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun WebDialog(title: String?, onClose: () -> Unit, content: @Composable () -> Unit) {
     val p = LocalPwa.current
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
@@ -332,13 +332,13 @@ private fun AddPhraseDialog(onClose: () -> Unit, onSave: (String, String, Int) -
 }
 
 @Composable
-private fun ConfirmDialog(text: String, onClose: () -> Unit, onConfirm: () -> Unit) {
+internal fun ConfirmDialog(text: String, onClose: () -> Unit, confirm: String = "Delete", onConfirm: () -> Unit) {
     val p = LocalPwa.current
     WebDialog(null, onClose) {
         T(text, 1.rsp, p.ink, Modifier.padding(bottom = 1.rd))
         Row(Modifier.fillMaxWidth().padding(top = 0.4.rd), horizontalArrangement = Arrangement.spacedBy(0.6.rd, Alignment.End)) {
             SmallAction("Cancel", secondary = true, onClick = onClose)
-            SmallAction("Delete", secondary = false, onClick = onConfirm)
+            SmallAction(confirm, secondary = false, onClick = onConfirm)
         }
     }
 }

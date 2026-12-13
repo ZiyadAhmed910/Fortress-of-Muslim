@@ -20,15 +20,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.fortressofmuslim.app.ui.duas.DuaListScreen
 import org.fortressofmuslim.app.ui.duas.DuaReaderScreen
 import org.fortressofmuslim.app.ui.home.HomeScreen
-import org.fortressofmuslim.app.ui.more.AboutScreen
 import org.fortressofmuslim.app.ui.online.AskScreen
 import org.fortressofmuslim.app.ui.quran.QuranPlayer
 import org.fortressofmuslim.app.ui.more.SettingsOverlay
 import org.fortressofmuslim.app.ui.online.HadithDetailScreen
 import org.fortressofmuslim.app.ui.online.HadithScreen
 import org.fortressofmuslim.app.ui.more.CalendarScreen
-import org.fortressofmuslim.app.ui.more.DownloadsScreen
-import org.fortressofmuslim.app.ui.more.MoreScreen
 import org.fortressofmuslim.app.ui.more.SettingsScreen
 import org.fortressofmuslim.app.ui.more.TasbihScreen
 import org.fortressofmuslim.app.ui.prayer.PrayerScreen
@@ -67,7 +64,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             screen == "route:settings" -> org.fortressofmuslim.app.ui.more.SettingsSheet.open = true
             screen.startsWith("route:") -> nav.navigate(screen.removePrefix("route:"))
             screen.startsWith("duas/") -> nav.navigate(Routes.duas(screen.removePrefix("duas/")))
-            screen in listOf("prayer", "quran", "duas", "more", "home") -> nav.openTab(screen)
+            screen in listOf("prayer", "quran", "duas", "home") -> nav.openTab(screen)
             screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)
         }
     }
@@ -105,12 +102,9 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             ) { entry -> SurahScreen(nav, entry.arguments!!.getInt("n"), entry.arguments!!.getInt("ayah")) }
             composable("prayer") { PrayerScreen(nav) }
             composable("qibla") { QiblaScreen(nav) }
-            composable("more") { MoreScreen(nav) }
             composable("calendar") { CalendarScreen(nav) }
             composable("tasbih") { TasbihScreen(nav) }
             composable("settings") { SettingsScreen(nav) }
-            composable("downloads") { DownloadsScreen(nav) }
-            composable("about") { AboutScreen(nav) }
             composable("hadith") { HadithScreen(nav) }
             composable("hadith/{id}") { entry -> HadithDetailScreen(nav, entry.arguments?.getString("id").orEmpty()) }
             composable("ask") { AskScreen(nav) }

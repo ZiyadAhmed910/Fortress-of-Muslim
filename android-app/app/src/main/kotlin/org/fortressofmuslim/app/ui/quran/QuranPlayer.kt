@@ -223,12 +223,13 @@ private fun Radio(checked: Boolean) {
 
 /** .small-action-button (and .secondary) */
 @Composable
-fun SmallAction(text: String, secondary: Boolean, onClick: () -> Unit) {
+fun SmallAction(text: String, secondary: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalPwa.current
     T(
         text, 0.88.rsp, if (secondary) p.accentStrong else Color.White, weight = 700,
-        modifier = Modifier.box(0.dp, if (secondary) Color.Transparent else p.accentStrong, pill = true)
-            .press(onClick = onClick).padding(horizontal = 0.9.rd, vertical = 0.5.rd),
+        align = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = modifier.box(0.dp, if (secondary) Color.Transparent else p.accentStrong, pill = true)
+            .then(if (enabled) Modifier.press(onClick = onClick) else Modifier).padding(horizontal = 0.9.rd, vertical = 0.5.rd),
     )
 }
 

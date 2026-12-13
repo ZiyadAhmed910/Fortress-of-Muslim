@@ -117,7 +117,7 @@ fun BoxScope.SettingsOverlay(nav: NavHostController) {
                 Group("quran", "Quran", "Tajweed, reading mode, offline download", openGroup, first = false, toggle) { QuranPanel() }
                 Group("prayer", "Prayer & Qibla", "Calculation method, Asr method", openGroup, first = false, toggle) { PrayerPanel() }
                 Group("reminders", "Reminders", "Prayer notifications, morning & evening adhkar", openGroup, first = false, toggle) { RemindersPanel() }
-                Group("data", "Data", "Install app, backup, storage", openGroup, first = false, toggle) { DataPanel(nav, close) }
+                Group("data", "Data", "Install app, backup, storage", openGroup, first = false, toggle) { DataPanel() }
                 Group("about", "About", "Version info", openGroup, first = false, toggle) { AboutPanel(nav, close) }
             }
         }
@@ -146,7 +146,7 @@ private fun Group(key: String, title: String, small: String, open: String?, firs
 }
 
 @Composable
-private fun Modifier.topRule(on: Boolean): Modifier {
+internal fun Modifier.topRule(on: Boolean): Modifier {
     if (!on) return this
     val line = LocalPwa.current.line
     return drawBehind { drawLine(line, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1.dp.toPx()) }
@@ -154,7 +154,7 @@ private fun Modifier.topRule(on: Boolean): Modifier {
 
 /** .setting-row: a title and its note on the left, the control on the right. */
 @Composable
-private fun SettingRow(title: String, small: String?, ruled: Boolean, indent: Boolean = false, control: @Composable () -> Unit) {
+internal fun SettingRow(title: String, small: String?, ruled: Boolean, indent: Boolean = false, control: @Composable () -> Unit) {
     val p = LocalPwa.current
     Row(
         Modifier.fillMaxWidth().topRule(ruled).heightIn(min = 3.5.rd)
@@ -172,7 +172,7 @@ private fun SettingRow(title: String, small: String?, ruled: Boolean, indent: Bo
 
 /** .setting-row.setting-row-stack: the control sits under the text, full width. */
 @Composable
-private fun StackRow(title: String, small: String?, ruled: Boolean, control: @Composable () -> Unit) {
+internal fun StackRow(title: String, small: String?, ruled: Boolean, control: @Composable () -> Unit) {
     val p = LocalPwa.current
     Column(
         Modifier.fillMaxWidth().topRule(ruled).heightIn(min = 3.5.rd).padding(horizontal = 1.rd, vertical = 0.85.rd),
@@ -330,17 +330,17 @@ private fun RemindersPanel() {
 }
 
 @Composable
-private fun DataPanel(nav: NavHostController, close: () -> Unit) {
+private fun DataPanel() {
     val app = FortressApp.instance
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var message by remember { mutableStateOf<String?>(null) }
+    val toast = { text: String -> android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show() }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            message = try {
-                val text = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty() }
-                val backup = Backup.parse(text)
+            val text = try {
+                val raw = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty() }
+                val backup = Backup.parse(raw)
                 val matched = app.settings.importBackup(backup, app.content.duas.associate { it.uid to it.id })
                 delay(250)
                 Reminders.schedule(context)
@@ -348,18 +348,31 @@ private fun DataPanel(nav: NavHostController, close: () -> Unit) {
             } catch (e: Exception) {
                 e.message ?: "The backup file could not be read."
             }
+            toast(text)
         }
     }
-    StackRow("Backup", message ?: "Restore favourites and settings from a backup exported on fortressofmuslim.org.", ruled = false) {
-        Row(horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
-            Box(Modifier.weight(1f)) {
-                SmallAction("Import", secondary = true) { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = runCatching {
+                val json = exportBackup(context)
+                withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } }
+            }.isSuccess
+            toast(if (ok) "Backup exported." else "The backup could not be saved.")
+        }
+    }
+    SettingRow("Install app", "Already installed on this device.", ruled = false) {}
+    StackRow("Backup", "Export or restore favourites and settings.", ruled = true) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
+            SmallAction("Export", secondary = false, Modifier.weight(1f)) {
+                exportLauncher.launch("fortress-of-muslim-backup-${java.time.LocalDate.now()}.json")
+            }
+            SmallAction("Import", secondary = true, Modifier.weight(1f)) {
+                importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }
         }
     }
-    SettingRow("Storage on this device", "Recitations saved to listen without a connection.", ruled = true) {
-        SmallAction("Manage", secondary = false) { close(); nav.navigate("downloads") }
-    }
+    StoragePanelRows()
 }
 
 @Composable
@@ -370,9 +383,6 @@ private fun AboutPanel(nav: NavHostController, close: () -> Unit) {
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     SettingRow("Walkthrough", "Show the first-run introduction again.", ruled = false) {
         SmallAction("Show", secondary = false) { close(); app.settings.replayOnboarding() }
-    }
-    SettingRow("Sources and licences", "Where the duas, Quran text, recitations and hadith come from.", ruled = true) {
-        SmallAction("Show", secondary = false) { close(); nav.navigate("about") }
     }
     T("Version $version", 0.86.rsp, p.muted, Modifier.fillMaxWidth().padding(1.rd), align = androidx.compose.ui.text.style.TextAlign.Center)
 }
