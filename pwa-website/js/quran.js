@@ -296,7 +296,14 @@ function onReaderClick(event) {
   if (playButton) {
     const [surahNumber, ayahNumber] = playButton.dataset.playAyah.split(':').map(Number);
     const surah = loaded.get(surahNumber);
-    return playAyah(surahNumber, ayahNumber, { total: surah?.ayahCount });
+    // An ayah's own button plays that ayah, not the Bismillah before it: the Bismillah line above
+    // the surah has its own button for that.
+    return playAyah(surahNumber, ayahNumber, { total: surah?.ayahCount, bismillah: false });
+  }
+  const bismillahButton = event.target.closest('[data-play-bismillah]');
+  if (bismillahButton) {
+    const surah = loaded.get(Number(bismillahButton.dataset.playBismillah));
+    if (surah) return playAyah(surah.number, 1, { total: surah.ayahCount });
   }
   const word = event.target.closest('[data-word]');
   if (word) {
@@ -865,7 +872,11 @@ function renderSurah(surah) {
       <p>${escapeHtml(surah.nameEnglish)} &middot; ${surah.ayahCount} ayahs &middot; ${surah.revelationPlace === 'makkah' ? 'Meccan' : 'Medinan'}</p>
 
     </header>
-    ${surah.bismillahPre ? '<p class="surah-bismillah" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>' : ''}
+    ${surah.bismillahPre ? `
+      <div class="surah-bismillah" id="bismillah-${surah.number}">
+        <p class="surah-bismillah-text" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <button class="ayah-action" type="button" data-play-bismillah="${surah.number}" aria-label="Play the Bismillah, then the surah">▶ Play</button>
+      </div>` : ''}
     <ol class="ayah-list">
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>

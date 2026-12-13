@@ -1820,6 +1820,15 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — A play button on the Bismillah
+
+- The Bismillah line at the top of a surah has its own play button. It plays the Bismillah, lit
+  while it sounds, and carries on into ayah 1.
+- An ayah's own play button, stepping back to ayah 1 and repeating ayah 1 now play ayah 1 alone,
+  without the Bismillah before it each time. Playing the surah from the start, carrying on into the
+  next surah and repeating a whole surah still open with it.
+- The player bar and the lock screen say "Bismillah" while it plays.
+
 ### Unreleased — Pressing next quickly on the lock screen no longer stops the recitation
 
 - Presses of next or previous on the lock screen, notification or headphones that come close

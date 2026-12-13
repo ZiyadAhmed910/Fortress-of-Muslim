@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-13T17:09:15.445Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-13T17:44:01.773Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -173,10 +173,10 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
 | `pwa-website/js/prayer.js` | js | 610 |  |  |
 | `pwa-website/js/pwa.js` | js | 146 |  |  |
-| `pwa-website/js/quran-audio.js` | js | 1121 |  |  |
+| `pwa-website/js/quran-audio.js` | js | 1131 |  |  |
 | `pwa-website/js/quran-juz.js` | js | 72 |  |  |
 | `pwa-website/js/quran-verse-search.js` | js | 91 |  |  |
-| `pwa-website/js/quran.js` | js | 1194 |  |  |
+| `pwa-website/js/quran.js` | js | 1205 |  |  |
 | `pwa-website/js/reader.js` | js | 148 |  |  |
 | `pwa-website/js/reminders.js` | js | 221 |  |  |
 | `pwa-website/js/routes.js` | js | 63 |  |  |
@@ -208,7 +208,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/preload.test.js` | js | 46 |  |  |
 | `pwa-website/test/qibla-compass.test.js` | js | 209 |  |  |
 | `pwa-website/test/quran-audio-host.test.js` | js | 186 |  |  |
-| `pwa-website/test/quran-background-playback.test.js` | js | 213 |  |  |
+| `pwa-website/test/quran-background-playback.test.js` | js | 270 |  |  |
 | `pwa-website/test/quran-bismillah.test.js` | js | 41 |  |  |
 | `pwa-website/test/quran-download.test.js` | js | 157 |  |  |
 | `pwa-website/test/quran-juz.test.js` | js | 111 |  |  |
