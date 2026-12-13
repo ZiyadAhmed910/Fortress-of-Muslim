@@ -62,7 +62,7 @@ def stamp_brand(build_version: str) -> None:
     # Service-worker icon URLs already interpolate APP_VERSION in its precache manifest.
     paths = [*ROOT.glob("*.html"), ROOT / "manifest.json", *(ROOT / "js").glob("*.js")]
     for path in paths:
-        replace(path, r"(icons/[a-z0-9-]+\.(?:svg|png|ico))(?:\?v=[^\"']*)?",
+        replace(path, r"(icons/[a-z0-9-]+\.(?:svg|png|ico|jpg))(?:\?v=[^\"']*)?",
                 rf"\1?v={build_version}")
 
 
