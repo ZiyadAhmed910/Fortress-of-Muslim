@@ -80,16 +80,9 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
     Scaffold(
         modifier = Modifier.webPageBackground(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
-        bottomBar = {
-            MiniPlayer(onOpen = { key ->
-                when (key) {
-                    is org.fortressofmuslim.app.playback.MediaKey.Ayah -> nav.navigate(Routes.surah(key.surah, key.ayah))
-                    is org.fortressofmuslim.app.playback.MediaKey.DuaPart -> Unit
-                }
-            })
-        },
     ) { padding ->
-        NavHost(nav, startDestination = "home", modifier = Modifier.padding(padding)) {
+      androidx.compose.foundation.layout.Box(Modifier.padding(padding)) {
+        NavHost(nav, startDestination = "home") {
             composable("home") { HomeScreen(nav) }
             composable(
                 "duas?group={group}",
@@ -119,6 +112,9 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             composable("hadith/{id}") { entry -> HadithDetailScreen(nav, entry.arguments?.getString("id").orEmpty()) }
             composable("ask") { AskScreen(nav) }
         }
+        // The website's recitation player floats over every page while the Quran plays.
+        org.fortressofmuslim.app.ui.quran.QuranPlayer()
+      }
     }
     }
 }

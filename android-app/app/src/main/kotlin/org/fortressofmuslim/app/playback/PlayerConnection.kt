@@ -26,6 +26,8 @@ data class NowPlaying(
     val isBuffering: Boolean = false,
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
+    /** Where the current item sits in the queue, for a range's round count. */
+    val index: Int = 0,
 )
 
 /** The app's side of the player: a MediaController on the playback service, plus what's playing. */
@@ -61,6 +63,7 @@ class PlayerConnection(private val context: Context) {
             isBuffering = player.playbackState == Player.STATE_BUFFERING,
             hasNext = player.hasNextMediaItem(),
             hasPrevious = player.hasPreviousMediaItem(),
+            index = player.currentMediaItemIndex,
         )
     }
 
@@ -115,6 +118,9 @@ class PlayerConnection(private val context: Context) {
         c.prepare()
         c.play()
     }
+
+    /** Starts [surah] again from [fromAyah] once DataStore has saved a new reciter. */
+    fun playSurahLater(surah: Int, fromAyah: Int) = scope.launch { kotlinx.coroutines.delay(150); playSurah(surah, fromAyah) }
 
     fun refreshRepeat() = scope.launch { applyRepeat(controller()) }
 

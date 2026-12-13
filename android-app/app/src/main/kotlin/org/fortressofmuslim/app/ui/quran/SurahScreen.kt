@@ -1,64 +1,67 @@
 package org.fortressofmuslim.app.ui.quran
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.flow.debounce
@@ -68,300 +71,373 @@ import org.fortressofmuslim.app.downloads.Downloads
 import org.fortressofmuslim.app.playback.AudioFiles
 import org.fortressofmuslim.app.playback.MediaKey
 import org.fortressofmuslim.app.playback.WordPlayer
-import org.fortressofmuslim.app.ui.components.AppBar
-import org.fortressofmuslim.app.ui.components.arabicStyle
-import org.fortressofmuslim.app.ui.theme.LocalDarkTheme
+import org.fortressofmuslim.app.ui.Routes
+import org.fortressofmuslim.app.ui.theme.LocalPwa
+import org.fortressofmuslim.app.ui.web.ArabicFamily
+import org.fortressofmuslim.app.ui.web.Bar
+import org.fortressofmuslim.app.ui.web.Icons
+import org.fortressofmuslim.app.ui.web.RoundButton
+import org.fortressofmuslim.app.ui.web.SvgIcon
+import org.fortressofmuslim.app.ui.web.T
+import org.fortressofmuslim.app.ui.web.WebIcon
+import org.fortressofmuslim.app.ui.web.WebLazyPage
+import org.fortressofmuslim.app.ui.web.WebTextStyle
+import org.fortressofmuslim.app.ui.web.box
+import org.fortressofmuslim.app.ui.web.isNarrow
+import org.fortressofmuslim.app.ui.web.mix
+import org.fortressofmuslim.app.ui.web.press
+import org.fortressofmuslim.app.ui.web.rd
+import org.fortressofmuslim.app.ui.web.rsp
+import org.fortressofmuslim.app.ui.web.themeShadow
 import org.fortressofmuslim.core.Ayah
-import org.fortressofmuslim.core.QuranAudio
 import org.fortressofmuslim.core.Tajweed
+import org.fortressofmuslim.core.Word
 import org.fortressofmuslim.core.arabicNumber
 
-private val repeatLabels = listOf("off" to "No repeat", "ayah" to "Repeat ayah", "surah" to "Repeat surah")
+private const val BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+private val Gold = Color(0xFFD0A215)
 
+/** The rows WebLazyPage puts before the content: a spacer and the sticky top bar. */
+private const val LEAD = 2
+
+/** The website's surah page: header, bismillah, the ayahs, previous/next surah, and the control strip. */
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 @Composable
 fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     val app = FortressApp.instance
+    val p = LocalPwa.current
     val context = LocalContext.current
     val s by app.settings.state.collectAsStateWithLifecycle()
     val now by app.player.state.collectAsStateWithLifecycle()
     val surah = remember(number) { app.content.surah(number) }
     val words = remember(number, s.wordByWord) { if (s.wordByWord) app.content.words(number) else null }
-    // Item 0 is the header, so ayah n sits at index n.
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = startAyah.coerceIn(0, surah.ayahCount))
+    // Ayah n is item n + LEAD (the header is item LEAD).
+    val list = rememberLazyListState()
     val current = (now.key as? MediaKey.Ayah)?.takeIf { it.surah == number }
-    val playingHere = current != null && now.isPlaying
-    var menu by remember { mutableStateOf(false) }
-    var reciterDialog by remember { mutableStateOf(false) }
-    var rangeDialog by remember { mutableStateOf(false) }
+    val fs = s.fontScale
+    val arabicScale = if (s.largeArabic) 1.16f else 1f
 
     val downloadName = Downloads.workName(s.reciter, number)
     val progress by remember(downloadName) { Downloads.progress(context, downloadName) }.collectAsStateWithLifecycle(null)
     var savedTick by remember { mutableIntStateOf(0) }
     val saved = remember(s.reciter, number, progress, savedTick) { AudioFiles.savedCount(context, s.reciter, number, surah.ayahCount) }
 
+    LaunchedEffect(number, startAyah) { if (startAyah > 0) list.scrollToItem(startAyah.coerceIn(1, surah.ayahCount) + LEAD) }
     // Follow the recitation.
     LaunchedEffect(current?.ayah, s.autoScroll) {
         val ayah = current?.ayah ?: return@LaunchedEffect
-        if (s.autoScroll && ayah > 0) list.animateScrollToItem(ayah)
+        if (s.autoScroll && ayah > 0) list.animateScrollToItem(ayah + LEAD)
     }
     // Remember where they are reading.
     LaunchedEffect(number) {
         snapshotFlow { list.firstVisibleItemIndex }.distinctUntilChanged().debounce(1500).collect { index ->
-            app.settings.setLastRead(number, index.coerceIn(1, surah.ayahCount))
+            app.settings.setLastRead(number, (index - LEAD).coerceIn(1, surah.ayahCount))
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        AppBar(
-            title = "${surah.number}. ${surah.nameSimple}",
-            subtitle = "${surah.nameEnglish} · ${surah.ayahCount} ayahs · ${QuranAudio.reciter(s.reciter).name}",
-            onBack = { nav.popBackStack() },
-            actions = {
-                IconButton(onClick = {
-                    if (playingHere) app.player.toggle()
-                    else app.player.playSurah(number, (list.firstVisibleItemIndex).coerceIn(1, surah.ayahCount))
-                }) { Icon(if (playingHere) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (playingHere) "Pause" else "Play") }
-                IconButton(onClick = { app.settings.toggleFavouriteSurah(number) }) {
-                    val fav = number in s.favouriteSurahs
-                    Icon(if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (fav) "Remove favourite" else "Add favourite")
-                }
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Reciter: ${QuranAudio.reciter(s.reciter).name}") }, onClick = { menu = false; reciterDialog = true })
-                    repeatLabels.forEach { (key, label) ->
-                        DropdownMenuItem(
-                            text = { Text(label) },
-                            leadingIcon = { RadioButton(selected = s.repeat == key, onClick = null) },
-                            onClick = { app.settings.setRepeat(key); menu = false; app.player.refreshRepeatLater() },
-                        )
+    fun shareText(text: String, title: String? = null) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        if (title != null) send.putExtra(Intent.EXTRA_TITLE, title)
+        context.startActivity(Intent.createChooser(send, null))
+    }
+    fun ayahText(ayah: Ayah) = "${plainArabic(ayah)}\n\n${ayah.en}\n\n— ${surah.nameSimple} $number:${ayah.n}"
+
+    WebLazyPage(
+        Bar(surah.nameSimple, "${surah.nameEnglish} · ${surah.ayahCount} ayahs", back = { nav.popBackStack() }, logo = false),
+        state = list,
+        bottom = if (now.key is MediaKey.Ayah) 5.4.rd + 7.rd else 5.4.rd,
+        overlay = {
+            val faved = number in s.favouriteSurahs
+            QuranControls(
+                previous = if (number > 1) ({ nav.navigate(Routes.surah(number - 1)) { popUpTo("surah/{n}?ayah={ayah}") { inclusive = true } } }) else null,
+                next = if (number < 114) ({ nav.navigate(Routes.surah(number + 1)) { popUpTo("surah/{n}?ayah={ayah}") { inclusive = true } } }) else null,
+                onPlay = { app.player.playSurah(number, 1) },
+                download = when {
+                    progress != null -> if ((progress?.total ?: 0) > 0) "${(progress!!.done * 100) / progress!!.total}%" else "0%"
+                    else -> "⬇"
+                },
+                downloaded = progress == null && saved >= surah.ayahCount,
+                onDownload = {
+                    when {
+                        progress != null -> Downloads.cancel(context, downloadName)
+                        saved < surah.ayahCount -> Downloads.downloadSurah(context, s.reciter, number)
                     }
-                    DropdownMenuItem(text = { Text("Repeat a range…") }, onClick = { menu = false; rangeDialog = true })
-                    HorizontalDivider()
-                    DropdownMenuItem(
-                        text = { Text(if (s.wordByWord) "Hide word by word" else "Show word by word") },
-                        onClick = { app.settings.setWordByWord(!s.wordByWord); menu = false },
+                },
+                faved = faved,
+                onFavourite = { app.settings.toggleFavouriteSurah(number) },
+                onShare = { shareText("${surah.nameSimple} (${surah.nameEnglish}) — ${surah.ayahCount} ayahs\nhttps://fortressofmuslim.org/quran/$number", surah.nameSimple) },
+                onZoom = { app.settings.setFontScale(fs + it) },
+            )
+        },
+    ) {
+        item(key = "header") {
+            Column(Modifier.fillMaxWidth()) {
+                // .surah-header
+                Column(Modifier.fillMaxWidth().padding(vertical = 0.9.rd), horizontalAlignment = Alignment.CenterHorizontally) {
+                    T(
+                        buildAnnotatedString {
+                            append(surah.nameSimple)
+                            append(" ")
+                            withStyle(SpanStyle(color = p.accentStrong, fontFamily = ArabicFamily)) { append(surah.nameArabic) }
+                        },
+                        1.28.rsp, p.ink, weight = 700, align = TextAlign.Center,
                     )
-                    DropdownMenuItem(
-                        text = { Text(if (s.tajweed) "Hide tajweed colours" else "Show tajweed colours") },
-                        onClick = { app.settings.setTajweed(!s.tajweed); menu = false },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(if (s.quranTranslation) "Hide translation" else "Show translation") },
-                        onClick = { app.settings.setQuranTranslation(!s.quranTranslation); menu = false },
+                    T(
+                        "${surah.nameEnglish} · ${surah.ayahCount} ayahs · ${if (surah.revelationPlace == "makkah") "Meccan" else "Medinan"}",
+                        0.86.rsp, p.muted, Modifier.padding(top = 0.25.rd), align = TextAlign.Center,
                     )
                 }
-            },
-        )
-        DownloadBar(
-            saved = saved,
-            total = surah.ayahCount,
-            running = progress,
-            onDownload = { Downloads.downloadSurah(context, s.reciter, number) },
-            onCancel = { Downloads.cancel(context, downloadName) },
-            onDelete = { AudioFiles.deleteSurah(context, s.reciter, number); savedTick++ },
-        )
-        LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(surah.nameArabic, style = arabicStyle(30.sp))
-                    if (surah.bismillahPre) {
-                        val bismillahHere = current?.ayah == 0
-                        Text(
-                            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                            style = arabicStyle(s.arabicSize.sp).copy(textAlign = TextAlign.Center),
-                            color = if (bismillahHere) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
+                if (surah.bismillahPre) {
+                    // .surah-bismillah
+                    T(
+                        BISMILLAH, (1.5 * fs * arabicScale).rsp, if (current?.ayah == 0) p.accentStrong else p.ink,
+                        Modifier.fillMaxWidth().padding(bottom = 1.3.rd)
+                            .drawBehind { drawLine(p.line, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                            .padding(bottom = 1.rd),
+                        align = TextAlign.Center, family = ArabicFamily, style = TextStyle(textDirection = TextDirection.Rtl),
+                    )
                 }
-            }
-            items(surah.ayahs, key = { it.n }) { ayah ->
-                AyahItem(
-                    surah = number,
-                    ayah = ayah,
-                    highlighted = current?.ayah == ayah.n,
-                    favourite = "$number:${ayah.n}" in s.favouriteAyahs,
-                    arabicSize = s.arabicSize,
-                    tajweed = s.tajweed,
-                    translation = s.quranTranslation,
-                    words = words?.wordsOf(ayah.n),
-                    onPlay = { app.player.playSurah(number, ayah.n) },
-                    onFavourite = { app.settings.toggleFavouriteAyah(number, ayah.n) },
-                )
-                HorizontalDivider()
             }
         }
-    }
-
-    if (rangeDialog) {
-        RangeDialog(
-            ayahCount = surah.ayahCount,
-            start = list.firstVisibleItemIndex.coerceIn(1, surah.ayahCount),
-            onDismiss = { rangeDialog = false },
-            onStart = { spec -> rangeDialog = false; app.player.playRange(number, spec) },
-        )
-    }
-
-    if (reciterDialog) {
-        AlertDialog(
-            onDismissRequest = { reciterDialog = false },
-            title = { Text("Reciter") },
-            text = {
-                Column {
-                    QuranAudio.reciters.forEach { r ->
-                        Row(Modifier.fillMaxWidth().clickable { app.settings.setReciter(r.id); reciterDialog = false }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = s.reciter == r.id, onClick = null)
-                            Text(r.name, modifier = Modifier.padding(start = 12.dp))
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { reciterDialog = false }) { Text("Close") } },
-        )
-    }
-}
-
-@Composable
-private fun DownloadBar(
-    saved: Int,
-    total: Int,
-    running: org.fortressofmuslim.app.downloads.DownloadProgress?,
-    onDownload: () -> Unit,
-    onCancel: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val label = when {
-                running != null && running.total > 0 -> "Downloading ${running.done} of ${running.total}"
-                running != null -> "Waiting to download"
-                saved >= total -> "Saved for offline listening"
-                saved > 0 -> "$saved of $total ayahs saved"
-                else -> "Stream, or save this surah for offline"
-            }
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            when {
-                running != null -> TextButton(onClick = onCancel) { Text("Cancel") }
-                saved >= total -> {
-                    Icon(Icons.Filled.DownloadDone, null, tint = MaterialTheme.colorScheme.primary)
-                    IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Delete download") }
-                }
-                else -> IconButton(onClick = onDownload) { Icon(Icons.Filled.Download, "Download surah") }
-            }
+        items(surah.ayahs, key = { it.n }) { ayah ->
+            val key = "$number:${ayah.n}"
+            AyahItem(
+                number, ayah,
+                playing = current?.ayah == ayah.n,
+                favourite = key in s.favouriteAyahs,
+                last = ayah.n == surah.ayahCount,
+                fs = fs, arabicScale = arabicScale,
+                tajweed = s.tajweed,
+                translation = s.quranTranslation,
+                words = words?.wordsOf(ayah.n),
+                onPlay = { app.player.playSurah(number, ayah.n) },
+                onFavourite = { app.settings.toggleFavouriteAyah(number, ayah.n) },
+                onCopy = {
+                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(key, ayahText(ayah)))
+                    Toast.makeText(context, "Ayah copied.", Toast.LENGTH_SHORT).show()
+                },
+                onShare = { shareText(ayahText(ayah)) },
+            )
         }
-        if (running != null && running.total > 0) LinearProgressIndicator(progress = { running.done.toFloat() / running.total }, modifier = Modifier.fillMaxWidth())
+        item(key = "nav") { SurahNav(number, nav) }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AyahItem(
-    surah: Int,
-    ayah: Ayah,
-    highlighted: Boolean,
-    favourite: Boolean,
-    arabicSize: Float,
-    tajweed: Boolean,
-    translation: Boolean,
-    words: List<org.fortressofmuslim.core.Word>?,
-    onPlay: () -> Unit,
-    onFavourite: () -> Unit,
+    surah: Int, ayah: Ayah, playing: Boolean, favourite: Boolean, last: Boolean, fs: Float, arabicScale: Float,
+    tajweed: Boolean, translation: Boolean, words: List<Word>?,
+    onPlay: () -> Unit, onFavourite: () -> Unit, onCopy: () -> Unit, onShare: () -> Unit,
 ) {
-    val dark = LocalDarkTheme.current
-    val bg = if (highlighted) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else Color.Transparent
-    val arabic: AnnotatedString = remember(ayah.n, tajweed, dark) {
-        buildAnnotatedString {
-            if (tajweed) {
-                Tajweed.parse(ayah.tj).forEach { run ->
-                    val c = run.rule?.let { Tajweed.colors[it] }
-                    if (c != null) withStyle(SpanStyle(color = Color(0xFF000000 or (if (dark) c.second else c.first)))) { append(run.text) }
-                    else append(run.text)
-                }
-            } else append(ayah.ar)
-            append(" ۝")
-            append(arabicNumber(ayah.n))
-        }
+    val p = LocalPwa.current
+    val sajdah = ayah.sajdah != null
+    // .ayah, then .is-favourite / .has-sajdah / .is-playing, which pull the row out by .5rem each side.
+    val tinted = playing || favourite || sajdah
+    val background = when {
+        playing -> mix(p.accent, 0.16f)
+        favourite -> mix(Gold, 0.09f)
+        sajdah -> mix(p.accent, 0.08f)
+        else -> Color.Transparent
     }
-    Column(Modifier.fillMaxWidth().background(bg).padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$surah:${ayah.n}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            if (ayah.sajdah != null) {
-                Text(
-                    "Sajdah",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.padding(start = 8.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+    val radius = if (sajdah && !playing && !favourite) 0.4.rd else 0.6.rd
+    Box(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .then(if (tinted) Modifier.bleed(0.5.rd).clip(RoundedCornerShape(radius)).background(background)
+                    .drawBehind { if (playing || sajdah) drawRect(p.accentStrong, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
+                else Modifier.fillMaxWidth())
+                .drawBehind { if (!last) drawLine(p.line, Offset(0f, size.height - 0.5f), Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+                .padding(horizontal = if (tinted) 0.7.rd else 0.2.rd, vertical = 1.1.rd),
+            verticalArrangement = Arrangement.spacedBy(0.5.rd),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                T("$surah:${ayah.n}", 0.76.rsp, p.accentStrong, weight = 800)
+                if (sajdah) T(
+                    "۩ Sajdah", 0.7.rsp, Color.White, weight = 700,
+                    modifier = Modifier.box(0.dp, p.accentStrong, pill = true, border = null).padding(horizontal = 0.5.rd, vertical = 0.15.rd),
                 )
             }
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = onPlay) { Icon(Icons.Filled.PlayArrow, "Play from this ayah") }
-            IconButton(onClick = onFavourite) { Icon(if (favourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (favourite) "Remove favourite" else "Add favourite") }
-        }
-        Text(arabic, style = arabicStyle(arabicSize.sp), modifier = Modifier.fillMaxWidth())
-        if (!words.isNullOrEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                    words.forEach { w ->
-                        Column(
-                            Modifier
-                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                                .clickable { WordPlayer.play(surah, ayah.n, w.position) }
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(w.arabic, style = arabicStyle((arabicSize * 0.8f).sp))
-                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                Text(w.gloss, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
+            if (!words.isNullOrEmpty()) Words(surah, ayah.n, words, fs) else AyahArabic(ayah, tajweed, fs, arabicScale)
+            if (translation) T(ayah.en, (1.02 * fs).rsp, mix(p.ink, 0.88f, p.muted), lineHeight = 1.6)
+            Row(horizontalArrangement = Arrangement.spacedBy(0.4.rd)) {
+                AyahAction("▶ Play", false, onPlay)
+                AyahAction(if (favourite) "★" else "☆", favourite, onFavourite)
+                AyahAction("Copy", false, onCopy)
+                AyahAction("Share", false, onShare)
             }
-        }
-        if (translation) {
-            Spacer(Modifier.height(6.dp))
-            Text(ayah.en, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
+/** .ayah-arabic: tajweed-coloured Arabic ending in the ringed ayah-number medallion (.ayah-end). */
 @Composable
-private fun RangeDialog(ayahCount: Int, start: Int, onDismiss: () -> Unit, onStart: (org.fortressofmuslim.core.RangeSpec) -> Unit) {
-    var from by remember { mutableStateOf(start.toString()) }
-    var to by remember { mutableStateOf(minOf(start + 4, ayahCount).toString()) }
-    var perAyah by remember { mutableIntStateOf(3) }
-    var rounds by remember { mutableIntStateOf(3) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Repeat a range") },
-        text = {
-            Column {
-                Row {
-                    androidx.compose.material3.OutlinedTextField(from, { from = it.filter(Char::isDigit).take(3) }, label = { Text("From ayah") }, singleLine = true, modifier = Modifier.weight(1f).padding(end = 8.dp))
-                    androidx.compose.material3.OutlinedTextField(to, { to = it.filter(Char::isDigit).take(3) }, label = { Text("To ayah") }, singleLine = true, modifier = Modifier.weight(1f))
+private fun AyahArabic(ayah: Ayah, tajweed: Boolean, fs: Float, arabicScale: Float) {
+    val p = LocalPwa.current
+    val text: AnnotatedString = remember(ayah.n, ayah.tj, tajweed, p.dark) {
+        buildAnnotatedString {
+            if (tajweed) {
+                Tajweed.parse(ayah.tj).forEach { run ->
+                    val c = run.rule?.let { Tajweed.colors[it] }
+                    if (c != null) withStyle(SpanStyle(color = Color(0xFF000000 or (if (p.dark) c.second else c.first)))) { append(run.text) }
+                    else append(run.text)
                 }
-                Text("Each ayah", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    org.fortressofmuslim.core.RangeSpec.perAyahChoices.forEach { n ->
-                        org.fortressofmuslim.app.ui.components.FilterChip(selected = perAyah == n, onClick = { perAyah = n }, label = { Text("${n}×") })
-                    }
-                }
-                Text("Whole range", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    org.fortressofmuslim.core.RangeSpec.roundChoices.forEach { n ->
-                        org.fortressofmuslim.app.ui.components.FilterChip(selected = rounds == n, onClick = { rounds = n }, label = { Text(if (n == 0) "∞" else "${n}×") })
-                    }
+            } else append(plainArabic(ayah))
+            append(" ")
+            appendInlineContent("end", arabicNumber(ayah.n))
+        }
+    }
+    // .ayah-end: a ring 1.75em across at .62em of the ayah text, with .2em either side.
+    val ring = 0.62 * 1.75
+    val inline = mapOf(
+        "end" to InlineTextContent(Placeholder((ring + 0.62 * 0.4).em, ring.em, PlaceholderVerticalAlign.TextCenter)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxHeight().aspectRatio(1f).border(1.5.dp, p.accentStrong, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    T(arabicNumber(ayah.n), (0.62 * 1.6 * fs * arabicScale).rsp, p.accentStrong, lineHeight = 1.0, align = TextAlign.Center, family = ArabicFamily)
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = {
-                val (a, b) = org.fortressofmuslim.core.RangeSpec.normalise(from.toIntOrNull() ?: 1, to.toIntOrNull() ?: 1, ayahCount)
-                onStart(org.fortressofmuslim.core.RangeSpec(a, b, perAyah, rounds))
-            }) { Text("Start") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+    Text(
+        text,
+        modifier = Modifier.fillMaxWidth(),
+        color = p.ink,
+        fontSize = (1.6 * fs * arabicScale).rsp,
+        lineHeight = 2.15.em,
+        fontFamily = ArabicFamily,
+        textAlign = TextAlign.Right,
+        inlineContent = inline,
+        style = WebTextStyle.merge(TextStyle(textDirection = TextDirection.Rtl)),
+    )
+}
+
+/** .ayah-words: one .qword per word, Arabic over its English gloss; tapping one plays it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Words(surah: Int, ayah: Int, words: List<Word>, fs: Float) {
+    val p = LocalPwa.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(0.3.rd), verticalArrangement = Arrangement.spacedBy(0.3.rd)) {
+            words.forEach { w ->
+                Column(
+                    Modifier.clip(RoundedCornerShape(0.5.rd)).press { WordPlayer.play(surah, ayah, w.position) }
+                        .padding(horizontal = 0.45.rd, vertical = 0.3.rd),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(0.1.rd),
+                ) {
+                    T(w.arabic, (1.35 * fs).rsp, p.ink, lineHeight = 1.9, family = ArabicFamily)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        T(w.gloss, 0.66.rsp, p.muted, Modifier.widthIn(max = 9.rd), lineHeight = 1.25, align = TextAlign.Center)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** .ayah-action: a small outlined pill; gold when active. */
+@Composable
+private fun AyahAction(label: String, active: Boolean, onClick: () -> Unit) {
+    val p = LocalPwa.current
+    T(
+        label, 0.76.rsp, if (active) Gold else p.muted, weight = 600,
+        modifier = Modifier.box(0.dp, Color.Transparent, pill = true, border = if (active) Gold else p.line)
+            .press(onClick = onClick).padding(horizontal = 0.65.rd, vertical = 0.3.rd),
+    )
+}
+
+/** .surah-nav: the previous and next surah, each with its Arabic name. */
+@Composable
+private fun SurahNav(number: Int, nav: NavHostController) {
+    val app = FortressApp.instance
+    val p = LocalPwa.current
+    val previous = app.content.surahInfo(number - 1)
+    val next = app.content.surahInfo(number + 1)
+    if (previous == null && next == null) return
+    Row(
+        Modifier.fillMaxWidth().padding(top = 1.4.rd)
+            .drawBehind { drawLine(p.line, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1.dp.toPx()) }
+            .padding(top = 1.rd)
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(0.6.rd),
+    ) {
+        listOf(previous to "Previous", next to "Next").forEachIndexed { i, (info, label) ->
+            if (info == null) Spacer(Modifier.weight(1f))
+            else {
+                val end = i == 1
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().box(0.7.rd, p.paperStrong)
+                        .press { nav.navigate(Routes.surah(info.number)) { popUpTo("surah/{n}?ayah={ayah}") { inclusive = true } } }
+                        .padding(horizontal = 0.9.rd, vertical = 0.7.rd),
+                    horizontalAlignment = if (end) Alignment.End else Alignment.Start,
+                    verticalArrangement = Arrangement.spacedBy(0.1.rd),
+                ) {
+                    T(label, 0.72.rsp, p.muted)
+                    T(info.nameSimple, 0.94.rsp, p.accentStrong, weight = 700, align = if (end) TextAlign.Right else TextAlign.Left)
+                    T(info.nameArabic, 0.95.rsp, p.muted, family = ArabicFamily)
+                }
+            }
+        }
+    }
+}
+
+/** .reader-controls.quran-controls: eight tools in 2.1rem columns (six to a row on narrow phones). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BoxScope.QuranControls(
+    previous: (() -> Unit)?, next: (() -> Unit)?, onPlay: () -> Unit,
+    download: String, downloaded: Boolean, onDownload: () -> Unit,
+    faved: Boolean, onFavourite: () -> Unit, onShare: () -> Unit, onZoom: (Float) -> Unit,
+) {
+    val p = LocalPwa.current
+    val narrow = isNarrow()
+    val column = if (narrow) 2.35.rd else 2.1.rd
+    val gap = if (narrow) 0.26.rd else 0.3.rd
+    val button = if (narrow) 2.2.rd else 2.45.rd
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    FlowRow(
+        Modifier.align(Alignment.BottomCenter).padding(bottom = 0.7.rd, start = 0.5.rd, end = 0.5.rd)
+            .widthIn(max = 28.rd).fillMaxWidth()
+            .onSizeChanged { with(density) { PlayerLayout.controlsHeight = it.height.toDp() } }
+            .themeShadow(1.4.rd, pill = true)
+            .box(1.4.rd, mix(p.paperStrong, 0.9f), pill = true)
+            .padding(0.42.rd),
+        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        maxItemsInEachRow = if (narrow) 6 else 8,
+    ) {
+        @Composable
+        fun tool(enabled: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+            Box(Modifier.width(column), contentAlignment = Alignment.Center) {
+                RoundButton(button, onClick, enabled, Modifier.wrapContentSize(unbounded = true)) { content() }
+            }
+        }
+        @Composable
+        fun icon(i: WebIcon) = SvgIcon(i, 1.35.rd, p.accentStrong, stroke = 2.15f)
+        @Composable
+        fun glyph(text: String, color: Color = p.accentStrong) = T(text, 1.rsp, color, weight = 800, lineHeight = 1.0, align = TextAlign.Center)
+        tool(previous != null, { previous?.invoke() }) { icon(Icons.Previous) }
+        tool(next != null, { next?.invoke() }) { icon(Icons.Next) }
+        tool(true, onPlay) { icon(Icons.PlayOutline) }
+        tool(true, onDownload) { glyph(download, if (downloaded) Gold else p.accentStrong) }
+        tool(true, onFavourite) { glyph(if (faved) "★" else "☆", if (faved) Gold else p.accentStrong) }
+        tool(true, onShare) { icon(Icons.ShareOutline) }
+        tool(true, { onZoom(-0.12f) }) { glyph("A-") }
+        tool(true, { onZoom(0.12f) }) { glyph("A+") }
+    }
+}
+
+/** stripTajweed() in quran.js: the tajweed text with its tags and end numeral taken out. */
+private fun plainArabic(ayah: Ayah): String =
+    Tajweed.parse(ayah.tj).joinToString("") { it.text }.replace(Regex("\\s+"), " ").trim()
+
+/** A negative CSS margin on both sides: the content is laid out [dx] wider each side and shifted left. */
+private fun Modifier.bleed(dx: androidx.compose.ui.unit.Dp): Modifier = layout { measurable, constraints ->
+    val extra = dx.roundToPx() * 2
+    val width = constraints.maxWidth + extra
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
 }
