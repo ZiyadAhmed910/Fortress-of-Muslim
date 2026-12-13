@@ -2,4 +2,6 @@
 <resources>
     <color name="launcher_bg">#245D60</color>
     <color name="window_bg">#F3F3F0</color>
+    <!-- The logo tile's middle teal; the intro starts on this colour. -->
+    <color name="splash_bg">#113F45</color>
 </resources>

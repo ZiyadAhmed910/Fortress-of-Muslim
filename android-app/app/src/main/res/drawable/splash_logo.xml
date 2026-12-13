@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <!-- The website's logo glyph (icons/logo.svg), sized to sit inside the splash icon's 192dp circle. -->
+    <group android:pivotX="64" android:pivotY="64" android:scaleX="0.55" android:scaleY="0.55">
+        <group android:name="crescent" android:pivotX="63" android:pivotY="63"
+            android:rotation="0" android:scaleX="1" android:scaleY="1">
+            <path android:name="crescentPath" android:fillAlpha="1" android:pathData="M64.26 17.06A45 45 0 1 0 106.94 59.74A40 40 0 1 1 64.26 17.06Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="32.2" android:startY="17" android:endX="85.0" android:endY="109">
+                    <item android:offset="0" android:color="#FFFFF0C5" />
+                    <item android:offset="0.45" android:color="#FFE7C581" />
+                    <item android:offset="1" android:color="#FFBD8C4E" />
+                </gradient>
+            </aapt:attr>
+            </path>
+        </group>
+        <group android:name="mosque" android:translateY="0">
+            <path android:name="mosquePath" android:fillAlpha="1" android:pathData="M65 74V63C65 53 74 50 78 44C82 50 91 53 91 63V74H84V63C84 59 80 57 78 55C76 57 72 59 72 63V74Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="68.9" android:startY="44" android:endX="84.5" android:endY="74">
+                    <item android:offset="0" android:color="#FFFFF0C5" />
+                    <item android:offset="0.45" android:color="#FFE7C581" />
+                    <item android:offset="1" android:color="#FFBD8C4E" />
+                </gradient>
+            </aapt:attr>
+            </path>
+        </group>
+        <group android:name="star" android:pivotX="94" android:pivotY="34"
+            android:rotation="0" android:scaleX="1" android:scaleY="1">
+            <path android:name="starPath" android:fillAlpha="1" android:pathData="M94 24L97 31 104 34 97 37 94 44 91 37 84 34 91 31Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="87.0" android:startY="24" android:endX="99.0" android:endY="44">
+                    <item android:offset="0" android:color="#FFFFF0C5" />
+                    <item android:offset="0.45" android:color="#FFE7C581" />
+                    <item android:offset="1" android:color="#FFBD8C4E" />
+                </gradient>
+            </aapt:attr>
+            </path>
+        </group>
+    </group>
+</vector>

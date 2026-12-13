@@ -109,7 +109,7 @@ shot surah-scrolled-up-a-little
 dump && python3 "$HERE/find.py" /tmp/ui.xml "Al-Baqarah" | tee -a "$REPORT"
 back; sleep 2
 
-log "== The Duas / Quran / Prayer switch stays on screen while a list scrolls"
+log "== The Duas / Quran / Prayer switch scrolls away with the list, as on the website (expect NOT FOUND)"
 adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "quran" | tee -a "$REPORT"; sleep 4; calm
 tap "Juz" contains; sleep 2
 for i in 1 2 3 4; do adb shell input swipe 540 1800 540 500 120; sleep 1; done; sleep 2
@@ -117,6 +117,28 @@ shot quran-scrolled
 dump && python3 "$HERE/find.py" /tmp/ui.xml "Prayer" | tee -a "$REPORT"
 dump && python3 "$HERE/find.py" /tmp/ui.xml "Duas" | tee -a "$REPORT"
 adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "home" >/dev/null; sleep 3
+
+log "== The Bismillah has its own Play; an ayah's Play skips the Bismillah"
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "route:surah/108" | tee -a "$REPORT"; sleep 5; calm
+shot kawthar-opened
+tap "Play the Bismillah, then the surah"; sleep 2; shot bismillah-playing
+has "Bismillah"; media "Bismillah button"
+# The lock screen's next, by ayah (the default): the Bismillah moves on to ayah 1, still Al-Kawthar.
+adb shell cmd media_session dispatch next 2>&1 | tee -a "$REPORT"; sleep 3; shot after-media-next
+has "108:1"; media "after a media-key next"
+adb shell cmd media_session dispatch pause >/dev/null 2>&1; sleep 1
+back; sleep 2
+
+log "== The launch intro (fresh start from the icon)"
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" >/dev/null
+sleep 0.5; adb exec-out screencap -p > "$OUT/intro-a.png"
+sleep 0.4; adb exec-out screencap -p > "$OUT/intro-b.png"
+sleep 0.4; adb exec-out screencap -p > "$OUT/intro-c.png"
+sleep 0.4; adb exec-out screencap -p > "$OUT/intro-d.png"
+sleep 0.4; adb exec-out screencap -p > "$OUT/intro-e.png"
+sleep 3; shot after-intro
+log "intro frames: intro-a..e.png"
 
 log "== Prayer times after allowing location"
 adb emu geo fix 39.8262 21.4225

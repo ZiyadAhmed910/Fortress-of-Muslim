@@ -61,6 +61,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -263,7 +265,7 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                             BISMILLAH, (1.5 * fs * arabicScale).rsp, p.ink, Modifier.fillMaxWidth(),
                             align = TextAlign.Center, family = ArabicFamily, style = TextStyle(textDirection = TextDirection.Rtl),
                         )
-                        AyahAction("▶ Play", false) { app.player.playSurah(number, 1) }
+                        AyahAction("▶ Play", false, "Play the Bismillah, then the surah") { app.player.playSurah(number, 1) }
                     }
                 }
             }
@@ -415,11 +417,12 @@ private fun Words(surah: Int, ayah: Int, words: List<Word>, fs: Float) {
 
 /** .ayah-action: a small outlined pill; gold when active. */
 @Composable
-private fun AyahAction(label: String, active: Boolean, onClick: () -> Unit) {
+private fun AyahAction(label: String, active: Boolean, description: String? = null, onClick: () -> Unit) {
     val p = LocalPwa.current
     T(
         label, 0.76.rsp, if (active) Gold else p.muted, weight = 600,
         modifier = Modifier.box(0.dp, Color.Transparent, pill = true, border = if (active) Gold else p.line)
+            .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .press(onClick = onClick).padding(horizontal = 0.65.rd, vertical = 0.3.rd),
     )
 }

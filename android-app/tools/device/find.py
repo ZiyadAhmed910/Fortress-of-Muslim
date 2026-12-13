@@ -16,14 +16,16 @@ except Exception:
     sys.exit(1)
 nodes = []
 for n in root.iter("node"):
-    label = (n.get("text") or "") or (n.get("content-desc") or "")
     m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
-    if not m or not label:
+    if not m:
         continue
     x1, y1, x2, y2 = map(int, m.groups())
     if x2 <= x1 or y2 <= y1:
         continue
-    nodes.append((label.strip(), (x1 + x2) // 2, (y1 + y2) // 2))
+    # A node can carry both: its text, and a description that names what it does.
+    for label in (n.get("text") or "", n.get("content-desc") or ""):
+        if label:
+            nodes.append((label.strip(), (x1 + x2) // 2, (y1 + y2) // 2))
 for label, x, y in nodes:
     if label == want:
         print(x, y)
