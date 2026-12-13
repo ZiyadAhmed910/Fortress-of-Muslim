@@ -197,7 +197,7 @@ fun LocationSection(place: Place?, onChanged: () -> Unit = {}) {
             android.content.pm.PackageManager.PERMISSION_GRANTED
         if (place == null && allowed && !locating) locate()
     }
-    val requestLocation = { permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) }
+    val requestLocation = { permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }
 
     Column {
         LocationRow(

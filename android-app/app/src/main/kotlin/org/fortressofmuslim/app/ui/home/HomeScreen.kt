@@ -174,7 +174,6 @@ private fun LivingArt(name: String, modifier: Modifier) {
     val mode = org.fortressofmuslim.app.ui.more.ArtMotion.effective(context, s.artMotion)
     if (android.os.Build.FINGERPRINT == "robolectric") return
     val folder = when (mode) { "full" -> "cards-full"; "still" -> "cards"; else -> "cards-living" }
-    var loaded by remember { mutableStateOf(false) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     var view by remember { mutableStateOf<android.webkit.WebView?>(null) }
     DisposableEffect(lifecycle, view) {
@@ -193,6 +192,8 @@ private fun LivingArt(name: String, modifier: Modifier) {
         factory = { ctx ->
             android.webkit.WebView(ctx).apply {
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                // Hidden until the picture has loaded, so the still picture underneath shows until then.
+                alpha = 0f
                 isVerticalScrollBarEnabled = false
                 isHorizontalScrollBarEnabled = false
                 isClickable = false
@@ -200,24 +201,44 @@ private fun LivingArt(name: String, modifier: Modifier) {
                 overScrollMode = android.view.View.OVER_SCROLL_NEVER
                 settings.javaScriptEnabled = false
                 webViewClient = object : android.webkit.WebViewClient() {
-                    override fun onPageFinished(v: android.webkit.WebView, url: String?) { loaded = true }
+                    // The artwork is served from the app's own files under an https address, the way
+                    // Android recommends; a file:// page can leave its pictures unloaded.
+                    override fun shouldInterceptRequest(v: android.webkit.WebView, request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? {
+                        val url = request.url
+                        if (url.host != ArtHost) return null
+                        val asset = url.path.orEmpty().removePrefix("/")
+                        return runCatching {
+                            android.webkit.WebResourceResponse("image/svg+xml", "utf-8", v.context.assets.open(asset))
+                        }.onFailure { android.util.Log.w("FortressArt", "missing $asset", it) }.getOrNull()
+                    }
+                    override fun onPageFinished(v: android.webkit.WebView, url: String?) {
+                        android.util.Log.i("FortressArt", "loaded $name")
+                        v.animate().alpha(1f).setDuration(250).start()
+                    }
+                    override fun onReceivedError(v: android.webkit.WebView, request: android.webkit.WebResourceRequest, error: android.webkit.WebResourceError) {
+                        android.util.Log.w("FortressArt", "error ${request.url}: ${error.description}")
+                    }
                 }
                 view = this
             }
         },
         update = { web ->
-            val html = "<!doctype html><html><body style=\"margin:0;background:transparent;overflow:hidden\">" +
-                "<img src=\"art/$folder/$name.svg\" style=\"display:block;width:100vw;height:100vh;object-fit:cover\"></body></html>"
+            val html = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width\"></head>" +
+                "<body style=\"margin:0;background:transparent;overflow:hidden\">" +
+                "<img src=\"https://$ArtHost/art/$folder/$name.svg\" style=\"display:block;width:100vw;height:100vh;object-fit:cover\"></body></html>"
             if (web.tag != html) {
                 web.tag = html
-                loaded = false
-                web.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "utf-8", null)
+                web.alpha = 0f
+                web.loadDataWithBaseURL("https://$ArtHost/", html, "text/html", "utf-8", null)
             }
         },
         onRelease = { it.destroy() },
-        modifier = modifier.alpha(if (loaded) 1f else 0f),
+        modifier = modifier,
     )
 }
+
+/** The made-up address the card artwork is served under inside the app (never fetched from the internet). */
+private const val ArtHost = "appassets.androidplatform.net"
 
 @Composable
 private fun density(): Float = androidx.compose.ui.platform.LocalDensity.current.density

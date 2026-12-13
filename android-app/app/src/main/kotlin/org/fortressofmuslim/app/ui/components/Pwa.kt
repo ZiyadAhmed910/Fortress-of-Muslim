@@ -382,12 +382,32 @@ object SvgArt {
     fun cached(path: String, width: Int): ImageBitmap? = synchronized(cache) { cache["$path@$width"] }
 
     suspend fun load(context: Context, path: String, width: Int, height: Int): ImageBitmap? = withContext(Dispatchers.Default) {
-        cached(path, width) ?: runCatching {
+        cached(path, width) ?: (rendered(context, path, width) ?: runCatching {
             val svg = context.assets.open(path).use { SVG.getFromInputStream(it) }
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             svg.renderToCanvas(Canvas(bitmap), RenderOptions().viewPort(0f, 0f, width.toFloat(), height.toFloat()))
             bitmap.asImageBitmap()
-        }.getOrNull()?.also { synchronized(cache) { cache["$path@$width"] = it } }
+        }.getOrNull())?.also { synchronized(cache) { cache["$path@$width"] = it } }
+    }
+
+    /**
+     * The card pictures as Chrome drew them at build time (art/cards-png), when the build had Chrome.
+     * Decoded at no more than twice the size asked for, without transparency, to keep memory down.
+     */
+    private fun rendered(context: Context, path: String, width: Int): ImageBitmap? {
+        val name = path.removePrefix("art/cards/").takeIf { it != path }?.removeSuffix(".svg") ?: return null
+        return runCatching {
+            val asset = "art/cards-png/$name.png"
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.assets.open(asset).use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+            var sample = 1
+            while (bounds.outWidth / (sample * 2) >= width) sample *= 2
+            val options = android.graphics.BitmapFactory.Options().apply {
+                inSampleSize = sample
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            context.assets.open(asset).use { android.graphics.BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
+        }.getOrNull()
     }
 }
 

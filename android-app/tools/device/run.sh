@@ -90,6 +90,7 @@ log "== Settings and the tour again"
 adb shell input keyevent 3; sleep 2; start 4; shot resume
 
 adb logcat -d > "$OUT/logcat.txt"
-grep -E "FATAL|AndroidRuntime|$PKG.*(Exception|Error)" "$OUT/logcat.txt" | head -40 > "$OUT/crashes.txt"
+grep -E "FATAL EXCEPTION|E AndroidRuntime" "$OUT/logcat.txt" | head -40 > "$OUT/crashes.txt"
+grep -E "FortressArt|FortressLocate" "$OUT/logcat.txt" | head -60 >> "$REPORT"
 log "crash lines: $(wc -l < "$OUT/crashes.txt")"
 exit 0

@@ -36,6 +36,35 @@ val copyPwaContent by tasks.registering(Sync::class) {
     }
 }
 
+// The card pictures drawn by Chrome, as the website shows them, from the same still SVGs. The SVG
+// library on the phone draws only the skies of these scenes (no masks, patterns or most shapes),
+// so the app shows these pictures and keeps the library only for when Chrome isn't installed.
+val cardArtDir = layout.buildDirectory.dir("generated/cardArt")
+val renderCardArt by tasks.registering {
+    val src = pwaSite.dir("assets/cards/living/still")
+    inputs.dir(src)
+    outputs.dir(cardArtDir)
+    doLast {
+        val out = cardArtDir.get().dir("art/cards-png").asFile
+        out.deleteRecursively(); out.mkdirs()
+        val path = System.getenv("PATH").orEmpty().split(File.pathSeparator)
+        val chrome = listOf("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
+            .firstOrNull { name -> path.any { File(it, name).canExecute() } }
+        if (chrome == null) { logger.warn("Chrome not found: the app falls back to drawing the card SVGs itself."); return@doLast }
+        src.asFile.listFiles { f -> f.extension == "svg" }!!.sorted().forEach { svg ->
+            val png = File(out, svg.nameWithoutExtension + ".png")
+            val p = ProcessBuilder(
+                chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+                "--force-device-scale-factor=1", "--window-size=1200,520", "--default-background-color=00000000",
+                "--screenshot=${png.absolutePath}", svg.toURI().toString(),
+            ).redirectErrorStream(true).start()
+            p.inputStream.readBytes()
+            p.waitFor()
+            logger.lifecycle("card art ${png.name}: ${png.length()} bytes")
+        }
+    }
+}
+
 // versionCode comes from CI's run number so every build installs over the last one.
 val ciBuild = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
@@ -63,6 +92,7 @@ android {
     }
 
     sourceSets["main"].assets.srcDir(contentDir)
+    sourceSets["main"].assets.srcDir(cardArtDir)
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -99,7 +129,7 @@ kotlin {
     }
 }
 
-tasks.named("preBuild") { dependsOn(copyPwaContent) }
+tasks.named("preBuild") { dependsOn(copyPwaContent, renderCardArt) }
 
 dependencies {
     implementation(project(":core"))
