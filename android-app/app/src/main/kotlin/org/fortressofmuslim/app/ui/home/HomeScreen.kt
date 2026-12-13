@@ -42,12 +42,20 @@ import androidx.navigation.NavHostController
 import org.fortressofmuslim.app.FortressApp
 import org.fortressofmuslim.app.data.AppSettings
 import org.fortressofmuslim.app.ui.Routes
-import org.fortressofmuslim.app.ui.components.AppBar
-import org.fortressofmuslim.app.ui.components.DuasNavItems
-import org.fortressofmuslim.app.ui.components.FloatingNav
-import org.fortressofmuslim.app.ui.components.FloatingNavClearance
-import org.fortressofmuslim.app.ui.components.ModeSwitch
 import org.fortressofmuslim.app.ui.components.rememberSvgArt
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import org.fortressofmuslim.app.ui.web.Bar
+import org.fortressofmuslim.app.ui.web.DuasBottomNav
+import org.fortressofmuslim.app.ui.web.DuasPageBottom
+import org.fortressofmuslim.app.ui.web.ModeSwitch
+import org.fortressofmuslim.app.ui.web.T
+import org.fortressofmuslim.app.ui.web.WebLazyPage
+import org.fortressofmuslim.app.ui.web.box
+import org.fortressofmuslim.app.ui.web.boxShadow
+import org.fortressofmuslim.app.ui.web.press
+import org.fortressofmuslim.app.ui.web.rd
+import org.fortressofmuslim.app.ui.web.rsp
 import org.fortressofmuslim.app.ui.duas.duasInGroup
 import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.core.Categories
@@ -81,80 +89,67 @@ fun HomeScreen(nav: NavHostController) {
     val s by app.settings.state.collectAsStateWithLifecycle()
     val counts = remember(s.favouriteDuas) { cards.associate { it.key to countLabel(it.key, app.content.duas, s) } }
 
-    Column(Modifier.fillMaxSize()) {
-        AppBar("Fortress of Muslim", subtitle = "Supplications and remembrances")
-        ModeSwitch("home")
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier.widthIn(max = 540.dp).fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = FloatingNavClearance),
-                horizontalArrangement = Arrangement.spacedBy(13.dp),
-                verticalArrangement = Arrangement.spacedBy(13.dp),
-            ) {
-                items(cards, key = { it.key }, span = { GridItemSpan(if (it.key == "all") maxLineSpan else 1) }) { card ->
-                    ArtTile(card, counts[card.key], featured = card.key == "all") {
-                        nav.navigate(Routes.duas(card.key))
+    WebLazyPage(
+        Bar("Fortress of Muslim", "Supplications and remembrances - works offline"),
+        bottom = DuasPageBottom,
+        overlay = { DuasBottomNav("home") { if (it != "home") nav.navigate(Routes.duas(it)) } },
+    ) {
+        item(key = "modes") { ModeSwitch("duas") }
+        // .advanced-home: at most 32rem wide, padding-top .45rem, a two-column grid with a .85rem gap.
+        val rows = listOf(listOf(cards[0])) + cards.drop(1).chunked(2)
+        rows.forEachIndexed { i, row ->
+            item(key = "cards-$i") {
+                Row(
+                    Modifier.widthIn(max = 32.rd).fillMaxWidth().padding(top = if (i == 0) 0.45.rd else 0.85.rd),
+                    horizontalArrangement = Arrangement.spacedBy(0.85.rd),
+                ) {
+                    row.forEach { card ->
+                        Box(Modifier.weight(1f)) {
+                            ArtTile(card, counts[card.key], featured = card.key == "all") { nav.navigate(Routes.duas(card.key)) }
+                        }
                     }
                 }
             }
-            FloatingNav(
-                items = DuasNavItems,
-                selected = "home",
-                onSelect = { if (it != "home") nav.navigate(Routes.duas(it)) },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
         }
     }
 }
 
-private val labelShadow = Shadow(Color(0x73000000), Offset(0f, 2f), 6f)
-
 @Composable
 private fun ArtTile(card: ArtCard, count: String?, featured: Boolean, onClick: () -> Unit) {
     val p = LocalPwa.current
-    val shape = RoundedCornerShape(15.dp)
+    val radius = 0.95.rd
     // The artwork is 1200 by 520; tiles crop it to fill, as the website's object-fit: cover does.
     val art = rememberSvgArt("art/cards/${card.art}.svg", if (featured) 1080 else 720, if (featured) 468 else 312)
     Box(
         Modifier.fillMaxWidth()
             .aspectRatio(if (featured) 30f / 13f else 1.65f)
-            .shadow(9.dp, shape, ambientColor = p.shadow, spotColor = p.shadow)
-            .clip(shape)
-            .background(p.paperStrong)
-            .border(1.dp, p.line, shape)
-            .clickable(onClick = onClick),
+            .then(if (p.dark) Modifier.boxShadow(radius, 12.dp, 28.dp, Color(0x73000000)) else Modifier.boxShadow(radius, 10.dp, 22.dp, Color(0x21373A37)))
+            .box(radius, p.paperStrong)
+            .press(onClick = onClick),
     ) {
         if (art != null) Image(art, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        // .advanced-card-label: a scrim rising from the bottom edge under white text.
         Column(
             Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                .background(Brush.verticalGradient(0f to Color.Transparent, 0.58f to Color(0x9E050B16), 1f to Color(0xDB050B16)))
-                .padding(start = if (featured) 17.dp else 13.dp, end = 13.dp, top = if (featured) 38.dp else 26.dp, bottom = if (featured) 14.dp else 10.dp),
+                .background(Brush.verticalGradient(0f to Color(0x00050B16), 0.58f to Color(0x9E050B16), 1f to Color(0xDB050B16)))
+                .padding(start = if (featured) 1.05.rd else 0.8.rd, end = if (featured) 1.05.rd else 0.8.rd, top = if (featured) 2.4.rd else 1.6.rd, bottom = if (featured) 0.9.rd else 0.62.rd),
+            verticalArrangement = Arrangement.spacedBy(0.12.rd),
         ) {
-            Text(
-                card.title,
-                style = TextStyle(color = Color.White, fontSize = if (featured) 22.sp else 16.sp, fontWeight = FontWeight.Bold, lineHeight = 1.15.em, shadow = labelShadow),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                card.sub,
-                style = TextStyle(color = Color(0xD6FFFFFF), fontSize = if (featured) 13.sp else 11.sp, lineHeight = 1.28.em, shadow = labelShadow),
-                maxLines = 2,
-                minLines = if (featured) 1 else 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp),
+            T(card.title, if (featured) 1.42.rsp else 1.02.rsp, Color.White, weight = 750, lineHeight = 1.15, letterSpacing = 0.005, maxLines = 1, style = TextStyle(shadow = Shadow(Color(0x73000000), Offset(0f, 1f * density()), 3f * density())))
+            T(
+                card.sub, if (featured) 0.82.rsp else 0.68.rsp, Color(0xD6FFFFFF), lineHeight = 1.28, maxLines = 2, minLines = if (featured) 1 else 2,
+                style = TextStyle(shadow = Shadow(Color(0x80000000), Offset(0f, 1f * density()), 2f * density())),
             )
         }
         if (count != null) {
-            Text(
-                count,
-                color = Color.White,
-                fontSize = if (featured) 11.sp else 10.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.align(Alignment.TopEnd).padding(if (featured) 11.dp else 8.dp)
-                    .clip(RoundedCornerShape(50)).background(Color(0x80050B16)).padding(horizontal = 8.dp, vertical = 3.dp),
+            T(
+                count, if (featured) 0.7.rsp else 0.64.rsp, Color.White, weight = 650, letterSpacing = 0.02,
+                modifier = Modifier.align(Alignment.TopEnd).padding(if (featured) 0.7.rd else 0.5.rd)
+                    .box(0.dp, Color(0x80050B16), pill = true, border = null).padding(horizontal = 0.5.rd, vertical = 0.16.rd),
             )
         }
     }
 }
+
+@Composable
+private fun density(): Float = androidx.compose.ui.platform.LocalDensity.current.density

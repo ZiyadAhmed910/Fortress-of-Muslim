@@ -96,6 +96,16 @@ class PlayerConnection(private val context: Context) {
         c.play()
     }
 
+    /** Plays one recording of a dua's part, as each Listen button on the website does. */
+    fun playDuaTrack(uid: String, part: Int, index: Int) = scope.launch {
+        PlaybackFlags.range = null
+        val c = controller()
+        c.setMediaItems(listOf(MediaItem.Builder().setMediaId(MediaKey.DuaPart(uid, part, index).id()).build()))
+        c.repeatMode = Player.REPEAT_MODE_OFF
+        c.prepare()
+        c.play()
+    }
+
     /** Repeats ayahs [spec.from]..[spec.to] of [surah] for memorising; never moves on to the next surah. */
     fun playRange(surah: Int, spec: org.fortressofmuslim.core.RangeSpec) = scope.launch {
         PlaybackFlags.range = surah to spec

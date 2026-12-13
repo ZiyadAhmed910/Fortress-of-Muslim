@@ -25,6 +25,8 @@ data class Dua(
     val tags: List<String> = emptyList(),
     val parts: List<List<DuaSegment>> = emptyList(),
     val canonicalUrl: String? = null,
+    /** What each part is: supplication, framed, instruction or virtue (reader.js ROLE_NOTES). */
+    val partRoles: List<String> = emptyList(),
 )
 
 @Serializable

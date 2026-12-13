@@ -92,7 +92,7 @@ private val PwaLight = Pwa(
 private val PwaDark = Pwa(
     bg = Color(0xFF080B0D), paper = Color(0xFF111518), paperStrong = Color(0xFF171C20),
     ink = Color(0xFFF7F3EA), muted = Color(0xFFC5BEB1), line = Color(0x24FFF4DE),
-    accent = Color(0xFF6FB6E8), accentStrong = Color(0xFFB7DCF5), onAccentStrong = Color(0xFF062B44),
+    accent = Color(0xFF6FB6E8), accentStrong = Color(0xFFB7DCF5), onAccentStrong = Color.White,
     star = Color(0xFFE3A93A), shadow = Color(0x8C000000), dark = true,
 )
 

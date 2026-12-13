@@ -35,17 +35,26 @@ import androidx.navigation.NavHostController
 import org.fortressofmuslim.app.FortressApp
 import org.fortressofmuslim.app.data.AppSettings
 import org.fortressofmuslim.app.ui.Routes
-import org.fortressofmuslim.app.ui.components.AppBar
-import org.fortressofmuslim.app.ui.components.DuasNavItems
-import org.fortressofmuslim.app.ui.components.FilterChip
-import org.fortressofmuslim.app.ui.components.FloatingNav
-import org.fortressofmuslim.app.ui.components.FloatingNavClearance
-import org.fortressofmuslim.app.ui.components.PwaRow
-import org.fortressofmuslim.app.ui.components.PwaSearchField
-import org.fortressofmuslim.app.ui.components.RowText
-import org.fortressofmuslim.app.ui.components.SectionHead
-import org.fortressofmuslim.app.ui.components.StarButton
 import org.fortressofmuslim.app.ui.openTab
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import org.fortressofmuslim.app.ui.web.Bar
+import org.fortressofmuslim.app.ui.web.Chip
+import org.fortressofmuslim.app.ui.web.ChipStrip
+import org.fortressofmuslim.app.ui.web.DuaRow
+import org.fortressofmuslim.app.ui.web.DuasBottomNav
+import org.fortressofmuslim.app.ui.web.DuasPageBottom
+import org.fortressofmuslim.app.ui.web.EmptyState
+import org.fortressofmuslim.app.ui.web.LoadMoreButton
+import org.fortressofmuslim.app.ui.web.ModeSwitch
+import org.fortressofmuslim.app.ui.web.SearchWrap
+import org.fortressofmuslim.app.ui.web.SectionHead
+import org.fortressofmuslim.app.ui.web.T
+import org.fortressofmuslim.app.ui.web.WebLazyPage
+import org.fortressofmuslim.app.ui.web.rd
+import org.fortressofmuslim.app.ui.web.rsp
 import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.core.Categories
 import org.fortressofmuslim.core.Dua
@@ -71,106 +80,98 @@ private object SearchIndex {
 
 /** The website's row meta: part count, then the first category and mood (js/home.js rowMeta). */
 private fun rowMeta(dua: Dua): String {
-    val parts = dua.parts.size.coerceAtLeast(1)
+    val parts = dua.parts.size
     val tags = listOfNotNull(
-        dua.categories.firstOrNull { it != "all" }?.let { Categories.categoryLabel(it) },
+        Categories.categoriesOf(dua).firstOrNull { it != "all" }?.let { Categories.categoryLabel(it) },
         dua.moods.firstOrNull()?.let { Categories.categoryLabel(it) },
     )
     return "$parts part${if (parts == 1) "" else "s"}" + if (tags.isEmpty()) "" else " - " + tags.joinToString(" / ")
 }
+
+/** The top bar's title for a list (categories.js groupLabel). */
+fun listTitle(group: String): String = when (group) {
+    "all" -> "All Duas"
+    "moods" -> "Moods"
+    "favourites" -> "Favourites"
+    else -> Categories.categoryLabel(group)
+}
+
+/** The top bar's subtitle for a list (home.js subtitleForFilter). */
+fun listSubtitle(group: String, mood: String?): String = when (group) {
+    "all" -> "Every supplication in the collection"
+    "favourites" -> "The duas you have saved"
+    "moods" -> if (mood != null) "${Categories.categoryLabel(mood)} duas" else "Duas by feeling"
+    "ruqyah" -> "Protection and healing"
+    else -> Categories.categories.firstOrNull { it.key == group }?.description ?: "Filtered supplications"
+}
+
+private val quickFilters = listOf("all", "morning", "evening", "sleep", "salah", "travel", "protection", "ruqyah", "other")
 
 @Composable
 fun DuaListScreen(nav: NavHostController, initialGroup: String) {
     val app = FortressApp.instance
     val p = LocalPwa.current
     val s by app.settings.state.collectAsStateWithLifecycle()
-    // "moods" opens the feeling picker, as on the website; a mood link lands on that mood.
+    // "moods" opens on the first feeling, as on the website; a mood link lands on that mood.
     var group by rememberSaveable { mutableStateOf(if (initialGroup.startsWith("mood:")) "moods" else initialGroup) }
-    var mood by rememberSaveable { mutableStateOf(if (initialGroup.startsWith("mood:")) initialGroup.removePrefix("mood:") else Categories.moods.first().key) }
+    var mood by rememberSaveable { mutableStateOf(if (initialGroup.startsWith("mood:")) initialGroup.removePrefix("mood:") else "anxious") }
     var query by rememberSaveable { mutableStateOf("") }
+    var visible by rememberSaveable(group, mood, query) { mutableStateOf(36) }
     val effective = if (group == "moods") "mood:$mood" else group
     val list = remember(effective, query, s.favouriteDuas) {
         val inGroup = duasInGroup(app.content.duas, effective, s)
-        if (query.isBlank()) inGroup else Search.duas(inGroup, SearchIndex.map, query)
+        val q = Search.normalize(query)
+        if (q.isEmpty()) inGroup else inGroup.filter { (SearchIndex.map[it.uid] ?: "").contains(q) }
     }
-    val chips = remember(s.favouriteDuas.size) {
-        buildList {
-            Categories.categories.forEach { add(Triple(it.key, it.label, duasInGroup(app.content.duas, it.key, s).size)) }
-            add(Triple("moods", "Moods", app.content.duas.count { it.moods.isNotEmpty() }))
-            add(Triple("favourites", "Favourites", s.favouriteDuas.size))
-        }
+    val duas = app.content.duas
+    val chips = remember {
+        quickFilters.map { Triple(it, Categories.categories.first { c -> c.key == it }.label, duas.count { d -> Categories.inCategory(d, it) }) } +
+            Triple("moods", "Moods", duas.count { it.moods.isNotEmpty() })
     }
-    val moodChips = remember { Categories.moods.map { m -> Triple(m.key, m.label, app.content.duas.count { Categories.inMood(it, m.key) }) } }
+    val moodChips = remember { Categories.moods.map { m -> Triple(m.key, m.label, duas.count { Categories.inMood(it, m.key) }) } }
+    val state = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    fun open(g: String) {
+        if (g == "all" || g == "home") { nav.openTab("home"); return }
+        group = g
+        query = ""
+        scope.launch { state.scrollToItem(0) }
+    }
+    val label = if (group == "favourites") "favourite" else "dua"
 
-    Column(Modifier.fillMaxSize()) {
-        AppBar(groupLabel(effective), onBack = { nav.popBackStack() }, subtitle = "${list.size} ${if (group == "favourites") "favourite" else "dua"}${if (list.size == 1) "" else "s"}")
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = FloatingNavClearance),
-                verticalArrangement = Arrangement.spacedBy(9.dp),
-            ) {
-                item { PwaSearchField(query, { query = it }, "Search titles, Arabic or meaning") }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
-                        items(chips, key = { it.first }) { (key, label, count) ->
-                            FilterChip(selected = group == key, onClick = { group = key }, label = { ChipLabel(label, count) })
-                        }
-                    }
+    WebLazyPage(
+        Bar(listTitle(group), listSubtitle(group, mood.takeIf { group == "moods" }), back = { nav.openTab("home") }),
+        state = state,
+        bottom = DuasPageBottom,
+        overlay = { DuasBottomNav(group) { open(it) } },
+    ) {
+        item(key = "modes") { ModeSwitch("duas") }
+        item(key = "search") { SearchWrap(query, { query = it }, "Search all duas") }
+        item(key = "chips") {
+            ChipStrip(chips.map { (key, text, count) -> Chip(key, text, count, key == group) }, { open(it) })
+        }
+        if (group == "moods") item(key = "moods") {
+            // .mood-panel: "Feeling", then the mood chips, then the mood's description underneath.
+            Column(Modifier.fillMaxWidth().padding(bottom = 0.2.rd)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    T("Feeling", 0.82.rsp, p.muted, weight = 800, modifier = Modifier.padding(end = 0.6.rd, bottom = 0.6.rd))
+                    ChipStrip(moodChips.map { (key, text, count) -> Chip(key, text, count, key == mood) }, { mood = it })
                 }
-                if (group == "moods") item {
-                    Column {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(bottom = 4.dp)) {
-                            item { Text("Feeling", color = p.muted, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 9.dp, end = 3.dp)) }
-                            items(moodChips, key = { it.first }) { (key, label, count) ->
-                                FilterChip(selected = mood == key, onClick = { mood = key }, label = { ChipLabel(label, count) })
-                            }
-                        }
-                        Categories.moods.firstOrNull { it.key == mood }?.let {
-                            Text(it.description, color = p.muted, fontSize = 12.5.sp, lineHeight = 17.sp)
-                        }
-                    }
-                }
-                item { SectionHead("${list.size} ${if (group == "favourites") "favourite" else "dua"}${if (list.size == 1) "" else "s"}") }
-                items(list, key = { it.id }) { dua ->
-                    PwaRow(onClick = { nav.navigate(Routes.dua(dua.id, if (query.isBlank()) effective else "all")) }) {
-                        RowText("${dua.sequence}. ${dua.title}", rowMeta(dua), Modifier.weight(1f))
-                        Spacer(Modifier.width(10.dp))
-                        StarButton(dua.id in s.favouriteDuas, { app.settings.toggleFavouriteDua(dua.id) })
-                    }
-                }
-                if (list.isEmpty()) item {
-                    Text(
-                        if (group == "favourites" && query.isBlank()) "Tap the star on a dua to keep it here." else "No duas found.",
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        color = p.muted,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                T(Categories.moods.firstOrNull { it.key == mood }?.description ?: "Choose a feeling to find related duas.", 0.78.rsp, p.muted, lineHeight = 1.4, modifier = Modifier.padding(top = 0.6.rd))
             }
-            FloatingNav(
-                items = DuasNavItems,
-                selected = group.takeIf { g -> DuasNavItems.any { it.key == g } },
-                onSelect = { if (it == "home") nav.openTab("home") else { group = it; query = "" } },
-                modifier = Modifier.align(Alignment.BottomCenter),
+        }
+        item(key = "head") { SectionHead("${list.size} $label${if (list.size == 1) "" else "s"}", "Clear", { query = "" }) }
+        if (list.isEmpty()) item(key = "empty") { EmptyState("No duas found.") }
+        itemsIndexed(list.take(visible), key = { _, d -> d.id }) { i, dua ->
+            DuaRow(
+                "${dua.id}. ${dua.title}", rowMeta(dua), dua.id in s.favouriteDuas,
+                onOpen = { nav.navigate(Routes.dua(dua.id, if (query.isBlank()) effective else "all")) },
+                onStar = { app.settings.toggleFavouriteDua(dua.id) },
+                modifier = Modifier.padding(top = if (i == 0) 0.dp else 0.55.rd),
             )
         }
-    }
-}
-
-/** A chip's label with its count in a small tinted pill (.chip-count). */
-@Composable
-fun ChipLabel(label: String, count: Int?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label)
-        if (count != null) {
-            val tint = LocalContentColor.current
-            Text(
-                "$count",
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(start = 5.dp).clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.16f)).padding(horizontal = 6.dp, vertical = 1.dp),
-            )
+        if (list.size > visible) item(key = "more") {
+            LoadMoreButton("Load more (${list.size - visible})") { visible += 36 }
         }
     }
 }

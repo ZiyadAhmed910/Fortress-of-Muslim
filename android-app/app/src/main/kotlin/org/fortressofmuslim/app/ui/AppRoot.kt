@@ -1,6 +1,6 @@
 package org.fortressofmuslim.app.ui
 
-import org.fortressofmuslim.app.ui.components.pageBackground
+import org.fortressofmuslim.app.ui.web.webPageBackground
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -78,7 +78,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
     val pwa = org.fortressofmuslim.app.ui.theme.LocalPwa.current
     androidx.compose.runtime.CompositionLocalProvider(org.fortressofmuslim.app.ui.components.LocalNav provides nav) {
     Scaffold(
-        modifier = Modifier.pageBackground(pwa.dark, pwa.bg),
+        modifier = Modifier.webPageBackground(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
             MiniPlayer(onOpen = { key ->

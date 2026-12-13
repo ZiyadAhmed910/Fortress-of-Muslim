@@ -58,6 +58,10 @@ data class AppSettings(
     val tasbihJson: String = "",
     val tasbihLifetime: Long = 0,
     val onboarded: Boolean = false,
+    /** The reader's zoom (--font-scale on the website), 0.82 to 1.9 in steps of 0.12. */
+    val fontScale: Float = 1f,
+    /** Settings > Larger Arabic text (--arabic-scale 1.16 on the website). */
+    val largeArabic: Boolean = false,
 )
 
 /** Settings and personal data, kept in DataStore and read as one value the whole UI observes. */
@@ -93,6 +97,8 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val tasbih = stringPreferencesKey("tasbih")
         val tasbihLifetime = longPreferencesKey("tasbihLifetime")
         val onboarded = booleanPreferencesKey("onboarded")
+        val fontScale = floatPreferencesKey("fontScale")
+        val largeArabic = booleanPreferencesKey("largeArabic")
     }
 
     private fun read(p: Preferences): AppSettings {
@@ -127,6 +133,8 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             tasbihJson = p[K.tasbih] ?: "",
             tasbihLifetime = p[K.tasbihLifetime] ?: 0,
             onboarded = p[K.onboarded] ?: false,
+            fontScale = p[K.fontScale] ?: d.fontScale,
+            largeArabic = p[K.largeArabic] ?: d.largeArabic,
         )
     }
 
@@ -144,6 +152,8 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     fun setTheme(v: String) = edit { it[K.theme] = v }
+    fun setFontScale(v: Float) = edit { it[K.fontScale] = v.coerceIn(0.82f, 1.9f) }
+    fun setLargeArabic(v: Boolean) = edit { it[K.largeArabic] = v }
     fun setArabicSize(v: Float) = edit { it[K.arabicSize] = v.coerceIn(18f, 48f) }
     fun setShowTransliteration(v: Boolean) = edit { it[K.translit] = v }
     fun setShowTranslation(v: Boolean) = edit { it[K.translation] = v }
