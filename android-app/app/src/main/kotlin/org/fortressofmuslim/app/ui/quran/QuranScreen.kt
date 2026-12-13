@@ -75,8 +75,9 @@ fun QuranScreen(nav: NavHostController) {
 
     // Back at the list, no juz is being read (showSurahList clears state.quranJuz).
     androidx.compose.runtime.LaunchedEffect(Unit) { JuzReading.current = null }
-    WebLazyPage(Bar("Quran", "Arabic with English translation - works offline"), mode = "quran", bottom = 1.5.rd) {
-        item {
+    WebLazyPage(
+        Bar("Quran", "Arabic with English translation - works offline"), mode = "quran", bottom = 1.5.rd,
+        pinned = {
             Column(Modifier.padding(top = 0.2.rd)) {
                 SearchWrap(input, { input = it; verseQuery = null }, if (byJuz) "Search juz by number or surah" else "Search surah by name or number")
                 // .quran-browse-modes, then .quran-filter-row. Its .6rem top margin collapses into
@@ -86,7 +87,8 @@ fun QuranScreen(nav: NavHostController) {
                     QChip("Juz", byJuz, Modifier.weight(1f)) { byJuz = true }
                 }
             }
-        }
+        },
+    ) {
         if (byJuz) {
             val matches = app.content.juz.filter { juzMatches(it, query, nameOf) }
             item { FilterRow("${matches.size} juz", query.isNotEmpty(), { input = "" }, null) }

@@ -155,8 +155,8 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String, plain: Boolean =
             if (plain) FavouritesFab(favouritesOnly, Modifier.align(Alignment.BottomCenter)) { favouritesOnly = !favouritesOnly }
             else DuasBottomNav(group) { open(it) }
         },
+        pinned = { SearchWrap(query, { query = it }, "Search all duas") },
     ) {
-        item(key = "search") { SearchWrap(query, { query = it }, "Search all duas") }
         item(key = "chips") {
             ChipStrip(chips.map { (key, text, count) -> Chip(key, text, count, key == group) }, { open(it) })
         }

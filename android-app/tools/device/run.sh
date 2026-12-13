@@ -116,6 +116,12 @@ for i in 1 2 3 4; do adb shell input swipe 540 1800 540 500 120; sleep 1; done; 
 shot quran-scrolled
 dump && python3 "$HERE/find.py" /tmp/ui.xml "Prayer" | tee -a "$REPORT"
 dump && python3 "$HERE/find.py" /tmp/ui.xml "Duas" | tee -a "$REPORT"
+dump && python3 "$HERE/find.py" /tmp/ui.xml "Search juz" contains | tee -a "$REPORT"
+log "== The dua search stays on screen while the list scrolls"
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "duas/morning" >/dev/null; sleep 4
+for i in 1 2 3 4; do adb shell input swipe 540 1800 540 500 120; sleep 1; done; sleep 2
+shot duas-scrolled
+dump && python3 "$HERE/find.py" /tmp/ui.xml "Search all duas" contains | tee -a "$REPORT"
 adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "home" >/dev/null; sleep 3
 
 log "== Prayer times after allowing location"
