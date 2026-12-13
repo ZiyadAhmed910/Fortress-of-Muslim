@@ -72,8 +72,9 @@ fun QuranScreen(nav: NavHostController) {
         item {
             Column(Modifier.padding(top = 0.2.rd)) {
                 SearchWrap(input, { input = it }, if (byJuz) "Search juz by number or surah" else "Search surah by name or number")
-                // .quran-browse-modes, then .quran-filter-row.
-                Row(Modifier.fillMaxWidth().padding(vertical = 0.6.rd), horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
+                // .quran-browse-modes, then .quran-filter-row. Its .6rem top margin collapses into
+                // the search box's larger .85rem bottom margin, so only the bottom one shows.
+                Row(Modifier.fillMaxWidth().padding(bottom = 0.6.rd), horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
                     QChip("Surahs", !byJuz, Modifier.weight(1f)) { byJuz = false }
                     QChip("Juz", byJuz, Modifier.weight(1f)) { byJuz = true }
                 }

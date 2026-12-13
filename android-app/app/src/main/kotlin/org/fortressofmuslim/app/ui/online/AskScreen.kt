@@ -187,7 +187,12 @@ private fun Composer(
         Modifier.padding(top = 0.7.rd).fillMaxWidth()
             .drawBehind {
                 // box-shadow: 0 -10px 24px -18px rgb(0 0 0 / 45%), a faint shade along the top edge
-                drawRect(Color.Black.copy(alpha = 0.06f), topLeft = Offset(0f, -4.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 4.dp.toPx()))
+                // (the -18px spread leaves only a few soft pixels showing above the box).
+                val h = 7.dp.toPx()
+                drawRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.09f)), startY = -h, endY = 0f),
+                    topLeft = Offset(14.dp.toPx(), -h), size = androidx.compose.ui.geometry.Size(size.width - 28.dp.toPx(), h),
+                )
             }
             .box(1.rd, p.paperStrong)
             .navigationBarsPadding()
