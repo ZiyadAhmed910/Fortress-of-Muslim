@@ -265,7 +265,7 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
                             BISMILLAH, (1.5 * fs * arabicScale).rsp, p.ink, Modifier.fillMaxWidth(),
                             align = TextAlign.Center, family = ArabicFamily, style = TextStyle(textDirection = TextDirection.Rtl),
                         )
-                        AyahAction("▶ Play", false, "Play the Bismillah, then the surah") { app.player.playSurah(number, 1) }
+                        AyahAction("▶ Play", false, onClick = { app.player.playSurah(number, 1) }, description = "Play the Bismillah, then the surah")
                     }
                 }
             }
@@ -417,7 +417,7 @@ private fun Words(surah: Int, ayah: Int, words: List<Word>, fs: Float) {
 
 /** .ayah-action: a small outlined pill; gold when active. */
 @Composable
-private fun AyahAction(label: String, active: Boolean, description: String? = null, onClick: () -> Unit) {
+private fun AyahAction(label: String, active: Boolean, onClick: () -> Unit, description: String? = null) {
     val p = LocalPwa.current
     T(
         label, 0.76.rsp, if (active) Gold else p.muted, weight = 600,
