@@ -134,7 +134,7 @@ fun TasbihScreen(nav: NavHostController) {
         bottom = WorshipPageBottom,
         overlay = { WorshipSubnav("tasbih", nav) },
     ) {
-        item(key = "mode") { ModeSwitch("prayer") }
+        item(key = "mode") { ModeSwitch("worship") }
         item(key = "home") {
             Column(
                 Modifier.widthIn(max = 46.rd).fillMaxWidth().padding(top = 0.2.rd, bottom = 1.5.rd),

@@ -131,4 +131,4 @@ fun Modifier.dashedBox(radius: Dp, color: Color, background: Color): Modifier = 
         size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w), cornerRadius = r,
         style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * w, 3 * w))),
     )
-}
+}.padding(1.dp)

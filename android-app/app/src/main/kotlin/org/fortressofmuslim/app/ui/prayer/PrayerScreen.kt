@@ -99,7 +99,7 @@ fun PrayerScreen(nav: NavHostController) {
         bottom = WorshipPageBottom,
         overlay = { WorshipSubnav("prayer", nav) },
     ) {
-        item(key = "mode") { ModeSwitch("prayer") }
+        item(key = "mode") { ModeSwitch("worship") }
         item(key = "home") {
             Column(Modifier.widthIn(max = 960.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.rd)) {
                 NextCard(place, next?.let { if (it.isTomorrow) "${it.label} (tomorrow)" else it.label }, next?.time, next?.minutesUntil, now)

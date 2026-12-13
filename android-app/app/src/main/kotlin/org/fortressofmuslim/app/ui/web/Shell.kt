@@ -112,7 +112,9 @@ fun Topbar(bar: Bar) {
                 T(bar.title, 1.24.rsp, p.ink, weight = 700, lineHeight = 1.2, maxLines = 1)
             }
             if (bar.subtitle.isNotEmpty()) {
-                T(bar.subtitle, 0.82.rsp, p.muted, Modifier.padding(top = 0.12.rd), maxLines = 1, align = TextAlign.Center)
+                // .brand-title is inline-grid, so it sits on a text baseline and the line keeps its
+                // descender room under it: 5px more than the .12rem margin alone.
+                T(bar.subtitle, 0.82.rsp, p.muted, Modifier.padding(top = 0.12.rd + 5.dp), maxLines = 1, align = TextAlign.Center)
             }
         }
         Box(Modifier.width(2.75.rd)) {
@@ -143,7 +145,8 @@ fun ModeSwitch(active: String) {
     val nav = LocalNav.current
     val phone = isPhone()
     Row(
-        Modifier.padding(top = 0.25.rd, bottom = 0.75.rd).widthIn(max = 30.rd).fillMaxWidth()
+        // .home-view's .4rem top padding, then the switch's own .25rem margin.
+        Modifier.padding(top = 0.65.rd, bottom = 0.75.rd).widthIn(max = 30.rd).fillMaxWidth()
             .box(0.75.rd, mix(p.paperStrong, 0.92f)).padding(0.25.rd),
         horizontalArrangement = Arrangement.spacedBy(0.2.rd),
     ) {

@@ -183,7 +183,8 @@ fun Modifier.themeShadow(radius: Dp, pill: Boolean = false): Modifier {
 fun Modifier.box(radius: Dp, background: Color, pill: Boolean = false, border: Color? = LocalPwa.current.line): Modifier {
     val shape = if (pill) CircleShape else RoundedCornerShape(radius)
     var m = this.clip(shape).background(background)
-    if (border != null) m = m.border(1.dp, border, shape)
+    // A CSS border takes up space: 1px each side on top of the padding inside it.
+    if (border != null) m = m.border(1.dp, border, shape).padding(1.dp)
     return m
 }
 
