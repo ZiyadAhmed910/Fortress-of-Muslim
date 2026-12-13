@@ -57,7 +57,6 @@ import org.fortressofmuslim.app.reminders.Reminders
 import org.fortressofmuslim.app.ui.quran.SmallAction
 import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.app.ui.web.Bar
-import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.TextButton
 import org.fortressofmuslim.app.ui.web.WebLazyPage
@@ -96,10 +95,10 @@ fun PrayerScreen(nav: NavHostController) {
     val place = s.place
     WebLazyPage(
         Bar("Prayer Times", "Prayer times for where you are - works offline"),
+        mode = "worship",
         bottom = WorshipPageBottom,
         overlay = { WorshipSubnav("prayer", nav) },
     ) {
-        item(key = "mode") { ModeSwitch("worship") }
         item(key = "home") {
             Column(Modifier.widthIn(max = 960.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.rd)) {
                 NextCard(place, next?.let { if (it.isTomorrow) "${it.label} (tomorrow)" else it.label }, next?.time, next?.minutesUntil, now)

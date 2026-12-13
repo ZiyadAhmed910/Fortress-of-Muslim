@@ -48,7 +48,6 @@ import org.fortressofmuslim.app.ui.web.DuasBottomNav
 import org.fortressofmuslim.app.ui.web.DuasPageBottom
 import org.fortressofmuslim.app.ui.web.EmptyState
 import org.fortressofmuslim.app.ui.web.LoadMoreButton
-import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.SearchWrap
 import org.fortressofmuslim.app.ui.web.SectionHead
 import org.fortressofmuslim.app.ui.web.T
@@ -149,6 +148,7 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String, plain: Boolean =
     WebLazyPage(
         if (plain) Bar("Fortress of Muslim", "Supplications and remembrances - works offline")
         else Bar(listTitle(group), listSubtitle(group, mood.takeIf { group == "moods" }), back = { nav.openTab("home") }),
+        mode = "duas",
         state = state,
         bottom = DuasPageBottom,
         overlay = {
@@ -156,7 +156,6 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String, plain: Boolean =
             else DuasBottomNav(group) { open(it) }
         },
     ) {
-        item(key = "modes") { ModeSwitch("duas") }
         item(key = "search") { SearchWrap(query, { query = it }, "Search all duas") }
         item(key = "chips") {
             ChipStrip(chips.map { (key, text, count) -> Chip(key, text, count, key == group) }, { open(it) })

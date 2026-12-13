@@ -38,7 +38,6 @@ import org.fortressofmuslim.app.data.Hijri
 import org.fortressofmuslim.app.data.UpcomingEvent
 import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.app.ui.web.Bar
-import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.SvgIcon
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.WebIcon
@@ -99,10 +98,10 @@ fun CalendarScreen(nav: NavHostController) {
 
     WebLazyPage(
         Bar("Islamic Calendar", "Today in the Hijri calendar - works offline"),
+        mode = "worship",
         bottom = WorshipPageBottom,
         overlay = { WorshipSubnav("calendar", nav) },
     ) {
-        item(key = "mode") { ModeSwitch("worship") }
         item(key = "home") {
             Column(
                 Modifier.widthIn(max = 46.rd).fillMaxWidth().padding(top = 0.2.rd, bottom = 5.5.rd),

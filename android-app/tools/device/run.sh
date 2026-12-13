@@ -99,6 +99,15 @@ shot surah-scrolled-up-a-little
 dump && python3 "$HERE/find.py" /tmp/ui.xml "Al-Baqarah" | tee -a "$REPORT"
 back; sleep 2
 
+log "== The Duas / Quran / Prayer switch stays on screen while a list scrolls"
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "quran" | tee -a "$REPORT"; sleep 4; calm
+tap "Juz" contains; sleep 2
+for i in 1 2 3 4; do adb shell input swipe 540 1800 540 500 120; sleep 1; done; sleep 2
+shot quran-scrolled
+dump && python3 "$HERE/find.py" /tmp/ui.xml "Prayer" | tee -a "$REPORT"
+dump && python3 "$HERE/find.py" /tmp/ui.xml "Duas" | tee -a "$REPORT"
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "home" >/dev/null; sleep 3
+
 log "== Prayer times after allowing location"
 adb emu geo fix 39.8262 21.4225
 tap "Prayer"; shot prayer-before

@@ -45,7 +45,6 @@ import kotlinx.coroutines.delay
 import org.fortressofmuslim.app.FortressApp
 import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.app.ui.web.Bar
-import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.TextButton
 import org.fortressofmuslim.app.ui.web.WebLazyPage
@@ -70,10 +69,10 @@ fun QiblaScreen(nav: NavHostController) {
     val place = s.place
     WebLazyPage(
         Bar("Qibla Direction", "The way to the Kaaba from where you are - works offline"),
+        mode = "worship",
         bottom = WorshipPageBottom,
         overlay = { WorshipSubnav("qibla", nav) },
     ) {
-        item(key = "mode") { ModeSwitch("worship") }
         item(key = "home") {
             Column(Modifier.widthIn(max = 46.rd).fillMaxWidth().padding(top = 0.2.rd, bottom = 1.5.rd)) {
                 LocationSection(place)

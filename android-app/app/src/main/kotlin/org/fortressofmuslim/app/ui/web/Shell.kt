@@ -64,6 +64,7 @@ data class Bar(val title: String, val subtitle: String = "", val back: (() -> Un
 @Composable
 fun WebLazyPage(
     bar: Bar,
+    mode: String? = null,
     state: LazyListState = rememberLazyListState(),
     maxWidth: Dp = 960.dp,
     bottom: Dp = 0.dp,
@@ -84,11 +85,21 @@ fun WebLazyPage(
         ) {
             content()
         }
-        Box(
+        // The Duas / Quran / Hadith / Ask / Prayer switch stays with the bar, so the other sections
+        // are one tap away however far down the page is scrolled (Ziyad asked for this on Dec 13;
+        // on the website the switch scrolls away with the page).
+        Column(
             Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 0.75.rd)
                 .onSizeChanged { barHeight = with(density) { it.height.toDp() } },
-            contentAlignment = Alignment.TopCenter,
-        ) { Topbar(bar) }
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Topbar(bar)
+            if (mode != null) {
+                Box(Modifier.widthIn(max = 960.dp).fillMaxWidth().background(topbarBackground()), contentAlignment = Alignment.TopCenter) {
+                    ModeSwitch(mode, pinned = true)
+                }
+            }
+        }
         overlay()
     }
 }
@@ -106,12 +117,18 @@ fun WebPage(
     }
 }
 
+/** .topbar's background: see-through enough that the page shows faintly beneath it. */
+@Composable
+fun topbarBackground(): Color {
+    val p = LocalPwa.current
+    return if (p.dark) Color(0xEB080B0D) else mix(p.paperStrong, 0.86f)
+}
+
 /** .topbar: back button, the title stack with logo, the settings button. */
 @Composable
 fun Topbar(bar: Bar) {
     val p = LocalPwa.current
-    val nav = LocalNav.current
-    val background = if (p.dark) Color(0xEB080B0D) else mix(p.paperStrong, 0.86f)
+    val background = topbarBackground()
     Row(
         Modifier.widthIn(max = 960.dp).fillMaxWidth().background(background).padding(horizontal = 0.35.rd, vertical = 0.45.rd),
         verticalAlignment = Alignment.CenterVertically,
@@ -154,13 +171,14 @@ private fun modeRoute(key: String) = when (key) {
 
 /** .content-mode-switch: the Duas / Quran / Hadith / Ask / Prayer switch under the top bar. */
 @Composable
-fun ModeSwitch(active: String) {
+fun ModeSwitch(active: String, pinned: Boolean = false) {
     val p = LocalPwa.current
     val nav = LocalNav.current
     val phone = isPhone()
     Row(
         // .home-view's .4rem top padding, then the switch's own .25rem margin.
-        Modifier.padding(top = 0.65.rd, bottom = 0.75.rd).widthIn(max = 30.rd).fillMaxWidth()
+        // Pinned under the top bar it keeps a little less room around it.
+        Modifier.padding(top = if (pinned) 0.3.rd else 0.65.rd, bottom = if (pinned) 0.5.rd else 0.75.rd).widthIn(max = 30.rd).fillMaxWidth()
             .box(0.75.rd, mix(p.paperStrong, 0.92f)).padding(0.25.rd),
         horizontalArrangement = Arrangement.spacedBy(0.2.rd),
     ) {

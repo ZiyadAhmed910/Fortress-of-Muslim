@@ -53,7 +53,6 @@ import androidx.compose.foundation.layout.Spacer
 import org.fortressofmuslim.app.ui.web.Bar
 import org.fortressofmuslim.app.ui.web.DuasBottomNav
 import org.fortressofmuslim.app.ui.web.DuasPageBottom
-import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.WebLazyPage
 import org.fortressofmuslim.app.ui.web.box
@@ -98,10 +97,10 @@ fun HomeScreen(nav: NavHostController) {
 
     WebLazyPage(
         Bar("Fortress of Muslim", "Supplications and remembrances - works offline"),
+        mode = "duas",
         bottom = DuasPageBottom,
         overlay = { DuasBottomNav("home") { if (it != "home") nav.navigate(Routes.duas(it)) } },
     ) {
-        item(key = "modes") { ModeSwitch("duas") }
         // .advanced-home: at most 32rem wide, padding-top .45rem, a two-column grid with a .85rem gap.
         val rows = listOf(listOf(cards[0])) + cards.drop(1).chunked(2)
         rows.forEachIndexed { i, row ->

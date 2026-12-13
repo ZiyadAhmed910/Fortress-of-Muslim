@@ -39,7 +39,6 @@ import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.app.ui.web.ArabicFamily
 import org.fortressofmuslim.app.ui.web.Bar
 import org.fortressofmuslim.app.ui.web.EmptyState
-import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.SearchWrap
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.TextButton
@@ -76,8 +75,7 @@ fun QuranScreen(nav: NavHostController) {
 
     // Back at the list, no juz is being read (showSurahList clears state.quranJuz).
     androidx.compose.runtime.LaunchedEffect(Unit) { JuzReading.current = null }
-    WebLazyPage(Bar("Quran", "Arabic with English translation - works offline"), bottom = 1.5.rd) {
-        item { ModeSwitch("quran") }
+    WebLazyPage(Bar("Quran", "Arabic with English translation - works offline"), mode = "quran", bottom = 1.5.rd) {
         item {
             Column(Modifier.padding(top = 0.2.rd)) {
                 SearchWrap(input, { input = it; verseQuery = null }, if (byJuz) "Search juz by number or surah" else "Search surah by name or number")
