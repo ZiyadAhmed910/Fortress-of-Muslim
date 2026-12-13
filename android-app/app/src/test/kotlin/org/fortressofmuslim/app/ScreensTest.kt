@@ -32,6 +32,10 @@ class ScreensTest(private val name: String, private val route: String, private v
     fun capture() {
         val out = System.getenv("SCREENSHOTS")?.takeIf { it.isNotBlank() } ?: return
         val app = ApplicationProvider.getApplicationContext<FortressApp>()
+        // Robolectric runs no startup providers, so WorkManager (downloads) is set up by hand.
+        runCatching { androidx.work.WorkManager.initialize(app, androidx.work.Configuration.Builder().build()) }
+        // The website's screenshots are taken on Mecca time, which the saved location is.
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Riyadh"))
         kotlinx.coroutines.runBlocking {
             app.settings.editNow { it[androidx.datastore.preferences.core.booleanPreferencesKey("onboarded")] = true }
         }
