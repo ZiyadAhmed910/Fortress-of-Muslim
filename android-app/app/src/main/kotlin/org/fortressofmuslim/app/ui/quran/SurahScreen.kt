@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -143,7 +145,9 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     val juzReading = JuzReading.current?.let { n -> app.content.juz.firstOrNull { it.number == n } }
     val nameOf = { n: Int -> app.content.surahInfo(n)?.nameSimple ?: "Surah $n" }
 
-    LaunchedEffect(number, startAyah) { if (startAyah > 0) list.scrollToItem(itemOf(startAyah.coerceIn(1, surah.ayahCount))) }
+    // quran.js opens on an ayah with scrollIntoView({ block: 'center' }), so the ayah sits in the
+    // middle of the page rather than under the sticky top bar.
+    LaunchedEffect(number, startAyah) { if (startAyah > 0) list.centerOn(itemOf(startAyah.coerceIn(1, surah.ayahCount)), animate = false) }
     // Follow the recitation: in Pages mode, turn to the page the next ayah is on first.
     LaunchedEffect(current?.ayah, s.autoScroll) {
         val ayah = current?.ayah ?: return@LaunchedEffect
@@ -153,7 +157,23 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
             val target = (ayah - 1) / PAGE_SIZE
             if (target != page) { page = target; from = target * PAGE_SIZE + 1 }
         }
-        if (s.autoScroll) list.animateScrollToItem(itemOf(ayah, from))
+        // quran-audio.js highlightPlaying: scrollIntoView({ block: 'center' }), so the playing ayah
+        // sits in the middle of what is visible between the top bar and the player.
+        if (s.autoScroll) list.centerOn(itemOf(ayah, from))
+    }
+    // When the recitation runs on into the next surah, the page follows it there, as the website's
+    // reader does (ensureAyahVisible). Only a move away from this surah counts: opening another
+    // surah while one is playing elsewhere leaves both where they are. While the app is in the
+    // background the state is not collected, so the page catches up when it is looked at again.
+    val playingSurah = (now.key as? MediaKey.Ayah)?.surah
+    var lastPlayingSurah by remember(number) { mutableIntStateOf(playingSurah ?: 0) }
+    LaunchedEffect(playingSurah) {
+        val was = lastPlayingSurah
+        lastPlayingSurah = playingSurah ?: 0
+        val key = now.key as? MediaKey.Ayah ?: return@LaunchedEffect
+        if (was == number && key.surah != number) {
+            nav.navigate(Routes.surah(key.surah, key.ayah.coerceAtLeast(1))) { popUpTo("surah/{n}?ayah={ayah}") { inclusive = true } }
+        }
     }
     // Remember where they are reading, and keep the juz strip on the juz reached.
     LaunchedEffect(number) {
@@ -529,4 +549,23 @@ private fun PagerButton(text: String, enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier.alpha(if (enabled) 1f else 0.4f).box(0.dp, p.paperStrong, pill = true)
             .press(enabled, onClick).padding(horizontal = 1.rd, vertical = 0.55.rd),
     )
+}
+
+/**
+ * Scrolls so the item sits in the middle of the part of the list that is not covered: below the
+ * sticky top bar and above the bottom padding that the player and the reader controls cover. An
+ * item taller than that space lines up its top just under the bar instead.
+ */
+private suspend fun androidx.compose.foundation.lazy.LazyListState.centerOn(index: Int, animate: Boolean = true) {
+    if (layoutInfo.visibleItemsInfo.none { it.index == index }) scrollToItem(index)
+    val info = layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return
+    val bar = info.visibleItemsInfo.firstOrNull { it.key == "topbar" }
+    val top = (bar?.let { it.offset + it.size } ?: info.viewportStartOffset).coerceAtLeast(0)
+    val bottom = info.viewportEndOffset - info.afterContentPadding
+    val room = bottom - top
+    val delta = if (room <= 0 || item.size >= room) (item.offset - top).toFloat()
+        else (item.offset + item.size / 2f) - (top + room / 2f)
+    if (delta == 0f) return
+    if (animate) animateScrollBy(delta) else scrollBy(delta)
 }

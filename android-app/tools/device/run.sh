@@ -2,7 +2,8 @@
 # Drives the debug app on an emulator the way a person would, and keeps what it saw: screenshots,
 # the screen's text, the media session's state and the log. It checks the problems found on a
 # phone: buttons and Back after leaving a dua list, playback after leaving a reader, the card
-# pictures, prayer times after allowing location, and the first-run tour.
+# pictures, prayer times after allowing location, the first-run tour, where the playing ayah sits
+# and whether the page follows the recitation into the next surah.
 set -u
 OUT="$1"; mkdir -p "$OUT"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -76,6 +77,17 @@ tap "Al-Fatihah" contains; sleep 3; shot surah
 dump && grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sort -u | head -40 >> "$REPORT"
 tap "▶ Play" contains; sleep 10; media "surah playing"; shot surah-playing
 back; sleep 2; media "after leaving the surah"; shot after-surah-back
+
+log "== The playing ayah sits mid-screen, and the page follows into the next surah"
+adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "route:surah/107?ayah=5" | tee -a "$REPORT"; sleep 5; calm
+shot maun-opened-at-5
+has "107:5"
+tap "▶ Play" contains; sleep 6; media "Al-Ma'un playing"; shot maun-playing
+for i in 1 2 3 4 5 6 7 8; do sleep 5; dump && grep -q "Al-Kawthar" /tmp/ui.xml && grep -q "108:" /tmp/ui.xml && break; done
+shot after-surah-ends
+has "Al-Kawthar"; has "108:1"
+media "after moving on"
+back; sleep 2
 
 log "== Prayer times after allowing location"
 adb emu geo fix 39.8262 21.4225
