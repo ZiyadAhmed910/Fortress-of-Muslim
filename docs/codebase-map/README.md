@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-13T16:53:08.519Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-13T17:09:15.445Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -173,7 +173,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
 | `pwa-website/js/prayer.js` | js | 610 |  |  |
 | `pwa-website/js/pwa.js` | js | 146 |  |  |
-| `pwa-website/js/quran-audio.js` | js | 1035 |  |  |
+| `pwa-website/js/quran-audio.js` | js | 1121 |  |  |
 | `pwa-website/js/quran-juz.js` | js | 72 |  |  |
 | `pwa-website/js/quran-verse-search.js` | js | 91 |  |  |
 | `pwa-website/js/quran.js` | js | 1194 |  |  |
@@ -214,7 +214,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/quran-juz.test.js` | js | 111 |  |  |
 | `pwa-website/test/quran-offline-text.test.js` | js | 117 |  |  |
 | `pwa-website/test/quran-repeat-range.test.js` | js | 178 |  |  |
-| `pwa-website/test/quran-skip-setting.test.js` | js | 150 |  |  |
+| `pwa-website/test/quran-skip-setting.test.js` | js | 253 |  |  |
 | `pwa-website/test/quran-words.test.js` | js | 133 |  |  |
 | `pwa-website/test/reading-roles.test.js` | js | 101 |  |  |
 | `pwa-website/test/reciters.test.js` | js | 39 |  |  |

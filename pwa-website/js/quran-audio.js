@@ -209,6 +209,11 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
   audio.addEventListener('pause', () => { if (!audio.ended) setListening(false); });
   audio.addEventListener('pause', renderPlayerBar);
   audio.addEventListener('playing', preloadNextAyah);
+  audio.addEventListener('playing', () => {
+    if (playing) playing.started = true;
+    clearTimeout(stallTimer);
+    stallTimer = null;
+  });
   // The dua reader has its own player (dua-audio.js). Only one should sound at a time, and the lock
   // screen's controls belong to whichever started last, so each announces when it starts and
   // re-registers the media session as its own.
@@ -341,9 +346,59 @@ export const opensWithBismillah = (surah) => Boolean(surah?.bismillahPre);
 // has that file, and it is the same words.
 const bismillahUrl = (reciter) => ayahAudioUrl(reciter, 1, 1);
 
-export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total, bismillah = true } = {}) {
+// Presses of the lock screen's next and previous that come close together are counted first and
+// the file loaded once they stop. Each press used to load its file straight away, so "next, next,
+// next" began and abandoned two downloads on the way to the third; on a phone with the screen off
+// that churn could leave the recitation stopped. The lock screen still shows each surah or ayah as
+// it is pressed: only the loading waits.
+const SKIP_SETTLE_MS = 350;
+let settleTimer = null;
+let settleNextStart = false;
+// A file that has not started a while after it was asked for is asked for once more: a slow or
+// dropped connection used to leave the player silent, waiting on a load that never finished.
+const STALL_MS = 9000;
+let stallTimer = null;
+
+function clearPendingStart() {
+  clearTimeout(settleTimer);
+  settleTimer = null;
+  clearTimeout(stallTimer);
+  stallTimer = null;
+}
+
+function watchForStall() {
+  clearTimeout(stallTimer);
+  const watched = playing;
+  stallTimer = setTimeout(() => {
+    stallTimer = null;
+    if (!playing || playing !== watched || playing.started || playing.reloaded || !listening) return;
+    playing.reloaded = true;
+    audio.load();
+    audio.play().catch(() => {});
+  }, STALL_MS);
+}
+
+async function startFile(src, autoplay) {
+  // The ayah still sounding during a settle can report 'playing'; that was not this file.
+  if (playing) playing.started = false;
+  audio.src = src;
+  if (!autoplay) return;
+  watchForStall();
+  try {
+    await audio.play();
+  } catch (error) {
+    // A rejected play() is nearly always the browser's autoplay policy, which only a user gesture
+    // clears. Saying so beats failing silently. An AbortError just means a newer src superseded
+    // this one, which is normal when stepping quickly.
+    if (error.name !== 'AbortError') toast('Tap play to start the recitation.');
+  }
+  renderPlayerBar();
+}
+
+export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total, bismillah = true, settle = false } = {}) {
   if (!audio) return;
   clearTimeout(pauseTimer);
+  clearPendingStart();
   // Starting a surah plays its Bismillah first. Tracked on `playing` rather than by juggling a
   // queue: when it ends, onAyahEnded sees the flag and moves on to the ayah itself.
   const openingBismillah = bismillah && ayahNumber === 1
@@ -358,19 +413,19 @@ export async function playAyah(surahNumber, ayahNumber, { autoplay = true, total
   // Listening is reading. Someone who plays a surah and comes back tomorrow should resume where the
   // recitation reached, not where they last happened to scroll.
   context?.onAyahChange?.(surahNumber, ayahNumber);
-  audio.src = openingBismillah ? bismillahUrl(prefs.reciter) : ayahAudioUrl(prefs.reciter, surahNumber, ayahNumber);
+  const src = openingBismillah ? bismillahUrl(prefs.reciter) : ayahAudioUrl(prefs.reciter, surahNumber, ayahNumber);
   if (!document.hidden) highlightPlaying();
   renderPlayerBar();
-  if (!autoplay) return;
-  try {
-    await audio.play();
-  } catch (error) {
-    // A rejected play() is nearly always the browser's autoplay policy, which only a user gesture
-    // clears. Saying so beats failing silently. An AbortError just means a newer src superseded
-    // this one, which is normal when stepping quickly.
-    if (error.name !== 'AbortError') toast('Tap play to start the recitation.');
+  if (settle && autoplay) {
+    // The ayah before keeps sounding until the presses stop (see SKIP_SETTLE_MS).
+    const target = playing;
+    settleTimer = setTimeout(() => {
+      settleTimer = null;
+      if (playing === target) startFile(src, true);
+    }, SKIP_SETTLE_MS);
+    return;
   }
-  renderPlayerBar();
+  await startFile(src, autoplay);
 }
 
 export function togglePlayback() {
@@ -384,6 +439,7 @@ export function togglePlayback() {
 
 export function stopPlayback() {
   clearTimeout(pauseTimer);
+  clearPendingStart();
   range = null;
   setListening(false);
   if (audio) {
@@ -419,17 +475,23 @@ export function playbackPosition() {
 export function continueIntoSurah(surah) {
   surahMeta = surah;
   range = null;
-  return playAyah(surah.number, 1, { total: surah.ayahCount ?? null });
+  return playAyah(surah.number, 1, { total: surah.ayahCount ?? null, settle: settleNextStart });
 }
 
 function onAyahEnded() {
   if (!playing) return;
+  // The ayah that was sounding while skips were being pressed has ended; the one skipped to starts
+  // when the presses stop, not the one after it now.
+  if (settleTimer) return;
   // The Bismillah just played; the ayah it opens comes next, not the one after it.
   if (playing.bismillah) {
     playing.bismillah = false;
     // A new file, so it gets its own retry from the other source if it fails.
     playing.retried = false;
+    playing.started = false;
+    playing.reloaded = false;
     audio.src = ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah);
+    watchForStall();
     audio.play().catch(() => {});
     return;
   }
@@ -464,6 +526,10 @@ function onAyahEnded() {
 
 function onAudioError() {
   if (!playing || !audio.getAttribute('src')) return;
+  // Only a real failure of the file asked for now. A load given up because a newer one replaced it
+  // is MEDIA_ERR_ABORTED, and an error left over from a replaced file finds the new load's error
+  // empty; counting either as this ayah failing used to stop the recitation after a few quick skips.
+  if (!audio.error || audio.error.code === 1) return;
   // First failure for this ayah: the same file from the other source. Only once -- a second failure
   // means the ayah is not reachable from either, and saying so beats looping between them.
   if (!playing.retried) {
@@ -509,7 +575,7 @@ async function goToAyah(ayah, options) {
   playAyah(playing.surah, ayah, options);
 }
 
-async function step(delta) {
+async function step(delta, { settle = false } = {}) {
   if (!playing) return;
   // Skipping inside a range keeps to it: past the end comes round to the start, and back again.
   if (range && range.surah === playing.surah) {
@@ -517,7 +583,7 @@ async function step(delta) {
     if (target > range.to) target = range.from;
     if (target < range.from) target = range.to;
     range.play = 1;
-    goToAyah(target, { bismillah: false });
+    goToAyah(target, { bismillah: false, settle });
     return;
   }
   const next = playing.ayah + delta;
@@ -531,6 +597,17 @@ async function step(delta) {
   // nothing playing, and that gap is exactly when a locked phone decides the page is idle and
   // freezes it -- which stopped the recitation at the next ayah boundary. With the page hidden,
   // the next file starts immediately and the reader catches up on visibilitychange.
+  if (settle) {
+    // Quick presses each count from the one before, so the position moves at once and the page
+    // catches up during the settle, before the file starts.
+    const surah = playing.surah;
+    playAyah(surah, next, { settle });
+    const target = playing;
+    if (document.hidden) return;
+    await context?.ensureAyahVisible?.(surah, next);
+    if (playing === target) highlightPlaying();
+    return;
+  }
   if (!document.hidden) await context?.ensureAyahVisible?.(playing.surah, next);
   playAyah(playing.surah, next);
 }
@@ -547,25 +624,34 @@ export function playNext() {
  * Moves a whole surah: forward to the start of the next one; back to the start of this one, or to
  * the previous surah when already at its start -- the way a music player's back button works.
  */
-export function skipSurah(delta) {
+export function skipSurah(delta, { settle = false } = {}) {
   if (!playing) return;
+  // The reader starts the surah through continueIntoSurah, synchronously, which picks this up.
+  const openSurah = (number) => {
+    settleNextStart = settle;
+    try {
+      context?.onSurahEnd?.(number);
+    } finally {
+      settleNextStart = false;
+    }
+  };
   if (delta > 0) {
-    if (playing.surah < 114) context?.onSurahEnd?.(playing.surah + 1);
+    if (playing.surah < 114) openSurah(playing.surah + 1);
     return;
   }
   const atStart = playing.ayah <= 1;
   if (atStart && playing.surah > 1) {
-    context?.onSurahEnd?.(playing.surah - 1);
+    openSurah(playing.surah - 1);
     return;
   }
   range = null;
-  goToAyah(1);
+  goToAyah(1, { settle });
 }
 
 /** The lock screen's and headphones' next and previous, by ayah or by surah as set. */
 export function skipTrack(delta) {
-  if (prefs.skip === 'surah') skipSurah(delta);
-  else step(delta);
+  if (prefs.skip === 'surah') skipSurah(delta, { settle: true });
+  else step(delta, { settle: true });
 }
 
 export async function playWord(surahNumber, ayahNumber, position) {

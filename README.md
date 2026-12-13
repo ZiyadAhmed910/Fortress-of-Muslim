@@ -1820,6 +1820,17 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Pressing next quickly on the lock screen no longer stops the recitation
+
+- Presses of next or previous on the lock screen, notification or headphones that come close
+  together now settle for a moment before the file loads. The lock screen still shows each surah
+  or ayah as it is pressed, but only the one the presses stop on is downloaded, and the ayah that
+  was playing keeps sounding until then.
+- A load given up because a newer one replaced it no longer counts as the ayah failing. Two of
+  those used to stop playback with "Could not load ayah".
+- A file that has not started about nine seconds after it was asked for is asked for once more,
+  so a slow or dropped connection no longer leaves the player silent.
+
 ### Unreleased — A picture for every surah on the lock screen
 
 - Each of the 114 surahs now has its own picture behind the Quran player on the lock screen and in
