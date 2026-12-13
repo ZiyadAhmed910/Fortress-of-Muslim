@@ -168,6 +168,63 @@ describe('the player in the background', () => {
     expect(heard).toEqual(['1:1', '112:1']);
   });
 
+  it('plays ayah 1 alone when asked for without the Bismillah, as its own play button does', async () => {
+    await audioModule.playAyah(112, 1, { total: 4, bismillah: false });
+    await finishFile();
+    expect(heard).toEqual(['112:1', '112:2']);
+  });
+
+  it('repeats ayah 1 without the Bismillah each time', async () => {
+    localStorage.setItem('fortress_quran_audio', JSON.stringify({ repeat: 'ayah' }));
+    vi.resetModules();
+    // Reloaded with the setting; same harness otherwise.
+    audioModule.stopPlayback();
+    elements.length = 0;
+    audioModule = await import('../js/quran-audio.js');
+    audioModule.initQuranAudio({ ensureAyahVisible: async () => {}, onAyahChange: () => {}, onSurahEnd: () => {} });
+    audioModule.setPlaybackSurah({ number: 112, nameSimple: 'Al-Ikhlas', ayahCount: 4, bismillahPre: true });
+    heard.length = 0;
+    await audioModule.playAyah(112, 1, { total: 4 });
+    await finishFile();
+    await finishFile();
+    await finishFile();
+    expect(heard).toEqual(['1:1', '112:1', '112:1', '112:1']);
+  });
+
+  it('steps back to ayah 1 without the Bismillah', async () => {
+    await audioModule.playAyah(112, 2, { total: 4 });
+    audioModule.playPrevious();
+    await flush();
+    expect(heard).toEqual(['112:2', '112:1']);
+  });
+
+  it('starts the surah again with its Bismillah when repeating the surah', async () => {
+    localStorage.setItem('fortress_quran_audio', JSON.stringify({ repeat: 'surah' }));
+    vi.resetModules();
+    audioModule.stopPlayback();
+    elements.length = 0;
+    audioModule = await import('../js/quran-audio.js');
+    audioModule.initQuranAudio({ ensureAyahVisible: async () => {}, onAyahChange: () => {}, onSurahEnd: () => {} });
+    audioModule.setPlaybackSurah({ number: 112, nameSimple: 'Al-Ikhlas', ayahCount: 4, bismillahPre: true });
+    heard.length = 0;
+    await audioModule.playAyah(112, 4, { total: 4 });
+    await finishFile();
+    await finishFile();
+    expect(heard).toEqual(['112:4', '1:1', '112:1']);
+  });
+
+  it('lights the Bismillah line while it plays, then ayah 1', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="surah-bismillah" id="bismillah-112"></div><ol><li class="ayah" id="ayah-112-1"></li></ol>');
+    Element.prototype.scrollIntoView ??= () => {};
+    await audioModule.playAyah(112, 1, { total: 4 });
+    expect(document.getElementById('bismillah-112').classList.contains('is-playing')).toBe(true);
+    expect(document.getElementById('quranPlayerLabel').textContent).toBe('Bismillah · Surah 112');
+    await finishFile();
+    expect(document.getElementById('bismillah-112').classList.contains('is-playing')).toBe(false);
+    expect(document.getElementById('ayah-112-1').classList.contains('is-playing')).toBe(true);
+    expect(document.getElementById('quranPlayerLabel').textContent).toBe('Ayah 112:1 of 4');
+  });
+
   // The step into the next surah used to be the one boundary fetched from the network after the
   // surah had ended. Everything it needs is now fetched during the last ayah.
   const preloaded = () => elements.filter((el) => el.muted).map((el) => el.src.match(/(\d{3})(\d{3})\.mp3$/)?.slice(1).map(Number).join(':'));

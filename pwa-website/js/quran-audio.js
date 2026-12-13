@@ -493,6 +493,8 @@ function onAyahEnded() {
     audio.src = ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah);
     watchForStall();
     audio.play().catch(() => {});
+    if (!document.hidden) highlightPlaying();
+    renderPlayerBar();
     return;
   }
   // Playing an ayah outside the range by hand leaves it: that is a choice to listen elsewhere.
@@ -502,13 +504,15 @@ function onAyahEnded() {
     return;
   }
   if (prefs.repeat === 'ayah') {
-    playAyah(playing.surah, playing.ayah);
+    // Repeating ayah 1 repeats ayah 1, not the Bismillah before it every time.
+    playAyah(playing.surah, playing.ayah, { bismillah: false });
     return;
   }
   const next = playing.ayah + 1;
   if (playing.total && next > playing.total) {
     if (prefs.repeat === 'surah') {
-      step(1 - playing.ayah);
+      // The whole surah again, opened with its Bismillah as the first time.
+      goToAyah(1);
       return;
     }
     // Reading does not stop at the end of a surah, and neither should listening: the recitation
@@ -601,7 +605,7 @@ async function step(delta, { settle = false } = {}) {
     // Quick presses each count from the one before, so the position moves at once and the page
     // catches up during the settle, before the file starts.
     const surah = playing.surah;
-    playAyah(surah, next, { settle });
+    playAyah(surah, next, { settle, bismillah: false });
     const target = playing;
     if (document.hidden) return;
     await context?.ensureAyahVisible?.(surah, next);
@@ -609,7 +613,9 @@ async function step(delta, { settle = false } = {}) {
     return;
   }
   if (!document.hidden) await context?.ensureAyahVisible?.(playing.surah, next);
-  playAyah(playing.surah, next);
+  // Stepping back to ayah 1 lands on ayah 1. The Bismillah plays when a surah is opened or started
+  // from its Bismillah line, not every time ayah 1 comes round.
+  playAyah(playing.surah, next, { bismillah: false });
 }
 
 export function playPrevious() {
@@ -685,14 +691,16 @@ export async function playWord(surahNumber, ayahNumber, position) {
 function highlightPlaying() {
   clearHighlight();
   if (!playing) return;
-  const el = document.getElementById(`ayah-${playing.surah}-${playing.ayah}`);
+  // While the Bismillah sounds, its own line is the one lit.
+  const el = (playing.bismillah && document.getElementById(`bismillah-${playing.surah}`))
+    || document.getElementById(`ayah-${playing.surah}-${playing.ayah}`);
   if (!el) return;
   el.classList.add('is-playing');
   if (prefs.autoScroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 function clearHighlight() {
-  document.querySelectorAll('.ayah.is-playing').forEach((el) => el.classList.remove('is-playing'));
+  document.querySelectorAll('.ayah.is-playing, .surah-bismillah.is-playing').forEach((el) => el.classList.remove('is-playing'));
 }
 
 /** Called by the reader after it re-renders, so the highlight survives a page turn. */
@@ -722,7 +730,9 @@ function renderPlayerBar() {
   els.quranPlayerLabel.textContent = inRange
     ? `${playing.surah}:${playing.ayah} · ${range.from}–${range.to}`
       + (range.rounds === 1 ? '' : ` · round ${range.round}${range.rounds ? `/${range.rounds}` : ''}`)
-    : `Ayah ${playing.surah}:${playing.ayah}` + (playing.total ? ` of ${playing.total}` : '');
+    : playing.bismillah
+      ? `Bismillah · Surah ${playing.surah}`
+      : `Ayah ${playing.surah}:${playing.ayah}` + (playing.total ? ` of ${playing.total}` : '');
   els.quranPlayerToggle.textContent = paused ? '▶' : '❚❚';
   els.quranPlayerToggle.setAttribute('aria-label', paused ? 'Play recitation' : 'Pause recitation');
   els.quranPlayerRepeat.classList.toggle('active', Boolean(inRange) || prefs.repeat !== 'off');
@@ -786,7 +796,7 @@ function updateMediaSession() {
   const name = surahMeta?.number === playing.surah ? surahMeta.nameSimple : `Surah ${playing.surah}`;
   if (typeof MediaMetadata === 'function') {
     session.metadata = new MediaMetadata({
-      title: `${name} · Ayah ${playing.ayah}`,
+      title: playing.bismillah ? `${name} · Bismillah` : `${name} · Ayah ${playing.ayah}`,
       artist: currentReciter().name,
       album: 'The Quran',
       // The surah's own picture once it has arrived; until then its name card. When the picture
