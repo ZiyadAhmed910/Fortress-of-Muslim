@@ -171,8 +171,11 @@ fun SurahScreen(nav: NavHostController, number: Int, startAyah: Int) {
     }
     fun ayahText(ayah: Ayah) = "${plainArabic(ayah)}\n\n${ayah.en}\n\n— ${surah.nameSimple} $number:${ayah.n}"
 
+    // Back from the reader stops the recitation, as the website does; the mode switch keeps it playing.
+    val leave = { app.player.stopIf { it is org.fortressofmuslim.app.playback.MediaKey.Ayah }; org.fortressofmuslim.app.playback.WordPlayer.release(); nav.popBackStack(); Unit }
+    androidx.activity.compose.BackHandler(onBack = leave)
     WebLazyPage(
-        Bar(surah.nameSimple, "${surah.nameEnglish} · ${surah.ayahCount} ayahs", back = { nav.popBackStack() }, logo = false),
+        Bar(surah.nameSimple, "${surah.nameEnglish} · ${surah.ayahCount} ayahs", back = leave, logo = false),
         state = list,
         bottom = if (now.key is MediaKey.Ayah) 5.4.rd + 7.rd else 5.4.rd,
         overlay = {

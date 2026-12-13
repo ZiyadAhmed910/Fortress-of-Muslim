@@ -40,10 +40,20 @@ object Routes {
     fun surah(n: Int, ayah: Int = 0) = "surah/$n?ayah=$ayah"
 }
 
-fun NavHostController.openTab(route: String) = navigate(route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true
-    restoreState = true
+/**
+ * Switches to a top-level page with home under it, as the website's own links do.
+ * It keeps no saved tab state: saving and restoring the home tab's stack brought the page you
+ * had just left back (Evening, then Back, landed on Evening again) and left buttons doing nothing.
+ */
+fun NavHostController.openTab(route: String) {
+    if (route == "home") {
+        if (!popBackStack("home", inclusive = false)) navigate("home") { popUpTo(graph.findStartDestination().id) { inclusive = true } }
+        return
+    }
+    navigate(route) {
+        popUpTo("home")
+        launchSingleTop = true
+    }
 }
 
 @Composable
@@ -52,9 +62,7 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
     val pending by pendingScreen.collectAsStateWithLifecycle()
     val settings = org.fortressofmuslim.app.FortressApp.instance.settings
     val s by settings.state.collectAsStateWithLifecycle()
-    // Waits for the walkthrough to finish: until then there is no navigation graph to open a screen in.
-    LaunchedEffect(pending, s.onboarded) {
-        if (!s.onboarded) return@LaunchedEffect
+    LaunchedEffect(pending) {
         val screen = pending ?: return@LaunchedEffect
         pendingScreen.value = null
         // On a cold start the first frame has not set the navigation graph yet.
@@ -67,13 +75,6 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             screen in listOf("prayer", "quran", "duas", "home") -> nav.openTab(screen)
             screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)
         }
-    }
-    if (!s.onboarded) {
-        Onboarding { openPrayer ->
-            settings.setOnboarded()
-            if (openPrayer) pendingScreen.value = "prayer"
-        }
-        return
     }
     val pwa = org.fortressofmuslim.app.ui.theme.LocalPwa.current
     androidx.compose.runtime.CompositionLocalProvider(org.fortressofmuslim.app.ui.components.LocalNav provides nav) {
@@ -112,6 +113,12 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         // The website's recitation player floats over every page while the Quran plays.
         QuranPlayer()
         SettingsOverlay(nav)
+        // The website's first-run tour: a small card over the app, shown once (and again from Settings).
+        if (!s.onboarded) Onboarding(
+            onOpen = { nav.openTab(it) },
+            onSettings = { org.fortressofmuslim.app.ui.more.SettingsSheet.open = true },
+            onDone = { settings.setOnboarded() },
+        )
       }
     }
     }

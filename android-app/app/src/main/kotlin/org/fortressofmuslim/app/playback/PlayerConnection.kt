@@ -142,6 +142,12 @@ class PlayerConnection(private val context: Context) {
         c.clearMediaItems()
     }
 
+    /** Stops what is playing when it is the kind a reader plays, as the website does when you go Back. */
+    fun stopIf(match: (MediaKey) -> Boolean) {
+        val key = _state.value.key ?: return
+        if (match(key)) stop()
+    }
+
     /** Connect early so the mini player shows a session that outlived the activity. */
     fun connect() = scope.launch { controller() }
 }

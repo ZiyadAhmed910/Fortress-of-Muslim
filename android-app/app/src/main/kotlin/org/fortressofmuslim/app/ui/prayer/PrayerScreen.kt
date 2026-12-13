@@ -191,7 +191,13 @@ fun LocationSection(place: Place?, onChanged: () -> Unit = {}) {
             hint = "Location is blocked for this app, so it cannot ask again. Allow it from the app info screen, then tap \"Try device location again\". Or enter coordinates below."
         }
     }
-    val requestLocation = { permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }
+    // Location already allowed but none saved yet (allowed from the system dialog or app info): find it now.
+    LaunchedEffect(Unit) {
+        val allowed = androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (place == null && allowed && !locating) locate()
+    }
+    val requestLocation = { permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)) }
 
     Column {
         LocationRow(

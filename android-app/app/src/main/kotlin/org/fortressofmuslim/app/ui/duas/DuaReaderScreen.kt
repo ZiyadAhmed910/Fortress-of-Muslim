@@ -109,8 +109,12 @@ fun DuaReaderScreen(nav: NavHostController, id: Int, group: String) {
         if (part < parts - 1) part += 1 else if (index < list.lastIndex) { index += 1; part = 0 }
     }
 
+    // Back from the reader stops the dua recording, as the website does.
+    val leave = { app.player.stopIf { it is org.fortressofmuslim.app.playback.MediaKey.DuaPart }; nav.popBackStack(); Unit }
+    androidx.activity.compose.BackHandler(onBack = leave)
+
     WebLazyPage(
-        Bar("${dua.id}. ${dua.title}", "${part + 1} of $parts", back = { nav.popBackStack() }, logo = false),
+        Bar("${dua.id}. ${dua.title}", "${part + 1} of $parts", back = leave, logo = false),
         state = listState,
         bottom = 5.4.rd,
         overlay = {
