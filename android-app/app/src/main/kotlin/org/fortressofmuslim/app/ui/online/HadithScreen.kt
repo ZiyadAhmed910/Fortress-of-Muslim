@@ -48,6 +48,7 @@ import org.fortressofmuslim.app.ui.web.Bar
 import org.fortressofmuslim.app.ui.web.EmptyState
 import org.fortressofmuslim.app.ui.web.Icons
 import org.fortressofmuslim.app.ui.web.LoadMoreButton
+import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.SvgIcon
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.WebLazyPage
@@ -105,7 +106,8 @@ fun HadithScreen(nav: NavHostController) {
     }
     LaunchedEffect(collection, query) { load(true) }
 
-    WebLazyPage(Bar("Hadith Library", "Bukhari, Muslim, and Tirmidhi - online"), mode = "hadith", maxWidth = 46.rd, bottom = 1.5.rd) {
+    WebLazyPage(Bar("Hadith Library", "Bukhari, Muslim, and Tirmidhi - online"), maxWidth = 46.rd, bottom = 1.5.rd) {
+        item { ModeSwitch("hadith") }
         item {
             Column(Modifier.padding(top = 0.2.rd)) {
                 OnlineSearch(input, { input = it }, "Search Hadith") { query = input.trim() }
@@ -246,7 +248,8 @@ fun HadithDetailScreen(nav: NavHostController, id: String) {
     else Bar("${h.collection.title} ${h.displayNumber}", h.chapter?.title?.takeIf { it.isNotBlank() } ?: h.book?.title ?: h.title)
     val fs = s.fontScale
     val arabicScale = if (s.largeArabic) 1.16f else 1f
-    WebLazyPage(bar, mode = "hadith", maxWidth = 46.rd, bottom = 1.5.rd) {
+    WebLazyPage(bar, maxWidth = 46.rd, bottom = 1.5.rd) {
+        item { ModeSwitch("hadith") }
         item {
             // .inline-back
             Row(

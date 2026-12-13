@@ -67,6 +67,7 @@ import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.app.ui.web.ArabicFamily
 import org.fortressofmuslim.app.ui.web.Bar
 import org.fortressofmuslim.app.ui.web.Glyph
+import org.fortressofmuslim.app.ui.web.ModeSwitch
 import org.fortressofmuslim.app.ui.web.RoundButton
 import org.fortressofmuslim.app.ui.web.T
 import org.fortressofmuslim.app.ui.web.TextButton
@@ -133,10 +134,10 @@ fun TasbihScreen(nav: NavHostController) {
 
     WebLazyPage(
         Bar("Tasbih Counter", "Offline dhikr counter"),
-        mode = "worship",
         bottom = WorshipPageBottom,
         overlay = { WorshipSubnav("tasbih", nav) },
     ) {
+        item(key = "mode") { ModeSwitch("worship") }
         item(key = "home") {
             Column(
                 Modifier.widthIn(max = 46.rd).fillMaxWidth().padding(top = 0.2.rd, bottom = 1.5.rd),
