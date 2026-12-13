@@ -207,6 +207,8 @@ private fun LivingArt(name: String, modifier: Modifier) {
                         val url = request.url
                         if (url.host != ArtHost) return null
                         val asset = url.path.orEmpty().removePrefix("/")
+                        // The page asks for a favicon too; answer with nothing rather than a missing file.
+                        if (!asset.startsWith("art/")) return android.webkit.WebResourceResponse("text/plain", "utf-8", null)
                         return runCatching {
                             android.webkit.WebResourceResponse("image/svg+xml", "utf-8", v.context.assets.open(asset))
                         }.onFailure { android.util.Log.w("FortressArt", "missing $asset", it) }.getOrNull()
