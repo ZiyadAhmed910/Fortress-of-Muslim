@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-13T09:51:01.874Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-13T10:08:45.108Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -158,7 +158,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/categories.js` | js | 150 |  |  |
 | `pwa-website/js/constants.js` | js | 3 |  |  |
 | `pwa-website/js/data.js` | js | 13 |  |  |
-| `pwa-website/js/dom.js` | js | 184 |  |  |
+| `pwa-website/js/dom.js` | js | 185 |  |  |
 | `pwa-website/js/dua-audio.js` | js | 291 |  |  |
 | `pwa-website/js/filters.js` | js | 25 |  |  |
 | `pwa-website/js/hadith.js` | js | 160 |  |  |
@@ -169,11 +169,11 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/offline-library.js` | js | 140 |  |  |
 | `pwa-website/js/onboarding.js` | js | 202 |  |  |
 | `pwa-website/js/online.js` | js | 22 |  |  |
-| `pwa-website/js/player-artwork.js` | js | 121 |  |  |
+| `pwa-website/js/player-artwork.js` | js | 116 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
 | `pwa-website/js/prayer.js` | js | 610 |  |  |
 | `pwa-website/js/pwa.js` | js | 146 |  |  |
-| `pwa-website/js/quran-audio.js` | js | 992 |  |  |
+| `pwa-website/js/quran-audio.js` | js | 1026 |  |  |
 | `pwa-website/js/quran-juz.js` | js | 72 |  |  |
 | `pwa-website/js/quran-verse-search.js` | js | 91 |  |  |
 | `pwa-website/js/quran.js` | js | 1194 |  |  |
@@ -188,7 +188,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/tasbih.js` | js | 205 |  |  |
 | `pwa-website/js/userData.js` | js | 160 |  |  |
 | `pwa-website/js/utils.js` | js | 33 |  |  |
-| `pwa-website/sw.js` | js | 312 | 2 |  |
+| `pwa-website/sw.js` | js | 310 | 2 |  |
 | `pwa-website/test/ask-scroll.test.js` | js | 114 |  |  |
 | `pwa-website/test/boot-theme.test.js` | js | 103 |  |  |
 | `pwa-website/test/calendar.test.js` | js | 43 |  |  |
@@ -202,7 +202,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/hijri.test.js` | js | 261 |  |  |
 | `pwa-website/test/install-affordance.test.js` | js | 70 |  |  |
 | `pwa-website/test/offline-library.test.js` | js | 126 |  |  |
-| `pwa-website/test/player-artwork.test.js` | js | 66 |  |  |
+| `pwa-website/test/player-artwork.test.js` | js | 67 |  |  |
 | `pwa-website/test/prayer-times.test.js` | js | 167 |  |  |
 | `pwa-website/test/preference-defaults.test.js` | js | 82 |  |  |
 | `pwa-website/test/preload.test.js` | js | 46 |  |  |
@@ -214,6 +214,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/quran-juz.test.js` | js | 111 |  |  |
 | `pwa-website/test/quran-offline-text.test.js` | js | 117 |  |  |
 | `pwa-website/test/quran-repeat-range.test.js` | js | 178 |  |  |
+| `pwa-website/test/quran-skip-setting.test.js` | js | 150 |  |  |
 | `pwa-website/test/quran-words.test.js` | js | 133 |  |  |
 | `pwa-website/test/reading-roles.test.js` | js | 101 |  |  |
 | `pwa-website/test/reciters.test.js` | js | 39 |  |  |
@@ -522,6 +523,7 @@ Not all of these are bugs; verify before assuming.
 | rag_index_state | table | `apps/api/test/search-aliases.test.ts`, `apps/api/migrations/0007_rag_index_state.sql` | `apps/api/src/rag.ts`, `apps/api/test/publish-hadith-migration.test.ts`, `apps/api/test/reading-roles-migration.test.ts`, `apps/auth/src/admin-plane.ts`, `apps/auth/src/editorial-plane.ts`, `apps/auth/test/editorial-pilot.test.ts` |
 | rate_limit_counters | table | `apps/auth/migrations/0010_rate_limits.sql` | `apps/auth/src/index.ts` |
 | reading | unknown | `(not defined in scanned files)` | `pwa-website/test/dua-audio.test.js` |
+| Reciter | unknown | `(not defined in scanned files)` | `pwa-website/test/quran-skip-setting.test.js` |
 | record_numberings | table | `apps/api/migrations/0004_corpus_ingestion.sql` | (none) |
 | record_placements | table | `apps/api/migrations/0003_canonical_knowledge.sql` | `apps/api/src/repositories/d1-content-repository.ts`, `apps/api/test/dua-canonical-url.test.ts`, `apps/auth/src/editorial-plane.ts` |
 | record_search_metadata | table | `apps/api/migrations/0003_canonical_knowledge.sql` | (none) |

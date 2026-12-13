@@ -1,21 +1,17 @@
 // The picture the lock screen and the notification shade show behind the Quran player.
 //
-// A trial, so three looks can be compared side by side on a real phone before one is chosen:
-//   - Al-Fatihah and Al-Baqarah: a designed picture, an open mushaf under a lamp-lit arch
-//     (icons/player-mushaf.jpg, drawn by tools/build-player-art.mjs).
-//   - Aal-i-Imran: a name card, the surah's Arabic name drawn here, so every surah could have its
-//     own picture with nothing to download.
-//   - Every other surah: the app icon, as before.
-// Once one is picked, the two sets below go and the chosen look applies to every surah.
-const PICTURE_SURAHS = new Set([1, 2]);
-const NAME_CARD_SURAHS = new Set([3]);
-
+// Every surah gets a name card: its Arabic name in a gold frame, drawn here on a canvas, so there
+// is nothing to download and it works offline. It is also the fallback for the per-surah pictures
+// planned next, for whenever a surah's picture has not been fetched or saved yet.
+// Where there is no canvas, or the surah's name is not known yet, the app icon is shown instead.
 const appIcon = () => [
   { src: 'icons/icon-192.png?v=build-dev', sizes: '192x192', type: 'image/png' },
   { src: 'icons/icon-512.png?v=build-dev', sizes: '512x512', type: 'image/png' },
 ];
 
 const CARD_SIZE = 512;
+// A few recent cards are kept, not all 114: each is a data: URL of some tens of kilobytes.
+const KEEP_CARDS = 4;
 const cards = new Map();
 
 // The fonts the reader already uses for Arabic. Nothing is downloaded for the card: on Android,
@@ -108,13 +104,12 @@ export function drawNameCard(surah, doc = globalThis.document) {
 /** What MediaMetadata.artwork should be for this surah. */
 export function artworkFor(surah, doc) {
   const number = surah?.number;
-  if (PICTURE_SURAHS.has(number)) {
-    return [{ src: 'icons/player-mushaf.jpg?v=build-dev', sizes: '512x512', type: 'image/jpeg' }];
+  if (!number || !surah.nameArabic) return appIcon();
+  if (!cards.has(number)) {
+    cards.set(number, drawNameCard(surah, doc));
+    while (cards.size > KEEP_CARDS) cards.delete(cards.keys().next().value);
   }
-  if (NAME_CARD_SURAHS.has(number) && surah.nameArabic) {
-    if (!cards.has(number)) cards.set(number, drawNameCard(surah, doc));
-    const card = cards.get(number);
-    if (card) return [{ src: card, sizes: `${CARD_SIZE}x${CARD_SIZE}`, type: 'image/jpeg' }];
-  }
-  return appIcon();
+  const card = cards.get(number);
+  if (!card) return appIcon();
+  return [{ src: card, sizes: `${CARD_SIZE}x${CARD_SIZE}`, type: 'image/jpeg' }];
 }

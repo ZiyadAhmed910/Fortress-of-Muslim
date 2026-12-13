@@ -35,6 +35,9 @@ const audioSource = () => appConfig().audioSource;
 const otherSource = (source) => (source === 'own' ? 'external' : 'own');
 const wordsUrl = (number) => `./data/quran/words-${number}.json`;
 const STORAGE_KEY = 'fortress_quran_audio';
+// What the lock screen's and the headphones' next and previous buttons move by. The player bar in
+// the app always moves by ayah; these are the buttons someone reaches for with the screen off.
+const SKIP_MODES = ['ayah', 'surah'];
 const AUDIO_CACHE = 'fortress-quran-audio-v1';
 // How many ayah files a surah download keeps in flight. One at a time laid Al-Baqarah's 286 round
 // trips end to end before a byte of the next one was asked for. Measured against everyayah, twenty
@@ -120,7 +123,7 @@ let keepAlive = null;
 let prefs = loadPrefs();
 
 function loadPrefs() {
-  const fallback = { reciter: DEFAULT_RECITER, repeat: 'off', wordMode: false, autoScroll: true, range: RANGE_DEFAULTS };
+  const fallback = { reciter: DEFAULT_RECITER, repeat: 'off', wordMode: false, autoScroll: true, skip: 'ayah', range: RANGE_DEFAULTS };
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     return {
@@ -128,6 +131,7 @@ function loadPrefs() {
       repeat: REPEAT_MODES.includes(raw.repeat) ? raw.repeat : fallback.repeat,
       wordMode: Boolean(raw.wordMode),
       autoScroll: raw.autoScroll !== false,
+      skip: SKIP_MODES.includes(raw.skip) ? raw.skip : fallback.skip,
       range: Object.fromEntries(Object.entries(RANGE_CHOICES).map(([key, allowed]) => (
         [key, allowed.includes(raw.range?.[key]) ? raw.range[key] : RANGE_DEFAULTS[key]]
       ))),
@@ -267,6 +271,10 @@ export function initQuranAudioSettings({ onWordModeChange } = {}) {
     savePrefs();
     syncQuranAudioControls();
   });
+  els.quranSkipSelect?.addEventListener('change', () => {
+    prefs.skip = SKIP_MODES.includes(els.quranSkipSelect.value) ? els.quranSkipSelect.value : 'ayah';
+    savePrefs();
+  });
   syncQuranAudioControls();
 }
 
@@ -274,6 +282,7 @@ export function syncQuranAudioControls() {
   if (els.quranWordModeToggle) els.quranWordModeToggle.checked = prefs.wordMode;
   if (els.quranAutoScrollToggle) els.quranAutoScrollToggle.checked = prefs.autoScroll;
   if (els.quranReciterSelect) els.quranReciterSelect.value = prefs.reciter;
+  if (els.quranSkipSelect) els.quranSkipSelect.value = prefs.skip;
   if (els.quranPlayerReciter) els.quranPlayerReciter.value = prefs.reciter;
 }
 
@@ -534,6 +543,31 @@ export function playNext() {
   step(1);
 }
 
+/**
+ * Moves a whole surah: forward to the start of the next one; back to the start of this one, or to
+ * the previous surah when already at its start -- the way a music player's back button works.
+ */
+export function skipSurah(delta) {
+  if (!playing) return;
+  if (delta > 0) {
+    if (playing.surah < 114) context?.onSurahEnd?.(playing.surah + 1);
+    return;
+  }
+  const atStart = playing.ayah <= 1;
+  if (atStart && playing.surah > 1) {
+    context?.onSurahEnd?.(playing.surah - 1);
+    return;
+  }
+  range = null;
+  goToAyah(1);
+}
+
+/** The lock screen's and headphones' next and previous, by ayah or by surah as set. */
+export function skipTrack(delta) {
+  if (prefs.skip === 'surah') skipSurah(delta);
+  else step(delta);
+}
+
 export async function playWord(surahNumber, ayahNumber, position) {
   if (!wordAudio) {
     wordAudio = new Audio();
@@ -642,8 +676,8 @@ function bindMediaSession() {
   const handlers = {
     play: () => audio?.play().catch(() => {}),
     pause: () => audio?.pause(),
-    previoustrack: () => playPrevious(),
-    nexttrack: () => playNext(),
+    previoustrack: () => skipTrack(-1),
+    nexttrack: () => skipTrack(1),
     stop: () => stopPlayback(),
   };
   for (const [action, handler] of Object.entries(handlers)) {
