@@ -21,6 +21,7 @@ import {
   renderAyahWords,
   restoreHighlight,
   continueIntoSurah,
+  playbackPosition,
   setPlaybackSurah,
   stopPlayback,
   isPlaying,
@@ -57,6 +58,8 @@ let index = null;
 const loaded = new Map();
 let prefs = loadPrefs();
 let page = 0;
+// Set when a surah ended while the screen was off: the recitation moved on, the page has not yet.
+let followWhenVisible = false;
 
 // Continuous scroll is how the reader opens now: a surah reads as one text rather than as twenty-ayah
 // slices, and the recitation player no longer has to turn a page to keep going. Pages are the opt-out.
@@ -205,11 +208,24 @@ export function initQuran() {
     // to load before starting it left a silent gap, and with the app in the background that gap
     // was where the recitation ended. The index has no bismillahPre, but every surah after
     // Al-Fatihah opens with the Bismillah except At-Tawbah.
+    //
+    // With the screen off the page waits: fetching and drawing a surah nobody can see is work done
+    // in the background at the very moment the recitation is between files, and the reader catches
+    // up to wherever the recitation has got to as soon as it is looked at again.
     onSurahEnd: (next) => {
       const meta = index?.surahs.find((s) => s.number === next);
       continueIntoSurah({ ...(meta ?? { number: next, nameSimple: `Surah ${next}` }), bismillahPre: next !== 9 });
-      openSurah(next);
+      if (document.hidden) followWhenVisible = true;
+      else openSurah(next);
     },
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !followWhenVisible) return;
+    followWhenVisible = false;
+    const position = playbackPosition();
+    if (position && position.surah !== state.quranSurah && els.app.classList.contains('is-surah')) {
+      openSurah(position.surah, position.ayah);
+    }
   });
 }
 
@@ -280,7 +296,14 @@ function onReaderClick(event) {
   if (playButton) {
     const [surahNumber, ayahNumber] = playButton.dataset.playAyah.split(':').map(Number);
     const surah = loaded.get(surahNumber);
-    return playAyah(surahNumber, ayahNumber, { total: surah?.ayahCount });
+    // An ayah's own button plays that ayah, not the Bismillah before it: the Bismillah line above
+    // the surah has its own button for that.
+    return playAyah(surahNumber, ayahNumber, { total: surah?.ayahCount, bismillah: false });
+  }
+  const bismillahButton = event.target.closest('[data-play-bismillah]');
+  if (bismillahButton) {
+    const surah = loaded.get(Number(bismillahButton.dataset.playBismillah));
+    if (surah) return playAyah(surah.number, 1, { total: surah.ayahCount });
   }
   const word = event.target.closest('[data-word]');
   if (word) {
@@ -849,7 +872,11 @@ function renderSurah(surah) {
       <p>${escapeHtml(surah.nameEnglish)} &middot; ${surah.ayahCount} ayahs &middot; ${surah.revelationPlace === 'makkah' ? 'Meccan' : 'Medinan'}</p>
 
     </header>
-    ${surah.bismillahPre ? '<p class="surah-bismillah" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>' : ''}
+    ${surah.bismillahPre ? `
+      <div class="surah-bismillah" id="bismillah-${surah.number}">
+        <p class="surah-bismillah-text" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <button class="ayah-action" type="button" data-play-bismillah="${surah.number}" aria-label="Play the Bismillah, then the surah">▶ Play</button>
+      </div>` : ''}
     <ol class="ayah-list">
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>

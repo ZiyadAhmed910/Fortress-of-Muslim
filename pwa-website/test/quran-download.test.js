@@ -42,6 +42,9 @@ beforeEach(() => {
     inFlight -= 1;
     if (signal?.aborted) throw new DOMException('cancelled', 'AbortError');
     if (failAt && url.includes(failAt)) return { ok: false, status: 404 };
+    if (url.includes('surah-art')) {
+      return { ok: true, headers: { get: () => 'image/jpeg' }, clone: () => ({}) };
+    }
     return response();
   };
 });
@@ -53,6 +56,8 @@ afterEach(() => {
 });
 
 const ayahOf = (url) => Number(url.slice(-7, -4));
+// What was stored of the recitation, leaving out the surah's picture saved alongside it.
+const audioStored = () => stored.filter((url) => url.endsWith('.mp3'));
 
 describe('downloading a surah for offline listening', () => {
   it('asks for several ayahs at once instead of one round trip at a time', async () => {
@@ -69,9 +74,10 @@ describe('downloading a surah for offline listening', () => {
     // surahAudioDownloaded() checks the last ayah alone, so this ordering is the whole basis of
     // "this surah is downloaded". In flight together, ayah 40 would often land before ayah 3.
     await downloadSurahAudio(2, 40, () => {});
-    expect(stored).toHaveLength(40);
-    expect(ayahOf(stored[stored.length - 1])).toBe(40);
-    expect(new Set(stored.slice(0, -1).map(ayahOf))).toEqual(new Set(Array.from({ length: 39 }, (_, i) => i + 1)));
+    const audio = audioStored();
+    expect(audio).toHaveLength(40);
+    expect(ayahOf(audio[audio.length - 1])).toBe(40);
+    expect(new Set(audio.slice(0, -1).map(ayahOf))).toEqual(new Set(Array.from({ length: 39 }, (_, i) => i + 1)));
   });
 
   it('leaves a cancelled download looking incomplete rather than finished', async () => {
@@ -93,6 +99,17 @@ describe('downloading a surah for offline listening', () => {
     expect(bytes).toBe(4 * AYAH_BYTES);
   });
 
+  it('saves the surah\'s lock-screen picture with its audio', async () => {
+    await downloadSurahAudio(112, 4, () => {});
+    expect(stored).toContain('assets/surah-art/112.jpg?v=1');
+  });
+
+  it('still finishes the download when the picture cannot be fetched', async () => {
+    failAt = 'surah-art';
+    expect(await downloadSurahAudio(112, 4, () => {})).toBe(4 * AYAH_BYTES);
+    expect(await surahAudioDownloaded(112, 4)).toBe(true);
+  });
+
   it('does not fetch again what the cache already holds', async () => {
     await downloadSurahAudio(112, 4, () => {});
     requested = [];
@@ -112,7 +129,7 @@ describe('downloading a surah for offline listening', () => {
 
   it('handles a surah short enough to have nothing to parallelise', async () => {
     await downloadSurahAudio(108, 3, () => {});
-    expect(stored).toHaveLength(3);
+    expect(audioStored()).toHaveLength(3);
     expect(await surahAudioDownloaded(108, 3)).toBe(true);
   });
   it('says which surah is downloading, and nothing once it is done', async () => {

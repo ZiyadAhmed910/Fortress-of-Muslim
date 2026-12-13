@@ -28,8 +28,6 @@ jobs:
 
       - name: Stamp PWA version
         run: python pwa-website/tools/stamp_version.py
-        env:
-          APP_CHANNEL: test
 
       # The PWA is served from Cloudflare (pwa-website/wrangler.jsonc, edge/worker.js). The Bluehost
       # upload below continues as a warm standby, so pointing DNS back at Bluehost is an instant

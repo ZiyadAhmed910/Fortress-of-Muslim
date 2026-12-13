@@ -1820,6 +1820,49 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — A play button on the Bismillah
+
+- The Bismillah line at the top of a surah has its own play button. It plays the Bismillah, lit
+  while it sounds, and carries on into ayah 1.
+- An ayah's own play button, stepping back to ayah 1 and repeating ayah 1 now play ayah 1 alone,
+  without the Bismillah before it each time. Playing the surah from the start, carrying on into the
+  next surah and repeating a whole surah still open with it.
+- The player bar and the lock screen say "Bismillah" while it plays.
+
+### Unreleased — Pressing next quickly on the lock screen no longer stops the recitation
+
+- Presses of next or previous on the lock screen, notification or headphones that come close
+  together now settle for a moment before the file loads. The lock screen still shows each surah
+  or ayah as it is pressed, but only the one the presses stop on is downloaded, and the ayah that
+  was playing keeps sounding until then.
+- A load given up because a newer one replaced it no longer counts as the ayah failing. Two of
+  those used to stop playback with "Could not load ayah".
+- A file that has not started about nine seconds after it was asked for is asked for once more,
+  so a slow or dropped connection no longer leaves the player silent.
+
+### Unreleased — A picture for every surah on the lock screen
+
+- Each of the 114 surahs now has its own picture behind the Quran player on the lock screen and in
+  the notification shade, drawn from the surah's title or theme: no people or animals, one still
+  picture each, about 25KB. The drawings are in `pwa-website/tools/surah-art` and render with
+  `node pwa-website/tools/surah-art/render.mjs <number|all>`.
+- The pictures are not part of the installed app. A surah's picture is fetched the first time it
+  plays, and saved with its audio when the surah is downloaded, into its own cache that survives
+  updates; after that it shows offline. Until it arrives, or when it cannot be fetched, the
+  surah's name card shows instead.
+- Settings > Storage lists the saved pictures as "Lock-screen pictures" and can clear them.
+
+### Unreleased — Surah name on the lock screen, and skipping by surah
+
+- The picture behind the Quran player on the lock screen and in the notification shade is now a
+  card with the surah's name in Arabic in a gold frame, drawn in the app for every surah, so nothing
+  is downloaded for it. It replaces the trial pictures (the mushaf picture is gone) and will be the
+  fallback for each surah's own picture, which comes next.
+- A new Quran setting, "Lock-screen next and previous", chooses whether the skip buttons on the lock
+  screen, in the notification and on headphones move by ayah (as before) or by surah. By surah,
+  next starts the next surah, and previous goes back to the start of the surah playing, then to the
+  surah before. The player in the app keeps moving by ayah.
+
 ### Unreleased — Recitation keeps playing in the background
 
 - Quran recitation no longer stops when you switch to another app, another tab or lock the phone,
@@ -1828,6 +1871,9 @@ uploading to Bluehost.
   listen, and stops it the moment you pause.
 - Listening carries straight on into the next surah, in the background too, instead of stopping at
   the end of each surah.
+- The step into the next surah is ready before the surah ends: its Bismillah and first ayah are
+  fetched during the last ayah, as every other ayah already was, and with the screen off the page
+  no longer loads and draws the next surah in the background. It catches up when you come back.
 - The Bismillah now plays before a surah started from its page, as it already did in the design.
 - The install and update messages no longer cover the recitation player's pause button on a phone;
   they sit above the player while it is showing.

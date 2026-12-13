@@ -1,6 +1,6 @@
 // What this app keeps on the device, and a way to give some of it back.
 //
-// The service worker fills three caches and nothing ever showed what was in them. Someone who
+// The service worker fills several caches and nothing ever showed what was in them. Someone who
 // downloaded a few reciters' full mushaf for offline listening could be holding hundreds of
 // megabytes with no way to see it, and the only way to free it was to clear all site data from the
 // browser -- which also wipes favourites, settings and reading position, none of which had anything
@@ -33,6 +33,13 @@ export const CACHES = [
     name: 'fortress-quran-v1',
     label: 'Quran text',
     detail: 'Surahs saved as you read them. Clearing it means a surah needs a connection the next time you open it.',
+    clearable: true,
+  },
+  {
+    key: 'surahArt',
+    name: 'fortress-surah-art-v1',
+    label: 'Lock-screen pictures',
+    detail: 'Each surah\'s picture, saved when it plays or is downloaded. Clearing it shows the surah\'s name instead until it plays online again.',
     clearable: true,
   },
 ];

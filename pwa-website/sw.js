@@ -33,6 +33,10 @@ const legacyQuranUrl = (url) => {
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
   || url.pathname.includes('/data/quran/words-');
 const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
+// Each surah's lock-screen picture (js/player-artwork.js), saved by the page the first time the
+// surah plays or when its audio is downloaded. Its own cache, kept across deploys like the audio.
+const SURAH_ART_CACHE = 'fortress-surah-art-v1';
+const isSurahArt = (url) => url.pathname.includes('/assets/surah-art/');
 const ASSETS = [
   './',
   './index.html',
@@ -66,6 +70,7 @@ const ASSETS = [
   `./js/prayer.js?v=${APP_VERSION}`,
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
+  `./js/player-artwork.js?v=${APP_VERSION}`,
   `./js/quran-verse-search.js?v=${APP_VERSION}`,
   `./js/onboarding.js?v=${APP_VERSION}`,
   `./js/prayer-times.js?v=${APP_VERSION}`,
@@ -160,7 +165,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((key) => key !== CACHE_NAME && key !== QURAN_CACHE && key !== AUDIO_CACHE && key !== DUA_AUDIO_CACHE)
+      keys.filter((key) => key !== CACHE_NAME && key !== QURAN_CACHE && key !== AUDIO_CACHE && key !== DUA_AUDIO_CACHE
+        && key !== SURAH_ART_CACHE)
         .map((key) => caches.delete(key))
     ))
   );
@@ -217,6 +223,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  // A surah's picture comes from its saved copy, else the network. The page does the saving, so a
+  // picture fetched only to look at is not stored twice, in this build's cache as well.
+  if (isSurahArt(url)) {
+    event.respondWith(
+      caches.open(SURAH_ART_CACHE)
+        .then((cache) => cache.match(event.request))
+        .then((cached) => cached || fetch(event.request))
+        .catch(() => fetch(event.request))
+    );
+    return;
+  }
   // Keep each render mode cached independently, including modes not yet selected by the user.
   // Direct SVG navigation must never replace the cached HTML app shell.
   if (LIVING_ART_PATHS.has(url.pathname)) {
