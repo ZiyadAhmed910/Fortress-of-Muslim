@@ -114,4 +114,59 @@ object Api {
         val request = AskRequest(question, scope?.let { AskFilters(it) }, history.takeLast(4))
         return call("/v1/ask", AskResponse.serializer(), json.encodeToString(AskRequest.serializer(), request)).data
     }
+
+    /**
+     * The website's /v1/ask/stream: server-sent events (status, sources, delta, replace, done, error),
+     * each handed to [onEvent] with its JSON data as it arrives. Throws if the stream cannot be
+     * opened, so the caller can fall back to [ask].
+     */
+    suspend fun askStream(
+        question: String, scope: String?, history: List<AskTurn>,
+        onEvent: suspend (String, kotlinx.serialization.json.JsonObject) -> Unit,
+    ) = withContext(Dispatchers.IO) {
+        val request = AskRequest(question, scope?.let { AskFilters(it) }, history.takeLast(4))
+        val conn = (URL(QuranAudio.API_BASE + "/v1/ask/stream").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 90_000
+            requestMethod = "POST"
+            doOutput = true
+            useCaches = false
+            setRequestProperty("Accept", "text/event-stream")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            conn.outputStream.use { it.write(json.encodeToString(AskRequest.serializer(), request).toByteArray()) }
+            if (conn.responseCode !in 200..299) throw ApiException("Fortress API returned ${conn.responseCode}.")
+            conn.inputStream.bufferedReader().use { reader ->
+                var name: String? = null
+                var data: String? = null
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    when {
+                        line.isEmpty() -> {
+                            val n = name; val d = data
+                            name = null; data = null
+                            if (n == null || d == null) continue
+                            val obj = runCatching { json.parseToJsonElement(d) as kotlinx.serialization.json.JsonObject }.getOrNull() ?: continue
+                            withContext(Dispatchers.Main) { onEvent(n, obj) }
+                            if (n == "done" || n == "error") return@withContext
+                        }
+                        line.startsWith("event: ") -> name = line.removePrefix("event: ")
+                        line.startsWith("data: ") -> data = line.removePrefix("data: ")
+                    }
+                }
+            }
+            withContext(Dispatchers.Main) { onEvent("end", kotlinx.serialization.json.JsonObject(emptyMap())) }
+        } catch (e: IOException) {
+            throw ApiException("This section needs an internet connection.")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    fun decodeSources(element: kotlinx.serialization.json.JsonElement?): List<AskSource> =
+        element?.let { runCatching { json.decodeFromJsonElement(kotlinx.serialization.builtins.ListSerializer(AskSource.serializer()), it) }.getOrNull() }.orEmpty()
+
+    fun decodeMeta(element: kotlinx.serialization.json.JsonElement?): AskMeta? =
+        element?.let { runCatching { json.decodeFromJsonElement(AskMeta.serializer(), it) }.getOrNull() }
 }

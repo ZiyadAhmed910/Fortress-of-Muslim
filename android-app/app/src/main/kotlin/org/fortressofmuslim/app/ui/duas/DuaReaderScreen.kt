@@ -221,17 +221,19 @@ private fun RoleNote(role: String, label: String, detail: String, fs: Float) {
     }
 }
 
-/** Each kind of text set as the website's .segment rules set it. */
+/**
+ * Each kind of text set as the website's .segment rules set it. The reader card sets plain text at
+ * 1.18rem with a 1.48 line height; elsewhere (a hadith) it is 1rem at the normal line height.
+ */
 @Composable
-private fun Segment(text: String, cls: String, role: String, fs: Float, arabicScale: Float) {
+fun Segment(text: String, cls: String, role: String, fs: Float, arabicScale: Float, body: androidx.compose.ui.unit.TextUnit = (1.18 * fs).rsp, line: Double? = 1.48) {
     val p = LocalPwa.current
-    val body = (1.18 * fs).rsp
     when (cls) {
         "arabic" -> T(
             text, (1.55 * fs * arabicScale).rsp, p.ink, Modifier.fillMaxWidth(), lineHeight = 1.9, align = TextAlign.Right,
             family = ArabicFamily, style = TextStyle(textDirection = TextDirection.Rtl),
         )
-        "transliteration" -> T(text, body, p.ink, weight = 600, lineHeight = 1.48)
+        "transliteration" -> T(text, body, p.ink, weight = 600, lineHeight = line)
         "translation" -> T(
             text, body,
             when {
@@ -239,7 +241,7 @@ private fun Segment(text: String, cls: String, role: String, fs: Float, arabicSc
                 p.dark -> Color(0xFFEEE7DC)
                 else -> mix(p.ink, 0.88f, p.muted)
             },
-            lineHeight = 1.48,
+            lineHeight = line,
         )
         "context" -> T(text, (0.95 * fs).rsp, p.muted, italic = true, lineHeight = 1.5)
         "reference" -> Column {
@@ -248,9 +250,9 @@ private fun Segment(text: String, cls: String, role: String, fs: Float, arabicSc
         }
         "comment" -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             Spacer(Modifier.width(3.dp).fillMaxHeight().background(p.accent))
-            T(text, (1.03 * fs).rsp, if (p.dark) Color(0xFFD0C8BA) else p.muted, Modifier.padding(start = 0.85.rd), italic = true, lineHeight = 1.48)
+            T(text, (1.03 * fs).rsp, if (p.dark) Color(0xFFD0C8BA) else p.muted, Modifier.padding(start = 0.85.rd), italic = true, lineHeight = line)
         }
-        else -> T(text, body, p.ink, lineHeight = 1.48)
+        else -> T(text, body, p.ink, lineHeight = line)
     }
 }
 
