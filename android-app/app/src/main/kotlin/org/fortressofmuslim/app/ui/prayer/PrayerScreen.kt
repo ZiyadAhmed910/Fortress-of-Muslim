@@ -151,6 +151,9 @@ private fun NextCard(place: Place?, name: String?, time: ClockTime?, minutes: In
     }
 }
 
+/** Whether a device fix was taken since the app opened (the website's "device" source). */
+private object FreshFix { var value by androidx.compose.runtime.mutableStateOf(false) }
+
 /**
  * The location row, its hint and the hand-entry form, shared by Prayer Times and Qibla
  * (the website wires both tabs through the same prayer.js helpers).
@@ -173,7 +176,7 @@ fun LocationSection(place: Place?, onChanged: () -> Unit = {}) {
             hint = "Could not get a location fix. Try again near a window or outdoors, or enter coordinates below -- they are saved on this device."
         } else {
             formOpen = false
-            app.settings.setPlace(Place(fix.latitude, fix.longitude)); onChanged()
+            app.settings.setPlace(Place(fix.latitude, fix.longitude)); FreshFix.value = true; onChanged()
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
@@ -189,7 +192,11 @@ fun LocationSection(place: Place?, onChanged: () -> Unit = {}) {
             label = when {
                 locating -> "Locating..."
                 place == null -> "Location needed."
-                else -> "Current location: ${"%.3f".format(place.latitude)}, ${"%.3f".format(place.longitude)}"
+                else -> {
+                    // prayer.js: manual / cached / device. A fix taken since the app opened is "Current".
+                    val source = when { place.manual -> "Manual location"; FreshFix.value -> "Current location"; else -> "Last known location" }
+                    "$source: ${"%.3f".format(java.util.Locale.US, place.latitude)}, ${"%.3f".format(java.util.Locale.US, place.longitude)}"
+                }
             },
             button = if (place == null) "Allow location" else "Change",
             onButton = requestLocation,
@@ -199,7 +206,7 @@ fun LocationSection(place: Place?, onChanged: () -> Unit = {}) {
     if (formOpen || (place == null && !locating)) LocationForm(
         onSave = { lat, lng ->
             formOpen = false; hint = null
-            scope.launch { app.settings.setPlace(Place(lat, lng)); onChanged() }
+            scope.launch { app.settings.setPlace(Place(lat, lng, manual = true)); onChanged() }
             Toast.makeText(context, "Location saved.", Toast.LENGTH_SHORT).show()
         },
         onCancel = { formOpen = false },

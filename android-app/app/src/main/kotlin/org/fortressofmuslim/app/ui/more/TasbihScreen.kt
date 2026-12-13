@@ -13,6 +13,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -203,10 +206,11 @@ private fun PresetTabs(presets: List<TasbihPreset>, activeId: String, onPick: (S
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Actions(canDelete: Boolean, onReset: () -> Unit, onAdd: () -> Unit, onDelete: () -> Unit) {
+    // .tasbih-actions is styled twice in online.css; the later rule adds margin-bottom .9rem.
     FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(1.2.rd, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(0.4.rd),
+        Modifier.fillMaxWidth().padding(bottom = 0.9.rd),
+        horizontalArrangement = Arrangement.spacedBy(0.5.rd, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(0.5.rd),
     ) {
         TextButton("Reset this count", onReset, 1.rsp)
         TextButton("Add phrase", onAdd, 1.rsp)
@@ -232,7 +236,7 @@ private fun TapArea(preset: TasbihPreset, arabicScale: Float, onTap: () -> Unit,
     val border by animateColorAsState(if (reached) p.accentStrong else p.line, tween(200), label = "edge")
     val minHeight = min(LocalConfiguration.current.screenHeightDp * 0.56f, 26 * 16f).dp
     var dragged by remember { mutableFloatStateOf(0f) }
-    Column(
+    StretchGrid(
         Modifier.fillMaxWidth().heightIn(min = minHeight)
             .box(1.1.rd, background, border = border)
             .pointerInput(preset.id) {
@@ -243,8 +247,7 @@ private fun TapArea(preset: TasbihPreset, arabicScale: Float, onTap: () -> Unit,
             }
             .clickable(interaction, indication = null, onClick = onTap)
             .padding(horizontal = 1.rd, vertical = 1.5.rd),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(0.5.rd, Alignment.CenterVertically),
+        gap = 0.5.rd,
     ) {
         ProgressRing(preset.count, preset.target)
         T(
@@ -253,6 +256,30 @@ private fun TapArea(preset: TasbihPreset, arabicScale: Float, onTap: () -> Unit,
         )
         T(preset.label, 1.15.rsp, p.ink, weight = 800, align = TextAlign.Center)
         T("Tap anywhere to count · swipe to switch phrase", 0.83.rsp, p.muted, align = TextAlign.Center)
+    }
+}
+
+/**
+ * CSS display: grid with justify-items: center and a min-height: the rows share any spare height
+ * equally (align-content: normal stretches auto rows) and each item sits at the top of its row.
+ */
+@Composable
+private fun StretchGrid(modifier: Modifier, gap: Dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val gapPx = gap.roundToPx()
+        val used = placeables.sumOf { it.height } + gapPx * (placeables.size - 1).coerceAtLeast(0)
+        val height = maxOf(used, constraints.minHeight).coerceAtMost(constraints.maxHeight)
+        val extra = if (placeables.isEmpty()) 0 else (height - used) / placeables.size
+        val width = constraints.maxWidth.takeIf { it != Constraints.Infinity } ?: placeables.maxOfOrNull { it.width } ?: 0
+        layout(width, height) {
+            var y = 0
+            placeables.forEach {
+                it.place((width - it.width) / 2, y)
+                y += it.height + extra + gapPx
+            }
+        }
     }
 }
 

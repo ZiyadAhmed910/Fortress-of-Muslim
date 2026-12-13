@@ -114,7 +114,7 @@ fun Topbar(bar: Bar) {
             if (bar.subtitle.isNotEmpty()) {
                 // .brand-title is inline-grid, so it sits on a text baseline and the line keeps its
                 // descender room under it: 5px more than the .12rem margin alone.
-                T(bar.subtitle, 0.82.rsp, p.muted, Modifier.padding(top = 0.12.rd + 5.dp), maxLines = 1, align = TextAlign.Center)
+                T(bar.subtitle, 0.82.rsp, p.muted, Modifier.padding(top = 0.12.rd + if (bar.logo) 5.dp else 0.dp), maxLines = 1, align = TextAlign.Center)
             }
         }
         Box(Modifier.width(2.75.rd)) {

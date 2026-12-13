@@ -138,6 +138,9 @@ fun T(
         maxLines = maxLines,
         minLines = minLines,
         overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
+        // One line with an ellipsis is CSS white-space: nowrap plus text-overflow: ellipsis, which
+        // cuts mid-word; wrapping first would drop the whole last word instead.
+        softWrap = maxLines != 1,
         letterSpacing = letterSpacing.em,
         fontFamily = family,
         style = LocalTextStyle.current.merge(WebTextStyle).merge(style),

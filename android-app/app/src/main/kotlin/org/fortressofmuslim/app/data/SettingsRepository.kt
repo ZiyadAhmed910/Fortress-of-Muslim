@@ -26,7 +26,8 @@ import org.fortressofmuslim.core.QuranAudio
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-data class Place(val latitude: Double, val longitude: Double)
+/** manual: typed in by hand, so it reads "Manual location" as on the website. */
+data class Place(val latitude: Double, val longitude: Double, val manual: Boolean = false)
 
 data class AppSettings(
     // Dark by default, as on the website.
@@ -85,6 +86,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val hijriAdjust = intPreferencesKey("hijriAdjust")
         val lat = doublePreferencesKey("latitude")
         val lng = doublePreferencesKey("longitude")
+        val placeManual = booleanPreferencesKey("placeManual")
         val reminders = booleanPreferencesKey("remindersEnabled")
         val prayerReminders = stringSetPreferencesKey("prayerReminders")
         val morning = booleanPreferencesKey("morningAdhkar")
@@ -120,7 +122,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             asr = p[K.asr] ?: d.asr,
             highLatitude = p[K.highLatitude] ?: d.highLatitude,
             hijriAdjust = p[K.hijriAdjust],
-            place = if (lat != null && lng != null) Place(lat, lng) else null,
+            place = if (lat != null && lng != null) Place(lat, lng, p[K.placeManual] == true) else null,
             remindersEnabled = p[K.reminders] ?: d.remindersEnabled,
             prayerReminders = p[K.prayerReminders] ?: d.prayerReminders,
             morningAdhkar = p[K.morning] ?: d.morningAdhkar,
@@ -167,7 +169,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     fun setAsr(v: String) = edit { it[K.asr] = v }
     fun setHighLatitude(v: String) = edit { it[K.highLatitude] = v }
     fun setHijriAdjust(v: Int?) = edit { if (v == null) it.remove(K.hijriAdjust) else it[K.hijriAdjust] = v }
-    suspend fun setPlace(v: Place) = editNow { it[K.lat] = v.latitude; it[K.lng] = v.longitude }
+    suspend fun setPlace(v: Place) = editNow { it[K.lat] = v.latitude; it[K.lng] = v.longitude; it[K.placeManual] = v.manual }
     suspend fun setRemindersEnabled(v: Boolean) = editNow { it[K.reminders] = v }
     suspend fun setPrayerReminder(key: String, on: Boolean) = editNow {
         val now = it[K.prayerReminders] ?: AppSettings().prayerReminders
@@ -203,7 +205,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             b.method?.let { p[K.method] = it }
             b.asr?.let { p[K.asr] = it }
             b.highLatitude?.let { p[K.highLatitude] = it }
-            if (b.latitude != null && b.longitude != null) { p[K.lat] = b.latitude!!; p[K.lng] = b.longitude!! }
+            if (b.latitude != null && b.longitude != null) { p[K.lat] = b.latitude!!; p[K.lng] = b.longitude!!; p[K.placeManual] = true }
             b.morningAdhkar?.let { p[K.morning] = it }
             b.eveningAdhkar?.let { p[K.evening] = it }
             b.lastRead?.let { (s, a) -> p[K.lastSurah] = s; p[K.lastAyah] = a }
