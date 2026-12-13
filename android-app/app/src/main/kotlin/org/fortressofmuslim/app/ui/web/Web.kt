@@ -41,7 +41,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -101,6 +105,23 @@ fun T(
     family: FontFamily? = null,
     style: TextStyle = TextStyle.Default,
     minLines: Int = 1,
+) = T(AnnotatedString(text), size, color, modifier, weight, lineHeight, align, maxLines, italic, letterSpacing, family, style, minLines)
+
+@Composable
+fun T(
+    text: AnnotatedString,
+    size: TextUnit,
+    color: Color,
+    modifier: Modifier = Modifier,
+    weight: Int = 400,
+    lineHeight: Double? = null,
+    align: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    italic: Boolean = false,
+    letterSpacing: Double = 0.0,
+    family: FontFamily? = null,
+    style: TextStyle = TextStyle.Default,
+    minLines: Int = 1,
 ) {
     Text(
         text,
@@ -120,6 +141,17 @@ fun T(
         fontFamily = family,
         style = LocalTextStyle.current.merge(WebTextStyle).merge(style),
     )
+}
+
+/** highlightMatch: the first case-insensitive match wrapped in a <mark> (accent at 34%). */
+fun highlight(value: String, query: String, mark: Color): AnnotatedString {
+    val at = if (query.isEmpty()) -1 else value.lowercase().indexOf(query)
+    if (at < 0) return AnnotatedString(value)
+    return buildAnnotatedString {
+        append(value.substring(0, at))
+        withStyle(SpanStyle(background = mark)) { append(value.substring(at, at + query.length)) }
+        append(value.substring(at + query.length))
+    }
 }
 
 /** CSS box-shadow: 0 [y] [blur] [color], drawn outside the box only, as browsers draw it. */
