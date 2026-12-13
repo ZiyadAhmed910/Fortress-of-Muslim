@@ -54,6 +54,8 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
         val screen = pending ?: return@LaunchedEffect
         pendingScreen.value = null
         when {
+            // Any route, for the screenshot test that renders each screen.
+            screen.startsWith("route:") -> nav.navigate(screen.removePrefix("route:"))
             screen.startsWith("duas/") -> nav.navigate(Routes.duas(screen.removePrefix("duas/")))
             screen in listOf("prayer", "quran", "duas", "more", "home") -> nav.openTab(screen)
             screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)

@@ -29,7 +29,8 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 data class Place(val latitude: Double, val longitude: Double)
 
 data class AppSettings(
-    val theme: String = "system",
+    // Dark by default, as on the website.
+    val theme: String = "dark",
     val arabicSize: Float = 28f,
     val showTransliteration: Boolean = true,
     val showTranslation: Boolean = true,

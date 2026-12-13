@@ -68,6 +68,15 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
+    testOptions {
+        // Robolectric needs the merged resources and assets to render screens for screenshots.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            val shots = System.getenv("SCREENSHOTS")
+            if (shots.isNullOrBlank()) it.exclude("**/ScreensTest*") else it.environment("SCREENSHOTS", shots)
+        }
+    }
+
     lint {
         // Lint runs in CI and its report is uploaded; it shouldn't block a test build.
         abortOnError = false
@@ -109,4 +118,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.guava)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
