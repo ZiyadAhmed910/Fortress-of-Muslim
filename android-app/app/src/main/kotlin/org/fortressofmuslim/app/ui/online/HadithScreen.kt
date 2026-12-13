@@ -105,12 +105,10 @@ fun HadithScreen(nav: NavHostController) {
     }
     LaunchedEffect(collection, query) { load(true) }
 
-    WebLazyPage(
-        Bar("Hadith Library", "Bukhari, Muslim, and Tirmidhi - online"), mode = "hadith", maxWidth = 46.rd, bottom = 1.5.rd,
-        pinned = { Box(Modifier.padding(top = 0.2.rd, bottom = 0.5.rd)) { OnlineSearch(input, { input = it }, "Search Hadith") { query = input.trim() } } },
-    ) {
+    WebLazyPage(Bar("Hadith Library", "Bukhari, Muslim, and Tirmidhi - online"), mode = "hadith", maxWidth = 46.rd, bottom = 1.5.rd) {
         item {
-            Column {
+            Column(Modifier.padding(top = 0.2.rd)) {
+                OnlineSearch(input, { input = it }, "Search Hadith") { query = input.trim() }
                 // .online-filter-strip
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 0.7.rd),

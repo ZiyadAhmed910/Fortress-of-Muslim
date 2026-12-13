@@ -69,7 +69,6 @@ fun WebLazyPage(
     maxWidth: Dp = 960.dp,
     bottom: Dp = 0.dp,
     overlay: @Composable BoxScope.() -> Unit = {},
-    pinned: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     // .topbar is position: sticky; top: 0 on the website, so it never scrolls away. A sticky header
@@ -98,13 +97,6 @@ fun WebLazyPage(
             if (mode != null) {
                 Box(Modifier.widthIn(max = 960.dp).fillMaxWidth().background(topbarBackground()), contentAlignment = Alignment.TopCenter) {
                     ModeSwitch(mode, pinned = true)
-                }
-            }
-            // A page's search box (and anything that goes with it) stays here too, so it can be
-            // reached without scrolling back up (Ziyad asked on Dec 13).
-            if (pinned != null) {
-                Box(Modifier.fillMaxWidth().background(topbarBackground()), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = maxWidth).fillMaxWidth()) { pinned() }
                 }
             }
         }
