@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T09:51:01.874Z",
+  "generatedAt": "2026-12-13T10:08:45.108Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1017,7 +1017,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 184,
+      "lines": 185,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "pwa-website/js/player-artwork.js",
-      "lines": 121,
+      "lines": 116,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 992,
+      "lines": 1026,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1257,7 +1257,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 312,
+      "lines": 310,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1369,7 +1369,7 @@
     },
     {
       "path": "pwa-website/test/player-artwork.test.js",
-      "lines": 66,
+      "lines": 67,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1458,6 +1458,14 @@
     {
       "path": "pwa-website/test/quran-repeat-range.test.js",
       "lines": 178,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quran-skip-setting.test.js",
+      "lines": 150,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4503,6 +4511,14 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/test/dua-audio.test.js"
+      ]
+    },
+    {
+      "name": "Reciter",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/quran-skip-setting.test.js"
       ]
     },
     {

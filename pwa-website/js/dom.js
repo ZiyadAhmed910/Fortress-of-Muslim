@@ -103,6 +103,7 @@ export const els = {
   quranReciterSelect: document.getElementById('quranReciterSelect'),
   quranWordModeToggle: document.getElementById('quranWordModeToggle'),
   quranAutoScrollToggle: document.getElementById('quranAutoScrollToggle'),
+  quranSkipSelect: document.getElementById('quranSkipSelect'),
   quranPlayer: document.getElementById('quranPlayer'),
   quranPlayerToggle: document.getElementById('quranPlayerToggle'),
   quranPlayerLabel: document.getElementById('quranPlayerLabel'),

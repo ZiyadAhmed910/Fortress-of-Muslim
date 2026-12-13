@@ -1820,13 +1820,16 @@ uploading to Bluehost.
 
 ## Release Notes
 
-### Unreleased — Trying out pictures for the lock-screen player (test site)
+### Unreleased — Surah name on the lock screen, and skipping by surah
 
-- The picture behind the Quran player on the lock screen and in the notification shade is being
-  tried three ways, to compare them on a phone before choosing one: Al-Fatihah and Al-Baqarah show a
-  new picture of an open mushaf under a lamp-lit arch, Aal-i-Imran shows a card with the surah's
-  name in Arabic, drawn in the app, and every other surah keeps the app icon. Once one is chosen it
-  will apply to every surah.
+- The picture behind the Quran player on the lock screen and in the notification shade is now a
+  card with the surah's name in Arabic in a gold frame, drawn in the app for every surah, so nothing
+  is downloaded for it. It replaces the trial pictures (the mushaf picture is gone) and will be the
+  fallback for each surah's own picture, which comes next.
+- A new Quran setting, "Lock-screen next and previous", chooses whether the skip buttons on the lock
+  screen, in the notification and on headphones move by ayah (as before) or by surah. By surah,
+  next starts the next surah, and previous goes back to the start of the surah playing, then to the
+  surah before. The player in the app keeps moving by ayah.
 
 ### Unreleased — Recitation keeps playing in the background
 

@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { artworkFor, drawNameCard } from '../js/player-artwork.js';
 
-// The lock-screen picture behind the Quran player: a trial of three looks on three surahs.
+// The lock-screen picture behind the Quran player: the surah's name card, for every surah.
 
 const fatihah = { number: 1, nameArabic: 'الفاتحة' };
 const baqarah = { number: 2, nameArabic: 'البقرة' };
@@ -27,39 +27,40 @@ function fakeDocument() {
 }
 
 describe('the lock-screen picture', () => {
-  it('shows the designed picture for Al-Fatihah and Al-Baqarah', () => {
-    for (const surah of [fatihah, baqarah]) {
-      expect(artworkFor(surah)).toEqual([
-        { src: 'icons/player-mushaf.jpg?v=build-dev', sizes: '512x512', type: 'image/jpeg' },
-      ]);
+  it('draws a name card for every surah', () => {
+    for (const surah of [fatihah, baqarah, imran, ikhlas]) {
+      const { doc, drawn } = fakeDocument();
+      const [art] = artworkFor(surah, doc);
+      expect(art.src).toMatch(/^data:image\/jpeg/);
+      expect(art.sizes).toBe('512x512');
+      expect(art.type).toBe('image/jpeg');
+      expect(drawn).toEqual(['سورة', surah.nameArabic]);
     }
   });
 
-  it('draws a name card for Aal-i-Imran', () => {
+  it('draws each card once and reuses it', () => {
     const { doc, drawn } = fakeDocument();
-    const [art] = artworkFor(imran, doc);
-    expect(art.src).toMatch(/^data:image\/jpeg/);
-    expect(art.sizes).toBe('512x512');
-    expect(drawn).toEqual(['سورة', 'آل عمران']);
+    const first = artworkFor({ number: 50, nameArabic: 'ق' }, doc);
+    const again = artworkFor({ number: 50, nameArabic: 'ق' }, doc);
+    expect(again).toEqual(first);
+    expect(drawn).toEqual(['سورة', 'ق']);
   });
 
-  it('keeps the app icon for every other surah', () => {
-    expect(artworkFor(ikhlas).map((art) => art.src)).toEqual([
+  it('shows the app icon where a name card cannot be drawn', () => {
+    expect(drawNameCard(imran, { createElement: () => ({ getContext: () => null }) })).toBeNull();
+    expect(artworkFor({ number: 60, nameArabic: 'الممتحنة' }, { createElement: () => ({ getContext: () => null }) })[0].src)
+      .toBe('icons/icon-192.png?v=build-dev');
+  });
+
+  it('shows the app icon while the surah name is not known', () => {
+    expect(artworkFor({ number: 7 }).map((art) => art.src)).toEqual([
       'icons/icon-192.png?v=build-dev',
       'icons/icon-512.png?v=build-dev',
     ]);
   });
 
-  it('falls back to the app icon where a name card cannot be drawn', () => {
-    expect(drawNameCard(imran, { createElement: () => ({ getContext: () => null }) })).toBeNull();
-    expect(artworkFor({ number: 3 })[0].src).toBe('icons/icon-192.png?v=build-dev');
-  });
-
-  it('ships the picture and keeps it for offline use', () => {
-    const root = resolve(__dirname, '..');
-    expect(existsSync(resolve(root, 'icons/player-mushaf.jpg'))).toBe(true);
-    const sw = readFileSync(resolve(root, 'sw.js'), 'utf8');
-    expect(sw).toContain('./icons/player-mushaf.jpg?v=${APP_VERSION}');
+  it('keeps the module for offline use', () => {
+    const sw = readFileSync(resolve(__dirname, '..', 'sw.js'), 'utf8');
     expect(sw).toContain('./js/player-artwork.js?v=${APP_VERSION}');
   });
 });
