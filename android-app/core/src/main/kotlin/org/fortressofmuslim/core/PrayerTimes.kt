@@ -122,6 +122,19 @@ object PrayerTimes {
         return deg(acos(cosH)) / 15
     }
 
+    /** The sun's altitude and hour angle at a clock time, as prayer-times.js solarPosition gives them for the sky. */
+    data class SolarPosition(val altitude: Double, val hourAngle: Double, val horizonHourAngle: Double?)
+
+    fun solarPosition(latitude: Double, longitude: Double, year: Int, month: Int, day: Int, clockHours: Double, offsetHours: Double): SolarPosition {
+        val sun = sunPosition(julianDay(year, month, day))
+        val solarNoon = 12 - sun.equationOfTime / 60 - longitude / 15 + offsetHours
+        val hour = (clockHours - solarNoon) * 15
+        val sinAltitude = sinD(latitude) * sinD(sun.declination) + cosD(latitude) * cosD(sun.declination) * cosD(hour)
+        val altitude = deg(asin(sinAltitude.coerceIn(-1.0, 1.0)))
+        val horizon = hourAngle(latitude, sun.declination, -SUNRISE_SUNSET_ANGLE)
+        return SolarPosition(altitude, hour, horizon?.let { it * 15 })
+    }
+
     private fun asrAltitude(latitude: Double, declination: Double, shadowFactor: Int): Double =
         deg(atan(1 / (shadowFactor + tanD(abs(latitude - declination)))))
 

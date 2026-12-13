@@ -223,7 +223,7 @@ private fun Radio(checked: Boolean) {
 
 /** .small-action-button (and .secondary) */
 @Composable
-private fun SmallAction(text: String, secondary: Boolean, onClick: () -> Unit) {
+fun SmallAction(text: String, secondary: Boolean, onClick: () -> Unit) {
     val p = LocalPwa.current
     T(
         text, 0.88.rsp, if (secondary) p.accentStrong else Color.White, weight = 700,
@@ -234,7 +234,7 @@ private fun SmallAction(text: String, secondary: Boolean, onClick: () -> Unit) {
 
 /** .repeat-field with a number input */
 @Composable
-private fun NumberField(label: String, value: String, modifier: Modifier, onChange: (String) -> Unit) {
+fun NumberField(label: String, value: String, modifier: Modifier, onChange: (String) -> Unit) {
     val p = LocalPwa.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(0.3.rd)) {
         T(label, 0.8.rsp, p.muted, weight = 700)
@@ -253,7 +253,7 @@ private fun NumberField(label: String, value: String, modifier: Modifier, onChan
 
 /** .repeat-field with a select */
 @Composable
-private fun SelectField(label: String, options: List<Pair<Int, String>>, value: Int, modifier: Modifier, onChange: (Int) -> Unit) {
+fun SelectField(label: String, options: List<Pair<Int, String>>, value: Int, modifier: Modifier, onChange: (Int) -> Unit) {
     val p = LocalPwa.current
     var open by remember { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(0.3.rd)) {

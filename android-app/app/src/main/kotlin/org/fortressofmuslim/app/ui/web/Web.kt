@@ -288,7 +288,6 @@ object Icons {
     val Calendar = WebIcon(*s(rect(3.5f, 5f, 17f, 15.5f, 2.2f), "M3.5 10h17M8 3v4M16 3v4"))
     val Play = WebIcon("M8 5.5v13l10.5-6.5z" to true)
     val Pause = WebIcon("M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" to true)
-    val Search = WebIcon(*s(circle(10.5f, 10.5f, 6.5f), "m16 16 5 5"))
     val Forward = WebIcon(*s("m8 5 7 7-7 7"))
     /** The Quran strip's play and share glyphs, stroked like the website's tool buttons. */
     val PlayOutline = WebIcon(*s("M8 5v14l11-7z"))
