@@ -91,31 +91,7 @@ fun PrayerScreen(nav: NavHostController) {
     val times = remember(s, tick) { todayTimes(s) }
     val next = remember(s, tick) { nextPrayer(s) }
     val now = remember(tick) { LocalDateTime.now() }
-    var locating by remember { mutableStateOf(false) }
-    var hint by remember { mutableStateOf<String?>(null) }
-    var formOpen by rememberSaveable { mutableStateOf(false) }
-
     fun reschedule() = scope.launch { delay(250); Reminders.schedule(context) }
-
-    fun locate() = scope.launch {
-        locating = true; hint = null
-        val fix = Locate.current(context)
-        locating = false
-        if (fix == null) {
-            formOpen = true
-            hint = "Could not get a location fix. Try again near a window or outdoors, or enter coordinates below -- they are saved on this device."
-        } else {
-            formOpen = false
-            app.settings.setPlace(Place(fix.latitude, fix.longitude)); reschedule()
-        }
-    }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted.values.any { it }) locate() else {
-            formOpen = true
-            hint = "Location is blocked for this app, so it cannot ask again. Allow it from the app info screen, then tap \"Try device location again\". Or enter coordinates below."
-        }
-    }
-    val requestLocation = { permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }
 
     val place = s.place
     WebLazyPage(
@@ -127,27 +103,7 @@ fun PrayerScreen(nav: NavHostController) {
         item(key = "home") {
             Column(Modifier.widthIn(max = 960.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.rd)) {
                 NextCard(place, next?.let { if (it.isTomorrow) "${it.label} (tomorrow)" else it.label }, next?.time, next?.minutesUntil, now)
-                Column {
-                    LocationRow(
-                        label = when {
-                            locating -> "Locating..."
-                            place == null -> "Location needed."
-                            else -> "Current location: ${"%.3f".format(place.latitude)}, ${"%.3f".format(place.longitude)}"
-                        },
-                        button = if (place == null) "Allow location" else "Change",
-                        onButton = requestLocation,
-                    )
-                    hint?.let { T(it, 0.82.rsp, LocalPwa.current.muted, Modifier.padding(top = 0.35.rd), lineHeight = 1.45) }
-                }
-                if (formOpen || (place == null && !locating)) LocationForm(
-                    onSave = { lat, lng ->
-                        formOpen = false; hint = null
-                        scope.launch { app.settings.setPlace(Place(lat, lng)); reschedule() }
-                        Toast.makeText(context, "Location saved.", Toast.LENGTH_SHORT).show()
-                    },
-                    onCancel = { formOpen = false },
-                    onRetry = requestLocation,
-                )
+                LocationSection(place) { reschedule() }
                 if (times != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(0.4.rd)) {
                         times.list().forEach { (key, label, time) ->
@@ -195,13 +151,69 @@ private fun NextCard(place: Place?, name: String?, time: ClockTime?, minutes: In
     }
 }
 
+/**
+ * The location row, its hint and the hand-entry form, shared by Prayer Times and Qibla
+ * (the website wires both tabs through the same prayer.js helpers).
+ */
+@Composable
+fun LocationSection(place: Place?, onChanged: () -> Unit = {}) {
+    val app = FortressApp.instance
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var locating by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf<String?>(null) }
+    var formOpen by rememberSaveable { mutableStateOf(false) }
+
+    fun locate() = scope.launch {
+        locating = true; hint = null
+        val fix = Locate.current(context)
+        locating = false
+        if (fix == null) {
+            formOpen = true
+            hint = "Could not get a location fix. Try again near a window or outdoors, or enter coordinates below -- they are saved on this device."
+        } else {
+            formOpen = false
+            app.settings.setPlace(Place(fix.latitude, fix.longitude)); onChanged()
+        }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        if (granted.values.any { it }) locate() else {
+            formOpen = true
+            hint = "Location is blocked for this app, so it cannot ask again. Allow it from the app info screen, then tap \"Try device location again\". Or enter coordinates below."
+        }
+    }
+    val requestLocation = { permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }
+
+    Column {
+        LocationRow(
+            label = when {
+                locating -> "Locating..."
+                place == null -> "Location needed."
+                else -> "Current location: ${"%.3f".format(place.latitude)}, ${"%.3f".format(place.longitude)}"
+            },
+            button = if (place == null) "Allow location" else "Change",
+            onButton = requestLocation,
+        )
+        hint?.let { T(it, 0.82.rsp, LocalPwa.current.muted, Modifier.padding(top = 0.35.rd), lineHeight = 1.45) }
+    }
+    if (formOpen || (place == null && !locating)) LocationForm(
+        onSave = { lat, lng ->
+            formOpen = false; hint = null
+            scope.launch { app.settings.setPlace(Place(lat, lng)); onChanged() }
+            Toast.makeText(context, "Location saved.", Toast.LENGTH_SHORT).show()
+        },
+        onCancel = { formOpen = false },
+        onRetry = requestLocation,
+    )
+}
+
 /** .prayer-location-row */
 @Composable
 private fun LocationRow(label: String, button: String, onButton: () -> Unit) {
     val p = LocalPwa.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.6.rd)) {
         T(label, 0.85.rsp, p.muted, Modifier.weight(1f))
-        TextButton(button, onButton)
+        TextButton(button, onButton, 0.85.rsp)
     }
 }
 
@@ -228,8 +240,8 @@ private fun LocationForm(onSave: (Double, Double) -> Unit, onCancel: () -> Unit,
                     Toast.makeText(context, "Enter a valid latitude (-90 to 90) and longitude (-180 to 180).", Toast.LENGTH_SHORT).show()
                 } else onSave(la, lo)
             }
-            TextButton("Cancel", onCancel)
-            TextButton("Try device location again", onRetry)
+            TextButton("Cancel", onCancel, 1.rsp)
+            TextButton("Try device location again", onRetry, 1.rsp)
         }
     }
 }
@@ -243,11 +255,11 @@ private fun CoordinateField(label: String, placeholder: String, value: String, m
             value, { v -> onChange(v.filter { it.isDigit() || it == '.' || it == '-' }.take(12)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textStyle = WebTextStyle.copy(color = p.ink, fontSize = 1.rsp),
+            textStyle = WebTextStyle.copy(color = p.ink, fontSize = 0.78.rsp),
             cursorBrush = SolidColor(p.ink),
             decorationBox = { inner ->
                 Box(Modifier.fillMaxWidth().heightIn(min = 2.6.rd).box(0.5.rd, p.paper).padding(horizontal = 0.7.rd), contentAlignment = Alignment.CenterStart) {
-                    if (value.isEmpty()) T(placeholder, 1.rsp, Color(0xFF757575))
+                    if (value.isEmpty()) T(placeholder, 0.78.rsp, Color(0xFF757575))
                     inner()
                 }
             },

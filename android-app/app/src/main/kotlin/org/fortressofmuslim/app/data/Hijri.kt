@@ -47,6 +47,6 @@ object Hijri {
     fun countdown(days: Long): String = when (days) {
         0L -> "Today"
         1L -> "Tomorrow"
-        else -> "In $days days"
+        else -> "in $days days"
     }
 }

@@ -5,7 +5,14 @@ package org.fortressofmuslim.core
 
 data class HijriRegion(val id: String, val days: Int, val name: String, val note: String, val area: List<Pair<Double, Double>>, val zones: Map<String, String>)
 
-data class HijriAdjustment(val days: Int, val source: String, val regionName: String?)
+/** [region] is the place's region whatever the source, [regionFrom] "location" or "timeZone". */
+data class HijriAdjustment(
+    val days: Int,
+    val source: String,
+    val regionName: String?,
+    val region: HijriRegion? = null,
+    val regionFrom: String? = null,
+)
 
 object HijriRegions {
     val months = listOf(
@@ -82,8 +89,9 @@ object HijriRegions {
     /** [manual] is null for automatic. */
     fun resolve(manual: Int?, latitude: Double?, longitude: Double?, timeZone: String?): HijriAdjustment {
         val region = regionFor(latitude, longitude, timeZone)
-        if (manual != null && manual in adjustChoices) return HijriAdjustment(manual, "manual", region?.second)
-        if (region != null) return HijriAdjustment(region.first.days, "region", region.second)
+        val from = if (latitude != null && longitude != null) "location" else "timeZone"
+        if (manual != null && manual in adjustChoices) return HijriAdjustment(manual, "manual", region?.second, region?.first, region?.let { from })
+        if (region != null) return HijriAdjustment(region.first.days, "region", region.second, region.first, from)
         return HijriAdjustment(0, "default", null)
     }
 }
