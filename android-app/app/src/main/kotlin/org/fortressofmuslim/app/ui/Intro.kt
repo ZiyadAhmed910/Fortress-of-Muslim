@@ -17,7 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import org.fortressofmuslim.app.ui.web.ArabicFamily
 import kotlin.math.PI
 import kotlin.math.cos
@@ -53,9 +54,11 @@ import kotlin.math.sin
 @Composable
 fun Intro(onDone: () -> Unit) {
     val t = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) {
-        t.animateTo(TOTAL, tween(TOTAL.toInt(), easing = LinearEasing))
+    // A tap jumps to the fade-out; the effect restarts from there, so it still ends with onDone.
+    var skipTo by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(skipTo) {
+        if (skipTo > t.value) t.snapTo(skipTo)
+        t.animateTo(TOTAL, tween((TOTAL - t.value).toInt().coerceAtLeast(1), easing = LinearEasing))
         onDone()
     }
     val glyph = remember { GLYPH.map { PathParser().parsePathString(it.first).toPath() to it.second } }
@@ -67,7 +70,7 @@ fun Intro(onDone: () -> Unit) {
             .graphicsLayer { alpha = 1f - exit; scaleX = 1f + 0.08f * exit; scaleY = 1f + 0.08f * exit }
             .pointerInput(Unit) {
                 detectTapGestures {
-                    if (t.value < 1480f) scope.launch { t.snapTo(1480f) }
+                    if (t.value < 1480f) skipTo = 1480f
                 }
             },
     ) {
