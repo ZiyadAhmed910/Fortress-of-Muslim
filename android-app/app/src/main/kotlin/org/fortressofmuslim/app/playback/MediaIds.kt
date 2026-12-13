@@ -60,6 +60,9 @@ object MediaItems {
                             .setTitle(title)
                             .setArtist(QuranAudio.reciter(reciter).name)
                             .setAlbumTitle("Surah ${info.nameSimple}")
+                            // The surah's own picture, as on the website's lock screen; it is bundled,
+                            // so the session's bitmap loader reads it from the app's assets.
+                            .setArtworkUri(Uri.parse("asset:///art/surah/" + key.surah.toString().padStart(3, '0') + ".jpg"))
                             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                             .build(),
                     )

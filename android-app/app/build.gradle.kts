@@ -30,6 +30,11 @@ val copyPwaContent by tasks.registering(Sync::class) {
         include("*.svg")
         into("art/cards-full")
     }
+    // The lock-screen picture for each surah (website #19), bundled so it shows with no connection.
+    from(pwaSite.dir("assets/surah-art")) {
+        include("*.jpg")
+        into("art/surah")
+    }
     from(pwaSite.dir("icons")) {
         include("logo.svg")
         into("art")
