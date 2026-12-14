@@ -57,9 +57,10 @@
             android:text=""
             android:textColor="#FFE7C581"
             android:textSize="18sp" />
-        <View
+        <!-- A spacer. Widgets may only use a few view classes, and a plain View is not one. -->
+        <TextView
             android:layout_width="0dp"
-            android:layout_height="1dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1" />
         <Chronometer
             android:id="@+id/countdown"

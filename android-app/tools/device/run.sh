@@ -149,29 +149,29 @@ has "Fajr"; has "Location needed"; has "Could not get a location fix"
 CHECK="$PKG/org.fortressofmuslim.app.debug.DeviceCheckActivity"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>&1 | tee -a "$REPORT"
 log "== The next-prayer widget (drawn by the debug check screen, large and small)"
-adb shell am start -n "$CHECK" --es check widget | tee -a "$REPORT"; sleep 4; shot widget
+adb shell am start --activity-clear-task -n "$CHECK" --es check widget | tee -a "$REPORT"; sleep 4; shot widget
 adb shell dumpsys appwidget | grep -A2 "PrayerWidget" | head -6 | tee -a "$REPORT"
 
 log "== Hear the adhan (Settings' test button)"
-adb shell am start -n "$CHECK" --es check adhan | tee -a "$REPORT"; sleep 4
+adb shell am start --activity-clear-task -n "$CHECK" --es check adhan | tee -a "$REPORT"; sleep 1
 adb shell dumpsys notification --noredact | grep -E "pkg=$PKG|android.title=|android.text=" | head -12 | tee -a "$REPORT"
 adb shell dumpsys audio | grep -iE "usage=USAGE_ALARM|AudioFocus|requester" | head -8 | tee -a "$REPORT"
 adb shell cmd statusbar expand-notifications; sleep 2; shot adhan-playing
 adb shell cmd statusbar collapse; sleep 1
-adb shell am start -n "$CHECK" --es check adhan-stop | tee -a "$REPORT"; sleep 3
+adb shell am start --activity-clear-task -n "$CHECK" --es check adhan-stop | tee -a "$REPORT"; sleep 3
 adb shell dumpsys activity services $PKG | grep -c "AdhanService" | sed 's/^/adhan services still running: /' | tee -a "$REPORT"
 
 log "== The Asr reminder with the adhan on, as the alarm fires it"
-adb shell am start -n "$CHECK" --es check remind-asr | tee -a "$REPORT"; sleep 5
+adb shell am start --activity-clear-task -n "$CHECK" --es check remind-asr | tee -a "$REPORT"; sleep 5
 adb shell cmd statusbar expand-notifications; sleep 2; shot asr-adhan
 adb shell dumpsys notification --noredact | grep -E "android.title=|android.text=" | head -8 | tee -a "$REPORT"
 adb shell cmd statusbar collapse; sleep 1
-adb shell am start -n "$CHECK" --es check adhan-stop >/dev/null; sleep 3
+adb shell am start --activity-clear-task -n "$CHECK" --es check adhan-stop >/dev/null; sleep 3
 adb shell cmd statusbar expand-notifications; sleep 2; shot asr-after-stop
 adb shell cmd statusbar collapse; sleep 1
 
 log "== Android Auto: browse the surahs and play one"
-adb shell am start -n "$CHECK" --es check browse | tee -a "$REPORT"; sleep 10
+adb shell am start --activity-clear-task -n "$CHECK" --es check browse | tee -a "$REPORT"; sleep 10
 media "after playing from the library"
 adb shell cmd media_session dispatch pause >/dev/null 2>&1; sleep 1
 
