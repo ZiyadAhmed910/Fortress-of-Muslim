@@ -47,8 +47,8 @@ class QuranPlayerWidget : AppWidgetProvider() {
      * it the step carries on into the neighbouring surah, or back to an ayah before where play began.
      */
     private fun step(app: FortressApp, delta: Int): kotlinx.coroutines.Job {
-        val tile = current
-        val key = tile?.key as? MediaKey.Ayah
+        val tile = current ?: Tile(null)
+        val key = tile.key as? MediaKey.Ayah
         if (key == null || (if (delta > 0) tile.hasNext else tile.hasPrevious)) return if (delta > 0) app.player.next() else app.player.previous()
         val content = app.content
         return when {
