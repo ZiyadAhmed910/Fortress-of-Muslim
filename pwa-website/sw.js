@@ -84,6 +84,7 @@ const ASSETS = [
   `./js/tasbih.js?v=${APP_VERSION}`,
   `./js/userData.js?v=${APP_VERSION}`,
   `./js/utils.js?v=${APP_VERSION}`,
+  `./js/splash.js?v=${APP_VERSION}`,
   './manifest.json',
   './data/duas.json',
   './data/duas.json?v=2026-09-11-hisn-roles',
