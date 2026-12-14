@@ -58,8 +58,9 @@ class DeviceCheckActivity : Activity() {
                 show(root, listOf(
                     Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.SMALL, hijri), 300, 76),
                     Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.STACK, hijri), 160, 150),
-                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.WIDE, hijri), 340, 150),
-                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.TALL, hijri), 340, 230),
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.WIDE, hijri), 340, 140),
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.ROW, hijri), 340, 96),
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.TALL, hijri), 340, 210),
                 ))
                 Widgets.updateAll(this)
             }

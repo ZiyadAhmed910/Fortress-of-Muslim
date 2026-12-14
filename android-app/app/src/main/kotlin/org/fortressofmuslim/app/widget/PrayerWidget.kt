@@ -44,8 +44,10 @@ class PrayerWidget : AppWidgetProvider() {
     enum class Size(val layout: Int, val size: SizeF) {
         SMALL(R.layout.widget_prayer_small, SizeF(100f, 40f)),
         STACK(R.layout.widget_prayer_stack, SizeF(100f, 110f)),
-        WIDE(R.layout.widget_prayer, SizeF(240f, 110f)),
-        TALL(R.layout.widget_prayer, SizeF(240f, 180f)),
+        // Wide but short, as some launchers (Samsung's) first draw a 4x2 widget: the five times still show.
+        ROW(R.layout.widget_prayer_row, SizeF(200f, 76f)),
+        WIDE(R.layout.widget_prayer, SizeF(240f, 130f)),
+        TALL(R.layout.widget_prayer, SizeF(240f, 190f)),
     }
 
     companion object {
