@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -85,6 +86,21 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             screen in listOf("prayer", "quran", "duas", "home") -> nav.openTab(screen)
             screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)
         }
+    }
+    // Opening the app while a surah plays (started from the widget, the lock screen or Android Auto)
+    // goes to that surah at the verse being recited, rather than the home page with the player over it.
+    var starts by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.lifecycle.compose.LifecycleStartEffect(Unit) { starts++; onStopOrDispose { } }
+    LaunchedEffect(starts) {
+        if (starts == 0 || pendingScreen.value != null) return@LaunchedEffect
+        nav.currentBackStackEntryFlow.first()
+        val player = org.fortressofmuslim.app.FortressApp.instance.player
+        // The player connects as the app starts; give it a moment to say what is loaded.
+        val now = kotlinx.coroutines.withTimeoutOrNull(2_000) { player.state.first { it.key != null } } ?: return@LaunchedEffect
+        val key = now.key as? org.fortressofmuslim.app.playback.MediaKey.Ayah ?: return@LaunchedEffect
+        if (pendingScreen.value != null || nav.currentBackStackEntry?.destination?.route != "home") return@LaunchedEffect
+        android.util.Log.i("FortressApp", "opening the playing surah ${key.surah}:${key.ayah}")
+        nav.navigate(Routes.surah(key.surah, if (key.ayah > 1) key.ayah else 0))
     }
     val pwa = org.fortressofmuslim.app.ui.theme.LocalPwa.current
     androidx.compose.runtime.CompositionLocalProvider(org.fortressofmuslim.app.ui.components.LocalNav provides nav) {

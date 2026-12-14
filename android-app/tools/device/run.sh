@@ -161,6 +161,10 @@ adb shell am start --activity-clear-task -n "$CHECK" --es check player-controls 
 adb logcat -d -s FortressCheck | grep "player " | tail -8 | tee -a "$REPORT"
 adb shell cmd statusbar expand-notifications; sleep 2; shot player-notification
 adb shell cmd statusbar collapse
+log "== Open the app from its icon while the widget's surah is loaded: it should open that surah"
+adb shell am start -W --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/org.fortressofmuslim.app.MainActivity" | tee -a "$REPORT"; sleep 7; calm
+shot opened-while-playing
+adb logcat -d | grep "opening the playing surah" | tail -2 | tee -a "$REPORT"
 
 log "== Hear the adhan (Settings' test button)"
 adb shell am start --activity-clear-task -n "$CHECK" --es check adhan | tee -a "$REPORT"; sleep 1
