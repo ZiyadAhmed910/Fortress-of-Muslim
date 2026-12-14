@@ -69,6 +69,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(resumeAfterPause)
+        runCatching { org.fortressofmuslim.app.widget.QuranPlayerWidget.publish(this, null) }
         session?.run {
             player.release()
             release()
@@ -205,6 +206,10 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            org.fortressofmuslim.app.widget.QuranPlayerWidget.publish(this@PlaybackService, player)
+        }
+
         override fun onPlaybackStateChanged(state: Int) {
             if (state == Player.STATE_ENDED) continueIntoNextSurah()
         }

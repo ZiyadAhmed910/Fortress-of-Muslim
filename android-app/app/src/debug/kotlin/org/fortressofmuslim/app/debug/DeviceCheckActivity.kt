@@ -23,6 +23,8 @@ import org.fortressofmuslim.app.widget.CalendarWidget
 import org.fortressofmuslim.app.widget.DuaWidget
 import org.fortressofmuslim.app.widget.PrayerWidget
 import org.fortressofmuslim.app.widget.QuranWidget
+import org.fortressofmuslim.app.widget.QuranPlayerWidget
+import org.fortressofmuslim.app.playback.MediaKey
 import org.fortressofmuslim.app.widget.Widgets
 import java.time.ZonedDateTime
 
@@ -35,6 +37,8 @@ import java.time.ZonedDateTime
  *   adhan         plays the adhan as Settings' "Hear the adhan" does
  *   adhan-stop    stops it
  *   remind-asr    turns the adhan on and fires the Asr reminder, as the alarm would
+ *   widget-player draws the Quran player widget playing, paused and idle, at its sizes
+ *   player-controls presses the player widget's Play, Next, Previous and Pause, logging what it shows
  *   browse        browses the media library as Android Auto does, and plays Al-Ikhlas from it
  */
 class DeviceCheckActivity : Activity() {
@@ -96,6 +100,29 @@ class DeviceCheckActivity : Activity() {
                 runBlocking { app.settings.setAdhan(true) }
                 sendBroadcast(Intent(this, ReminderReceiver::class.java).putExtra(Reminders.EXTRA_KIND, "asr"))
                 Log.i(TAG, "asr reminder fired with the adhan on")
+            }
+            "widget-player" -> {
+                val st = app.settings.current
+                val playing = QuranPlayerWidget.Tile(MediaKey.Ayah(67, 2), playing = true, hasNext = true, hasPrevious = true)
+                val paused = QuranPlayerWidget.Tile(MediaKey.Ayah(2, 255), playing = false, hasNext = true, hasPrevious = true)
+                show(root, listOf(
+                    Triple(QuranPlayerWidget.views(this, playing, st, QuranPlayerWidget.Size.LARGE), 340, 230),
+                    Triple(QuranPlayerWidget.views(this, paused, st, QuranPlayerWidget.Size.MEDIUM), 340, 150),
+                    Triple(QuranPlayerWidget.views(this, null, st, QuranPlayerWidget.Size.MEDIUM), 340, 150),
+                    Triple(QuranPlayerWidget.views(this, playing, st, QuranPlayerWidget.Size.SMALL), 300, 64),
+                ))
+            }
+            "player-controls" -> {
+                val h = android.os.Handler(mainLooper)
+                fun press(action: String) = sendBroadcast(Intent(this, QuranPlayerWidget::class.java).setAction(action))
+                fun log(step: String) = Log.i(TAG, "player $step: ${QuranPlayerWidget.current}")
+                log("before")
+                press(QuranPlayerWidget.ACTION_TOGGLE)
+                h.postDelayed({ log("after play"); press(QuranPlayerWidget.ACTION_NEXT) }, 6000)
+                h.postDelayed({ log("after next"); press(QuranPlayerWidget.ACTION_NEXT) }, 9000)
+                h.postDelayed({ log("after next 2"); press(QuranPlayerWidget.ACTION_PREVIOUS) }, 12000)
+                h.postDelayed({ log("after previous"); press(QuranPlayerWidget.ACTION_TOGGLE) }, 15000)
+                h.postDelayed({ log("after pause") }, 17000)
             }
             "browse" -> browse()
         }

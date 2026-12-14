@@ -13,4 +13,6 @@
     <string name="widget_dua_label">Dua</string>
     <string name="widget_quran_label">Quran for now</string>
     <string name="widget_prayer_label">Next prayer</string>
+    <string name="widget_player_label">Quran player</string>
+    <string name="widget_player_description">The verse being recited, with play, pause, next and previous. Shows where you left off when nothing is playing.</string>
 </resources>

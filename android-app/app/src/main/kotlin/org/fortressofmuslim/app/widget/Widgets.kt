@@ -31,6 +31,7 @@ object Widgets {
         runCatching { CalendarWidget.update(context) }
         runCatching { DuaWidget.update(context) }
         runCatching { QuranWidget.update(context) }
+        runCatching { QuranPlayerWidget.update(context) }
         scheduleRefresh(context)
     }
 

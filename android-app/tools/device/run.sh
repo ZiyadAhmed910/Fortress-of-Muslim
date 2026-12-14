@@ -155,6 +155,13 @@ log "== The calendar, dua and Quran widgets"
 adb shell am start --activity-clear-task -n "$CHECK" --es check widgets-more | tee -a "$REPORT"; sleep 4; shot widgets-more
 adb shell am start --activity-clear-task -n "$CHECK" --es check widgets-small | tee -a "$REPORT"; sleep 4; shot widgets-small
 
+log "== The Quran player widget"
+adb shell am start --activity-clear-task -n "$CHECK" --es check widget-player | tee -a "$REPORT"; sleep 4; shot widget-player
+adb shell am start --activity-clear-task -n "$CHECK" --es check player-controls | tee -a "$REPORT"; sleep 19
+adb logcat -d -s FortressCheck | grep "player " | tail -8 | tee -a "$REPORT"
+adb shell cmd statusbar expand-notifications; sleep 2; shot player-notification
+adb shell cmd statusbar collapse
+
 log "== Hear the adhan (Settings' test button)"
 adb shell am start --activity-clear-task -n "$CHECK" --es check adhan | tee -a "$REPORT"; sleep 1
 adb shell dumpsys notification --noredact | grep -E "pkg=$PKG|android.title=|android.text=" | head -12 | tee -a "$REPORT"
