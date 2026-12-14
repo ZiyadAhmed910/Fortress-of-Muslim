@@ -73,7 +73,8 @@ fun BoxScope.QuranPlayer() {
         val round = if (perRound > 0) now.index / perRound + 1 else 1
         "${key.surah}:${key.ayah} · ${range.from}–${range.to}" +
             if (range.rounds == 1) "" else " · round $round" + if (range.rounds > 0) "/${range.rounds}" else ""
-    } else "Ayah ${key.surah}:${key.ayah}" + if (total > 0) " of $total" else ""
+    } else if (key.ayah == 0) "${key.surah} · Bismillah"
+    else "Ayah ${key.surah}:${key.ayah}" + if (total > 0) " of $total" else ""
     val repeatActive = range != null || s.repeat != "off"
 
     Column(
