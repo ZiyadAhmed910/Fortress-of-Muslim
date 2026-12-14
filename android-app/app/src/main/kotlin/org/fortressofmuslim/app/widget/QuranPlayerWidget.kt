@@ -34,12 +34,29 @@ class QuranPlayerWidget : AppWidgetProvider() {
             ACTION_TOGGLE -> if (playing != null) app.player.toggle() else resumeAt(app.settings.current).let { (surah, ayah) ->
                 app.player.playSurah(surah, ayah, bismillah = ayah <= 1)
             }
-            ACTION_NEXT -> app.player.next()
-            else -> app.player.previous()
+            ACTION_NEXT -> step(app, 1)
+            else -> step(app, -1)
         }
         // The press counts as using the app, so the recitation may start its notification from here.
         val pending = goAsync()
         job.invokeOnCompletion { runCatching { pending.finish() } }
+    }
+
+    /**
+     * One ayah forward or back. Within the queue that is the next or previous item; at either end of
+     * it the step carries on into the neighbouring surah, or back to an ayah before where play began.
+     */
+    private fun step(app: FortressApp, delta: Int): kotlinx.coroutines.Job {
+        val tile = current
+        val key = tile?.key as? MediaKey.Ayah
+        if (key == null || (if (delta > 0) tile.hasNext else tile.hasPrevious)) return if (delta > 0) app.player.next() else app.player.previous()
+        val content = app.content
+        return when {
+            delta > 0 && key.surah < 114 -> app.player.playSurah(key.surah + 1, 1)
+            delta < 0 && key.ayah > 1 -> app.player.playSurah(key.surah, key.ayah - 1, bismillah = false)
+            delta < 0 && key.surah > 1 -> app.player.playSurah(key.surah - 1, content.surahInfo(key.surah - 1)?.ayahCount ?: 1, bismillah = false)
+            else -> if (delta > 0) app.player.next() else app.player.previous()
+        }
     }
 
     /** What the playback service is doing, as the widget shows it. */
@@ -96,6 +113,12 @@ class QuranPlayerWidget : AppWidgetProvider() {
             }
         }
 
+        internal fun shorten(text: String, max: Int): String {
+            if (text.length <= max) return text
+            val cut = text.lastIndexOf(' ', max).takeIf { it > max / 2 } ?: max
+            return text.substring(0, cut).trimEnd() + " …"
+        }
+
         internal fun views(context: Context, tile: Tile?, s: AppSettings, size: Size): RemoteViews {
             val small = size == Size.SMALL
             val v = RemoteViews(context.packageName, if (small) R.layout.widget_player_small else R.layout.widget_player)
@@ -114,8 +137,10 @@ class QuranPlayerWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.p_sub, if (ayah == 0) "Bismillah" else if (count > 0) "Ayah $ayah of $count" else "Ayah $ayah")
                 if (!small) {
                     v.setTextViewText(R.id.p_label, label)
-                    v.setTextViewText(R.id.p_arabic, text?.ar.orEmpty())
-                    v.setTextViewText(R.id.p_translation, text?.en.orEmpty())
+                    // A long verse is cut at a word, so what shows stays readable; the app has the rest.
+                    val room = if (size == Size.LARGE) 320 else 170
+                    v.setTextViewText(R.id.p_arabic, shorten(text?.ar.orEmpty(), room))
+                    v.setTextViewText(R.id.p_translation, shorten(text?.en.orEmpty(), 220))
                     v.setViewVisibility(R.id.p_arabic, View.VISIBLE)
                     v.setViewVisibility(R.id.p_translation, if (size == Size.LARGE) View.VISIBLE else View.GONE)
                     v.setViewVisibility(R.id.p_label, if (size == Size.LARGE) View.VISIBLE else View.GONE)
