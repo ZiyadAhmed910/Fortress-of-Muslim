@@ -150,7 +150,10 @@ CHECK="$PKG/org.fortressofmuslim.app.debug.DeviceCheckActivity"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>&1 | tee -a "$REPORT"
 log "== The next-prayer widget (drawn by the debug check screen, large and small)"
 adb shell am start --activity-clear-task -n "$CHECK" --es check widget | tee -a "$REPORT"; sleep 4; shot widget
-adb shell dumpsys appwidget | grep -A2 "PrayerWidget" | head -6 | tee -a "$REPORT"
+adb shell dumpsys appwidget | grep -E "Widget" | head -8 | tee -a "$REPORT"
+log "== The calendar, dua and Quran widgets"
+adb shell am start --activity-clear-task -n "$CHECK" --es check widgets-more | tee -a "$REPORT"; sleep 4; shot widgets-more
+adb shell am start --activity-clear-task -n "$CHECK" --es check widgets-small | tee -a "$REPORT"; sleep 4; shot widgets-small
 
 log "== Hear the adhan (Settings' test button)"
 adb shell am start --activity-clear-task -n "$CHECK" --es check adhan | tee -a "$REPORT"; sleep 1
@@ -170,6 +173,15 @@ adb shell am start --activity-clear-task -n "$CHECK" --es check adhan-stop >/dev
 adb shell cmd statusbar expand-notifications; sleep 2; shot asr-after-stop
 adb shell cmd statusbar collapse; sleep 1
 
+log "== Sunnah reminders and the test reminder"
+adb shell cmd statusbar collapse; adb shell service call notification 1 >/dev/null 2>&1
+adb shell am start --activity-clear-task -n "$CHECK" --es check sunnah | tee -a "$REPORT"; sleep 4
+adb shell cmd statusbar expand-notifications; sleep 2; shot sunnah-notifications
+adb shell cmd statusbar collapse; sleep 12
+adb shell dumpsys notification --noredact | grep -E "android.title=|android.text=" | head -16 | tee -a "$REPORT"
+adb shell cmd statusbar expand-notifications; sleep 2; shot test-reminder
+adb shell cmd statusbar collapse; sleep 1
+
 log "== Android Auto: browse the surahs and play one"
 adb shell am start --activity-clear-task -n "$CHECK" --es check browse | tee -a "$REPORT"; sleep 10
 media "after playing from the library"
@@ -185,6 +197,6 @@ adb shell input keyevent 3; sleep 2; start 4; shot resume
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|E AndroidRuntime" "$OUT/logcat.txt" | head -40 > "$OUT/crashes.txt"
-grep -E "FortressArt|FortressLocate|FortressCheck" "$OUT/logcat.txt" | head -60 >> "$REPORT"
+grep -E "FortressArt|FortressLocate|FortressCheck" "$OUT/logcat.txt" | head -120 >> "$REPORT"
 log "crash lines: $(wc -l < "$OUT/crashes.txt")"
 exit 0

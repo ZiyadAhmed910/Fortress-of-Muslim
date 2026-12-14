@@ -54,6 +54,15 @@ data class AppSettings(
     val eveningAdhkar: Boolean = true,
     /** Play the full adhan at each prayer reminder (Android only; the website can only notify). */
     val adhan: Boolean = false,
+    /** Sunnah reminders (Android only): Al-Mulk after Isha, Al-Kahf on Friday, and the rest. */
+    val sunnahMulk: Boolean = true,
+    val sunnahKahf: Boolean = true,
+    val sunnahSleep: Boolean = false,
+    val sunnahFasting: Boolean = true,
+    val sunnahEvents: Boolean = true,
+    val sunnahTahajjud: Boolean = false,
+    /** The Prayer Times screen's one-time offer to switch reminders on, once answered. */
+    val reminderOfferDone: Boolean = false,
     val favouriteDuas: Set<Int> = emptySet(),
     val favouriteSurahs: Set<Int> = emptySet(),
     /** "surah:ayah" */
@@ -103,6 +112,12 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val morning = booleanPreferencesKey("morningAdhkar")
         val evening = booleanPreferencesKey("eveningAdhkar")
         val adhan = booleanPreferencesKey("adhan")
+        val sunnah = mapOf(
+            "mulk" to booleanPreferencesKey("sunnahMulk"), "kahf" to booleanPreferencesKey("sunnahKahf"),
+            "sleep" to booleanPreferencesKey("sunnahSleep"), "fasting" to booleanPreferencesKey("sunnahFasting"),
+            "events" to booleanPreferencesKey("sunnahEvents"), "tahajjud" to booleanPreferencesKey("sunnahTahajjud"),
+        )
+        val reminderOfferDone = booleanPreferencesKey("reminderOfferDone")
         val favDuas = stringSetPreferencesKey("favouriteDuas")
         val favSurahs = stringSetPreferencesKey("favouriteSurahs")
         val favAyahs = stringSetPreferencesKey("favouriteAyahs")
@@ -144,6 +159,13 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             morningAdhkar = p[K.morning] ?: d.morningAdhkar,
             eveningAdhkar = p[K.evening] ?: d.eveningAdhkar,
             adhan = p[K.adhan] ?: d.adhan,
+            sunnahMulk = p[K.sunnah.getValue("mulk")] ?: d.sunnahMulk,
+            sunnahKahf = p[K.sunnah.getValue("kahf")] ?: d.sunnahKahf,
+            sunnahSleep = p[K.sunnah.getValue("sleep")] ?: d.sunnahSleep,
+            sunnahFasting = p[K.sunnah.getValue("fasting")] ?: d.sunnahFasting,
+            sunnahEvents = p[K.sunnah.getValue("events")] ?: d.sunnahEvents,
+            sunnahTahajjud = p[K.sunnah.getValue("tahajjud")] ?: d.sunnahTahajjud,
+            reminderOfferDone = p[K.reminderOfferDone] ?: false,
             favouriteDuas = p[K.favDuas]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
             favouriteSurahs = p[K.favSurahs]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
             favouriteAyahs = p[K.favAyahs] ?: emptySet(),
@@ -202,6 +224,8 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     suspend fun setMorningAdhkar(v: Boolean) = editNow { it[K.morning] = v }
     suspend fun setEveningAdhkar(v: Boolean) = editNow { it[K.evening] = v }
     suspend fun setAdhan(v: Boolean) = editNow { it[K.adhan] = v }
+    suspend fun setSunnah(key: String, v: Boolean) = editNow { e -> K.sunnah[key]?.let { e[it] = v } }
+    fun setReminderOfferDone() = edit { it[K.reminderOfferDone] = true }
 
     fun toggleFavouriteDua(id: Int) = edit {
         val now = it[K.favDuas] ?: emptySet()

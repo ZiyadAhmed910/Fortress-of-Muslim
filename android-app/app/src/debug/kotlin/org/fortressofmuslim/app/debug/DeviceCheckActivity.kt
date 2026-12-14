@@ -18,12 +18,20 @@ import org.fortressofmuslim.app.playback.PlaybackService
 import org.fortressofmuslim.app.reminders.Adhan
 import org.fortressofmuslim.app.reminders.ReminderReceiver
 import org.fortressofmuslim.app.reminders.Reminders
+import org.fortressofmuslim.app.data.Hijri
+import org.fortressofmuslim.app.widget.CalendarWidget
+import org.fortressofmuslim.app.widget.DuaWidget
 import org.fortressofmuslim.app.widget.PrayerWidget
+import org.fortressofmuslim.app.widget.QuranWidget
+import org.fortressofmuslim.app.widget.Widgets
 import java.time.ZonedDateTime
 
 /**
  * Only in debug builds. The emulator check opens it with `--es check <what>`:
- *   widget        draws the home-screen widget's views full width, to screenshot them
+ *   widget        draws the prayer widget at four sizes, to screenshot them
+ *   widgets-more  draws the calendar, dua and Quran widgets large
+ *   widgets-small draws them small
+ *   sunnah        turns the Sunnah reminders on, logs when each comes next, fires four, and sends a test
  *   adhan         plays the adhan as Settings' "Hear the adhan" does
  *   adhan-stop    stops it
  *   remind-asr    turns the adhan on and fires the Asr reminder, as the alarm would
@@ -40,16 +48,47 @@ class DeviceCheckActivity : Activity() {
         when (intent.getStringExtra("check")) {
             "widget" -> {
                 val next = PrayerWidget.next(app.settings.current)
+                val now = ZonedDateTime.now()
+                val hijri = runCatching { Hijri.of(now.toLocalDate(), Hijri.adjustment(app.settings.current).days).toString() }.getOrNull()
                 Log.i(TAG, "widget next=${next?.label} at=${next?.at}")
-                for ((i, showRow) in listOf(true, false).withIndex()) {
-                    val view = PrayerWidget.views(this, next, ZonedDateTime.now(), showRow).apply(this, root)
-                    val height = if (showRow) 150 else 92
-                    val lp = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (height * resources.displayMetrics.density).toInt(), Gravity.TOP)
-                    lp.topMargin = ((120 + i * 190) * resources.displayMetrics.density).toInt()
-                    lp.leftMargin = (16 * resources.displayMetrics.density).toInt(); lp.rightMargin = lp.leftMargin
-                    root.addView(view, lp)
-                }
-                PrayerWidget.update(this)
+                show(root, listOf(
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.SMALL, hijri), 300, 76),
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.STACK, hijri), 160, 150),
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.WIDE, hijri), 340, 150),
+                    Triple(PrayerWidget.views(this, next, now, PrayerWidget.Size.TALL, hijri), 340, 230),
+                ))
+                Widgets.updateAll(this)
+            }
+            "widgets-more" -> {
+                val t = CalendarWidget.today(this)
+                val dua = DuaWidget.pick(this)
+                val q = QuranWidget.suggest(app.settings.current)
+                Log.i(TAG, "calendar hijri=${t.hijri} next=${t.next?.let(CalendarWidget::eventText)} days=${t.month.size}")
+                Log.i(TAG, "dua group=${dua?.group} title=${dua?.dua?.title} ${dua?.position}/${dua?.count}")
+                Log.i(TAG, "quran suggest=${q.surah}:${q.ayah} ${q.label}")
+                show(root, listOf(
+                    Triple(CalendarWidget.views(this, t, CalendarWidget.Size.SMALL_EVENT), 160, 150),
+                    Triple(CalendarWidget.views(this, t, CalendarWidget.Size.MONTH), 250, 300),
+                    Triple(DuaWidget.views(this, dua, DuaWidget.Size.MEDIUM, showMeaning = true), 340, 230),
+                    Triple(QuranWidget.views(this, q, QuranWidget.Size.FULL), 340, 140),
+                ))
+            }
+            "widgets-small" -> {
+                val t = CalendarWidget.today(this)
+                show(root, listOf(
+                    Triple(CalendarWidget.views(this, t, CalendarWidget.Size.WIDE), 300, 150),
+                    Triple(DuaWidget.views(this, DuaWidget.pick(this), DuaWidget.Size.SMALL, showMeaning = false), 300, 90),
+                    Triple(QuranWidget.views(this, QuranWidget.suggest(app.settings.current), QuranWidget.Size.SMALL), 300, 90),
+                ))
+            }
+            "sunnah" -> {
+                runBlocking { app.settings.setRemindersEnabled(true); listOf("mulk", "kahf", "sleep", "fasting", "events", "tahajjud").forEach { app.settings.setSunnah(it, true) } }
+                val st = app.settings.current
+                for (k in listOf("fajr", "isha", "mulk", "kahf", "sleep", "fasting", "events", "tahajjud")) Log.i(TAG, "sunnah next $k=${Reminders.nextTime(k, st)}")
+                Log.i(TAG, "sunnah nextReminder=${Reminders.nextReminder(st)}")
+                for (k in listOf("mulk", "kahf", "fasting", "events")) sendBroadcast(Intent(this, ReminderReceiver::class.java).putExtra(Reminders.EXTRA_KIND, k))
+                Reminders.sendTest(this)
+                Log.i(TAG, "sunnah fired mulk kahf fasting events; test in 10s")
             }
             "adhan" -> { Adhan.start(this, "test", "Adhan", ""); Log.i(TAG, "adhan started, recording on phone=${Adhan.file(this).exists()}, rings=${Adhan.phoneRings(this)}") }
             "adhan-stop" -> { Adhan.stop(this); Log.i(TAG, "adhan stop sent") }
@@ -59,6 +98,19 @@ class DeviceCheckActivity : Activity() {
                 Log.i(TAG, "asr reminder fired with the adhan on")
             }
             "browse" -> browse()
+        }
+    }
+
+    /** Draws widget views at the given sizes in dp, one under another, to screenshot them. */
+    private fun show(root: FrameLayout, items: List<Triple<android.widget.RemoteViews, Int, Int>>) {
+        val d = resources.displayMetrics.density
+        var top = 40
+        for ((views, w, h) in items) {
+            val view = runCatching { views.apply(this, root) }.getOrElse { Log.e(TAG, "widget draw failed", it); continue }
+            val lp = FrameLayout.LayoutParams((w * d).toInt(), (h * d).toInt(), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+            lp.topMargin = (top * d).toInt()
+            root.addView(view, lp)
+            top += h + 12
         }
     }
 

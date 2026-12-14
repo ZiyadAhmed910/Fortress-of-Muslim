@@ -72,6 +72,16 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
             screen == "route:settings" -> org.fortressofmuslim.app.ui.more.SettingsSheet.open = true
             screen.startsWith("route:") -> nav.navigate(screen.removePrefix("route:"))
             screen.startsWith("duas/") -> nav.navigate(Routes.duas(screen.removePrefix("duas/")))
+            // From the widgets and Sunnah reminders: "dua/12/sleep", "surah/67/1", "play/67/1".
+            screen.startsWith("dua/") -> screen.split("/").let { p ->
+                p.getOrNull(1)?.toIntOrNull()?.let { nav.navigate(Routes.dua(it, p.getOrNull(2) ?: "all")) }
+            }
+            screen.startsWith("surah/") || screen.startsWith("play/") -> screen.split("/").let { p ->
+                val n = p.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..114 } ?: return@let
+                val ayah = p.getOrNull(2)?.toIntOrNull() ?: 0
+                nav.navigate(Routes.surah(n, if (ayah > 1) ayah else 0))
+                if (p[0] == "play") org.fortressofmuslim.app.FortressApp.instance.player.playSurahLater(n, ayah.coerceAtLeast(1))
+            }
             screen in listOf("prayer", "quran", "duas", "home") -> nav.openTab(screen)
             screen in listOf("qibla", "tasbih", "calendar", "hadith", "ask") -> nav.openTab(screen)
         }

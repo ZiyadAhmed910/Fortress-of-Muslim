@@ -33,6 +33,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +47,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +57,7 @@ import kotlinx.coroutines.withContext
 import org.fortressofmuslim.app.FortressApp
 import org.fortressofmuslim.app.reminders.Adhan
 import org.fortressofmuslim.app.reminders.Reminders
+import org.fortressofmuslim.app.reminders.Sunnah
 import org.fortressofmuslim.app.ui.quran.SmallAction
 import org.fortressofmuslim.app.ui.theme.LocalDarkTheme
 import org.fortressofmuslim.app.ui.theme.LocalPwa
@@ -324,29 +327,71 @@ private fun RemindersPanel() {
     val scope = rememberCoroutineScope()
     val s by app.settings.state.collectAsStateWithLifecycle()
     fun reschedule() = scope.launch { delay(250); Reminders.schedule(context) }
+    // Read the phone's settings again each time the person comes back from changing them.
+    var resumed by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) { resumed++; onPauseOrDispose { } }
+    val notificationsOn = remember(resumed) { Reminders.notificationsAllowed(context) }
+    val exactOn = remember(resumed) { Reminders.canUseExactAlarms(context) }
+    val batteryLimited = remember(resumed) { Reminders.batteryRestricted(context) }
+    var next by remember { mutableStateOf<Pair<String, java.time.ZonedDateTime>?>(null) }
+    LaunchedEffect(s, resumed) { next = withContext(Dispatchers.Default) { runCatching { Reminders.nextReminder(s) }.getOrNull() } }
+    val openExactAlarms = { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) }
     var blocked by remember { mutableStateOf(false) }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         blocked = !granted
-        scope.launch { app.settings.setRemindersEnabled(granted); reschedule() }
+        scope.launch {
+            app.settings.setRemindersEnabled(granted); reschedule()
+            // Without exact alarms Android may hold reminders back, so ask for them straight away.
+            if (granted && Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) runCatching { openExactAlarms() }
+        }
     }
     SettingRow(
         "Prayer reminders",
-        "Reminders for prayer times and morning and evening adhkar, worked out on your phone -- no account, and nothing sent anywhere.",
+        "Reminders for prayer times, adhkar and Sunnah practices, worked out on your phone -- no account, and nothing sent anywhere.",
         ruled = false,
     ) {
         Check(s.remindersEnabled) { on ->
             if (on && Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            else scope.launch { app.settings.setRemindersEnabled(on); reschedule() }
+            else scope.launch {
+                app.settings.setRemindersEnabled(on); reschedule()
+                if (on && Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) runCatching { openExactAlarms() }
+            }
         }
     }
-    if (blocked) Note("Notifications are blocked for this app -- allow them in the app's notification settings to use reminders.")
+    if (blocked && !notificationsOn) Note("Notifications are blocked for this app -- allow them in the app's notification settings to use reminders.")
     if (s.place == null) Note("Set your location on the Prayer Times or Qibla tab first so reminders know when to fire.")
-    if (s.remindersEnabled && Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) {
-        Note("Reminders may arrive a few minutes late until you allow exact alarms. Tap here to allow them.") {
-            context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
-        }
-    }
     if (s.remindersEnabled) {
+        val n = next
+        SettingRow(
+            "Next reminder",
+            if (n == null) "None yet." else {
+                val day = when (n.second.toLocalDate()) {
+                    java.time.LocalDate.now() -> ""
+                    java.time.LocalDate.now().plusDays(1) -> " tomorrow"
+                    else -> " on " + n.second.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ENGLISH))
+                }
+                "${n.first} at ${Reminders.clock(n.second)}$day."
+            },
+            ruled = true, indent = true,
+        ) {
+            org.fortressofmuslim.app.ui.web.TextButton("Test", {
+                Reminders.sendTest(context)
+                android.widget.Toast.makeText(context, "A test reminder will arrive in about 10 seconds.", android.widget.Toast.LENGTH_LONG).show()
+            })
+        }
+        if (!notificationsOn) {
+            Note("Notifications are turned off for this app, so reminders can't show. Tap here to turn them on.") {
+                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 31 && !exactOn) {
+            Note("Reminders may come late until you allow alarms and reminders for this app. Tap here to allow them.") { openExactAlarms() }
+        }
+        if (batteryLimited) {
+            Note("Your phone may pause this app to save battery, which can hold reminders back. Tap here, open Battery and choose Unrestricted.") {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+            }
+        }
         val allPrayers = Reminders.prayerKinds.all { it.first in s.prayerReminders }
         SettingRow("Prayer times", "Notify at Fajr, Dhuhr, Asr, Maghrib and Isha.", ruled = true, indent = true) {
             Check(allPrayers) { on -> scope.launch { Reminders.prayerKinds.forEach { app.settings.setPrayerReminder(it.first, on) }; reschedule() } }
@@ -364,17 +409,17 @@ private fun RemindersPanel() {
                     Adhan.start(context, "test", "Adhan", "")
                 })
             }
-            if (Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) {
-                Note("The adhan can only start on time once exact alarms are allowed. Tap here to allow them.") {
-                    context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
-                }
-            }
         }
         SettingRow("Morning adhkar", "15 minutes after Fajr.", ruled = true, indent = true) {
             Check(s.morningAdhkar) { on -> scope.launch { app.settings.setMorningAdhkar(on); reschedule() } }
         }
         SettingRow("Evening adhkar", "15 minutes after Asr.", ruled = true, indent = true) {
             Check(s.eveningAdhkar) { on -> scope.launch { app.settings.setEveningAdhkar(on); reschedule() } }
+        }
+        for ((key, title, small) in Sunnah.kinds) {
+            SettingRow(title, small, ruled = true, indent = true) {
+                Check(Sunnah.enabled(key, s)) { on -> scope.launch { app.settings.setSunnah(key, on); reschedule() } }
+            }
         }
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated layout for a home-screen widget (see Widgets.kt for which size uses it). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="10dp" android:orientation="vertical" android:gravity="center_vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+<TextView android:id="@+id/name" android:layout_width="0dp" android:layout_height="wrap_content" android:text="Prayer times" android:textColor="#FFFFF0C5" android:textSize="22sp" android:maxLines="1" android:includeFontPadding="false" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp" android:layout_weight="1" />
+<TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#FFE7C581" android:textSize="15sp" android:maxLines="1" android:includeFontPadding="false" android:layout_marginStart="6dp" />
+</LinearLayout>
+<Chronometer android:id="@+id/countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:countDown="true" android:maxLines="1" android:textColor="#FFFFF0C5" android:textSize="13sp" />
+<TextView android:id="@+id/message" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tap to set your location for prayer times." android:textColor="#B3FFF0C5" android:textSize="12sp" android:includeFontPadding="false" android:maxLines="3" android:layout_marginTop="4dp" android:visibility="gone" />
+</LinearLayout>

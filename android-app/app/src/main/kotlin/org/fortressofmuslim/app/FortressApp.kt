@@ -14,7 +14,7 @@ import org.fortressofmuslim.app.data.SettingsRepository
 import org.fortressofmuslim.app.data.assetContent
 import org.fortressofmuslim.app.playback.PlayerConnection
 import org.fortressofmuslim.app.reminders.Reminders
-import org.fortressofmuslim.app.widget.PrayerWidget
+import org.fortressofmuslim.app.widget.Widgets
 import org.fortressofmuslim.core.Content
 
 class FortressApp : Application() {
@@ -44,9 +44,9 @@ class FortressApp : Application() {
         // Keep the home-screen widget in step with the place and calculation settings.
         scope.launch {
             settings.state
-                .map { listOf(it.place, it.method, it.asr, it.highLatitude) }
+                .map { listOf(it.place, it.method, it.asr, it.highLatitude, it.hijriAdjust, it.lastReadSurah, it.lastReadAyah) }
                 .distinctUntilChanged()
-                .collect { PrayerWidget.update(this@FortressApp) }
+                .collect { Widgets.updateAll(this@FortressApp) }
         }
     }
 
@@ -69,6 +69,11 @@ class FortressApp : Application() {
             },
         )
         manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_SUNNAH, "Sunnah reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Al-Mulk after Isha, Al-Kahf on Friday, Sunnah fasts and Islamic dates"
+            },
+        )
+        manager.createNotificationChannel(
             NotificationChannel(CHANNEL_DOWNLOADS, "Downloads", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Progress while recitation downloads"
             },
@@ -78,6 +83,7 @@ class FortressApp : Application() {
     companion object {
         const val CHANNEL_PRAYER = "prayer"
         const val CHANNEL_ADHAN = "adhan"
+        const val CHANNEL_SUNNAH = "sunnah"
         const val CHANNEL_ADHKAR = "adhkar"
         const val CHANNEL_DOWNLOADS = "downloads"
         lateinit var instance: FortressApp

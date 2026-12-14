@@ -44,6 +44,8 @@ object Hijri {
         return found.values.sortedBy { it.daysUntil }
     }
 
+    fun monthDayText(month: Int, day: Int) = "$day ${HijriRegions.months[month - 1]}"
+
     fun countdown(days: Long): String = when (days) {
         0L -> "Today"
         1L -> "Tomorrow"

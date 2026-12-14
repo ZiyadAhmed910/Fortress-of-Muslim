@@ -104,6 +104,7 @@ fun PrayerScreen(nav: NavHostController) {
             Column(Modifier.widthIn(max = 960.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.rd)) {
                 NextCard(place, next?.let { if (it.isTomorrow) "${it.label} (tomorrow)" else it.label }, next?.time, next?.minutesUntil, now)
                 LocationSection(place) { reschedule() }
+                if (place != null && !s.remindersEnabled && !s.reminderOfferDone) ReminderOffer()
                 if (times != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(0.4.rd)) {
                         times.list().forEach { (key, label, time) ->
@@ -113,6 +114,48 @@ fun PrayerScreen(nav: NavHostController) {
                     EstimatedNote(times.list(), times.estimated, times.highLatitudeRule)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Android only: once a location is set, offer once to switch prayer reminders on, since they
+ * start off (as on the website). Turning them on asks for notifications, then for on-time alarms.
+ */
+@Composable
+private fun ReminderOffer() {
+    val app = FortressApp.instance
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val p = org.fortressofmuslim.app.ui.theme.LocalPwa.current
+    fun turnOn() = scope.launch {
+        app.settings.setRemindersEnabled(true)
+        app.settings.setReminderOfferDone()
+        delay(250); Reminders.schedule(context)
+        if (android.os.Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) runCatching {
+            context.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:${context.packageName}")),
+            )
+        }
+    }
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) turnOn() else {
+            app.settings.setReminderOfferDone()
+            Toast.makeText(context, "Notifications are blocked, so reminders can't show. You can allow them later in Settings.", Toast.LENGTH_LONG).show()
+        }
+    }
+    val shape = RoundedCornerShape(1.rd)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(p.paper).border(1.dp, p.line, shape).padding(1.rd),
+        verticalArrangement = Arrangement.spacedBy(0.6.rd),
+    ) {
+        T("Get a reminder at each prayer time?", 1.rsp, p.ink, weight = 700)
+        T("A notification at Fajr, Dhuhr, Asr, Maghrib and Isha, even with the app closed. You can add the adhan and Sunnah reminders in Settings.", 0.85.rsp, p.muted)
+        Row(horizontalArrangement = Arrangement.spacedBy(0.5.rd)) {
+            org.fortressofmuslim.app.ui.quran.SmallAction("Turn on", secondary = false, Modifier.weight(1f)) {
+                if (android.os.Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else turnOn()
+            }
+            org.fortressofmuslim.app.ui.quran.SmallAction("Not now", secondary = true, Modifier.weight(1f)) { app.settings.setReminderOfferDone() }
         }
     }
 }
