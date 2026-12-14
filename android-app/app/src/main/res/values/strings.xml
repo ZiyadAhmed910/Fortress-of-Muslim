@@ -5,4 +5,5 @@
     <string name="shortcut_qibla">Qibla</string>
     <string name="shortcut_tasbih">Tasbih</string>
     <string name="shortcut_quran">Quran</string>
+    <string name="widget_prayer_description">The next prayer with a countdown, and today's prayer times</string>
 </resources>

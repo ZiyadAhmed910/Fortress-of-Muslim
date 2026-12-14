@@ -1,6 +1,7 @@
 package org.fortressofmuslim.app.reminders
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -15,6 +16,7 @@ import org.fortressofmuslim.app.FortressApp
 import org.fortressofmuslim.app.MainActivity
 import org.fortressofmuslim.app.R
 import org.fortressofmuslim.app.data.AppSettings
+import org.fortressofmuslim.app.widget.PrayerWidget
 import org.fortressofmuslim.core.ClockTime
 import org.fortressofmuslim.core.PrayerTimes
 import java.time.LocalDate
@@ -94,7 +96,40 @@ object Reminders {
             if (canUseExactAlarms(context)) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
             else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
         }
+        if (s.adhan) app.scope.launch { Adhan.ensureDownloaded(app) }
+        PrayerWidget.update(context)
     }
+
+    fun clock(time: ZonedDateTime): String = ClockTime(time.hour, time.minute, time.hour + time.minute / 60.0).format12()
+
+    fun openPrayer(context: Context, kind: String, screen: String = "prayer"): PendingIntent = PendingIntent.getActivity(
+        context, kind.hashCode(),
+        Intent(context, MainActivity::class.java).putExtra(EXTRA_SCREEN, screen)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** The website's wording: "Asr — 3:12 PM", "It is time for Asr." */
+    fun prayerNotification(context: Context, kind: String, label: String, clock: String, silent: Boolean): Notification =
+        NotificationCompat.Builder(context, FortressApp.CHANNEL_PRAYER)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("$label — $clock")
+            .setContentText("It is time for $label.")
+            .setContentIntent(openPrayer(context, kind))
+            .setAutoCancel(true)
+            .setSilent(silent)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .build()
+
+    fun adhkarNotification(context: Context, kind: String, title: String, body: String, screen: String): Notification =
+        NotificationCompat.Builder(context, FortressApp.CHANNEL_ADHKAR)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setContentIntent(openPrayer(context, kind, screen))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .build()
 
     const val EXTRA_KIND = "kind"
     const val EXTRA_SCREEN = "screen"
@@ -104,36 +139,29 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val kind = intent.getStringExtra(Reminders.EXTRA_KIND) ?: return
         val app = context.applicationContext as FortressApp
-        val (channel, title, body, screen) = when (kind) {
-            "morning" -> Quad(FortressApp.CHANNEL_ADHKAR, "Morning adhkar", "Time for your morning remembrances.", "duas/morning")
-            "evening" -> Quad(FortressApp.CHANNEL_ADHKAR, "Evening adhkar", "Time for your evening remembrances.", "duas/evening")
+        val s = app.settings.current
+        val notification = when (kind) {
+            "morning" -> Reminders.adhkarNotification(context, kind, "Morning adhkar", "Time for your morning remembrances.", "duas/morning")
+            "evening" -> Reminders.adhkarNotification(context, kind, "Evening adhkar", "Time for your evening remembrances.", "duas/evening")
             else -> {
                 val label = Reminders.prayerKinds.firstOrNull { it.first == kind }?.second ?: kind
-                Quad(FortressApp.CHANNEL_PRAYER, "$label time", "It's time for $label.", "prayer")
+                val clock = Reminders.clock(java.time.ZonedDateTime.now())
+                if (s.adhan && Adhan.phoneRings(context)) {
+                    // The adhan service shows its own notification with a Stop button, and leaves
+                    // the usual one behind when it ends.
+                    val started = runCatching { Adhan.start(context, kind, label, clock) }.isSuccess
+                    if (started) null else Reminders.prayerNotification(context, kind, label, clock, silent = false)
+                } else {
+                    Reminders.prayerNotification(context, kind, label, clock, silent = false)
+                }
             }
         }
-        val open = PendingIntent.getActivity(
-            context, kind.hashCode(),
-            Intent(context, MainActivity::class.java).putExtra(Reminders.EXTRA_SCREEN, screen)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .build()
-        runCatching { NotificationManagerCompat.from(context).notify(kind.hashCode(), notification) }
+        if (notification != null) runCatching { NotificationManagerCompat.from(context).notify(kind.hashCode(), notification) }
         val result = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try { Reminders.schedule(app) } finally { result.finish() }
         }
     }
-
-    private data class Quad(val a: String, val b: String, val c: String, val d: String)
 }
 
 /** After a reboot, an app update, or a clock or time-zone change, plan the reminders again. */

@@ -160,6 +160,9 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.guava)
+    // Google Play: updates and reviews inside the app. They do nothing on a copy not installed from Play.
+    implementation(libs.play.app.update)
+    implementation(libs.play.review)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

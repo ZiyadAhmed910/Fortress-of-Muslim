@@ -10,12 +10,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
@@ -23,6 +25,8 @@ import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.fortressofmuslim.app.reminders.Reminders
+import org.fortressofmuslim.app.store.PlayStore
+import org.fortressofmuslim.app.store.UpdateReadyBar
 import org.fortressofmuslim.app.ui.AppRoot
 import org.fortressofmuslim.app.ui.Intro
 import org.fortressofmuslim.app.ui.theme.FortressTheme
@@ -32,6 +36,7 @@ private const val SPLASH_HOLD_MS = 750L
 class MainActivity : ComponentActivity() {
     /** A screen to open, from a shortcut or a reminder: "prayer", "qibla", "duas/morning", … */
     private val pendingScreen = MutableStateFlow<String?>(null)
+    private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val started = SystemClock.uptimeMillis()
@@ -53,6 +58,8 @@ class MainActivity : ComponentActivity() {
             FortressTheme(settings.theme) {
                 Box(Modifier.fillMaxSize()) {
                     AppRoot(pendingScreen = pendingScreen)
+                    val updateReady by PlayStore.updateReady.collectAsStateWithLifecycle()
+                    if (updateReady && !showIntro) UpdateReadyBar(Modifier.align(Alignment.BottomCenter))
                     if (showIntro) Intro(onDone = { showIntro = false })
                 }
             }
@@ -80,6 +87,13 @@ class MainActivity : ComponentActivity() {
             }
         })
         splashScreen.setOnExitAnimationListener { it.remove() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Google Play's update and review flows; both do nothing outside a Play install.
+        PlayStore.checkForUpdate(this, updateLauncher)
+        window.decorView.postDelayed({ if (!isFinishing) PlayStore.maybeAskForReview(this) }, 4_000)
     }
 
     override fun onNewIntent(intent: Intent) {

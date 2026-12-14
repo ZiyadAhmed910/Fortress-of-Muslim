@@ -6,12 +6,15 @@ import android.app.NotificationManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.fortressofmuslim.app.data.AppConfigRepository
 import org.fortressofmuslim.app.data.SettingsRepository
 import org.fortressofmuslim.app.data.assetContent
 import org.fortressofmuslim.app.playback.PlayerConnection
 import org.fortressofmuslim.app.reminders.Reminders
+import org.fortressofmuslim.app.widget.PrayerWidget
 import org.fortressofmuslim.core.Content
 
 class FortressApp : Application() {
@@ -38,6 +41,13 @@ class FortressApp : Application() {
             content.quranIndex
         }
         scope.launch { Reminders.schedule(this@FortressApp) }
+        // Keep the home-screen widget in step with the place and calculation settings.
+        scope.launch {
+            settings.state
+                .map { listOf(it.place, it.method, it.asr, it.highLatitude) }
+                .distinctUntilChanged()
+                .collect { PrayerWidget.update(this@FortressApp) }
+        }
     }
 
     private fun createChannels() {
@@ -53,6 +63,12 @@ class FortressApp : Application() {
             },
         )
         manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ADHAN, "Adhan", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Shows while the adhan plays, with a button to stop it"
+                setSound(null, null)
+            },
+        )
+        manager.createNotificationChannel(
             NotificationChannel(CHANNEL_DOWNLOADS, "Downloads", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Progress while recitation downloads"
             },
@@ -61,6 +77,7 @@ class FortressApp : Application() {
 
     companion object {
         const val CHANNEL_PRAYER = "prayer"
+        const val CHANNEL_ADHAN = "adhan"
         const val CHANNEL_ADHKAR = "adhkar"
         const val CHANNEL_DOWNLOADS = "downloads"
         lateinit var instance: FortressApp

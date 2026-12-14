@@ -53,6 +53,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fortressofmuslim.app.FortressApp
+import org.fortressofmuslim.app.reminders.Adhan
 import org.fortressofmuslim.app.reminders.Reminders
 import org.fortressofmuslim.app.ui.quran.SmallAction
 import org.fortressofmuslim.app.ui.theme.LocalDarkTheme
@@ -350,6 +351,25 @@ private fun RemindersPanel() {
         SettingRow("Prayer times", "Notify at Fajr, Dhuhr, Asr, Maghrib and Isha.", ruled = true, indent = true) {
             Check(allPrayers) { on -> scope.launch { Reminders.prayerKinds.forEach { app.settings.setPrayerReminder(it.first, on) }; reschedule() } }
         }
+        SettingRow(
+            "Play the adhan",
+            "The full adhan at each prayer you're reminded of. It stays quiet when your phone is on silent, vibrate or Do Not Disturb, and the notification has a Stop button.",
+            ruled = true, indent = true,
+        ) {
+            Check(s.adhan) { on -> scope.launch { app.settings.setAdhan(on); reschedule() } }
+        }
+        if (s.adhan) {
+            SettingRow("Hear the adhan", "Plays it now, at your alarm volume.", ruled = true, indent = true) {
+                org.fortressofmuslim.app.ui.web.TextButton("Play", {
+                    Adhan.start(context, "test", "Adhan", "")
+                })
+            }
+            if (Build.VERSION.SDK_INT >= 31 && !Reminders.canUseExactAlarms(context)) {
+                Note("The adhan can only start on time once exact alarms are allowed. Tap here to allow them.") {
+                    context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+                }
+            }
+        }
         SettingRow("Morning adhkar", "15 minutes after Fajr.", ruled = true, indent = true) {
             Check(s.morningAdhkar) { on -> scope.launch { app.settings.setMorningAdhkar(on); reschedule() } }
         }
@@ -413,6 +433,14 @@ private fun AboutPanel(nav: NavHostController, close: () -> Unit) {
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
     SettingRow("Walkthrough", "Show the first-run introduction again.", ruled = false) {
         SmallAction("Show", secondary = false) { close(); app.settings.replayOnboarding() }
+    }
+    SettingRow("Rate the app", "Tell others what you think on Google Play.", ruled = true) {
+        SmallAction("Rate", secondary = true) {
+            val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+                .filterIsInstance<android.app.Activity>().firstOrNull()
+            if (activity != null) org.fortressofmuslim.app.store.PlayStore.askForReview(activity, fallbackToStore = true)
+            else org.fortressofmuslim.app.store.PlayStore.openStorePage(context)
+        }
     }
     T("Version $version", 0.86.rsp, p.muted, Modifier.fillMaxWidth().padding(1.rd), align = androidx.compose.ui.text.style.TextAlign.Center)
 }

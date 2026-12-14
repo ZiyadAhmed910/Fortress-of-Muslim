@@ -9,8 +9,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.MediaMetadata
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaLibraryService.LibraryParams
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import org.fortressofmuslim.app.FortressApp
@@ -21,9 +26,11 @@ import org.fortressofmuslim.core.QuranAudio
  * Recitation and dua audio, played by a Media3 session service: it keeps going with the screen
  * locked or the app in the background, and shows lock-screen, notification and Bluetooth controls.
  * This is the part the PWA can't do reliably (Chrome pauses a background page's media).
+ * It is a library service, so Android Auto (and other browsers of media) can list the surahs and
+ * start one; watches show the same controls through the session.
  */
-class PlaybackService : MediaSessionService() {
-    private var session: MediaSession? = null
+class PlaybackService : MediaLibraryService() {
+    private var session: MediaLibrarySession? = null
     private lateinit var player: ExoPlayer
     /** Items already retried from the other host, so a file missing on both doesn't loop. */
     private val retried = HashSet<String>()
@@ -48,13 +55,12 @@ class PlaybackService : MediaSessionService() {
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, SkipPlayer(player))
+        session = MediaLibrarySession.Builder(this, SkipPlayer(player), callback)
             .setSessionActivity(open)
-            .setCallback(callback)
             .build()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         // Swiping the app away while paused ends the session; while playing, recitation continues.
@@ -71,17 +77,131 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    /** Items arrive from the app by id alone; the address is decided here. */
-    private val callback = object : MediaSession.Callback {
+    /**
+     * Items arrive from the app by id alone; the address is decided here. Android Auto browses a
+     * small tree: Continue listening, and the 114 surahs. Picking a surah plays it from its start.
+     */
+    private val callback = object : MediaLibrarySession.Callback {
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> {
             retried.clear()
-            val resolved = mediaItems.mapNotNull { item -> MediaKey.parse(item.mediaId)?.let { MediaItems.build(this@PlaybackService, it) } }
+            val resolved = mediaItems.flatMap { item -> expand(item.mediaId).first }
             return Futures.immediateFuture(resolved.toMutableList())
         }
+
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            retried.clear()
+            // One library entry (a surah, or Continue) becomes its whole playlist.
+            if (mediaItems.size == 1 && MediaKey.parse(mediaItems[0].mediaId) == null) {
+                val (items, start) = expand(mediaItems[0].mediaId)
+                PlaybackFlags.range = null
+                return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items, start, C.TIME_UNSET))
+            }
+            val resolved = mediaItems.flatMap { expand(it.mediaId).first }
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(resolved, startIndex, startPositionMs))
+        }
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "Fortress of Muslim"), params))
+
+        override fun onGetItem(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            mediaId: String,
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            val item = libraryItem(mediaId)
+            return Futures.immediateFuture(if (item != null) LibraryResult.ofItem(item, null) else LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE))
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val all: List<MediaItem> = when (parentId) {
+                ROOT -> listOfNotNull(libraryItem(CONTINUE), folder(SURAHS, "Surahs"))
+                SURAHS -> (1..114).mapNotNull { libraryItem("$SURAH_PREFIX$it") }
+                else -> return Futures.immediateFuture(LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE))
+            }
+            val from = (page * pageSize).coerceAtMost(all.size)
+            val to = (from + pageSize).coerceAtMost(all.size)
+            return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(all.subList(from, to)), params))
+        }
+    }
+
+    private fun folder(id: String, title: String): MediaItem = MediaItem.Builder()
+        .setMediaId(id)
+        .setMediaMetadata(
+            MediaMetadata.Builder().setTitle(title).setIsBrowsable(true).setIsPlayable(false)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED).build(),
+        )
+        .build()
+
+    private fun libraryItem(id: String): MediaItem? {
+        val app = application as FortressApp
+        val s = app.settings.current
+        val (number, subtitle) = when {
+            id == CONTINUE -> {
+                val surah = s.lastReadSurah ?: return null
+                val info = app.content.surahInfo(surah) ?: return null
+                surah to "Ayah ${s.lastReadAyah} of ${info.nameSimple}"
+            }
+            id.startsWith(SURAH_PREFIX) -> {
+                val n = id.removePrefix(SURAH_PREFIX).toIntOrNull() ?: return null
+                val info = app.content.surahInfo(n) ?: return null
+                n to "${info.nameEnglish} · ${info.ayahCount} ayahs"
+            }
+            id == ROOT -> return folder(ROOT, "Fortress of Muslim")
+            id == SURAHS -> return folder(SURAHS, "Surahs")
+            else -> return null
+        }
+        val info = app.content.surahInfo(number) ?: return null
+        return MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(if (id == CONTINUE) "Continue listening" else "${info.number}. ${info.nameSimple}")
+                    .setSubtitle(subtitle)
+                    .setArtist(QuranAudio.reciter(s.reciter).name)
+                    .setArtworkUri(android.net.Uri.parse("asset:///art/surah/" + number.toString().padStart(3, '0') + ".jpg"))
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+                    .build(),
+            )
+            .build()
+    }
+
+    /** A media id as the playlist it stands for, with the index to start at. */
+    private fun expand(id: String): Pair<List<MediaItem>, Int> {
+        MediaKey.parse(id)?.let { key -> return listOfNotNull(MediaItems.build(this, key)) to 0 }
+        val app = application as FortressApp
+        val (number, fromAyah) = when {
+            id == CONTINUE -> (app.settings.current.lastReadSurah ?: 1) to app.settings.current.lastReadAyah
+            id.startsWith(SURAH_PREFIX) -> (id.removePrefix(SURAH_PREFIX).toIntOrNull() ?: return emptyList<MediaItem>() to 0) to 1
+            else -> return emptyList<MediaItem>() to 0
+        }
+        if (app.content.surahInfo(number) == null) return emptyList<MediaItem>() to 0
+        val data = app.content.surah(number)
+        val ids = QuranAudio.playlist(data, 1)
+        val items = ids.mapNotNull { MediaItems.build(this, MediaKey.Ayah(data.number, it)) }
+        val start = ids.indexOf(fromAyah.coerceIn(1, data.ayahCount)).coerceAtLeast(0)
+        return items to start
     }
 
     private val listener = object : Player.Listener {
@@ -203,3 +323,8 @@ class PlaybackService : MediaSessionService() {
         }
     }
 }
+
+private const val ROOT = "root"
+private const val SURAHS = "surahs"
+private const val CONTINUE = "continue"
+private const val SURAH_PREFIX = "surah:"

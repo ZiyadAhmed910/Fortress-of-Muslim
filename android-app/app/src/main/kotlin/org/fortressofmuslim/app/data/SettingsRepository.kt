@@ -52,6 +52,8 @@ data class AppSettings(
     val prayerReminders: Set<String> = setOf("fajr", "dhuhr", "asr", "maghrib", "isha"),
     val morningAdhkar: Boolean = true,
     val eveningAdhkar: Boolean = true,
+    /** Play the full adhan at each prayer reminder (Android only; the website can only notify). */
+    val adhan: Boolean = false,
     val favouriteDuas: Set<Int> = emptySet(),
     val favouriteSurahs: Set<Int> = emptySet(),
     /** "surah:ayah" */
@@ -100,6 +102,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
         val prayerReminders = stringSetPreferencesKey("prayerReminders")
         val morning = booleanPreferencesKey("morningAdhkar")
         val evening = booleanPreferencesKey("eveningAdhkar")
+        val adhan = booleanPreferencesKey("adhan")
         val favDuas = stringSetPreferencesKey("favouriteDuas")
         val favSurahs = stringSetPreferencesKey("favouriteSurahs")
         val favAyahs = stringSetPreferencesKey("favouriteAyahs")
@@ -140,6 +143,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
             prayerReminders = p[K.prayerReminders] ?: d.prayerReminders,
             morningAdhkar = p[K.morning] ?: d.morningAdhkar,
             eveningAdhkar = p[K.evening] ?: d.eveningAdhkar,
+            adhan = p[K.adhan] ?: d.adhan,
             favouriteDuas = p[K.favDuas]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
             favouriteSurahs = p[K.favSurahs]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
             favouriteAyahs = p[K.favAyahs] ?: emptySet(),
@@ -197,6 +201,7 @@ class SettingsRepository(context: Context, private val scope: CoroutineScope) {
     }
     suspend fun setMorningAdhkar(v: Boolean) = editNow { it[K.morning] = v }
     suspend fun setEveningAdhkar(v: Boolean) = editNow { it[K.evening] = v }
+    suspend fun setAdhan(v: Boolean) = editNow { it[K.adhan] = v }
 
     fun toggleFavouriteDua(id: Int) = edit {
         val now = it[K.favDuas] ?: emptySet()

@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -52,9 +54,11 @@ import org.fortressofmuslim.app.ui.web.WebLazyPage
 import org.fortressofmuslim.app.ui.web.WorshipPageBottom
 import org.fortressofmuslim.app.ui.web.WorshipSubnav
 import org.fortressofmuslim.app.ui.web.box
+import org.fortressofmuslim.app.ui.web.mix
 import org.fortressofmuslim.app.ui.web.rd
 import org.fortressofmuslim.app.ui.web.rsp
 import org.fortressofmuslim.core.PrayerTimes
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val COMPASS_ACTIVE_NOTE = "Live compass active -- the needle points toward the Qibla as you turn. Works held flat like a compass, or stood up in front of you. It reads the magnetic compass, so nearby metal or magnets can pull it off; if it looks wrong, step away from metal and recalibrate the phone compass (usually a figure-8 motion) in its system settings."
@@ -94,6 +98,19 @@ private fun QiblaCard(latitude: Double, longitude: Double) {
     var sawReading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf<String?>(null) }
     var heading by remember { mutableFloatStateOf(0f) }
+    var lowAccuracy by remember { mutableStateOf(false) }
+    // Facing the Qibla: within 5° counts as on it, and it takes 10° to leave, so a steady hand
+    // doesn't buzz on and off at the edge.
+    val off = ((bearing.toFloat() - heading + 540f) % 360f) - 180f
+    var facing by remember { mutableStateOf(false) }
+    val nowFacing = active && sawReading && if (facing) abs(off) <= 10f else abs(off) <= 5f
+    if (nowFacing != facing) facing = nowFacing
+    LaunchedEffect(facing) { if (facing) buzz(context) }
+    val view = LocalView.current
+    if (active) DisposableEffect(Unit) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
 
     if (active && sensors != null && sensor != null) {
         DisposableEffect(latitude, longitude) {
@@ -111,7 +128,9 @@ private fun QiblaCard(latitude: Double, longitude: Double) {
                     if (delta > 180) delta -= 360 else if (delta < -180) delta += 360
                     heading += delta * 0.2f
                 }
-                override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
+                override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
+                    lowAccuracy = accuracy == SensorManager.SENSOR_STATUS_UNRELIABLE || accuracy == SensorManager.SENSOR_STATUS_ACCURACY_LOW
+                }
             }
             sensors.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
             onDispose { sensors.unregisterListener(listener) }
@@ -136,7 +155,17 @@ private fun QiblaCard(latitude: Double, longitude: Double) {
                 TextButton(if (failed != null) "Try the live compass again" else "Use live compass", { failed = null; sawReading = false; active = true }, 1.rsp)
             }
         }
-        if (active) Compass(bearing.toFloat(), heading)
+        if (active) Compass(bearing.toFloat(), heading, facing)
+        if (active && sawReading) {
+            T(
+                if (facing) "You are facing the Qibla." else if (off > 0) "Turn right ${abs(off).roundToInt()}°" else "Turn left ${abs(off).roundToInt()}°",
+                1.rsp, if (facing) p.accentStrong else p.ink, Modifier.fillMaxWidth(), weight = 700, align = TextAlign.Center,
+            )
+        }
+        if (active && lowAccuracy) T(
+            "The compass needs calibrating: move your phone in a figure of eight a few times, away from metal and magnets.",
+            0.78.rsp, p.muted, lineHeight = 1.4,
+        )
         T(
             when {
                 sensor == null -> COMPASS_NONE_NOTE
@@ -151,12 +180,14 @@ private fun QiblaCard(latitude: Double, longitude: Double) {
 
 /** .qibla-compass: the ring turns against the phone's heading, the needle holds the bearing. */
 @Composable
-private fun Compass(bearing: Float, heading: Float) {
+private fun Compass(bearing: Float, heading: Float, facing: Boolean = false) {
     val p = LocalPwa.current
     val ring by animateFloatAsState(-heading, tween(150, easing = LinearEasing), label = "ring")
     Box(Modifier.fillMaxWidth().padding(vertical = 0.6.rd), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(9.rd).rotate(ring).clip(CircleShape).background(p.paper).border(2.dp, p.line, CircleShape),
+            Modifier.size(9.rd).rotate(ring).clip(CircleShape)
+                .background(if (facing) mix(p.accent, 0.14f) else p.paper)
+                .border(2.dp, if (facing) p.accentStrong else p.line, CircleShape),
         ) {
             T("N", 0.72.rsp, p.muted, Modifier.align(Alignment.TopCenter).padding(top = 0.35.rd), weight = 800)
             Box(
@@ -168,5 +199,20 @@ private fun Compass(bearing: Float, heading: Float) {
                     .background(Brush.verticalGradient(listOf(p.accentStrong, Color.Transparent))),
             )
         }
+    }
+}
+
+/** One firm tick when the phone turns onto the Qibla. */
+private fun buzz(context: android.content.Context) {
+    val vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
+        context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator
+    } else {
+        @Suppress("DEPRECATION")
+        context.getSystemService(android.os.Vibrator::class.java)
+    } ?: return
+    if (!vibrator.hasVibrator()) return
+    runCatching {
+        if (android.os.Build.VERSION.SDK_INT >= 29) vibrator.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_HEAVY_CLICK))
+        else vibrator.vibrate(android.os.VibrationEffect.createOneShot(60, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
     }
 }
