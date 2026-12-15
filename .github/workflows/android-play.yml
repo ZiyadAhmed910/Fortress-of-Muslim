@@ -73,9 +73,9 @@ jobs:
           name="$INPUT_VERSION_NAME"
           if [ -z "$name" ] && [[ "$GITHUB_REF" == refs/tags/android-v* ]]; then name="${GITHUB_REF#refs/tags/android-v}"; fi
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
-          [ -n "$name" ] && echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
+          if [ -n "$name" ]; then echo "VERSION_NAME=$name" >> "$GITHUB_ENV"; else name="from the app"; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Version code $code, version name ${name:-the app's own}"
+          echo "Version code $code, version name $name"
 
       - name: Write the upload keystore
         if: env.HAS_KEYSTORE == 'true'
