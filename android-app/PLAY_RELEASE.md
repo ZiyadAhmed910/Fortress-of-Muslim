@@ -48,8 +48,8 @@ GitHub repository secrets (Settings > Secrets and variables > Actions > New repo
    - `PLAY_UPLOAD_KEY_ALIAS`: `upload` (or the alias you chose)
    - `PLAY_UPLOAD_KEY_PASSWORD`: the key password (often the same as the keystore password)
 5. **First upload by hand.** Google Play only accepts uploads through its API after the app has had
-   one release uploaded in Play Console. Push any change (or re-run the workflow) so a signed bundle is
-   built, download `fortress-of-muslim-release-N` from that run, and upload the `.aab` to the internal
+   one release uploaded in Play Console. Re-run the latest "Android app to Google Play" run on dev
+   (Actions tab) so a signed bundle is built, download `fortress-of-muslim-release-N` from that run, and upload the `.aab` to the internal
    testing track in Play Console. Accept Play App Signing when asked.
 6. **Make a service account** for uploads:
    - In Google Cloud Console, create a project (or use one), enable the **Google Play Android
