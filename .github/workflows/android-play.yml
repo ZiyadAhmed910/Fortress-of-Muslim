@@ -1,0 +1,144 @@
+name: Android app to Google Play
+
+# The Android app's release flow, the same shape as the website's:
+#   - a push to dev that changes the app uploads a signed bundle to Play's internal testing track (the test app)
+#   - a push to main that changes the app uploads it to the production track (the live app)
+# Only changes under android-app/ (or to this file) run it, and the website's deploy workflows ignore
+# those paths, so each side deploys only when it changed. Website content the app bundles (duas, cards,
+# surah pictures) reaches the app at its next release.
+#
+# Every run also keeps the bundle as a download. The setup it needs is in android-app/PLAY_RELEASE.md;
+# until the Play secrets exist it builds an unsigned bundle and skips the upload.
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-play.yml"
+  # Once this file is on the default branch, the Actions tab also shows a Run workflow button.
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Play track (blank: internal for dev, production for main)"
+        type: choice
+        options: ["", internal, alpha, beta, production]
+        default: ""
+      version_name:
+        description: "Version name (blank keeps the app's own)"
+        required: false
+
+# One upload at a time, and never cancel one halfway: Play edits must finish cleanly.
+concurrency:
+  group: android-play-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      PACKAGE_NAME: org.fortressofmuslim.app
+      HAS_KEYSTORE: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_TRACK: ${{ inputs.track }}
+          # Repository variables, both optional. PLAY_PRODUCTION_STATUS=draft makes main leave the release
+          # as a draft in Play Console for you to roll out by hand; PLAY_RELEASE_STATUS=draft is for the
+          # test track while the app's Play setup is unfinished (Play then refuses completed releases).
+          PRODUCTION_STATUS: ${{ vars.PLAY_PRODUCTION_STATUS }}
+          TESTING_STATUS: ${{ vars.PLAY_RELEASE_STATUS }}
+        run: |
+          # Play needs a higher versionCode for every upload. Run numbers only grow, and the offset keeps
+          # these above any test build number; a re-run of the same run adds its attempt number.
+          code=$(( 10000 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT ))
+          name="$INPUT_VERSION_NAME"
+          # main is the live app; every other branch goes to the test app.
+          track="$INPUT_TRACK"
+          if [ -z "$track" ]; then
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then track=production; else track=internal; fi
+          fi
+          if [ "$track" = "production" ]; then status="$PRODUCTION_STATUS"; else status="$TESTING_STATUS"; fi
+          echo "track=$track" >> "$GITHUB_OUTPUT"
+          echo "status=${status:-completed}" >> "$GITHUB_OUTPUT"
+          echo "Play track $track, release status ${status:-completed}"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          if [ -n "$name" ]; then echo "VERSION_NAME=$name" >> "$GITHUB_ENV"; else name="from the app"; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Version code $code, version name $name"
+
+      - name: Write the upload keystore
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build the release bundle
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:bundleRelease
+
+      - name: Check the signature
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          aab=$(ls app/build/outputs/bundle/release/*.aab)
+          jarsigner -verify "$aab" | tee "$RUNNER_TEMP/verify.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/verify.txt"
+
+      - name: Say the bundle is unsigned
+        if: env.HAS_KEYSTORE != 'true'
+        run: echo "::notice::No upload keystore secret yet, so the bundle is unsigned and won't be uploaded. See android-app/PLAY_RELEASE.md."
+
+      - name: Write the release notes
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          # Play allows 500 characters. The latest commit's title is the note.
+          git log -1 --format=%s | cut -c1-480 > "$RUNNER_TEMP/whatsnew/whatsnew-en-US"
+          cat "$RUNNER_TEMP/whatsnew/whatsnew-en-US"
+
+      - name: Keep the bundle as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: fortress-of-muslim-release-${{ steps.version.outputs.code }}
+          path: android-app/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload to Google Play
+        if: env.HAS_KEYSTORE == 'true' && env.HAS_PLAY_ACCOUNT == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: android-app/app/build/outputs/bundle/release/*.aab
+          track: ${{ steps.version.outputs.track }}
+          status: ${{ steps.version.outputs.status }}
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+
+      - name: Say the upload was skipped
+        if: env.HAS_KEYSTORE != 'true' || env.HAS_PLAY_ACCOUNT != 'true'
+        run: echo "::notice::Upload skipped because the Play secrets aren't all set. The bundle is kept as a download on this run."

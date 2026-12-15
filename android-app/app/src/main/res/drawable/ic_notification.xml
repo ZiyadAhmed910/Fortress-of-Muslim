@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A crescent, white on transparent as status-bar icons must be. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12.5,2C7.25,2 3,6.25 3,11.5S7.25,21 12.5,21c3.3,0 6.2,-1.68 7.9,-4.23C19.5,17.24 18.5,17.5 17.5,17.5c-4.14,0 -7.5,-3.36 -7.5,-7.5c0,-3.2 2,-5.93 4.83,-7.01C14.08,2.35 13.3,2 12.5,2z" />
+</vector>

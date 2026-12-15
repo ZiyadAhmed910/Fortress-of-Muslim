@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated layout for a home-screen widget (see Widgets.kt for which size uses it). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="12dp" android:orientation="vertical" android:gravity="center_vertical">
+<TextView android:id="@+id/cal_day" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFF0C5" android:textSize="34sp" android:maxLines="1" android:includeFontPadding="false" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="18sp" android:autoSizeMaxTextSize="40sp" android:autoSizeStepGranularity="1sp"  />
+<TextView android:id="@+id/cal_month" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FFE7C581" android:textSize="13sp" android:maxLines="1" android:includeFontPadding="false" android:textStyle="bold" android:ellipsize="end" />
+<TextView android:id="@+id/cal_greg" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#B3FFF0C5" android:textSize="11sp" android:maxLines="1" android:includeFontPadding="false" android:layout_marginTop="2dp" />
+<TextView android:id="@+id/cal_event" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textColor="#FFFFF0C5" android:textSize="11sp" android:includeFontPadding="false" android:layout_marginTop="4dp" android:maxLines="2" android:visibility="gone" />
+</LinearLayout>

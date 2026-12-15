@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fortress of Muslim</string>
+    <string name="shortcut_prayer">Prayer Times</string>
+    <string name="shortcut_qibla">Qibla</string>
+    <string name="shortcut_tasbih">Tasbih</string>
+    <string name="shortcut_quran">Quran</string>
+    <string name="widget_prayer_description">The next prayer with a countdown, and the day\'s prayer times</string>
+    <string name="widget_calendar_description">Today\'s Hijri date and the next Islamic date</string>
+    <string name="widget_dua_description">A dua for the time of day, or one to learn</string>
+    <string name="widget_quran_description">A surah for now, such as Al-Mulk after Isha, with a Play button</string>
+    <string name="widget_calendar_label">Hijri calendar</string>
+    <string name="widget_dua_label">Dua</string>
+    <string name="widget_quran_label">Quran for now</string>
+    <string name="widget_prayer_label">Next prayer</string>
+    <string name="widget_player_label">Quran player</string>
+    <string name="widget_player_description">The verse being recited, with play, pause, next and previous. Shows where you left off when nothing is playing.</string>
+</resources>
