@@ -70,8 +70,13 @@ val renderCardArt by tasks.registering {
     }
 }
 
-// versionCode comes from CI's run number so every build installs over the last one.
-val ciBuild = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+// versionCode comes from CI's run number so every build installs over the last one. The Google Play
+// workflow sets VERSION_CODE (and VERSION_NAME) itself, so Play always gets a higher number.
+val ciBuild = (System.getenv("VERSION_CODE") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+
+// The upload key for Google Play. CI writes the keystore from GitHub secrets and passes its path and
+// passwords here; with none set, the release bundle is built unsigned and nothing can be uploaded.
+val uploadKeystore = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "org.fortressofmuslim.app"
@@ -82,7 +87,18 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = ciBuild
-        versionName = "0.1.0"
+        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
+    }
+
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -91,6 +107,7 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
