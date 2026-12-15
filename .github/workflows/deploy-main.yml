@@ -4,10 +4,10 @@ on:
   push:
     branches:
       - main
-    # The Android app has its own workflow; a change only there doesn't redeploy the website.
+    # The Android app has its own workflows (android*.yml); a change only there doesn't redeploy the website.
     paths-ignore:
       - "android-app/**"
-      - ".github/workflows/android.yml"
+      - ".github/workflows/android*.yml"
   workflow_dispatch:
 
 concurrency:

@@ -1,41 +1,37 @@
 name: Android app to Google Play
 
-# Builds a signed release bundle (.aab) of the native Android app and uploads it to Google Play's
-# internal testing track. Promotion to production stays a manual step in Play Console (Promote release),
-# so nothing reaches the public by itself.
+# The Android app's release flow, the same shape as the website's:
+#   - a push to dev that changes the app uploads a signed bundle to Play's internal testing track (the test app)
+#   - a push to main that changes the app uploads it to the production track (the live app)
+# Only changes under android-app/ (or to this file) run it, and the website's deploy workflows ignore
+# those paths, so each side deploys only when it changed. Website content the app bundles (duas, cards,
+# surah pictures) reaches the app at its next release.
 #
-# Runs on every push to android/native-app that changes the app, and on tags named android-v*
-# (for example android-v0.2.0, which also becomes the version name). The setup it needs is in
-# android-app/PLAY_RELEASE.md. Until the secrets exist it still builds the bundle and keeps it as a
-# download, and skips the upload.
+# Every run also keeps the bundle as a download. The setup it needs is in android-app/PLAY_RELEASE.md;
+# until the Play secrets exist it builds an unsigned bundle and skips the upload.
 on:
   push:
     branches:
-      - "android/native-app"
-    tags:
-      - "android-v*"
+      - dev
+      - main
     paths:
       - "android-app/**"
-      - "pwa-website/data/**"
-      - "pwa-website/assets/cards/**"
-      - "pwa-website/assets/surah-art/**"
-      - "pwa-website/icons/logo.svg"
       - ".github/workflows/android-play.yml"
   # Once this file is on the default branch, the Actions tab also shows a Run workflow button.
   workflow_dispatch:
     inputs:
       track:
-        description: "Play track"
+        description: "Play track (blank: internal for dev, production for main)"
         type: choice
-        options: [internal, alpha, beta]
-        default: internal
+        options: ["", internal, alpha, beta, production]
+        default: ""
       version_name:
         description: "Version name (blank keeps the app's own)"
         required: false
 
 # One upload at a time, and never cancel one halfway: Play edits must finish cleanly.
 concurrency:
-  group: android-play
+  group: android-play-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -66,12 +62,26 @@ jobs:
         id: version
         env:
           INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_TRACK: ${{ inputs.track }}
+          # Repository variables, both optional. PLAY_PRODUCTION_STATUS=draft makes main leave the release
+          # as a draft in Play Console for you to roll out by hand; PLAY_RELEASE_STATUS=draft is for the
+          # test track while the app's Play setup is unfinished (Play then refuses completed releases).
+          PRODUCTION_STATUS: ${{ vars.PLAY_PRODUCTION_STATUS }}
+          TESTING_STATUS: ${{ vars.PLAY_RELEASE_STATUS }}
         run: |
           # Play needs a higher versionCode for every upload. Run numbers only grow, and the offset keeps
           # these above any test build number; a re-run of the same run adds its attempt number.
           code=$(( 10000 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT ))
           name="$INPUT_VERSION_NAME"
-          if [ -z "$name" ] && [[ "$GITHUB_REF" == refs/tags/android-v* ]]; then name="${GITHUB_REF#refs/tags/android-v}"; fi
+          # main is the live app; every other branch goes to the test app.
+          track="$INPUT_TRACK"
+          if [ -z "$track" ]; then
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then track=production; else track=internal; fi
+          fi
+          if [ "$track" = "production" ]; then status="$PRODUCTION_STATUS"; else status="$TESTING_STATUS"; fi
+          echo "track=$track" >> "$GITHUB_OUTPUT"
+          echo "status=${status:-completed}" >> "$GITHUB_OUTPUT"
+          echo "Play track $track, release status ${status:-completed}"
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
           if [ -n "$name" ]; then echo "VERSION_NAME=$name" >> "$GITHUB_ENV"; else name="from the app"; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -125,10 +135,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: android-app/app/build/outputs/bundle/release/*.aab
-          track: ${{ inputs.track || 'internal' }}
-          # Set the repository variable PLAY_RELEASE_STATUS to draft while the app is still a draft in
-          # Play Console; Play refuses a completed release until the app's setup is finished.
-          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          track: ${{ steps.version.outputs.track }}
+          status: ${{ steps.version.outputs.status }}
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
 
       - name: Say the upload was skipped

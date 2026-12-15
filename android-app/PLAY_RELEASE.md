@@ -1,15 +1,25 @@
 # Releasing the Android app to Google Play
 
-The workflow `.github/workflows/android-play.yml` builds a signed release bundle (`.aab`) and uploads
-it to Google Play's **internal testing** track. It runs:
+The Android app is released the same way as the website. The workflow
+`.github/workflows/android-play.yml` builds a signed release bundle (`.aab`) and uploads it to Google Play:
 
-- on every push to `android/native-app` that changes the app, and
-- on a tag named `android-v*`, for example `android-v0.2.0` (the part after `android-v` becomes the
-  version name shown in Play).
+| Branch | Website | Android app |
+| --- | --- | --- |
+| `dev` | test site | Play **internal testing** (the test app) |
+| `main` | live site | Play **production** (the live app) |
+
+It runs only when something under `android-app/` changes, and the website's deploy workflows skip
+changes that are only there, so each side deploys only when it changed. Website content that the app
+bundles (duas, cards, surah pictures) reaches the app at its next release.
 
 Every run also keeps the bundle as a download on the run's page (`fortress-of-muslim-release-N`).
-Production is never touched by the workflow. When an internal build is good, open Play Console and use
-**Promote release** on it to move it to production.
+Google still reviews each production release before it reaches people. To have main leave the
+production release as a draft that you roll out by hand in Play Console, add the repository variable
+`PLAY_PRODUCTION_STATUS` = `draft`.
+
+Android work happens on a branch such as `android/native-app` (never `feature/...`, which merges into
+dev by itself). Pushes there build a test APK and run the emulator check; a pull request into dev
+brings the change to the test app.
 
 ## One-time setup (owner only)
 
@@ -51,9 +61,11 @@ GitHub repository secrets (Settings > Secrets and variables > Actions > New repo
 7. **If Play says only draft releases are allowed** (the app's setup isn't finished yet), add the
    repository variable `PLAY_RELEASE_STATUS` = `draft`, and delete it once the app setup is complete.
 
-After that, every push to `android/native-app` reaches internal testers with no other step.
+After that, every Android change merged into dev reaches internal testers, and every one merged into
+main goes to production, with no other step.
 
 ## Version numbers
 
 The workflow sets `versionCode` to `10000 + run number × 10 + attempt`, so every upload is higher than
-the last. The version name stays `0.1.0` unless a tag or the Run workflow form gives one.
+the last. The version name stays as `versionName` in `app/build.gradle.kts` (raise it there for a new public
+version) unless the Run workflow form gives one.
