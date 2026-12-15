@@ -1,0 +1,381 @@
+Package com.google.android.apps.nexuslauncher new state: disabled-user
+Performing Streamed Install
+Success
+== First run: the tour
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity
+TotalTime: 7900
+WaitTime: 7928
+Complete
+shot 01-first-run
+tap 'Next' at 862 1602
+tap 'Next' at 862 1573
+shot 02-tour-step-3
+tap 'Skip' at 213 1670
+shot 03-home-cards
+shot 04-home-cards-later
+== Relaunch: the tour should not come back
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity
+TotalTime: 3811
+WaitTime: 3857
+Complete
+shot 05-relaunch
+screen lacks 'Works without a connection'
+== Evening, then Back, then buttons
+tap 'Evening' at 623 2273
+shot 06-evening
+tap '‹' at 100 218
+shot 07-after-bar-back
+screen has 'Fortress of Muslim'
+tap 'Morning' at 456 2273
+shot 08-morning
+system back
+shot 09-after-system-back
+tap 'Evening' at 623 2273
+shot 10-evening-again
+tap 'Morning' at 368 767
+shot 11-morning-chip-from-evening
+tap '‹' at 100 218
+shot 12-home-again
+== Dua playback stops on Back
+tap 'Morning' at 456 2273
+tap '^[0-9]+\. ' at 253 1030
+shot 13-dua-reader
+tap 'Listen' at 528 721
+--- media (dua playing)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=8861, buffered position=16056, speed=1.0, updated=255234, actions=7339995, custom actions=[], active item id=0, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+shot 14-dua-playing
+tap '‹' at 100 201
+--- media (after leaving the dua)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=261680, actions=7339653, custom actions=[], active item id=0, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+shot 15-after-dua-back
+== Quran playback stops on Back
+tap 'Quran' at 341 442
+shot 16-quran
+tap 'Al-Fatihah' at 294 1022
+shot 17-surah
+content-desc=""
+tap '▶ Play' at 119 946
+--- media (surah playing)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=3983, buffered position=5590, speed=1.0, updated=304663, actions=7340027, custom actions=[], active item id=1, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+shot 18-surah-playing
+system back
+--- media (after leaving the surah)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=308978, actions=7339653, custom actions=[], active item id=0, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+shot 19-after-surah-back
+== The playing ayah sits mid-screen, and the page follows into the next surah
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity (has extras) }
+shot 20-maun-opened-at-5
+screen has '107:5'
+tap '▶ Play' at 119 443
+--- media (Al-Ma'un playing)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=17, buffered position=5720, speed=1.0, updated=338384, actions=7340027, custom actions=[], active item id=1, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+shot 21-maun-playing
+shot 22-after-surah-ends
+screen has 'Al-Kawthar'
+screen has '108:1'
+--- media (after moving on)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=560, buffered position=6713, speed=1.0, updated=373776, actions=7340027, custom actions=[], active item id=1, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+system back
+== The top bar stays at the top while a surah scrolls
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity (has extras) }
+shot 23-surah-scrolled-down
+540 178
+shot 24-surah-scrolled-up-a-little
+540 178
+system back
+== The Duas / Quran / Prayer switch scrolls away with the list, as on the website (expect NOT FOUND)
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity (has extras) }
+tap 'Juz' at 799 772
+shot 25-quran-scrolled
+== The Bismillah has its own Play; an ayah's Play skips the Bismillah
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity (has extras) }
+shot 26-kawthar-opened
+tap 'Play the Bismillah, then the surah' at 540 623
+shot 27-bismillah-playing
+screen has 'Bismillah'
+--- media (Bismillah button)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=434, buffered position=6713, speed=1.0, updated=461969, actions=7340027, custom actions=[], active item id=1, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+shot 28-after-media-next
+screen lacks '108:1'
+--- media (after a media-key next)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=2811, buffered position=5250, speed=1.0, updated=469859, actions=7339995, custom actions=[], active item id=3, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+system back
+== The launch intro (fresh start from the icon)
+shot 29-after-intro
+intro frames: intro-01..24.png
+== Prayer times after allowing location
+tap 'Prayer' at 939 442
+shot 30-prayer-before
+tap 'Allow location' at 920 1370
+shot 31-permission-dialog
+tap 'While using the app' at 540 1463
+shot 32-prayer-after
+screen has 'Fajr'
+screen lacks 'Location needed'
+screen lacks 'Could not get a location fix'
+== The next-prayer widget (drawn by the debug check screen, large and small)
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+shot 33-widget
+  [0] provider ProviderId{user:0, app:10150, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch}}
+  [1] provider ProviderId{user:0, app:10150, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderDino}}
+  [2] provider ProviderId{user:0, app:10150, cmp:ComponentInfo{com.android.chrome/com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider}}
+  [3] provider ProviderId{user:0, app:10150, cmp:ComponentInfo{com.android.chrome/org.chromium.chrome.browser.searchwidget.SearchWidgetProvider}}
+  [4] provider ProviderId{user:0, app:10168, cmp:ComponentInfo{com.android.systemui/com.android.systemui.people.widget.PeopleSpaceWidgetProvider}}
+  [5] provider ProviderId{user:0, app:10153, cmp:ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.suggestion.SuggestionAppWidgetProvider}}
+  [6] provider ProviderId{user:0, app:10153, cmp:ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.drive.widget.CakemixAppWidgetProvider}}
+  [7] provider ProviderId{user:0, app:10154, cmp:ComponentInfo{com.google.android.apps.maps/com.google.android.apps.gmm.widget.SearchWidgetProvider}}
+== The calendar, dua and Quran widgets
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+shot 34-widgets-more
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+shot 35-widgets-small
+== The Quran player widget
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+shot 36-widget-player
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+12-15 07:21:06.112  9092  9092 I FortressCheck: player before: null
+12-15 07:21:12.113  9092  9092 I FortressCheck: player after play: Tile(key=Ayah(surah=108, ayah=3), title=Al-Kawthar · Ayah 3, playing=true, loading=false, hasNext=false, hasPrevious=false)
+12-15 07:21:15.114  9092  9092 I FortressCheck: player after next: Tile(key=Ayah(surah=109, ayah=0), title=Al-Kafirun · Bismillah, playing=true, loading=false, hasNext=true, hasPrevious=false)
+12-15 07:21:18.113  9092  9092 I FortressCheck: player after next 2: Tile(key=Ayah(surah=109, ayah=1), title=Al-Kafirun · Ayah 1, playing=true, loading=false, hasNext=true, hasPrevious=true)
+12-15 07:21:21.114  9092  9092 I FortressCheck: player after previous: Tile(key=Ayah(surah=109, ayah=0), title=Al-Kafirun · Bismillah, playing=true, loading=false, hasNext=true, hasPrevious=false)
+12-15 07:21:23.114  9092  9092 I FortressCheck: player after pause: Tile(key=Ayah(surah=109, ayah=0), title=Al-Kafirun · Bismillah, playing=false, loading=false, hasNext=true, hasPrevious=false)
+shot 37-player-notification
+== Open the app from its icon while the widget's surah is loaded: it should open that surah
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x8000 cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity
+TotalTime: 1330
+WaitTime: 1352
+Complete
+shot 38-opened-while-playing
+12-15 07:21:30.463  9092  9092 I FortressApp: opening the playing surah 109:0
+== Hear the adhan (Settings' test button)
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+    NotificationRecord(0x0bbdd806: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=7110 tag=null importance=4 key=0|org.fortressofmuslim.app.debug|7110|null|10192: Notification(channel=adhan shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 category=alarm groupKey=silent actions=1 vis=PRIVATE))
+      icon=Icon(typ=RESOURCE pkg=org.fortressofmuslim.app.debug id=0x7f050014)
+                android.title=String (Adhan)
+                android.text=String (Playing the adhan.)
+    NotificationRecord(0x0c6ec063: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10192: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=3 vis=PUBLIC))
+      icon=Icon(typ=RESOURCE pkg=org.fortressofmuslim.app.debug id=0x7f050063)
+                android.title=String (Al-Kafirun · Bismillah)
+                android.text=String (Mishary Rashid Alafasy)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+  source:android.os.BinderProxy@6c156af -- pack: org.fortressofmuslim.app.debug -- client: android.media.AudioManager@20023f8androidx.media3.exoplayer.AudioFocusManager$$ExternalSyntheticLambda0@ed510d1 -- gain: GAIN -- flags: PAUSES_ON_DUCKABLE_LOSS -- loss: LOSS_TRANSIENT -- notified: true -- limbofalse -- uid: 10192 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null -- sdk:36
+  source:android.os.BinderProxy@3156abc -- pack: org.fortressofmuslim.app.debug -- client: android.media.AudioManager@b000ecborg.fortressofmuslim.app.reminders.AdhanService$$ExternalSyntheticLambda1@f8a56a8 -- gain: GAIN_TRANSIENT -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10192 -- attr: AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null -- sdk:36
+12-15 07:12:29:507 requestAudioFocus() from uid/pid 10168/2362 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@916f2aa callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-15 07:12:30:104 abandonAudioFocus() from uid/pid 10168/2362 clientId=android.media.AudioManager@916f2aa
+12-15 07:15:08:378 requestAudioFocus() from uid/pid 10192/6693 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@23957d2androidx.media3.exoplayer.AudioFocusManager$$ExternalSyntheticLambda0@99890a3 callingPack=org.fortressofmuslim.app.debug req=1 flags=0x2 sdk=36
+12-15 07:15:24:734 abandonAudioFocus() from uid/pid 10192/6693 clientId=android.media.AudioManager@23957d2androidx.media3.exoplayer.AudioFocusManager$$ExternalSyntheticLambda0@99890a3
+12-15 07:15:57:215 requestAudioFocus() from uid/pid 10192/6693 AA=USAGE_MEDIA/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@23957d2androidx.media3.exoplayer.AudioFocusManager$$ExternalSyntheticLambda0@99890a3 callingPack=org.fortressofmuslim.app.debug req=1 flags=0x2 sdk=36
+12-15 07:16:12:036 abandonAudioFocus() from uid/pid 10192/6693 clientId=android.media.AudioManager@23957d2androidx.media3.exoplayer.AudioFocusManager$$ExternalSyntheticLambda0@99890a3
+shot 39-adhan-playing
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+adhan services still running: 0
+== The Asr reminder with the adhan on, as the alarm fires it
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+shot 40-asr-adhan
+                android.title=String (Asr — 7:21 AM)
+                android.text=String (It is time for Asr.)
+                android.title=String (Al-Kafirun · Bismillah)
+                android.text=String (Mishary Rashid Alafasy)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+shot 41-asr-after-stop
+== Sunnah reminders and the test reminder
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+shot 42-sunnah-notifications
+                android.title=String (Reminders are working)
+                android.text=String (This is how each prayer reminder will arrive.)
+                android.title=String (Surah Al-Kahf)
+                android.text=String (It's Friday. Recite or listen to Al-Kahf today.)
+                android.title=String (Surah Al-Mulk)
+                android.text=String (Recite or listen to Al-Mulk before you sleep.)
+                android.title=String (Asr — 7:21 AM)
+                android.text=String (It is time for Asr.)
+                android.title=String (Al-Kafirun · Bismillah)
+                android.text=String (Mishary Rashid Alafasy)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+shot 43-test-reminder
+== Android Auto: browse the surahs and play one
+Starting: Intent { flg=0x8000 cmp=org.fortressofmuslim.app.debug/.DeviceCheckActivity (has extras) }
+--- media (after playing from the library)
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=10, buffered position=4858, speed=1.0, updated=703752, actions=7339995, custom actions=[], active item id=4, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28385, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28402, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+== Qibla compass
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity (has extras) }
+NOT FOUND: 'Use live compass'
+shot 44-qibla-live
+screen lacks 'Turn'
+screen lacks 'facing the Qibla'
+== Settings and the tour again
+Starting: Intent { cmp=org.fortressofmuslim.app.debug/org.fortressofmuslim.app.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: org.fortressofmuslim.app.debug/.DeviceCheckActivity
+TotalTime: 267
+WaitTime: 313
+Complete
+shot 45-resume
+12-15 07:12:24.373  4348  4348 I FortressArt: loaded before-sleep
+12-15 07:12:24.769  4348  4348 I FortressArt: loaded salah
+12-15 07:12:24.770  4348  4348 I FortressArt: loaded favourites
+12-15 07:12:24.771  4348  4348 I FortressArt: loaded moods
+12-15 07:12:24.772  4348  4348 I FortressArt: loaded morning
+12-15 07:12:24.772  4348  4348 I FortressArt: loaded evening
+12-15 07:12:24.773  4348  4348 I FortressArt: loaded all-duas
+12-15 07:12:24.773  4348  4348 I FortressArt: loaded travel
+12-15 07:12:24.773  4348  4348 I FortressArt: loaded ruqyah
+12-15 07:12:24.774  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.094  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.094  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.094  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.094  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.094  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.095  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.095  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:12:25.095  4348  4348 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.820  6693  6693 I FortressArt: loaded all-duas
+12-15 07:13:34.821  6693  6693 I FortressArt: loaded morning
+12-15 07:13:34.821  6693  6693 I FortressArt: loaded evening
+12-15 07:13:34.822  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.822  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.823  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.823  6693  6693 I FortressArt: loaded before-sleep
+12-15 07:13:34.824  6693  6693 I FortressArt: loaded salah
+12-15 07:13:34.825  6693  6693 I FortressArt: loaded travel
+12-15 07:13:34.825  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.825  6693  6693 I FortressArt: loaded favourites
+12-15 07:13:34.825  6693  6693 I FortressArt: loaded moods
+12-15 07:13:34.826  6693  6693 I FortressArt: loaded ruqyah
+12-15 07:13:34.826  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.826  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.826  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.826  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:13:34.826  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.121  6693  6693 I FortressArt: loaded all-duas
+12-15 07:14:04.122  6693  6693 I FortressArt: loaded morning
+12-15 07:14:04.123  6693  6693 I FortressArt: loaded evening
+12-15 07:14:04.123  6693  6693 I FortressArt: loaded before-sleep
+12-15 07:14:04.650  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.650  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.650  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.651  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.651  6693  6693 I FortressArt: loaded salah
+12-15 07:14:04.651  6693  6693 I FortressArt: loaded travel
+12-15 07:14:04.652  6693  6693 I FortressArt: loaded favourites
+12-15 07:14:04.652  6693  6693 I FortressArt: loaded moods
+12-15 07:14:04.653  6693  6693 I FortressArt: loaded ruqyah
+12-15 07:14:04.653  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.653  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.653  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.795  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:04.796  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.530  6693  6693 I FortressArt: loaded before-sleep
+12-15 07:14:20.530  6693  6693 I FortressArt: loaded salah
+12-15 07:14:20.531  6693  6693 I FortressArt: loaded all-duas
+12-15 07:14:20.677  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.678  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.678  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.682  6693  6693 I FortressArt: loaded morning
+12-15 07:14:20.683  6693  6693 I FortressArt: loaded evening
+12-15 07:14:20.683  6693  6693 I FortressArt: loaded moods
+12-15 07:14:20.684  6693  6693 I FortressArt: loaded ruqyah
+12-15 07:14:20.684  6693  6693 I FortressArt: loaded favourites
+12-15 07:14:20.685  6693  6693 I FortressArt: loaded travel
+12-15 07:14:20.685  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.685  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.686  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.686  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.686  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:20.860  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:45.985  6693  6693 I FortressArt: loaded all-duas
+12-15 07:14:45.985  6693  6693 I FortressArt: loaded before-sleep
+12-15 07:14:45.985  6693  6693 I FortressArt: loaded travel
+12-15 07:14:46.154  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.154  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.154  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.155  6693  6693 I FortressArt: loaded favourites
+12-15 07:14:46.155  6693  6693 I FortressArt: loaded moods
+12-15 07:14:46.156  6693  6693 I FortressArt: loaded salah
+12-15 07:14:46.156  6693  6693 I FortressArt: loaded ruqyah
+12-15 07:14:46.157  6693  6693 I FortressArt: loaded evening
+12-15 07:14:46.164  6693  6693 I FortressArt: loaded morning
+12-15 07:14:46.165  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.165  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.165  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.165  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.166  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:14:46.166  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.709  6693  6693 I FortressArt: loaded all-duas
+12-15 07:18:22.714  6693  6693 I FortressArt: loaded morning
+12-15 07:18:22.714  6693  6693 I FortressArt: loaded evening
+12-15 07:18:22.715  6693  6693 I FortressArt: loaded before-sleep
+12-15 07:18:22.715  6693  6693 I FortressArt: loaded salah
+12-15 07:18:22.715  6693  6693 I FortressArt: loaded travel
+12-15 07:18:22.716  6693  6693 I FortressArt: loaded favourites
+12-15 07:18:22.716  6693  6693 I FortressArt: loaded moods
+12-15 07:18:22.716  6693  6693 I FortressArt: loaded ruqyah
+12-15 07:18:22.854  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.854  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.855  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.856  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.856  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.856  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.856  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.856  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:22.856  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:56.254  6693  6693 I FortressArt: loaded all-duas
+12-15 07:18:56.255  6693  6693 I FortressArt: loaded morning
+12-15 07:18:56.255  6693  6693 I FortressArt: loaded evening
+12-15 07:18:56.261  6693  6693 I FortressArt: loaded before-sleep
+12-15 07:18:56.261  6693  6693 I FortressArt: loaded salah
+12-15 07:18:56.261  6693  6693 I FortressArt: loaded travel
+12-15 07:18:56.262  6693  6693 I FortressArt: loaded favourites
+12-15 07:18:56.262  6693  6693 I FortressArt: loaded moods
+12-15 07:18:56.262  6693  6693 I FortressArt: loaded ruqyah
+12-15 07:18:56.263  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:56.263  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+12-15 07:18:56.263  6693  6693 W FortressArt: error https://appassets.androidplatform.net/favicon.ico: There was a network error.
+crash lines: 0
