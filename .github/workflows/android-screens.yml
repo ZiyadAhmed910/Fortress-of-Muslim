@@ -1,0 +1,56 @@
+name: Android screens vs website
+
+# Renders every screen of the Android app and the same screens of the website at a phone's size,
+# in dark and light, and pushes the pictures to the android-screens branch so the two can be
+# compared side by side. It deploys nothing and never touches dev or main.
+on:
+  push:
+    branches:
+      - "android/native-app"
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-screens.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-screens
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Website screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-save playwright@1.55.0 >/dev/null
+          cp "$GITHUB_WORKSPACE/android-app/tools/screens/pwa-screens.mjs" .
+          (cd "$GITHUB_WORKSPACE/pwa-website" && python3 serve.py >/tmp/serve.log 2>&1 &)
+          sleep 2
+          PW_CHANNEL=chrome node pwa-screens.mjs "$GITHUB_WORKSPACE/shots/pwa"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: App screenshots
+        continue-on-error: true
+        working-directory: android-app
+        run: SCREENSHOTS="$GITHUB_WORKSPACE/shots/app" ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ScreensTest*'
+
+      - name: Publish to the android-screens branch
+        run: |
+          cd shots
+          ls -R | head -100
+          git init -q -b android-screens
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Screens for ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-screens

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Before Android 12 the launch shows this still: the same colour and logo the intro starts from. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_bg" />
+    <item android:drawable="@drawable/splash_logo" android:gravity="center" android:width="288dp" android:height="288dp" />
+</layer-list>
