@@ -14,7 +14,8 @@ calm() { dump || return 0; local xy; xy=$(python3 "$HERE/find.py" /tmp/ui.xml "C
 tap() { for _ in 1 2 3 4; do calm; if dump; then local xy; xy=$(python3 "$HERE/find.py" /tmp/ui.xml "$1" ${2:-}) && { adb shell input tap $xy; log "tap '$1' at $xy"; return 0; }; fi; sleep 2; done; log "NOT FOUND: '$1'"; return 1; }
 n=0; shot() { n=$((n+1)); adb exec-out screencap -p > "$OUT/$(printf %02d "$n")-$1.png"; log "shot $1"; }
 
-adb shell settings put global window_animation_scale 1
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
 adb shell locksettings set-disabled false >/dev/null 2>&1
 adb install -r "$APK" | tee -a "$LOG"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
@@ -22,7 +23,7 @@ sleep 20; calm; adb shell input keyevent 3; sleep 3; calm
 
 # First run: pass the tour before recording.
 adb shell am start -W -n "$PKG/org.fortressofmuslim.app.MainActivity" >/dev/null; sleep 12; calm
-tap "Skip"; sleep 5
+tap "Skip" || adb shell input tap 212 1602; sleep 5
 adb shell input keyevent 3; sleep 3; calm
 
 log "== recording"
@@ -32,7 +33,7 @@ sleep 2
 
 # 1. Download a long surah, leave the app, show the download notification.
 adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "route:surah/2" >/dev/null; sleep 6; calm
-tap "⬇"; sleep 6; shot downloading
+tap "⬇" || { log "download by position"; adb shell input tap 491 2236; }; sleep 6; shot downloading
 adb shell input keyevent 3; sleep 4; calm
 adb shell cmd statusbar expand-notifications; sleep 8; shot download-notification
 adb shell cmd statusbar collapse; sleep 2
@@ -40,7 +41,7 @@ adb shell dumpsys notification --noredact | grep -E "android.title=" | head -6 |
 
 # 2. Play a surah, leave the app, show the player in notifications and on the lock screen.
 adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" --es screen "route:surah/1" >/dev/null; sleep 6; calm
-tap "▶ Play" contains; sleep 8; shot playing
+tap "Play the surah" contains || { log "play by position"; adb shell input tap 390 2236; }; sleep 8; shot playing
 adb shell input keyevent 3; sleep 4; calm
 adb shell cmd statusbar expand-notifications; sleep 8; shot player-notification
 adb shell cmd statusbar collapse; sleep 2
