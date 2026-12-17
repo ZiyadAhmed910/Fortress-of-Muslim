@@ -91,14 +91,29 @@ jobs:
         if: env.HAS_KEYSTORE == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          # A secret pasted with a stray space, quote or line break won't match the key's alias, so trim it.
+          alias=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n"' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+          echo "ANDROID_KEY_ALIAS=$alias" >> "$GITHUB_ENV"
+          # Say how many keys the keystore holds and whether the alias is one of them, without printing it.
+          if ! listing=$(keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KEYSTORE_PASSWORD" 2>&1); then
+            echo "::error::Couldn't open the keystore: check PLAY_UPLOAD_KEYSTORE_BASE64 and PLAY_UPLOAD_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          aliases=$(printf '%s\n' "$listing" | grep -i 'PrivateKeyEntry' | cut -d, -f1)
+          echo "The keystore holds $(printf '%s\n' "$aliases" | grep -c .) key(s)."
+          if ! printf '%s\n' "$aliases" | grep -qixF -- "$alias"; then
+            echo "::error::PLAY_UPLOAD_KEY_ALIAS doesn't match the key's alias in the keystore. On your PC run: keytool -list -keystore upload.jks and save the name shown before the first comma as the secret."
+            exit 1
+          fi
 
       - name: Build the release bundle
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
         run: ./gradlew --no-daemon :app:bundleRelease
 
