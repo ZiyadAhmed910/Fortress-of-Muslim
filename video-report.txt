@@ -1,0 +1,33 @@
+Performing Streamed Install
+Success
+tap 'Skip' at 213 1602
+== recording
+tap '⬇' at 490 2236
+shot downloading
+shot download-notification
+                android.title=String (Downloading Al-Baqarah)
+                android.title=String (Serial console enabled)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+NOT FOUND: 'Play the surah'
+play by position
+shot playing
+shot player-notification
+shot lock-screen
+shot lock-paused
+shot lock-playing
+      package=org.fortressofmuslim.app.debug
+      state=PlaybackState {state=PLAYING(3), position=0, buffered position=6060, speed=1.0, updated=234080, actions=7340027, custom actions=[], active item id=0, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28342, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=28390, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+total 17188
+drwxr-xr-x  2 runner runner     4096 Dec 17 08:18 .
+drwxr-xr-x 11 runner runner     4096 Dec 17 08:15 ..
+-rw-r--r--  1 runner runner   321684 Dec 17 08:16 01-downloading.png
+-rw-r--r--  1 runner runner   138265 Dec 17 08:17 02-download-notification.png
+-rw-r--r--  1 runner runner   317690 Dec 17 08:17 03-playing.png
+-rw-r--r--  1 runner runner   302375 Dec 17 08:18 04-player-notification.png
+-rw-r--r--  1 runner runner  1305508 Dec 17 08:18 05-lock-screen.png
+-rw-r--r--  1 runner runner  1304648 Dec 17 08:18 06-lock-paused.png
+-rw-r--r--  1 runner runner  1305095 Dec 17 08:18 07-lock-playing.png
+-rw-r--r--  1 runner runner 12581248 Dec 17 08:18 fortress-foreground-services.mp4
+-rw-r--r--  1 runner runner     1068 Dec 17 08:18 video-report.txt
