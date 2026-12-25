@@ -10,5 +10,6 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_dua"
     android:previewLayout="@layout/widget_dua"
+    android:previewImage="@drawable/widget_preview_dua"
     android:description="@string/widget_dua_description"
     android:widgetCategory="home_screen" />

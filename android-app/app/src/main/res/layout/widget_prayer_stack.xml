@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated layout for a home-screen widget (see Widgets.kt for which size uses it). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:clipToOutline="true">
-<ImageView android:id="@+id/sky" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+<ImageView android:id="@+id/sky" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_sky_default" android:scaleType="centerCrop" android:importantForAccessibility="no" />
 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:padding="12dp" android:orientation="vertical">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
 <TextView android:shadowColor="#99000000" android:shadowRadius="4" android:shadowDy="1" android:id="@+id/header" android:layout_width="0dp" android:layout_height="wrap_content" android:text="NEXT PRAYER" android:textColor="#FFE7C581" android:textSize="11sp" android:maxLines="1" android:includeFontPadding="false" android:textStyle="bold" android:layout_weight="1" android:letterSpacing="0.12" android:ellipsize="end" />

@@ -10,5 +10,6 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_quran"
     android:previewLayout="@layout/widget_quran"
+    android:previewImage="@drawable/widget_preview_quran"
     android:description="@string/widget_quran_description"
     android:widgetCategory="home_screen" />
