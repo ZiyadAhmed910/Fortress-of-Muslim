@@ -50,6 +50,19 @@ jobs:
       - name: Test shared code
         run: ./gradlew --no-daemon :core:test
 
+      # Play Console flagged androidx.fragment 1.1.0 (pulled in by the Play libraries) as outdated.
+      # Fail here if the release build would ever ship an old fragment again.
+      - name: Check the fragment library version
+        run: |
+          ./gradlew --no-daemon -q :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency androidx.fragment:fragment > fragment.txt
+          cat fragment.txt
+          resolved=$(grep -m1 -oE '^androidx\.fragment:fragment:[0-9][0-9.]*' fragment.txt | cut -d: -f3)
+          echo "Resolved androidx.fragment: $resolved"
+          case "$resolved" in
+            1.[89]*|[2-9]*) ;;
+            *) echo "::error::androidx.fragment resolves to '$resolved'; expected 1.8 or newer"; exit 1 ;;
+          esac
+
       - name: Build debug APK
         run: ./gradlew --no-daemon :app:assembleDebug
 
