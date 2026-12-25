@@ -180,6 +180,9 @@ dependencies {
     // Google Play: updates and reviews inside the app. They do nothing on a copy not installed from Play.
     implementation(libs.play.app.update)
     implementation(libs.play.review)
+    // The Play libraries above bring in androidx.fragment 1.1.0, which Play Console
+    // reports as outdated. Ask for a current version so Gradle picks it instead.
+    implementation(libs.androidx.fragment)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
