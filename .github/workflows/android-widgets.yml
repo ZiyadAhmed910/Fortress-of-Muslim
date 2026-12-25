@@ -1,0 +1,47 @@
+name: Android widget pictures
+
+# Draws the home-screen widgets (WidgetPicturesTest): the preview images launchers show in their
+# widget lists, and the prayer widget's sky through a day. Pushes the pictures to the
+# android-widget-pictures branch. It deploys nothing and never touches dev or main.
+on:
+  push:
+    branches:
+      - "android/widget-polish"
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-widgets.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-widgets
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Draw the widgets
+        working-directory: android-app
+        run: WIDGET_PICTURES="$GITHUB_WORKSPACE/pictures" ./gradlew --no-daemon :app:testDebugUnitTest --tests '*WidgetPicturesTest*' -i | grep -E "Saved |prayer |calendar|dua:|quran:|player:|FAILED|Exception" || true
+
+      - name: Publish to the android-widget-pictures branch
+        run: |
+          cd pictures
+          ls -R
+          git init -q -b android-widget-pictures
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Widget pictures for ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-widget-pictures

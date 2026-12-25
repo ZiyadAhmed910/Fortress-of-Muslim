@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.SizeF
@@ -25,7 +27,8 @@ import java.util.Locale
  * The next-prayer widget. Every size shows the next prayer's name and time; the countdown has a
  * line of its own, and the day's five times come in only where they fit. It is drawn from the
  * same calculation as the Prayer Times screen, and redrawn at each prayer time by an alarm.
- * The countdown is a Chronometer, so it ticks on the home screen without waking the app.
+ * The countdown is a Chronometer, so it ticks on the home screen without waking the app. Behind it
+ * is the Prayer Times screen's sky as a still picture (WidgetSky), redrawn with each update.
  */
 class PrayerWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Widgets.updateAll(context)
@@ -73,16 +76,47 @@ class PrayerWidget : AppWidgetProvider() {
             val now = ZonedDateTime.now()
             val next = next(s, now)
             val hijri = runCatching { Hijri.of(now.toLocalDate(), Hijri.adjustment(s).days).toString() }.getOrNull()
+            val place = s.place
+            // From Android 12 the launcher clips the widget to its rounded background and picks a
+            // size itself, so two pictures serve every size. Before that, one picture is drawn to
+            // the widget's own shape with its corners rounded.
+            val shared = if (place != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val local = now.toLocalDateTime()
+                mapOf(
+                    WidgetSky.WIDE to WidgetSky.draw(384, 240, place.latitude, place.longitude, local, WidgetSky.WIDE),
+                    WidgetSky.SMALL to WidgetSky.draw(176, 160, place.latitude, place.longitude, local, WidgetSky.SMALL),
+                )
+            } else null
             for (id in ids) {
                 manager.updateAppWidget(id, Widgets.responsive(context, manager, id, Size.entries.map { it.size }) { size ->
-                    views(context, next, now, Size.entries.first { it.size == size }, hijri)
+                    val chosen = Size.entries.first { it.size == size }
+                    val sky = when {
+                        place == null -> null
+                        shared != null -> shared[shape(chosen)]
+                        else -> runCatching { ownSky(context, manager, id, chosen, place.latitude, place.longitude, now) }.getOrNull()
+                    }
+                    views(context, next, now, chosen, hijri, sky)
                 })
             }
         }
 
-        internal fun views(context: Context, next: Next?, now: ZonedDateTime, size: Size, hijri: String? = null): RemoteViews {
+        /** Which of the two sky pictures a size uses: the small ones keep the land lower. */
+        internal fun shape(size: Size) = if (size == Size.SMALL || size == Size.STACK) WidgetSky.SMALL else WidgetSky.WIDE
+
+        /** Before Android 12: the sky at the widget's own size, with its corners rounded. */
+        private fun ownSky(context: Context, manager: AppWidgetManager, id: Int, size: Size, latitude: Double, longitude: Double, now: ZonedDateTime): Bitmap {
+            val o = manager.getAppWidgetOptions(id)
+            val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 }?.toFloat() ?: size.size.width
+            val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 }?.toFloat() ?: size.size.height
+            // At most 1.6 pixels per dp keeps the picture small enough to send to the launcher.
+            val scale = minOf(context.resources.displayMetrics.density, 1.6f)
+            return WidgetSky.draw((wDp * scale).toInt(), (hDp * scale).toInt(), latitude, longitude, now.toLocalDateTime(), shape(size), cornerPx = 22 * scale)
+        }
+
+        internal fun views(context: Context, next: Next?, now: ZonedDateTime, size: Size, hijri: String? = null, sky: Bitmap? = null): RemoteViews {
             val v = RemoteViews(context.packageName, size.layout)
             v.setOnClickPendingIntent(R.id.widget_root, Widgets.open(context, "prayer", "prayer"))
+            if (sky != null) v.setImageViewBitmap(R.id.sky, sky)
             if (next == null) {
                 v.setTextViewText(R.id.name, "Prayer times")
                 v.setTextViewText(R.id.time, "")
