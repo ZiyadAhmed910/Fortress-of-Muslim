@@ -81,16 +81,20 @@ class WidgetPicturesTest {
         prayer(afternoon, PrayerWidget.Size.SMALL, 120, 50, File(day, "prayer-size-small.png"))
 
         // Preview images, each at its widget's starting size.
-        prayer(afternoon, PrayerWidget.Size.WIDE, 250, 120, File(previews, "widget_preview_prayer.png"))
+        prayer(afternoon, PrayerWidget.Size.WIDE, 250, 130, File(previews, "widget_preview_prayer.png"))
+        // The sky a prayer widget shows before its first update, and in launchers that draw previewLayout.
+        File(previews, "widget_sky_default.png").outputStream().use {
+            WidgetSky.draw(384, 240, 21.4225, 39.8262, afternoon, WidgetSky.WIDE).compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
         runCatching {
             save(app, CalendarWidget.views(app, CalendarWidget.today(app, date), CalendarWidget.Size.WIDE), 200, 110, File(previews, "widget_preview_calendar.png"))
         }.onFailure { println("calendar: $it"); it.printStackTrace() }
         runCatching {
             val pick = DuaWidget.pick(app, afternoon.atZone(zone))
-            save(app, DuaWidget.views(app, pick, DuaWidget.Size.MEDIUM, true), 250, 180, File(previews, "widget_preview_dua.png"))
+            save(app, DuaWidget.views(app, pick, DuaWidget.Size.LARGE, true), 250, 220, File(previews, "widget_preview_dua.png"))
         }.onFailure { println("dua: $it"); it.printStackTrace() }
         runCatching {
-            save(app, QuranWidget.views(app, QuranWidget.suggest(s, afternoon.atZone(zone)), QuranWidget.Size.FULL), 250, 110, File(previews, "widget_preview_quran.png"))
+            save(app, QuranWidget.views(app, QuranWidget.suggest(s, afternoon.atZone(zone)), QuranWidget.Size.FULL), 250, 130, File(previews, "widget_preview_quran.png"))
         }.onFailure { println("quran: $it"); it.printStackTrace() }
         runCatching {
             save(app, QuranPlayerWidget.views(app, null, s, QuranPlayerWidget.Size.MEDIUM), 250, 150, File(previews, "widget_preview_player.png"))

@@ -147,9 +147,9 @@ object WidgetSky {
         // Haze low over the land.
         canvas.save()
         canvas.translate(0f, horizon * 0.68f)
-        paint.color = 0xFFFFE6CD.toInt(); paint.alpha = (255 * 0.16f).roundToInt()
+        paint.color = 0xFFFFE6CD.toInt(); paint.alpha = (255 * 0.10f).roundToInt()
         canvas.drawPath(HAZE_A, paint)
-        paint.alpha = (255 * 0.16f * 0.55f).roundToInt()
+        paint.alpha = (255 * 0.10f * 0.55f).roundToInt()
         canvas.drawPath(HAZE_B, paint)
         canvas.restore()
         canvas.restore() // the clip to the sky
