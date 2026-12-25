@@ -10,5 +10,6 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_player"
     android:previewLayout="@layout/widget_player"
+    android:previewImage="@drawable/widget_preview_player"
     android:description="@string/widget_player_description"
     android:widgetCategory="home_screen" />

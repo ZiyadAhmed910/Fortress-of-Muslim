@@ -270,5 +270,43 @@ fun Sky(latitude: Double, longitude: Double, now: LocalDateTime, labelTop: Float
     }
 }
 
+/**
+ * The same sky as one still frame, for drawing outside Compose (the prayer widget draws it with
+ * android.graphics in widget/WidgetSky.kt). Colours are ARGB ints; x and heights are 0..1 of the arc.
+ */
+internal class SkyFrame(
+    val altitude: Double, val polar: Boolean, val day: Boolean,
+    val top: Int, val bottom: Int, val glow: Int,
+    val sunX: Double, val sunHeight: Double, val sunAlpha: Float,
+    val moonX: Double, val moonHeight: Double, val moonAlpha: Float,
+    val starAlpha: Float, val daylight: Float,
+)
+
+internal fun skyFrame(latitude: Double, longitude: Double, now: LocalDateTime): SkyFrame {
+    val state = skyState(latitude, longitude, now)
+    val palette = skyPalette(state.altitude)
+    fun argb(hex: Long) = (0xFF000000 or hex).toInt()
+    val sunHeight = if (state.polar) state.sun.height else sin(PI * clamp(state.sunProgress, -0.1, 1.1))
+    val sunAlpha = if (state.polar) (if (state.day) 1f else 0f)
+    else clamp(min(1 + state.sunProgress / 0.04, 1 + (1 - state.sunProgress) / 0.04), 0.0, 1.0).toFloat()
+    val moonAlpha = if (state.day) 0f else if (state.polar) 1f
+    else clamp(min(state.moonProgress, 1 - state.moonProgress) / 0.035, 0.0, 1.0).toFloat()
+    return SkyFrame(
+        state.altitude, state.polar, state.day,
+        argb(palette.top), argb(palette.bottom), argb(palette.glow),
+        state.sun.x, sunHeight, sunAlpha,
+        state.moon.x, state.moon.height, moonAlpha,
+        clamp((-state.altitude - 1) / 13, 0.0, 1.0).toFloat(),
+        clamp((state.altitude + 3) / 14, 0.0, 1.0).toFloat(),
+    )
+}
+
+/** Mixes two ARGB colours, keeping the first one's alpha. */
+internal fun mixArgb(from: Int, to: Int, t: Double): Int =
+    (from and 0xFF000000.toInt()) or mixHex(from.toLong() and 0xffffff, to.toLong() and 0xffffff, t).toInt()
+
+/** The stars as (x 0..100, y 0..26 above the horizon, radius) in the sky's own units. */
+internal fun skyStars(): List<Triple<Float, Float, Float>> = STARS.map { Triple(it.x, it.y, it.r) }
+
 /** Where to read the sun from: the place's clock, now. */
 fun skyNow(): LocalDateTime = LocalDateTime.now()
