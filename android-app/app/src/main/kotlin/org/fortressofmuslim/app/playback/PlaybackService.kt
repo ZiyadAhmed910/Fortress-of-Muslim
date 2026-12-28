@@ -60,6 +60,10 @@ class PlaybackService : MediaLibraryService() {
             .build()
         // A finished or stopped player shows no notification, so nothing is left in the shade.
         setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
+        // Media3 keeps a paused player in the foreground for 10 minutes, and a foreground
+        // notification can't be swiped away. After half a minute paused it can be, as a tester
+        // expected; pressing play from the notification or lock screen starts it again.
+        setForegroundServiceTimeoutMs(PAUSED_FOREGROUND_MS)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -342,6 +346,9 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 }
+
+/** How long a paused player stays in the foreground before its notification can be swiped away. */
+private const val PAUSED_FOREGROUND_MS = 30_000L
 
 private const val ROOT = "root"
 private const val SURAHS = "surahs"

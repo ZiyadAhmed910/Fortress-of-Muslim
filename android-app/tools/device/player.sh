@@ -29,9 +29,9 @@ state() {
 shade() { adb shell cmd statusbar expand-notifications; sleep 4; shot "$1"; adb shell cmd statusbar collapse; sleep 2; }
 close_from_recents() {
   adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; shot recents
-  adb shell input swipe 540 1300 540 150 250; sleep 3
-  adb shell input keyevent 3; sleep 3
-  log "swiped the app away from Recents"
+  tap "Clear all" || adb shell input swipe 540 1300 540 150 250
+  sleep 3; adb shell input keyevent 3; sleep 3
+  log "closed the app from Recents (recents entries now: $(adb shell dumpsys activity recents | grep -c "$PKG"))"
 }
 open() { adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" ${1:+--es screen "$1"} >/dev/null; sleep 6; calm; }
 
@@ -44,7 +44,23 @@ sleep 10; calm; adb shell input keyevent 3; sleep 2
 adb shell am start -W -n "$PKG/org.fortressofmuslim.app.MainActivity" >/dev/null; sleep 10; calm
 tap "Skip"; sleep 4
 
+log "== 0. Dua paused with the app in the background: can it be swiped away?"
+tap "Morning"; sleep 2
+tap '^[0-9]+\. ' regex; sleep 3
+tap "Listen" contains; sleep 6
+adb shell cmd media_session dispatch pause; sleep 2
+adb shell input keyevent 3; sleep 3
+state "dua paused, app in the background"
+sleep 40
+state "40 seconds paused (flags without 64 and 32 can be swiped)"
+shade dua-paused-40s
+adb shell cmd media_session dispatch play; sleep 5
+state "played again from the media controls"
+adb shell cmd media_session dispatch pause; sleep 2
+open
+
 log "== 1. Dua paused, then the app swiped away (the tester's case)"
+tap "‹"; sleep 2
 tap "Morning"; sleep 2
 tap '^[0-9]+\. ' regex; sleep 3
 tap "Listen" contains; sleep 8
@@ -60,7 +76,7 @@ state "30 seconds later"
 shade dua-paused-30s-later
 
 log "== 2. Dua left to finish in the background"
-open; tap "Morning"; sleep 2
+open; tap "‹"; sleep 2; tap "Morning"; sleep 2
 tap '^[0-9]+\. ' regex; sleep 3
 tap "Listen" contains; sleep 3
 adb shell input keyevent 3; sleep 3

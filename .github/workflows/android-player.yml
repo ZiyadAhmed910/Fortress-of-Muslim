@@ -60,7 +60,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           script: bash android-app/tools/device/player.sh "$GITHUB_WORKSPACE/shots/before-dev" "$RUNNER_TEMP/before" ; bash android-app/tools/device/player.sh "$GITHUB_WORKSPACE/shots/after-fix" "$RUNNER_TEMP/after"
 
       - name: Publish to the android-player-check branch
