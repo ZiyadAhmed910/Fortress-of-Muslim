@@ -58,13 +58,22 @@ class PlaybackService : MediaLibraryService() {
         session = MediaLibrarySession.Builder(this, SkipPlayer(player), callback)
             .setSessionActivity(open)
             .build()
+        // A finished or stopped player shows no notification, so nothing is left in the shade.
+        setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // Swiping the app away while paused ends the session; while playing, recitation continues.
-        if (!player.playWhenReady || player.mediaItemCount == 0) stopSelf()
+        // Swiping the app away while playing leaves recitation going. Paused, finished or empty, it
+        // ends playback and takes the player out of the notification shade: stopping alone isn't
+        // enough, because the app's own controller keeps the service bound and its paused
+        // notification would stay behind.
+        if (player.playWhenReady && player.mediaItemCount > 0 && player.playbackState != Player.STATE_ENDED) return
+        handler.removeCallbacks(resumeAfterPause)
+        player.stop()
+        player.clearMediaItems()
+        pauseAllPlayersAndStopSelf()
     }
 
     override fun onDestroy() {
@@ -115,7 +124,12 @@ class PlaybackService : MediaLibraryService() {
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "Fortress of Muslim"), params))
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            // Android asks for a "recent" root to offer a resume card in its media controls, which
+            // stays in the shade after the app is closed. The app doesn't offer one.
+            if (params?.isRecent == true) return Futures.immediateFuture(LibraryResult.ofError(LibraryResult.RESULT_ERROR_NOT_SUPPORTED))
+            return Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "Fortress of Muslim"), params))
+        }
 
         override fun onGetItem(
             session: MediaLibrarySession,
