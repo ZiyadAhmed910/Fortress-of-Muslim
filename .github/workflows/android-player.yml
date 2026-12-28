@@ -1,0 +1,73 @@
+name: Android player check
+
+# Builds the app from this branch and from dev, and runs tools/device/player.sh on an Android
+# emulator for each: what the media player leaves in the notification shade after the app is
+# closed, paused or finished. Pushes the screenshots and reports to the android-player-check
+# branch. It deploys nothing and never touches dev or main.
+on:
+  push:
+    branches:
+      - "android/player-close"
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-player.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-player
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build this branch's debug APK
+        working-directory: android-app
+        run: ./gradlew --no-daemon :app:assembleDebug && mkdir -p "$RUNNER_TEMP/after" && cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/after/"
+
+      - name: Build dev's debug APK, to compare
+        run: |
+          git worktree add "$RUNNER_TEMP/dev" origin/dev
+          cd "$RUNNER_TEMP/dev/android-app" && ./gradlew --no-daemon :app:assembleDebug
+          mkdir -p "$RUNNER_TEMP/before" && cp app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/before/"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Check the player on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          script: bash android-app/tools/device/player.sh "$GITHUB_WORKSPACE/shots/after-fix" "$RUNNER_TEMP/after" ; bash android-app/tools/device/player.sh "$GITHUB_WORKSPACE/shots/before-dev" "$RUNNER_TEMP/before"
+
+      - name: Publish to the android-player-check branch
+        if: always()
+        run: |
+          mkdir -p shots && cd shots
+          git init -q -b android-player-check
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Player check for ${GITHUB_SHA::7}" --allow-empty
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-player-check
