@@ -24,14 +24,19 @@ state() {
   local count; count=$(adb shell dumpsys notification --noredact | grep -c "pkg=$PKG")
   log "  notifications from the app: $count"
   adb shell dumpsys media_session | grep -E "package=$PKG|state=PlaybackState|active=" | grep -A2 "package=$PKG" | head -6 | sed 's/^/  /' | tee -a "$LOG"
-  adb shell dumpsys activity recents | grep -c "$PKG" | sed 's/^/  recents entries: /' | tee -a "$LOG"
+  log "  app tasks in Recents: $(tasks)"
 }
 shade() { adb shell cmd statusbar expand-notifications; sleep 4; shot "$1"; adb shell cmd statusbar collapse; sleep 2; }
+tasks() { adb shell dumpsys activity recents | grep -c "realActivity=.*$PKG"; }
 close_from_recents() {
-  adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3; shot recents
-  tap "Clear all" || adb shell input swipe 540 1300 540 150 250
-  sleep 3; adb shell input keyevent 3; sleep 3
-  log "closed the app from Recents (recents entries now: $(adb shell dumpsys activity recents | grep -c "$PKG"))"
+  for try in 1 2 3; do
+    adb shell input keyevent KEYCODE_APP_SWITCH; sleep 4
+    [ "$try" = 1 ] && shot recents
+    adb shell input swipe 540 1250 540 80 350; sleep 3
+    [ "$(tasks)" = 0 ] && break
+  done
+  adb shell input keyevent 3; sleep 3
+  log "closed the app from Recents (app tasks left: $(tasks))"
 }
 open() { adb shell am start -n "$PKG/org.fortressofmuslim.app.MainActivity" ${1:+--es screen "$1"} >/dev/null; sleep 6; calm; }
 
