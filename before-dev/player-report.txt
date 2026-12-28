@@ -1,0 +1,162 @@
+Performing Streamed Install
+Success
+tap 'Skip' at 213 1602
+== 0. Dua paused with the app in the background: can it be swiped away?
+tap 'Morning' at 456 2273
+tap '^[0-9]+\. ' at 253 1030
+tap 'Listen' at 528 721
+--- dua paused, app in the background
+  NotificationRecord(0x06762bf7: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PAUSED(2), position=4890, buffered position=16056, speed=0.0, updated=496184, actions=7339997, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+--- 40 seconds paused (flags without 64 and 32 can be swiped)
+  NotificationRecord(0x06762bf7: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PAUSED(2), position=4890, buffered position=16056, speed=0.0, updated=496184, actions=7339997, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+shot 01-dua-paused-40s
+--- played again from the media controls
+  NotificationRecord(0x0de4499f: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PLAYING(3), position=7983, buffered position=16056, speed=1.0, updated=550590, actions=7339995, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+== 1. Dua paused, then the app swiped away (the tester's case)
+tap '‹' at 100 201
+tap 'Morning' at 368 767
+tap '^[0-9]+\. ' at 253 1030
+tap 'Listen' at 528 721
+--- dua playing
+  NotificationRecord(0x0070c177: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PLAYING(3), position=5814, buffered position=16056, speed=1.0, updated=592323, actions=7339995, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+--- dua paused
+  NotificationRecord(0x0c0e6981: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PAUSED(2), position=7507, buffered position=16056, speed=0.0, updated=594016, actions=7339997, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+shot 02-recents
+closed the app from Recents (app tasks left: 1)
+--- app closed with the dua paused
+  NotificationRecord(0x0c0e6981: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PAUSED(2), position=7507, buffered position=16056, speed=0.0, updated=594016, actions=7339997, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+shot 03-dua-paused-after-close
+--- 30 seconds later
+  NotificationRecord(0x0c0e6981: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PAUSED(2), position=7507, buffered position=16056, speed=0.0, updated=594016, actions=7339997, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+shot 04-dua-paused-30s-later
+== 2. Dua left to finish in the background
+tap '‹' at 100 201
+tap 'Morning' at 368 767
+tap '^[0-9]+\. ' at 253 1030
+tap 'Listen' at 528 721
+--- dua playing, app in the background
+  NotificationRecord(0x0790941b: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PLAYING(3), position=2772, buffered position=16056, speed=1.0, updated=702604, actions=7339995, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+--- after the dua finished
+  NotificationRecord(0x0790941b: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+  flags=0x68
+  android.title=String (When waking up · Part 1)
+  android.text=String (Muhammad Jumah)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PLAYING(3), position=8772, buffered position=16056, speed=1.0, updated=708610, actions=7339995, custom actions=[], active item id=0, error=null}
+  app tasks in Recents: 1
+shot 05-dua-finished
+== 3. Surah playing, app swiped away, then paused
+NOT FOUND: 'Play the surah'
+tap '▶ Play' at 540 623
+shot 06-recents
+closed the app from Recents (app tasks left: 0)
+--- app closed while the surah plays (should keep playing)
+  NotificationRecord(0x0d653179: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=3 vis=PUBLIC))
+  flags=0x68
+  android.title=String (Al-Baqarah · Ayah 3)
+  android.text=String (Mishary Rashid Alafasy)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PLAYING(3), position=4947, buffered position=11415, speed=1.0, updated=783525, actions=7340027, custom actions=[], active item id=3, error=null}
+  app tasks in Recents: 0
+shot 07-surah-playing-after-close
+--- surah paused after the app was closed
+  NotificationRecord(0x0bc14191: pkg=org.fortressofmuslim.app.debug user=UserHandle{0} id=1001 tag=null importance=2 key=0|org.fortressofmuslim.app.debug|1001|null|10193: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x68 color=0x00000000 category=transport groupKey=media3_group_key actions=3 vis=PUBLIC))
+  flags=0x68
+  android.title=String (Al-Baqarah · Ayah 4)
+  android.text=String (Mishary Rashid Alafasy)
+  mAttributes= AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  effectiveNotificationChannel=NotificationChannel{mId='default_channel_id', mName=Now playing, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+  notifications from the app: 2
+        package=org.fortressofmuslim.app.debug
+        active=true
+        state=PlaybackState {state=PAUSED(2), position=1459, buffered position=15830, speed=0.0, updated=791427, actions=7340029, custom actions=[], active item id=4, error=null}
+  app tasks in Recents: 0
+shot 08-surah-paused-after-close
