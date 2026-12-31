@@ -114,6 +114,10 @@ function add(topic, number, ages, prompt, options, explain, sources, extras = {}
   if (options.some((o) => o.length > 60)) fail(id, 'an option is too long');
   if (!question.sources.length) fail(id, 'no source');
   if (/[—–]/.test(prompt + options.join('') + explain)) fail(id, 'uses a dash');
+  if (!/[.?!…]["”]?$/.test(explain)) fail(id, 'its explanation stops in the middle of a sentence');
+  for (const mark of [/ﷺ|peace be upon/, /\(/]) {
+    if (mark.test(options[0]) && !options.slice(1).some((o) => mark.test(o))) fail(id, `only the right answer has ${mark}`);
+  }
   if (out.some((q) => q.id === id)) fail(id, 'id used twice');
   const says = explain.match(/^(.+?) means (.+?)\./);
   if (says && says[1].replace(/\W/g, '') === says[2].replace(/\W/g, '')) fail(id, 'explains a name with itself');
@@ -169,19 +173,26 @@ const OPENINGS = [
   [107, 'TA', [102, 104, 109]], [108, 'JTA', [103, 110, 112]], [109, 'JTA', [112, 113, 114]], [110, 'JTA', [108, 111, 107]],
   [112, 'JTA', [109, 113, 114]], [113, 'JTA', [112, 114, 109]], [114, 'JTA', [113, 112, 109]],
 ];
-// An opening ayah often stops mid-sentence: say so, and close a quotation it leaves open.
-const meaningOf = (en) => {
-  const text = en.replace(/\s*—\s*|\s+-\s*$/g, '').replace(/[—–]/g, '-').trim();
-  // The quiz writes Quran without the mark the translation gives it.
-  const cut = (/[,;]$/.test(text) ? `${text.slice(0, -1)}…` : text).replace(/Qur'an/g, 'Quran');
-  return (cut.split('"').length - 1) % 2 ? `${cut}"` : cut;
-};
+// An opening ayah often stops in the middle of a sentence. The ayahs that finish it are read with it, or,
+// where that is a page long, it says that it goes on. The quiz writes Quran without the mark the
+// translation gives it.
+const plain = (en) => en.replace(/Qur'an/g, 'Quran').replace(/(\W?)\s+-\s*$/, (_, end) => end || ',').replace(/([^.,;?!"])$/, '$1,');
+const closed = (text) => ((text.split('"').length - 1) % 2 ? `${text}"` : text);
+function meaningOf(s, from) {
+  let text = '';
+  for (const { en } of surah(s).ayahs.slice(from - 1)) {
+    text = `${text} ${plain(en)}`.trim();
+    if (text.length > 280) break;
+    if (/[.?!]"?$/.test(text)) return `${text === plain(ayah(s, from).en) ? 'It means' : 'With what follows, it means'}: ${closed(text)}`;
+  }
+  return `It means: ${closed(plain(ayah(s, from).en).replace(/,$/, '…'))}`;
+}
 for (const [n, ages, wrong] of OPENINGS) {
   const verse = ayah(n, opening(n));
   const id = `surahs-${500 + n}`;
   if (texts.get(verse.ar).length !== 1) fail(id, `this ayah is found at ${texts.get(verse.ar)}`);
   add('surahs', 500 + n, ages, 'Which surah is this ayah from?', [name(n), ...wrong.map(name)],
-    `It means: ${meaningOf(verse.en)}`, [`Q ${n}:${opening(n)} | ${verse.en.slice(0, 8)}`],
+    meaningOf(n, opening(n)), [`Q ${n}:${opening(n)} | ${verse.en.slice(0, 8)}`],
     { arabic: { text: verse.ar, ref: `${n}:${opening(n)}` } });
 }
 
