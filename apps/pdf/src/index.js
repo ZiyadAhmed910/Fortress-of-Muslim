@@ -20,11 +20,13 @@ const FILES = {
   'GentiumPlus-Italic.ttf': serifItalic, 'NotoSans-Regular.ttf': sans, 'NotoSans-Bold.ttf': sansBold,
 };
 
+const missing = (text) => console.error(JSON.stringify({ event: 'pdf_letter_missing', text: text.slice(0, 80) }));
+
 let engine;
 function open() {
   engine ??= (async () => {
     const harfbuzz = await createHarfBuzz({ shaper, subsetter });
-    return { harfbuzz, fonts: await openFonts(harfbuzz, (file) => new Uint8Array(FILES[file])) };
+    return { harfbuzz, fonts: await openFonts(harfbuzz, (file) => new Uint8Array(FILES[file]), missing) };
   })().catch((error) => {
     engine = undefined;
     throw error;

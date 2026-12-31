@@ -2,6 +2,7 @@
 // phone, where an A4 page has to be zoomed, and because it is a real book size for anyone who prints.
 
 import { qrCells } from '../../classroom/public/static/qr.js';
+import { linkPath, orderedPieces } from '../../../pwa-website/js/dua-layout.js';
 import { drawLogo, drawPattern, drawStar } from './art.js';
 import { drawLine, paragraph } from './layout.js';
 import { PdfDocument } from './writer.js';
@@ -224,39 +225,58 @@ export class Book {
   }
 }
 
-/** A chapter of Hisn al-Muslim: `entry` as it is in pwa-website/data/duas.json. */
-export const duaPdf = (entry, options) => fitted((fit) => duaBook(entry, { ...options, fit }));
-function duaBook(entry, { harfbuzz, fonts, date, hasAudio, fit }) {
-  const url = `${SITE}/hisn/chapter${entry.sequence}`;
-  const book = new Book({
-    harfbuzz, fonts, date, ...fit,
-    title: `${entry.title}: dua ${entry.id} of Hisn al-Muslim`,
-    subject: `The Arabic, transliteration, translation and source of "${entry.title}", from Hisn al-Muslim.`,
-    keywords: ['dua', 'Hisn al-Muslim', entry.title, entry.titleArabic].filter(Boolean).join(', '),
-  });
-  book.runningTitle = `${entry.title} · dua ${entry.id} of Hisn al-Muslim`;
-  book.newPage();
-  book.heading({ eyebrow: `Dua ${entry.id} · Hisn al-Muslim`, title: entry.title, titleArabic: entry.titleArabic });
+const LABELS = { note: 'Note', virtue: 'The reward' };
+const isLeadIn = (piece) => piece.text.length <= 44 && piece.text.endsWith(':');
 
+/**
+ * One piece of a reading (docs/dua-data.md) as the paragraphs it is printed as. `words` is false for a
+ * reading with nothing to recite, whose Arabic is the hadith itself and stands quietly under the English.
+ */
+function piece(book, segment, words) {
+  const d = (value) => book.d(value);
+  const { text, arabic } = segment;
+  // Centred lines suit a few words. A long passage is set as a paragraph.
+  const align = (value, long = 'start') => (value.length < 280 ? 'center' : long);
+  const said = (value, size, fill, gap) => ({
+    spans: { text: value, style: book.style('arabic', size, fill) },
+    options: { rtl: true, align: align(value, 'justify'), lastLine: 'center', lineHeight: size * 1.83, baseline: 0.66, gap },
+  });
+  const plain = (style, lineHeight, gap, extra) => ({ spans: { text, style }, options: { lineHeight, align: align(text), gap, ...extra } });
+  // Where the English is a few words, the Arabic that says the same stands beside it.
+  const beside = (style, gap) => ({
+    spans: [{ text: arabic ? `${text}   ` : text, style }, { text: arabic ?? '', style: book.style('arabic', d(13), style.fill) }],
+    options: { lineHeight: d(20), align: 'center', gap },
+  });
+  const narration = arabic ? [said(arabic, d(13), SOFT, d(8))] : [];
+  switch (segment.kind) {
+    case 'arabic': return [words ? said(text, d(20), INK, d(6)) : said(text, d(14.5), SOFT, d(7))];
+    case 'transliteration': return [plain(book.style('italic', d(11.5), '#1b5a62'), d(17), d(8))];
+    case 'reference': return [plain(book.style('sans', 8, MUTED), 12, 0)];
+    case 'heading': return [beside(book.style('bold', d(11.5), GOLD), d(2))];
+    case 'count': return [beside(book.style('bold', d(9.5), GOLD), d(6))];
+    case 'context': return isLeadIn(segment) ? [beside(book.style('italic', d(11), SOFT), d(3))]
+      : [plain(book.style('serif', d(11), SOFT), d(16), d(6)), ...narration];
+    case 'note':
+    case 'virtue': return [{
+      spans: [{ text: `${segment.label || LABELS[segment.kind]}: `, style: book.style('bold', d(9.5), '#1b5a62') }, { text, style: book.style('serif', d(11), SOFT) }],
+      options: { lineHeight: d(16), align: align(text), gap: d(7) },
+    }, ...narration];
+    case 'link': return [plain(book.style('bold', d(9), '#0d6b78'), d(14), d(6), { url: `${SITE}${linkPath(segment)}`, label: text })];
+    default: return [plain(book.style('serif', d(12), INK), d(17.5), d(7))];
+  }
+}
+
+/** The readings of a chapter, numbered when there are several. */
+function readings(book, entry) {
   const d = (value) => book.d(value);
   const many = entry.parts.length > 1;
   entry.parts.forEach((part, index) => {
-    const arabicStyle = book.style('arabic', d(20), INK);
-    const arabicOptions = { rtl: true, align: 'center', lineHeight: d(36.5), baseline: 0.66 };
-    const kinds = {
-      arabic: [arabicStyle, arabicOptions, 6],
-      transliteration: [book.style('italic', d(11.5), '#1b5a62'), { lineHeight: d(17), align: 'center' }, 8],
-      reference: [book.style('sans', 8, MUTED), { lineHeight: 12, align: 'center' }, index === entry.parts.length - 1 ? 8 : 18],
-      translation: [book.style('serif', d(12), INK), { lineHeight: d(17.5), align: 'center' }, 7],
-    };
-    const blocks = part.map((segment) => {
-      const [style, options, gap] = kinds[segment.kind] ?? kinds.translation;
-      // Centred lines suit a few words. A long passage is set as a paragraph.
-      const align = segment.text.length < 280 ? 'center' : segment.kind === 'arabic' ? 'justify' : 'start';
-      return [segment.text, style, { ...options, align, lastLine: 'center' }, gap];
-    });
+    const role = entry.partRoles?.[index] ?? 'supplication';
+    const words = role !== 'instruction' && role !== 'virtue';
+    const blocks = orderedPieces(part, role).flatMap((segment) => piece(book, segment, words));
+    blocks.at(-1).options.gap = d(index === entry.parts.length - 1 ? 8 : 18);
     // A reading stays on one page when a page can hold it.
-    const height = blocks.reduce((sum, [text, style, options, gap]) => sum + book.measure({ text, style }, options) + d(gap), many ? d(22) : 0) - 8;
+    const height = blocks.reduce((sum, { spans, options }) => sum + book.measure(spans, options) + options.gap, many ? d(22) : 0) - 8;
     if (index && height > book.room() && (height < BOTTOM - 56 || book.room() < 150)) book.newPage();
     if (many) {
       const cy = book.y + d(4);
@@ -268,8 +288,34 @@ function duaBook(entry, { harfbuzz, fonts, date, hasAudio, fit }) {
       book.text({ text: String(index + 1), style: book.style('bold', 9, GOLD) }, WIDTH / 2 - 15, cy - 6, { width: 30, lineHeight: 12, align: 'center' });
       book.y += d(22);
     }
-    for (const [text, style, options, gap] of blocks) book.flow({ text, style }, { ...options, gap: d(gap) });
+    blocks.forEach(({ spans, options }, at) => {
+      // A heading or "Then say:" goes with what it introduces.
+      const next = blocks[at + 1];
+      const own = book.measure(spans, options);
+      if (next && own < d(24) && book.room() < own + Math.min(book.measure(next.spans, next.options), next.options.lineHeight * 2) + options.gap) book.newPage();
+      const { url, label, ...rest } = options;
+      if (url && book.room() < own) book.newPage();
+      if (url) book.pdf.link(MARGIN, book.y - 2, INNER, own + 4, url, label);
+      book.flow(spans, rest);
+    });
   });
+}
+
+/** A chapter of Hisn al-Muslim: `entry` as it is in pwa-website/data/duas.json. */
+export const duaPdf = (entry, options) => fitted((fit) => duaBook(entry, { ...options, fit }));
+function duaBook(entry, { harfbuzz, fonts, date, hasAudio, title, fit }) {
+  const url = `${SITE}/hisn/chapter${entry.sequence}`;
+  const book = new Book({
+    harfbuzz, fonts, date, ...fit,
+    title: title ?? `${entry.title}: dua ${entry.id} of Hisn al-Muslim`,
+    subject: `The Arabic, transliteration, translation and source of "${entry.title}", from Hisn al-Muslim.`,
+    keywords: ['dua', 'Hisn al-Muslim', entry.title, entry.titleArabic].filter(Boolean).join(', '),
+  });
+  book.runningTitle = `${entry.title} · dua ${entry.id} of Hisn al-Muslim`;
+  book.newPage();
+  book.heading({ eyebrow: `Dua ${entry.id} · Hisn al-Muslim`, title: entry.title, titleArabic: entry.titleArabic });
+
+  readings(book, entry);
   book.invitation({
     url,
     title: hasAudio ? 'Hear this dua and save it' : 'Open this dua on the site',

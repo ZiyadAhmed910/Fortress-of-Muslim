@@ -56,6 +56,7 @@ apps/
   mcp/          MCP (Model Context Protocol) gateway Worker — OAuth-protected agent tool execution
   classroom/    Live classroom quiz Worker — one Durable Object per room, served at /class
   media/        Media Worker — serves self-hosted audio from R2 (bucket fortress-media) and counts plays
+  pdf/          PDF Worker — lays out the PDF of a dua, surah or hadith for the PWA Worker; no address of its own
   status/       Static status dashboard — client-side probes of every service
 packages/
   contracts/    Shared Zod schemas, TypeScript types, PLATFORM_VERSION
@@ -167,6 +168,19 @@ through the PWA Worker's `CLASSROOM` service binding; the app holds only a small
 - `/class/powerpoint.xml` is a PowerPoint content add-in that shows the big screen on a slide.
 - `npm run simulate --workspace @fortress/classroom -- https://test.fortressofmuslim.org` plays a
   whole class of 40 against a running site and checks the rules hold.
+
+### `apps/pdf` — PDFs of the pages
+`/hisn/chapter41.pdf`, `/quran/93.pdf`, `/bukhari/book1/1.pdf`: the page's own address with `.pdf` after
+it. `pwa-website/edge/pdf.js` finds the entry and hands it to this Worker over the `PDF` service binding,
+so the fonts and the text shaper (HarfBuzz, compiled to WebAssembly) are never loaded by an ordinary
+visit. The PWA Worker caches each file until the next deploy, or for a day.
+
+- `src/documents.js` says what goes on the page, `src/layout.js` breaks lines and orders right-to-left
+  text, `src/writer.js` writes the file.
+- Arabic is drawn as shapes, with the same words as hidden text under each line. PDF readers put
+  ordinary Arabic text back together in the wrong order; this way search and copy give the exact words.
+- `node apps/pdf/tools/make-samples.mjs <folder>` writes sample files without a server.
+- Deploy it before the PWA: the PWA Worker's binding needs it to exist. Both workflows do.
 
 ### `apps/status` — Status Portal
 Client-side, on-page-load probes of every service (API, D1, Ask readiness, Auth, MCP, PWA,

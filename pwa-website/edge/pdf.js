@@ -10,6 +10,8 @@
 // A PDF that repeats a page names that page as its canonical in a Link header, which is how Google asks
 // for it in a file that has no <head>: the page is the one to rank, and the file is for sharing.
 
+import { duaSearchText } from './dua-search.js';
+
 const ORIGIN = 'https://fortressofmuslim.org';
 
 const ROUTES = [
@@ -28,7 +30,7 @@ async function dua([sequence], { load, engine }) {
   return {
     page: `/hisn/chapter${entry.sequence}`,
     name: `Dua ${entry.id} - ${entry.title}`,
-    bytes: await engine.dua(entry, { hasAudio: Boolean(audio?.readings?.[entry.uid]) }),
+    bytes: await engine.dua(entry, { hasAudio: Boolean(audio?.readings?.[entry.uid]), title: duaSearchText(entry)?.title }),
   };
 }
 

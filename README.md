@@ -66,6 +66,7 @@ covering favourites, settings, tasbih, layout and Quran preferences.
 │   ├── developers/       Developer documentation and API explorer
 │   ├── mcp/              MCP gateway for agents
 │   ├── media/            Audio from R2 (media.fortressofmuslim.org), with play and download counts
+│   ├── pdf/              Makes the PDF of a dua, surah or hadith (the page's address with .pdf)
 │   └── status/           Live service status dashboard
 ├── packages/
 │   ├── contracts/        Shared runtime schemas and TypeScript types
@@ -1820,6 +1821,18 @@ The service worker build/cache version is stamped from the current commit SHA. T
 uploading to Bluehost.
 
 ## Release Notes
+
+### Unreleased — A PDF of every dua, surah and hadith
+
+- Each dua, surah and hadith has a designed PDF at the page's own address with `.pdf` after it, such as
+  `/hisn/chapter41.pdf`, `/quran/93.pdf` and `/bukhari/book1/1.pdf`, with a button to it under the text. A5
+  pages, links and a QR code back to the page, and Arabic that can be searched and copied. In the
+  installed app the button opens the phone's share sheet.
+- Made when somebody asks, from the data the page itself uses, by a Worker of its own (`apps/pdf`), and kept
+  at the edge for a day or until the next deploy. The app gains one small file and no fonts.
+- The surah PDFs are the Arabic only. The English is left out until its permission is confirmed for downloads.
+- Search engines are pointed from each PDF to its page (a `Link` header), so the page is the one that ranks.
+- `apps/pdf/test` reads the Arabic back out of the finished files and compares it letter by letter.
 
 ### Unreleased — Every dua reads in one clear order
 

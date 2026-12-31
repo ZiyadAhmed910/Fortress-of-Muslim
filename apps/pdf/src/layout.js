@@ -25,6 +25,9 @@ export const mushafMarks = (text) => text
   .replace(/\u064b\u06ed/g, '\u08f0').replace(/\u064c\u06ed/g, '\u08f1').replace(/\u064d\u06e2/g, '\u08f2')
   .replace(/\u064b\u06e2/g, '\u064e\u06e2').replace(/\u064c\u06e2/g, '\u064f\u06e2').replace(/\u064d\u06ed/g, '\u0650\u06ed');
 
+// Any kind of white space in the data is a space on the page.
+const spaces = (text) => text.replace(/[\t\r\u00a0\u2000-\u200a\u202f\u3000]/g, ' ');
+
 /** Shapes a run and gives every glyph the letters it stands for. */
 function shapeRun(face, text, rtl) {
   const key = `${rtl ? 'r' : 'l'}${text}`;
@@ -39,7 +42,7 @@ function shapeRun(face, text, rtl) {
     return { ...glyph, text: own };
   });
   if (glyphs.some((glyph) => glyph.glyph === 0 && !INVISIBLE.test(glyph.text))) {
-    throw new Error(`${face.name} cannot draw ${JSON.stringify(text)}`);
+    face.missing(text);
   }
   const run = { glyphs, units: glyphs.reduce((sum, glyph) => sum + glyph.advance, 0) };
   face.cache.set(key, run);
@@ -51,7 +54,7 @@ function shapeRun(face, text, rtl) {
  * `faces` are tried in order for each character, so ﷺ inside English comes from the Arabic font.
  */
 function toWords(spans, rtl) {
-  const text = spans.map((span) => span.text).join('');
+  const text = spaces(spans.map((span) => span.text).join(''));
   const levels = bidi.getEmbeddingLevels(text, rtl ? 'rtl' : 'ltr').levels;
   const styles = [];
   for (const span of spans) for (let i = 0; i < span.text.length; i += 1) styles.push(span.style);
@@ -181,6 +184,19 @@ function visualOrder(pieces) {
  */
 export function paragraph(spans, { width, rtl = false, align = 'start', lineHeight, lastLine = 'start' }) {
   const list = (Array.isArray(spans) ? spans : [spans]).filter((span) => span.text);
+  if (list.some((span) => span.text.includes('\n'))) {
+    // A line break in the text (a numbered list) starts a new line on the page.
+    const groups = [[]];
+    for (const span of list) {
+      span.text.split(/\s*\n\s*/).forEach((text, i) => {
+        if (i) groups.push([]);
+        groups.at(-1).push({ ...span, text });
+      });
+    }
+    const options = { width, rtl, align, lineHeight, lastLine };
+    const lines = groups.filter((group) => group.some((span) => span.text)).flatMap((group) => paragraph(group, options).lines);
+    return { lines, width, lineHeight, height: lines.length * lineHeight, rtl };
+  }
   const words = toWords(list, rtl);
   const lines = breakLines(words, width, { justify: align === 'justify', centred: align === 'center' }).map((line, index, all) => {
     const natural = line.reduce((sum, word, i) => sum + word.width + (i < line.length - 1 ? word.space : 0), 0);
