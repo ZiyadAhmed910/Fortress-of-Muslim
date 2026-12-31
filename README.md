@@ -24,7 +24,8 @@ the offline caches.
 
 **Duas** — 132 Hisn al-Muslim chapters / 268 readings bundled locally. Categories and moods come
 from curated data on each entry, never inferred from the text. Search covers titles, Arabic,
-transliteration, translation, categories, moods and tags, with matches highlighted. Favourites,
+transliteration, translation, categories, moods and tags, with matches highlighted; vowel marks,
+accents and small spelling habits do not matter, in Arabic or in the pronunciation. Favourites,
 part-by-part reader, swipe navigation, copy and share.
 
 **Quran** — all 114 surahs with Saheeh International translation, fetched per surah on first open
