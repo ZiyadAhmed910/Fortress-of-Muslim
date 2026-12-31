@@ -80,7 +80,7 @@ export function enrichEntry(entry) {
   // Body text still feeds SEARCH -- that is what search is for. It just no longer decides categories.
   const searchText = normalizeSearch(`${buildSearchText(entry)} ${categories.join(' ')} ${moods.join(' ')} ${tags.join(' ')}`);
 
-  return { ...entry, categories, moods, tags, searchText };
+  return { ...entry, categories, moods, tags, searchText, searchJoined: joined(searchText) };
 }
 
 export function filterEntryByGroup(entry, group) {
@@ -115,19 +115,55 @@ export function groupLabel(group) {
   return 'All Duas';
 }
 
+/**
+ * What a search compares, for both what is typed and what it is typed for. Nobody types vowel marks, and
+ * people write one alif, hamza, final ya or ta marbuta for another by habit. Punctuation only separates
+ * words, except the signs that stand for a hamza or an ayn in the pronunciation. ﷺ and the numbers of the
+ * verses stand between words that people type one after the other.
+ */
 export function normalizeSearch(value) {
   return String(value)
+    .replace(/ﷺ|[﴾﴿]\s*\p{N}+\s*[﴾﴿]/gu, ' ')
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\s+/g, ' ')
+    .replace(/[\p{M}\p{Lm}`'\u2018\u2019ء]/gu, '')
+    .replace(/ٱ/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه').replace(/ک/g, 'ك').replace(/سماوات/g, 'سموات')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
 
+const joined = (text) => text.replaceAll(' ', '');
+
+/** Whether a dua has what was typed (already normalised), also when words are joined or split: alhamdu lillah. */
+export function matchesSearch(entry, query) {
+  return entry.searchText.includes(query) || (query.length > 7 && entry.searchJoined.includes(joined(query)));
+}
+
+/** Where `query`, already normalised, stands in `text` as it is written: [start, end], or null. */
+export function findMatch(text, query) {
+  let folded = '';
+  const from = [];
+  let at = 0;
+  for (const char of text) {
+    const kept = normalizeSearch(char) || (/[\p{M}\p{Lm}`'\u2018\u2019ء]/u.test(char) || !folded || folded.endsWith(' ') ? '' : ' ');
+    folded += kept;
+    for (let n = 0; n < kept.length; n += 1) from.push(at);
+    at += char.length;
+  }
+  from.push(at);
+  const index = query ? folded.indexOf(query) : -1;
+  return index < 0 ? null : [from[index], from[index + query.length]];
+}
+
+// A count is written "3 times"; people also search for it in words.
+const NUMBERS = { 3: 'three', 4: 'four', 7: 'seven', 10: 'ten', 33: 'thirty three', 34: 'thirty four', 100: 'one hundred' };
+const countInWords = (part) => part.map((segment) => (NUMBERS[segment.times] ? `${NUMBERS[segment.times]} times` : '')).join(' ');
+
 function buildSearchText(entry) {
-  const body = entry.parts.map(partWords).join(' ');
+  const body = entry.parts.map((part) => `${partWords(part)} ${countInWords(part)}`).join(' ');
   const metadata = [
     entry.title,
+    entry.titleArabic,
     entry.id,
     ...(entry.categories || []),
     ...(entry.moods || []),

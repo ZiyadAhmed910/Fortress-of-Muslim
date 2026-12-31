@@ -24,7 +24,8 @@ the offline caches.
 
 **Duas** — 132 Hisn al-Muslim chapters / 268 readings bundled locally. Categories and moods come
 from curated data on each entry, never inferred from the text. Search covers titles, Arabic,
-transliteration, translation, categories, moods and tags, with matches highlighted. Favourites,
+transliteration, translation, categories, moods and tags, with matches highlighted; vowel marks,
+accents and small spelling habits do not matter, in Arabic or in the pronunciation. Favourites,
 part-by-part reader, swipe navigation, copy and share.
 
 **Quran** — all 114 surahs with Saheeh International translation, fetched per surah on first open
@@ -1871,6 +1872,13 @@ uploading to Bluehost.
   pronunciation, surahs with no translation. All of it is back.
 - 258 spelling corrections in the Arabic, the pronunciation and the source lines, each checked against
   the app's own Quran text, the project's own Word copy of the book, or the hadith itself.
+- Every reading was then compared with the printed Arabic book (Safir, Riyadh), two published English
+  editions and the hadith collections. The 61 points where all of them agree are corrected: 15 in the
+  Arabic (chapter 11 was missing the word Allah, 28 "and Lord of the earth"), 18 in the English, the rest
+  source numbers, titles and short notes the book prints.
+- Chapter 27 says of every part whether it is for the morning, the evening or both, as the book does, and
+  the parts whose words change (4, 5, 7, 8, 16, 17) print the morning and the evening in full.
+- Points where the sources differ were decided one by one by the owner, and four wait for a scholar.
 - Chapter and part numbers, addresses, favourites and recordings are unchanged. The format is in
   `docs/dua-data.md`; `test/reading-roles.test.js` holds it in place.
 

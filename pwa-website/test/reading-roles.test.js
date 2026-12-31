@@ -149,7 +149,7 @@ describe('specific repairs', () => {
 
   it('finishes the two translations that had been cut off mid-sentence', () => {
     // 108:2 stopped at "...has completed his faith:" and 131:1 at "Abdullah bin 'Amr said:".
-    expect(find('108:2').text('translation')).toMatch(/to be just, to spread greetings/);
+    expect(find('108:2').text('translation')).toMatch(/to be just with oneself, to spread greetings/);
     expect(find('131:1').text('translation')).toMatch(/counting the glorification of his Lord on his right hand/);
   });
 
@@ -162,5 +162,30 @@ describe('specific repairs', () => {
     expect(find('27:5').text('transliteration')).toMatch(/^Allāhumma bika aṣbaḥnā[\s\S]+Allāhumma bika amsaynā/);
     expect(find('33:1').text('transliteration')).toMatch(/Subḥāna/);
     expect(find('56:1').text('transliteration')).toMatch(/a`idh’hu/);
+  });
+});
+
+describe('the morning and evening remembrances', () => {
+  const chapter = JSON.parse(readFileSync(resolve(process.cwd(), 'data/duas.json'), 'utf8')).entries[26];
+
+  it('say of every part when it is for', () => {
+    for (const [index, part] of chapter.parts.entries()) {
+      const first = part.find((segment) => segment.kind === 'context');
+      expect(first?.text, `27:${index + 1}`).toMatch(/in the (morning|evening)|during the day/i);
+    }
+  });
+
+  it('print both in full where the words change', () => {
+    for (const number of [4, 5, 7, 8, 16, 17]) {
+      const kinds = chapter.parts[number - 1];
+      const morning = kinds.findIndex((segment) => segment.text === 'Morning');
+      const evening = kinds.findIndex((segment) => segment.text === 'Evening');
+      expect(morning, `27:${number}`).toBeGreaterThanOrEqual(0);
+      for (const block of [kinds.slice(morning, evening), kinds.slice(evening)]) {
+        for (const kind of ['arabic', 'transliteration', 'translation']) {
+          expect(block.filter((segment) => segment.kind === kind), `27:${number} ${kind}`).toHaveLength(1);
+        }
+      }
+    }
   });
 });

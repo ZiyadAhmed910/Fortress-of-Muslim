@@ -38,6 +38,9 @@ object Categories {
 
 object Search {
     private val marks = Regex("[\\p{M}\\p{Lm}`'\u2018\u2019\u0621]")
+
+    /** The blessing after the Prophet's name and the numbers of the verses stand between words people type together. */
+    private val between = Regex("\uFDFA|[\uFD3E\uFD3F]\\s*\\p{N}+\\s*[\uFD3E\uFD3F]")
     private val others = Regex("[^\\p{L}\\p{N}]+")
     private val letters = mapOf('\u0671' to '\u0627', '\u0649' to '\u064a', '\u06cc' to '\u064a', '\u0629' to '\u0647', '\u06a9' to '\u0643')
 
@@ -46,8 +49,12 @@ object Search {
      * vowel marks, one kind of alif, ya and ta marbuta, and punctuation only as a space between words.
      */
     fun normalize(value: String): String =
-        Normalizer.normalize(value.lowercase(), Normalizer.Form.NFKD).replace(marks, "")
-            .map { letters[it] ?: it }.joinToString("").replace(others, " ").trim()
+        Normalizer.normalize(value.replace(between, " ").lowercase(), Normalizer.Form.NFKD).replace(marks, "")
+            .map { letters[it] ?: it }.joinToString("").replace("سماوات", "سموات").replace(others, " ").trim()
+
+    /** Whether a dua's text has what was typed (both normalised), also when words are joined or split: alhamdu lillah. */
+    fun matches(text: String, query: String): Boolean =
+        query in text || (query.length > 7 && query.replace(" ", "") in text.replace(" ", ""))
 
     /** A count is written "3 times"; people also search for it in words. */
     private val numbers = mapOf(3 to "three", 4 to "four", 7 to "seven", 10 to "ten", 33 to "thirty three", 34 to "thirty four", 100 to "one hundred")

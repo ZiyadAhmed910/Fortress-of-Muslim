@@ -128,7 +128,7 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String, plain: Boolean =
     val list = remember(effective, query, s.favouriteDuas, favouritesOnly) {
         val inGroup = duasInGroup(app.content.duas, effective, s).let { all -> if (favouritesOnly) all.filter { it.id in s.favouriteDuas } else all }
         val q = Search.normalize(query)
-        if (q.isEmpty()) inGroup else inGroup.filter { (SearchIndex.map[it.uid] ?: "").contains(q) }
+        if (q.isEmpty()) inGroup else inGroup.filter { Search.matches(SearchIndex.map[it.uid] ?: "", q) }
     }
     val duas = app.content.duas
     val chips = remember {

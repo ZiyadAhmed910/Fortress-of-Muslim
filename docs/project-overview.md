@@ -243,7 +243,9 @@ What it actually contains today:
   while "Follow the recitation" is on. The lock screen shows each surah's own picture
   (`assets/surah-art/NNN.jpg`, drawn by `tools/surah-art`), fetched when the surah first plays or is
   downloaded and kept in the `fortress-surah-art-v1` cache; until then, a name card drawn on a canvas
-  (`js/player-artwork.js`).
+  (`js/player-artwork.js`). Duas share pictures by the moment they are said in
+  (`assets/dua-art`, listed in `js/on-demand/dua-artwork.js`, drawn by `tools/dua-art`), fetched and
+  kept the same way.
 - **Word by word** — every word with its English gloss, tappable for word audio. Segmentation is
   built from quran.com rather than derived from the text; see `tools/build-quran-words.mjs` for why
   that distinction is load-bearing.

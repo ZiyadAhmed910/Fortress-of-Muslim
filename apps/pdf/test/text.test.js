@@ -1,10 +1,34 @@
 import { describe, expect, it, vi } from 'vitest';
 import { duaPdf, hadithPdf, surahPdf } from '../src/documents.js';
-import { mushafMarks } from '../src/layout.js';
+import { easeApart, inkOf, mushafMarks, paragraph } from '../src/layout.js';
 import { openEngine, readJson, surahWords } from '../tools/node.mjs';
 import { arabicOf, clean } from '../tools/read.mjs';
 
 vi.setConfig({ testTimeout: 60000 }); // whole surahs, on a busy machine
+
+describe('a page of the Quran', () => {
+  it('keeps every pause sign clear of the line above and of its own word', async () => {
+    const { fonts } = await openEngine();
+    const style = { faces: [fonts.quran, fonts.arabic], size: 17.64, fill: '#000' };
+    const lineHeight = 37;
+    let signs = 0;
+    for (const [surah, from, to] of [[26, 96, 117], [3, 152, 154], [2, 1, 60]]) {
+      const text = (await surahWords(surah)).slice(from - 1, to).join(' ');
+      const { lines } = paragraph({ text, style }, { width: 368, rtl: true, align: 'justify', lineHeight });
+      const moved = easeApart(lines, lineHeight, 1);
+      const inks = lines.map(inkOf);
+      inks.forEach((ink, i) => {
+        for (const sign of ink.filter(({ piece, index }) => /^[\u06d6-\u06dc]$/.test(piece.glyphs[index].text))) {
+          signs += 1;
+          const over = (other) => other !== sign && other.right > sign.left && other.left < sign.right;
+          for (const other of ink.filter(over)) expect(sign.bottom).toBeGreaterThan(other.top);
+          for (const other of (inks[i - 1] ?? []).filter(over)) expect(sign.top - lineHeight - moved[i]).toBeLessThan(other.bottom - moved[i - 1]);
+        }
+      });
+    }
+    expect(signs).toBeGreaterThan(40);
+  });
+});
 
 describe('the Arabic in a PDF', () => {
   it('is the surah, letter for letter and mark for mark', async () => {

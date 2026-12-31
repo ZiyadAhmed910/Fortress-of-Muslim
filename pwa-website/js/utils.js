@@ -11,10 +11,20 @@ export function escapeHtml(value) {
 }
 
 export function toast(message) {
+  raise(els.toast);
   els.toast.textContent = message;
   els.toast.classList.add('visible');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => els.toast.classList.remove('visible'), 2100);
+  toast.timer = setTimeout(() => els.toast.classList.remove('visible'), Math.max(2100, message.length * 45));
+}
+
+// Settings is a dialog, which the browser draws above everything else on the page, a message about the
+// setting just pressed included. A popover is drawn there too, and above whatever opened before it.
+function raise(element) {
+  if (!element.showPopover) return;
+  element.popover = 'manual';
+  if (element.matches(':popover-open')) element.hidePopover();
+  element.showPopover();
 }
 
 /**

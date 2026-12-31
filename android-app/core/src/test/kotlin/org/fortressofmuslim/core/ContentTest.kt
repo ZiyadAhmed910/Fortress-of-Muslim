@@ -19,10 +19,11 @@ class ContentTest {
 
     /** Nobody types vowel marks: the searches in pwa-website/test/dua-search.test.js. */
     @Test fun duasAreFoundInPlainArabic() {
-        fun find(query: String) = content.duas.filter { Search.normalize(query) in Search.duaText(it) }.map { it.id }
+        fun find(query: String) = content.duas.filter { Search.matches(Search.duaText(it), Search.normalize(query)) }.map { it.id }
         val searches = listOf(
             "أستخيرك" to 26, "آمنت بالله" to 40, "رب اغفر لي" to 20, "الملك القدوس" to 33,
             "لا حول ولا قوة إلا بالله" to 10, "سبحان الله" to 130, "audhu billah" to 40, "three times" to 16,
+            "قل هو الله احد الله الصمد" to 28, "له ما في السماوات وما في الارض" to 28, "subhan allah" to 130, "prophet after the" to 23,
         )
         for ((query, chapter) in searches) assertTrue(chapter in find(query), query)
         assertEquals(find("أستخيرك"), find("استخيرك"))

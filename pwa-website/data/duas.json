@@ -151,7 +151,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari, Muslim, Abu Dawud, Ibn Majah, At-Tirmidhi. See also 'Irwa'ul-Ghalil 7/47."
+            "text": "Source: Abu Dawud, Ibn Majah, At-Tirmidhi. See also 'Irwa'ul-Ghalil 7/47."
           }
         ]
       ],
@@ -266,7 +266,7 @@
     {
       "id": 5,
       "title": "Before undressing",
-      "titleArabic": "ما يقول إذا وضع الثوب",
+      "titleArabic": "ما يقول إذا وضع ثوبه",
       "uid": "dua-005",
       "sequence": 5,
       "duplicateId": false,
@@ -292,7 +292,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: At-Tirmidhi 2/505, among others. See 'Irwa'ul Ghalil no. 49 and Sahihul-Jami' 3/203"
+            "text": "Source: At-Tirmidhi 2/505, among others. See 'Irwa'ul Ghalil no. 50 and Sahihul-Jami' 3/203"
           }
         ]
       ],
@@ -479,7 +479,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: At-Tirmidhi 1/78. See also Al-Albani, Sahih At- Tirmidhi 1/18"
+            "text": "Source: At-Tirmidhi 1/78. See also Al-Albani, Sahih At-Tirmidhi 1/18"
           }
         ],
         [
@@ -497,7 +497,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: An-Nasa'i, 'Amalul-Yawm wal-Laylah, p. 173. See also Al-Albani, 'Irwa'ul-Ghalil 1/135 and 2/94."
+            "text": "Source: An-Nasa'i, 'Amalul-Yawm wal-Laylah, p. 173. See also Al-Albani, 'Irwa'ul-Ghalil 1/135 and 3/94."
           }
         ]
       ],
@@ -532,7 +532,7 @@
         [
           {
             "kind": "arabic",
-            "text": "بِسْمِ اللهِ ، تَوَكَّلْـتُ عَلى اللهِ وَلا حَوْلَ وَلا قُـوَّةَ إِلاّ بِالله"
+            "text": "بِسْمِ اللهِ، تَوَكَّلْـتُ عَلى اللهِ وَلا حَوْلَ وَلا قُـوَّةَ إِلاّ بِالله"
           },
           {
             "kind": "transliteration",
@@ -550,7 +550,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أَعـوذُ بِكَ أَنْ أَضِـلَّ أَوْ أُضَـل ، أَوْ أَزِلَّ أَوْ أُزَل ، أَوْ أَظْلِـمَ أَوْ أُظْلَم ، أَوْ أَجْهَلَ أَوْ يُـجْهَلَ عَلَـيّ"
+            "text": "اللّهُـمَّ إِنِّـي أَعـوذُ بِكَ أَنْ أَضِـلَّ أَوْ أُضَـل، أَوْ أَزِلَّ أَوْ أُزَل، أَوْ أَظْلِـمَ أَوْ أُظْلَم، أَوْ أَجْهَلَ أَوْ يُـجْهَلَ عَلَـيّ"
           },
           {
             "kind": "transliteration",
@@ -558,7 +558,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, I seek refuge in You lest I misguide others , or I am misguided by others , lest I cause others to err or I am caused to err , lest I abuse others or be abused, and lest I behave foolishly or meet with the foolishness of others."
+            "text": "O Allah, I seek refuge in You lest I go astray or be led astray, lest I slip or be made to slip, lest I do injustice or suffer injustice, and lest I behave foolishly or be treated foolishly."
           },
           {
             "kind": "reference",
@@ -577,7 +577,7 @@
     {
       "id": 11,
       "title": "Remembrance upon entering the home",
-      "titleArabic": "الذكر عند الدخول المنزل",
+      "titleArabic": "الذكر عند دخول المنزل",
       "uid": "dua-011",
       "sequence": 11,
       "duplicateId": false,
@@ -596,15 +596,15 @@
         [
           {
             "kind": "arabic",
-            "text": "بِسْـمِ اللهِ وَلَجْنـا، وَبِسْـمِ اللهِ خَـرَجْنـا، وَعَلـى رَبِّنـا تَوَكّلْنا"
+            "text": "بِسْـمِ اللهِ وَلَجْنـا، وَبِسْـمِ اللهِ خَـرَجْنـا، وَعَلـى اللهِ رَبِّنـا تَوَكّلْنا"
           },
           {
             "kind": "transliteration",
-            "text": "Bismillāhi walajnā, wa bismillāhi kharajnā, wa `ala Rabbinā tawakkalnā"
+            "text": "Bismillāhi walajnā, wa bismillāhi kharajnā, wa `alallāhi Rabbinā tawakkalnā"
           },
           {
             "kind": "translation",
-            "text": "In the Name of Allah we enter , in the Name of Allah we leave , and upon our Lord we depend."
+            "text": "In the Name of Allah we enter, in the Name of Allah we leave, and upon Allah, our Lord, we depend."
           },
           {
             "kind": "note",
@@ -649,7 +649,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ اجْعَـلْ فِي قَلْبـي نُوراً ، وَفي لِسَـانِي نُوراً، وَفِي سَمْعِي نُوراً, وَفِي بَصَرِي نُوراً, وَمِنْ فَوْقِي نُوراً , وَمِنْ تَحْتِي نُوراً, وَعَنْ يَمِينِي نُوراً, وعَنْ شِمَالِي نُوراً, وَمِنْ أَمَامِي نُوراً, وَمِنْ خَلْفِي نُوراً, واجْعَلْ فِي نَفْسِي نُوراً, وأَعْظِمْ لِي نُوراً, وَعظِّمْ لِي نُوراً, وَاجْعَلْ لِي نُوراً, واجْعَلنِي نُوراً, أللَّهُمَّ أَعْطِنِي نُوراً, واجْعَلْ فِي عَصَبِي نُوراً, وَفِي لَحْمِي نُوراً, وَفِي دَمِي نُوراً وَفِي شَعْرِي نُوراً, وفِي بَشَرِي نُوراً (أَللَّهُمَّ اجْعَلْ لِي نُوراً فِي قَبْرِي وَنُوراً فِي عِظَامِي) (وَزِدْنِي نُوراً, وَزِدْنِي نُوراً , وَزِدْنِي نُوراً) (وَهَبْ لِي نُوراً عَلَى نُوراً )"
+            "text": "اللّهُـمَّ اجْعَـلْ فِي قَلْبـي نُوراً، وَفي لِسَـانِي نُوراً، وَفِي سَمْعِي نُوراً, وَفِي بَصَرِي نُوراً, وَمِنْ فَوْقِي نُوراً, وَمِنْ تَحْتِي نُوراً, وَعَنْ يَمِينِي نُوراً, وعَنْ شِمَالِي نُوراً, وَمِنْ أَمَامِي نُوراً, وَمِنْ خَلْفِي نُوراً, واجْعَلْ فِي نَفْسِي نُوراً, وأَعْظِمْ لِي نُوراً, وَعظِّمْ لِي نُوراً, وَاجْعَلْ لِي نُوراً, واجْعَلنِي نُوراً, أللَّهُمَّ أَعْطِنِي نُوراً, واجْعَلْ فِي عَصَبِي نُوراً, وَفِي لَحْمِي نُوراً, وَفِي دَمِي نُوراً وَفِي شَعْرِي نُوراً, وفِي بَشَرِي نُوراً (أَللَّهُمَّ اجْعَلْ لِي نُوراً فِي قَبْرِي وَنُوراً فِي عِظَامِي) (وَزِدْنِي نُوراً, وَزِدْنِي نُوراً, وَزِدْنِي نُوراً) (وَهَبْ لِي نُوراً عَلَى نُورٍ )"
           },
           {
             "kind": "transliteration",
@@ -657,7 +657,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, place light in my heart, and on my tongue light, and in my ears light and in my sight light, and above me light, and below me light, and to my right light, and to my left light, and before me light and behind me light. Place in my soul light. Magnify for me light, and amplify for me light. Make for me light and make me a light. O Allah, grant me light, and place light in my nerves, and in my body light and in my blood light and in my hair light and in my skin light. [O Allah, make for me a light in my grave... and a light in my bones.] [Increase me in light, increase me in light, increase me in light .] [Grant me light upon light.]"
+            "text": "O Allah, place light in my heart, and on my tongue light, and in my ears light and in my sight light, and above me light, and below me light, and to my right light, and to my left light, and before me light and behind me light. Place in my soul light. Magnify for me light, and amplify for me light. Make for me light and make me a light. O Allah, grant me light, and place light in my nerves, and in my body light and in my blood light and in my hair light and in my skin light. [O Allah, make for me a light in my grave... and a light in my bones.] [Increase me in light, increase me in light, increase me in light.] [Grant me light upon light.]"
           },
           {
             "kind": "note",
@@ -665,7 +665,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Up to \"in my skin light\": Al-Bukhari 11/116 (Hadith no. 6316) and Muslim 1/526, 529-530 (Hadith no. 763). \"A light in my grave... and a light in my bones\": At-Tirmidhi 5/483 (Hadith no. 3419). \"Increase me in light\": Al-Bukhari in Al-'Adab Al-Mufrad (Hadith no. 695), p. 258. See also Al-Albani, Sahih Al-'Adab Al-Mufrad (no. 536). \"Grant me light upon light\": Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 11/118."
+            "text": "Source: Up to \"in my skin light\": Al-Bukhari 11/116 (Hadith no. 6316) and Muslim 1/526, 529-530 (Hadith no. 763). \"A light in my grave... and a light in my bones\": At-Tirmidhi 5/483 (Hadith no. 3419). \"Increase me in light\": Al-Bukhari in Al-'Adab Al-Mufrad (Hadith no. 695), p. 258. See also Al-Albani, Sahih Al-'Adab Al-Mufrad (no. 536). \"Grant me light upon light\": Al-Asqalani, Fathul-Bari 11/118, who attributes it to Ibn Abi 'Asim's book of supplications."
           }
         ]
       ],
@@ -695,6 +695,10 @@
       ],
       "parts": [
         [
+          {
+            "kind": "context",
+            "text": "Start with your right foot, then say:"
+          },
           {
             "kind": "arabic",
             "text": "أَعوذُ باللهِ العَظيـم وَبِوَجْهِـهِ الكَرِيـم وَسُلْطانِهِ القَديم مِنَ الشّيْـطانِ الرَّجـيم، [ بِسْـمِ الله، وَالصَّلاةُ وَالسَّلامُ عَلى رَسولِ الله]، اللّهُـمَّ افْتَـحْ لي أَبْوابَ رَحْمَتـِك"
@@ -744,6 +748,10 @@
       "parts": [
         [
           {
+            "kind": "context",
+            "text": "Start with your left foot, then say:"
+          },
+          {
             "kind": "arabic",
             "text": "بِسمِ الله وَالصّلاةُ وَالسّلامُ عَلى رَسولِ الله، اللّهُـمَّ إِنّـي أَسْأَلُكَ مِـنْ فَضْـلِك، اللّهُـمَّ اعصِمْنـي مِنَ الشَّيْـطانِ الرَّجـيم"
           },
@@ -791,7 +799,7 @@
           {
             "kind": "context",
             "text": "Repeat what the Mu'adh-dhin says, except when he says Hayya 'alas-Salāh (hasten to the prayer) and Hayya 'alal-Falāh (hasten to salvation). Then say:",
-            "arabic": "يقول مثل ما يقول المؤذن إلا في (حي على الصلاة ، وحي على الفلاح) فيقول"
+            "arabic": "يقول مثل ما يقول المؤذن إلا في (حي على الصلاة، وحي على الفلاح) فيقول"
           },
           {
             "kind": "arabic",
@@ -817,7 +825,7 @@
           },
           {
             "kind": "arabic",
-            "text": "وَأَنا أَشْـهَدُ أَنْ لا إِلـهَ إِلاّ اللهُ وَحْـدَهُ لا شَـريكَ لَـه ، وَأَنَّ محَمّـداً عَبْـدُهُ وَرَسـولُه، رَضيـتُ بِاللهِ رَبَّاً ، وَبِمُحَمَّـدٍ رَسـولاً وَبِالإِسْلامِ دينَـاً"
+            "text": "وَأَنا أَشْـهَدُ أَنْ لا إِلـهَ إِلاّ اللهُ وَحْـدَهُ لا شَـريكَ لَـه، وَأَنَّ محَمّـداً عَبْـدُهُ وَرَسـولُه، رَضيـتُ بِاللهِ رَبَّاً، وَبِمُحَمَّـدٍ رَسـولاً وَبِالإِسْلامِ دينَـاً"
           },
           {
             "kind": "transliteration",
@@ -866,7 +874,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah , Lord of this perfect call and established prayer. Grant Muhammad the intercession and favor, and raise him to the honored station You have promised him, [verily You do not neglect promises]."
+            "text": "O Allah, Lord of this perfect call and established prayer. Grant Muhammad the intercession and favor, and raise him to the honored station You have promised him, [verily You do not neglect promises]."
           },
           {
             "kind": "reference",
@@ -921,7 +929,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ باعِـدْ بَيـني وَبَيْنَ خَطـايايَ كَما باعَدْتَ بَيْنَ المَشْرِقِ وَالمَغْرِبْ ، اللّهُـمَّ نَقِّنـي مِنْ خَطايايَ كَمـا يُـنَقَّى الثَّـوْبُ الأَبْيَضُ مِنَ الدَّنَسْ ، اللّهُـمَّ اغْسِلْنـي مِنْ خَطايـايَ بِالثَّلـجِ وَالمـاءِ وَالْبَرَدْ."
+            "text": "اللّهُـمَّ باعِـدْ بَيـني وَبَيْنَ خَطـايايَ كَما باعَدْتَ بَيْنَ المَشْرِقِ وَالمَغْرِبْ، اللّهُـمَّ نَقِّنـي مِنْ خَطايايَ كَمـا يُـنَقَّى الثَّـوْبُ الأَبْيَضُ مِنَ الدَّنَسْ، اللّهُـمَّ اغْسِلْنـي مِنْ خَطايـايَ بِالثَّلـجِ وَالمـاءِ وَالْبَرَدْ."
           },
           {
             "kind": "transliteration",
@@ -957,7 +965,7 @@
         [
           {
             "kind": "arabic",
-            "text": "وَجَّهـتُ وَجْهِـيَ لِلَّذي فَطَرَ السَّمـواتِ وَالأَرْضَ حَنـيفَاً وَمـا أَنا مِنَ المشْرِكين ، إِنَّ صَلاتـي ، وَنُسُكي ، وَمَحْـيايَ ، وَمَماتـي للهِ رَبِّ العالَمين ، لا شَريـكَ لَهُ وَبِذلكَ أُمِرْتُ وَأَنا مِنَ المسْلِـمين. اللّهُـمَّ أَنْتَ المَلِكُ لا إِلهَ إِلاّ أَنْت، أَنْتَ رَبِّـي وَأَنـا عَبْـدُك ، ظَلَمْـتُ نَفْسـي وَاعْـتَرَفْتُ بِذَنْبـي فَاغْفِرْ لي ذُنوبي جَميعاً إِنَّـه لا يَغْـفِرُ الذُّنـوبَ إلاّ أَنْت. وَاهْدِنـي لأَحْسَنِ الأَخْلاقِ لا يَهْـدي لأَحْسَـنِها إِلاّ أَنْـت ، وَاصْـرِف عَـنّْي سَيِّئَهـا، لا يَصْرِفُ عَـنّْي سَيِّئَهـا إِلاّ أَنْـت، لَبَّـيْكَ وَسَعْـدَيْك، وَالخَـيْرُ كُلُّـهُ بِيَـدَيْـك، وَالشَّرُّ لَيْـسَ إِلَـيْك ، أَنا بِكَ وَإِلَيْـك ، تَبـارَكْتَ وَتَعـالَيتَ أَسْتَغْـفِرُكَ وَأَتوبُ إِلَـيك"
+            "text": "وَجَّهـتُ وَجْهِـيَ لِلَّذي فَطَرَ السَّمـواتِ وَالأَرْضَ حَنـيفَاً وَمـا أَنا مِنَ المشْرِكين، إِنَّ صَلاتـي، وَنُسُكي، وَمَحْـيايَ، وَمَماتـي للهِ رَبِّ العالَمين، لا شَريـكَ لَهُ وَبِذلكَ أُمِرْتُ وَأَنا مِنَ المسْلِـمين. اللّهُـمَّ أَنْتَ المَلِكُ لا إِلهَ إِلاّ أَنْت، أَنْتَ رَبِّـي وَأَنـا عَبْـدُك، ظَلَمْـتُ نَفْسـي وَاعْـتَرَفْتُ بِذَنْبـي فَاغْفِرْ لي ذُنوبي جَميعاً إِنَّـه لا يَغْـفِرُ الذُّنـوبَ إلاّ أَنْت. وَاهْدِنـي لأَحْسَنِ الأَخْلاقِ لا يَهْـدي لأَحْسَـنِها إِلاّ أَنْـت، وَاصْـرِف عَـنِّي سَيِّئَهـا، لا يَصْرِفُ عَـنِّي سَيِّئَهـا إِلاّ أَنْـت، لَبَّـيْكَ وَسَعْـدَيْك، وَالخَـيْرُ كُلُّـهُ بِيَـدَيْـك، وَالشَّرُّ لَيْـسَ إِلَـيْك، أَنا بِكَ وَإِلَيْـك، تَبـارَكْتَ وَتَعـالَيتَ أَسْتَغْـفِرُكَ وَأَتوبُ إِلَـيك"
           },
           {
             "kind": "transliteration",
@@ -975,7 +983,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ رَبَّ جِـبْرائيل ، وَميكـائيل ، وَإِسْـرافيل، فاطِـرَ السَّمواتِ وَالأَرْض ، عالـِمَ الغَيْـبِ وَالشَّهـادَةِ أَنْـتَ تَحْـكمُ بَيْـنَ عِبـادِكَ فيـما كانوا فيهِ يَخْتَلِفـون. اهدِنـي لِمـا اخْتُـلِفَ فيـهِ مِنَ الْحَـقِّ بِإِذْنِك ، إِنَّـكَ تَهْـدي مَنْ تَشـاءُ إِلى صِراطٍ مُسْتَقـيم"
+            "text": "اللّهُـمَّ رَبَّ جِـبْرائيل، وَميكـائيل، وَإِسْـرافيل، فاطِـرَ السَّمواتِ وَالأَرْض، عالـِمَ الغَيْـبِ وَالشَّهـادَةِ أَنْـتَ تَحْـكمُ بَيْـنَ عِبـادِكَ فيـما كانوا فيهِ يَخْتَلِفـون. اهدِنـي لِمـا اخْتُـلِفَ فيـهِ مِنَ الْحَـقِّ بِإِذْنِك، إِنَّـكَ تَهْـدي مَنْ تَشـاءُ إِلى صِراطٍ مُسْتَقـيم"
           },
           {
             "kind": "transliteration",
@@ -983,7 +991,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, Lord of Jibraīl, Mīkaīl and Israfīl (great angels), Creator of the heavens and the Earth, Knower of the seen and the unseen. You are the arbitrator between Your servants in that which they have disputed. Guide me to the truth by Your leave, in that which they have differed, for verily You guide whom You will to a straight path.\""
+            "text": "O Allah, Lord of Jibraīl, Mīkaīl and Israfīl (great angels), Creator of the heavens and the Earth, Knower of the seen and the unseen. You are the arbitrator between Your servants in that which they have disputed. Guide me to the truth by Your leave, in that which they have differed, for verily You guide whom You will to a straight path."
           },
           {
             "kind": "reference",
@@ -993,7 +1001,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللهُ أَكْبَـرُ كَبـيرا ، اللهُ أَكْبَـرُ كَبـيرا ، اللهُ أَكْبَـرُ كَبـيرا ، وَالْحَـمْدُ للهِ كَثـيرا ، وَالْحَـمْدُ للهِ كَثـيرا ، وَالْحَـمْدُ للهِ كَثـيرا ، وَسُبْـحانَ اللهِ بكْـرَةً وَأَصيـلا"
+            "text": "اللهُ أَكْبَـرُ كَبـيرا، اللهُ أَكْبَـرُ كَبـيرا، اللهُ أَكْبَـرُ كَبـيرا، وَالْحَـمْدُ للهِ كَثـيرا، وَالْحَـمْدُ للهِ كَثـيرا، وَالْحَـمْدُ للهِ كَثـيرا، وَسُبْـحانَ اللهِ بكْـرَةً وَأَصيـلا"
           },
           {
             "kind": "count",
@@ -1033,19 +1041,23 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ لَكَ الْحَمْدُ أَنْتَ نـورُ السَّمـواتِ وَالأَرْضِ وَمَنْ فيـهِن ، وَلَكَ الْحَمْدُ أَنْتَ قَـيِّمُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن ، [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ لَكَ مُلْـكُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ أَنْتَ مَلِـكُ السَّـمواتِ وَالأَرْضِ ] [وَلَكَ الْحَمْدُ] [أَنْتَ الْحَـقّ وَوَعْـدُكَ الْحَـق ، وَقَوْلُـكَ الْحَـق ، وَلِقـاؤُكَ الْحَـق ، وَالْجَنَّةُ حَق ، وَالنّـارُ حَـق ، وَالنَّبِـيّونَ حَـق ، وَمـحَمَّدٌ حَـق ، وَالسّاعَةُ حَق] [اللّهُـمَّ لَكَ أَسْلَمت ، وَعَلَـيْكَ تَوَكَّلْـت ، وَبِكَ آمَنْـت ، وَإِلَـيْكَ أَنَبْـت ، وَبِـكَ خاصَمْت ، وَإِلَـيْكَ حاكَمْـت . فاغْفِـرْ لي مـا قَدَّمْتُ ، وَما أَخَّـرْت ، وَما أَسْـرَرْت ، وَما أَعْلَـنْت ] [أَنْتَ المُقَـدِّمُ وَأَنْتَ المُـؤَخِّر ، لا إِلهَ إِلاّ أَنْـت] [أَنْـتَ إِلـهي لا إِلهَ إِلاّ أَنْـت]"
+            "text": "اللّهُـمَّ لَكَ الْحَمْدُ أَنْتَ نـورُ السَّمـواتِ وَالأَرْضِ وَمَنْ فيـهِن، وَلَكَ الْحَمْدُ أَنْتَ قَـيِّمُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن، [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ لَكَ مُلْـكُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ أَنْتَ مَلِـكُ السَّـمواتِ وَالأَرْضِ ] [وَلَكَ الْحَمْدُ] [أَنْتَ الْحَـقّ وَوَعْـدُكَ الْحَـق، وَقَوْلُـكَ الْحَـق، وَلِقـاؤُكَ الْحَـق، وَالْجَنَّةُ حَق، وَالنّـارُ حَـق، وَالنَّبِـيّونَ حَـق، وَمـحَمَّدٌ حَـق، وَالسّاعَةُ حَق] [اللّهُـمَّ لَكَ أَسْلَمت، وَعَلَـيْكَ تَوَكَّلْـت، وَبِكَ آمَنْـت، وَإِلَـيْكَ أَنَبْـت، وَبِـكَ خاصَمْت، وَإِلَـيْكَ حاكَمْـت. فاغْفِـرْ لي مـا قَدَّمْتُ، وَما أَخَّـرْت، وَما أَسْـرَرْت، وَما أَعْلَـنْت ] [وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي] [أَنْتَ المُقَـدِّمُ وَأَنْتَ المُـؤَخِّر، لا إِلهَ إِلاّ أَنْـت] [أَنْـتَ إِلـهي لا إِلهَ إِلاّ أَنْـت] [وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ]"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma lakal-ḥamdu 'Anta nūrussamāwāti wal'arḍhi wa man fīhinna, wa lakal-ḥamdu 'Anta qayyimus-samāwāti wal'arḍi wa man fīhinna, [wa lakal-ḥamdu 'Anta Rabbus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu laka mulkus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu 'Anta Malikus-samāwāti wal'arḍi] [wa lakal-ḥamdu] ['Antal-ḥaqq, wa wa`dukal-ḥaqq, wa qawlukal-ḥaqq, wa liqā'ukal-ḥaqq, waljannatu ḥaqq, wannāru ḥaqq, wannabiyyūna ḥaqq, wa Muḥammadun (sallallāhu 'alayhi wa sallam) ḥaqq, wassā`atu ḥaqq] [Allāhumma laka 'aslamtu, wa `alayka tawakkaltu, wa bika 'āmantu, wa 'ilayka 'anabtu, wa bika khāṣamtu, wa 'ilayka ḥākamtu. Faghfir lī maa qaddamtu, wa mā 'akhkhartu, wa mā 'asrartu, wa mā 'a`lantu ['Antal-Muqaddimu, wa 'Antal-Mu'akhkhiru laa 'ilāha 'illā 'Anta] ['Anta 'ilāhī lā 'ilāha 'illā 'Anta]."
+            "text": "Allāhumma lakal-ḥamdu 'Anta nūrussamāwāti wal'arḍhi wa man fīhinna, wa lakal-ḥamdu 'Anta qayyimus-samāwāti wal'arḍi wa man fīhinna, [wa lakal-ḥamdu 'Anta Rabbus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu laka mulkus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu 'Anta Malikus-samāwāti wal'arḍi] [wa lakal-ḥamdu] ['Antal-ḥaqq, wa wa`dukal-ḥaqq, wa qawlukal-ḥaqq, wa liqā'ukal-ḥaqq, waljannatu ḥaqq, wannāru ḥaqq, wannabiyyūna ḥaqq, wa Muḥammadun (sallallāhu 'alayhi wa sallam) ḥaqq, wassā`atu ḥaqq] [Allāhumma laka 'aslamtu, wa `alayka tawakkaltu, wa bika 'āmantu, wa 'ilayka 'anabtu, wa bika khāṣamtu, wa 'ilayka ḥākamtu. Faghfir lī maa qaddamtu, wa mā 'akhkhartu, wa mā 'asrartu, wa mā 'a`lantu] [wa mā 'anta 'a`lamu bihi minnī] ['Antal-Muqaddimu, wa 'Antal-Mu'akhkhiru laa 'ilāha 'illā 'Anta] ['Anta 'ilāhī lā 'ilāha 'illā 'Anta] [wa lā ḥawla wa lā quwwata 'illā billāh]."
           },
           {
             "kind": "translation",
-            "text": "O Allah, praise is to You. You are the Light of the heavens and the earth and all that they contain. Praise is to You, You are the Sustainer of the heavens and the earth and all they contain. [Praise is to You, You are the Lord of the heavens and the earth and all they contain.] [Praise is to You, Yours is dominion of the heavens and the earth and all they contain.] [Praise is to You, You are the King of the heavens and the earth.] [And praise is to You.] [You are the Truth, Your Promise is true, Your Word is true, Your audience is true, Paradise is true, Hell is true, the Prophets are true, and Muhammad (peace and blessings be upon him) is true, and the Hour of Judgment is true.] [O Allah, to You I have submitted, and upon You I depend. I have believed in You and to You I turn in repentance . For Your sake I dispute and by Your standard I judge. Forgive me what I have sent before me and what I have left behind me, what I have concealed and what I have declared.] [You are the One Who sends forth and You are the One Who delays, there is none who has the right to be worshipped but You.] [You are my God, there is none who has the right to be worshipped but You.]"
+            "text": "O Allah, praise is to You. You are the Light of the heavens and the earth and all that they contain. Praise is to You, You are the Sustainer of the heavens and the earth and all they contain. [Praise is to You, You are the Lord of the heavens and the earth and all they contain.] [Praise is to You, Yours is dominion of the heavens and the earth and all they contain.] [Praise is to You, You are the King of the heavens and the earth.] [And praise is to You.] [You are the Truth, Your Promise is true, Your Word is true, Your audience is true, Paradise is true, Hell is true, the Prophets are true, and Muhammad (peace and blessings be upon him) is true, and the Hour of Judgment is true.] [O Allah, to You I have submitted, and upon You I depend. I have believed in You and to You I turn in repentance. For Your sake I dispute and by Your standard I judge. Forgive me what I have sent before me and what I have left behind me, what I have concealed and what I have declared,] [and what You are better aware of than I.] [You are the One Who sends forth and You are the One Who delays, there is none who has the right to be worshipped but You.] [You are my God, there is none who has the right to be worshipped but You.] [There is no might and no power except by Allah.]"
+          },
+          {
+            "kind": "note",
+            "text": "The Prophet (ﷺ) used to say this when he got up during the night to pray."
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 3/3 , 11/ 116, 13/371, 423, 465. See also Muslim for a shorter account, 1/532."
+            "text": "Source: Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 3/3, 11/116, 13/371, 423, 465. See also Muslim for a shorter account, 1/532."
           }
         ]
       ],
@@ -1106,7 +1118,7 @@
         [
           {
             "kind": "arabic",
-            "text": "سُبْـحانَكَ اللّهُـمَّ رَبَّـنا وَبِحَـمْدِك ، اللّهُـمَّ اغْفِـرْ لي"
+            "text": "سُبْـحانَكَ اللّهُـمَّ رَبَّـنا وَبِحَـمْدِك، اللّهُـمَّ اغْفِـرْ لي"
           },
           {
             "kind": "transliteration",
@@ -1114,7 +1126,7 @@
           },
           {
             "kind": "translation",
-            "text": "Glory is to You , O Allah , our Lord , and praise is Yours . O Allah , forgive me."
+            "text": "Glory is to You, O Allah, our Lord, and praise is Yours. O Allah, forgive me."
           },
           {
             "kind": "reference",
@@ -1124,7 +1136,7 @@
         [
           {
             "kind": "arabic",
-            "text": "سُبـّوحٌ قُدّوس ، رَبُّ الملائِكَـةِ وَالـرُّوح"
+            "text": "سُبـّوحٌ قُدّوس، رَبُّ الملائِكَـةِ وَالـرُّوح"
           },
           {
             "kind": "transliteration",
@@ -1132,7 +1144,7 @@
           },
           {
             "kind": "translation",
-            "text": "Glory (to You) , Most Holy (are You) , Lord of the angels and the Spirit."
+            "text": "Glory (to You), Most Holy (are You), Lord of the angels and the Spirit."
           },
           {
             "kind": "reference",
@@ -1142,7 +1154,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ لَكَ رَكَـعْتُ وَبِكَ آمَـنْت، ولَكَ أَسْلَـمْت ، خَشَـعَ لَكَ سَمْـعي، وَبَصَـري ، وَمُخِّـي، وَعَظْمـي، وَعَصَـبي ، وَما استَقَـلَّ بِهِ قَدَمي"
+            "text": "اللّهُـمَّ لَكَ رَكَـعْتُ وَبِكَ آمَـنْت، ولَكَ أَسْلَـمْت، خَشَـعَ لَكَ سَمْـعي، وَبَصَـري، وَمُخِّـي، وَعَظْمـي، وَعَصَـبي، وَما استَقَـلَّ بِهِ قَدَمي"
           },
           {
             "kind": "transliteration",
@@ -1150,11 +1162,11 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah , to You I bow (in prayer) and in You I believe and to You I have submitted. Before You my hearing is humbled, and my sight, and my mind, my bones, my nerves and what my feet have mounted upon (for travel)."
+            "text": "O Allah, to You I bow (in prayer) and in You I believe and to You I have submitted. Before You my hearing is humbled, and my sight, and my mind, my bones, my nerves and what my feet have mounted upon (for travel)."
           },
           {
             "kind": "reference",
-            "text": "Source: Muslim 1/534, Abu Dawud, An-Nasa'i and At- Tirmidhi."
+            "text": "Source: Muslim 1/534, Abu Dawud, An-Nasa'i and At-Tirmidhi."
           }
         ],
         [
@@ -1246,7 +1258,7 @@
         [
           {
             "kind": "arabic",
-            "text": "مِلْءَ السَّمـواتِ وَمِلْءَ الأَرْض، وَما بَيْـنَهُمـا ، وَمِلْءَ ما شِئْـتَ مِنْ شَيءٍ بَعْـد . أَهـلَ الثَّـناءِ وَالمَجـد ، أَحَقُّ ما قالَ العَبْـد ، وَكُلُّـنا لَكَ عَـبد . اللّهُـمَّ لا مانِعَ لِما أَعْطَـيْت ، وَلا مُعْطِـيَ لِما مَنَـعْت ، وَلا يَنْفَـعُ ذا الجَـدِّ مِنْـكَ الجَـد"
+            "text": "مِلْءَ السَّمـواتِ وَمِلْءَ الأَرْض، وَما بَيْـنَهُمـا، وَمِلْءَ ما شِئْـتَ مِنْ شَيءٍ بَعْـد. أَهـلَ الثَّـناءِ وَالمَجـد، أَحَقُّ ما قالَ العَبْـد، وَكُلُّـنا لَكَ عَـبد. اللّهُـمَّ لا مانِعَ لِما أَعْطَـيْت، وَلا مُعْطِـيَ لِما مَنَـعْت، وَلا يَنْفَـعُ ذا الجَـدِّ مِنْـكَ الجَـد"
           },
           {
             "kind": "transliteration",
@@ -1315,7 +1327,7 @@
         [
           {
             "kind": "arabic",
-            "text": "سُبْـحانَكَ اللّهُـمَّ رَبَّـنا وَبِحَـمْدِكَ ، اللّهُـمَّ اغْفِرْ لي"
+            "text": "سُبْـحانَكَ اللّهُـمَّ رَبَّـنا وَبِحَـمْدِكَ، اللّهُـمَّ اغْفِرْ لي"
           },
           {
             "kind": "transliteration",
@@ -1345,13 +1357,13 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Muslim 1/533, see chapter 17, part 3."
+            "text": "Source: Muslim 1/353, see chapter 17, part 3."
           }
         ],
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ لَكَ سَـجَدْتُ وَبِـكَ آمَنْـت ، وَلَكَ أَسْلَـمْت ، سَجَـدَ وَجْهـي للَّـذي خَلَقَـهُ وَصَـوَّرَهُ وَشَقَّ سَمْـعَـهُ وَبَصَـرَه ، تَبـارَكَ اللهُ أَحْسَنُ الخـالِقيـن"
+            "text": "اللّهُـمَّ لَكَ سَـجَدْتُ وَبِـكَ آمَنْـت، وَلَكَ أَسْلَـمْت، سَجَـدَ وَجْهـي للَّـذي خَلَقَـهُ وَصَـوَّرَهُ وَشَقَّ سَمْـعَـهُ وَبَصَـرَه، تَبـارَكَ اللهُ أَحْسَنُ الخـالِقيـن"
           },
           {
             "kind": "transliteration",
@@ -1387,7 +1399,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ اغْفِـرْ لي ذَنْـبي كُلَّـه ، دِقَّـهُ وَجِلَّـه ، وَأَوَّلَـهُ وَآخِـرَه ، وَعَلانِيَتَهُ وَسِـرَّه"
+            "text": "اللّهُـمَّ اغْفِـرْ لي ذَنْـبي كُلَّـه، دِقَّـهُ وَجِلَّـه، وَأَوَّلَـهُ وَآخِـرَه، وَعَلانِيَتَهُ وَسِـرَّه"
           },
           {
             "kind": "transliteration",
@@ -1405,7 +1417,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أَعـوذُ بِرِضـاكَ مِنْ سَخَطِـك ، وَبِمُعافاتِكَ مِنْ عُقوبَـتِك ، وَأَعـوذُ بِكَ مِنْـك ، لا أُحْصـي ثَنـاءً عَلَـيْك ، أَنْـتَ كَمـا أَثْنَـيْتَ عَلـى نَفْسـِك"
+            "text": "اللّهُـمَّ إِنِّـي أَعـوذُ بِرِضـاكَ مِنْ سَخَطِـك، وَبِمُعافاتِكَ مِنْ عُقوبَـتِك، وَأَعـوذُ بِكَ مِنْـك، لا أُحْصـي ثَنـاءً عَلَـيْك، أَنْـتَ كَمـا أَثْنَـيْتَ عَلـى نَفْسـِك"
           },
           {
             "kind": "transliteration",
@@ -1454,7 +1466,7 @@
         [
           {
             "kind": "arabic",
-            "text": "رَبِّ اغْفِـرْ لي ، رَبِّ اغْفِـرْ لي"
+            "text": "رَبِّ اغْفِـرْ لي، رَبِّ اغْفِـرْ لي"
           },
           {
             "kind": "transliteration",
@@ -1462,7 +1474,7 @@
           },
           {
             "kind": "translation",
-            "text": "Lord, forgive me. My Lord, forgive me."
+            "text": "My Lord, forgive me. My Lord, forgive me."
           },
           {
             "kind": "reference",
@@ -1472,7 +1484,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ اغْفِـرْ لي ، وَارْحَمْـني ، وَاهْدِنـي ، وَاجْبُرْنـي ، وَعافِنـي وَارْزُقْنـي وَارْفَعْـني"
+            "text": "اللّهُـمَّ اغْفِـرْ لي، وَارْحَمْـني، وَاهْدِنـي، وَاجْبُرْنـي، وَعافِنـي وَارْزُقْنـي وَارْفَعْـني"
           },
           {
             "kind": "transliteration",
@@ -1536,7 +1548,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ اكْتُـبْ لي بِهـا عِنْـدَكَ أَجْـراً ، وَضَـعْ عَنِّـي بِهـا وِزْراً ، وَاجْعَـلها لي عِنْـدَكَ ذُخْـراً ، وَتَقَبَّـلها مِنِّي كَمَا تَقَبَّلْتَهَا مِنْ عَبْدِكَ دَاوُدَ."
+            "text": "اللّهُـمَّ اكْتُـبْ لي بِهـا عِنْـدَكَ أَجْـراً، وَضَـعْ عَنِّـي بِهـا وِزْراً، وَاجْعَـلها لي عِنْـدَكَ ذُخْـراً، وَتَقَبَّـلها مِنِّي كَمَا تَقَبَّلْتَهَا مِنْ عَبْدِكَ دَاوُدَ."
           },
           {
             "kind": "transliteration",
@@ -1544,7 +1556,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, write it as a reward for me, and release me from a burden for it, and make it a treasure for me with You. Accept it from me as You accepted it from your servant Dawud."
+            "text": "O Allah, write it as a reward for me, and remove from me by it a burden (of sin), and make it a treasure for me with You. Accept it from me as You accepted it from your servant Dawud."
           },
           {
             "kind": "reference",
@@ -1579,7 +1591,7 @@
         [
           {
             "kind": "arabic",
-            "text": "التَّحِيّـاتُ للهِ وَالصَّلَـواتُ والطَّيِّـبات ، السَّلامُ عَلَيـكَ أَيُّهـا النَّبِـيُّ وَرَحْمَـةُ اللهِ وَبَرَكـاتُه ، السَّلامُ عَلَيْنا وَعَلى عِبادِ اللهِ الصَّـالِحـين . أَشْـهَدُ أَنْ لا إِلـهَ إِلاّ الله ، وَأَشْـهَدُ أَنَّ مُحَمّـداً عَبْـدُهُ وَرَسـولُه"
+            "text": "التَّحِيّـاتُ للهِ وَالصَّلَـواتُ والطَّيِّـبات، السَّلامُ عَلَيـكَ أَيُّهـا النَّبِـيُّ وَرَحْمَـةُ اللهِ وَبَرَكـاتُه، السَّلامُ عَلَيْنا وَعَلى عِبادِ اللهِ الصَّـالِحـين. أَشْـهَدُ أَنْ لا إِلـهَ إِلاّ الله، وَأَشْـهَدُ أَنَّ مُحَمّـداً عَبْـدُهُ وَرَسـولُه"
           },
           {
             "kind": "transliteration",
@@ -1591,7 +1603,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari, Muslim 1/301. See also Al-Asqalani, Fathul-Bari 1/13"
+            "text": "Source: Al-Bukhari, Muslim 1/301. See also Al-Asqalani, Fathul-Bari 2/311"
           }
         ]
       ],
@@ -1625,7 +1637,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ صَلِّ عَلـى مُحمَّـد، وَعَلـى آلِ مُحمَّد، كَمـا صَلَّيـتَ عَلـى إبْراهـيمَ وَعَلـى آلِ إبْراهـيم، إِنَّكَ حَمـيدٌ مَجـيد ، اللّهُـمَّ بارِكْ عَلـى مُحمَّـد، وَعَلـى آلِ مُحمَّـد، كَمـا بارَكْتَ عَلـى إبْراهـيمَ وَعَلـى آلِ إبْراهيم، إِنَّكَ حَمـيدٌ مَجـيد"
+            "text": "اللّهُـمَّ صَلِّ عَلـى مُحمَّـد، وَعَلـى آلِ مُحمَّد، كَمـا صَلَّيـتَ عَلـى إبْراهـيمَ وَعَلـى آلِ إبْراهـيم، إِنَّكَ حَمـيدٌ مَجـيد، اللّهُـمَّ بارِكْ عَلـى مُحمَّـد، وَعَلـى آلِ مُحمَّـد، كَمـا بارَكْتَ عَلـى إبْراهـيمَ وَعَلـى آلِ إبْراهيم، إِنَّكَ حَمـيدٌ مَجـيد"
           },
           {
             "kind": "transliteration",
@@ -1643,7 +1655,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ صَلِّ عَلـى مُحمَّـدٍ وَعَلـى أَزْواجِـهِ وَذُرِّيَّـتِه، كَمـا صَلَّيْـتَ عَلـى آلِ إبْراهـيم . وَبارِكْ عَلـى مُحمَّـدٍ وَعَلـى أَزْواجِـهِ وَذُرِّيَّـتِه، كَمـا بارَكْتَ عَلـى آلِ إبْراهـيم . إِنَّكَ حَمـيدٌ مَجـيد"
+            "text": "اللّهُـمَّ صَلِّ عَلـى مُحمَّـدٍ وَعَلـى أَزْواجِـهِ وَذُرِّيَّـتِه، كَمـا صَلَّيْـتَ عَلـى آلِ إبْراهـيم. وَبارِكْ عَلـى مُحمَّـدٍ وَعَلـى أَزْواجِـهِ وَذُرِّيَّـتِه، كَمـا بارَكْتَ عَلـى آلِ إبْراهـيم. إِنَّكَ حَمـيدٌ مَجـيد"
           },
           {
             "kind": "transliteration",
@@ -1670,7 +1682,7 @@
     {
       "id": 24,
       "title": "After the last tashahhud and before salam",
-      "titleArabic": "الدعاء بعد التشهد الأخير وقبل السلام",
+      "titleArabic": "الدعاء بعد التشهد الأخير قبل السلام",
       "uid": "dua-024",
       "sequence": 24,
       "duplicateId": false,
@@ -1708,7 +1720,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أَعـوذُ بِكَ مِـنْ عَذابِ القَـبْر ، وَأَعـوذُ بِكَ مِـنْ فِتْـنَةِ المَسيحِ الدَّجّال ، وَأَعوذُ بِكَ مِـنْ فِتْـنَةِ المَحْـيا وَالمَمـات . اللّهُـمَّ إِنِّـي أَعـوذُ بِكَ مِنَ المَأْثَـمِ وَالمَغْـرَم"
+            "text": "اللّهُـمَّ إِنِّـي أَعـوذُ بِكَ مِـنْ عَذابِ القَـبْر، وَأَعـوذُ بِكَ مِـنْ فِتْـنَةِ المَسيحِ الدَّجّال، وَأَعوذُ بِكَ مِـنْ فِتْـنَةِ المَحْـيا وَالمَمـات. اللّهُـمَّ إِنِّـي أَعـوذُ بِكَ مِنَ المَأْثَـمِ وَالمَغْـرَم"
           },
           {
             "kind": "transliteration",
@@ -1744,7 +1756,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ اغْـفِرْ لي ما قَدَّمْـتُ وَما أَخَّرْت ، وَما أَسْـرَرْتُ وَما أَعْلَـنْت ، وَما أَسْـرَفْت ، وَما أَنْتَ أَعْـلَمُ بِهِ مِنِّي . أَنْتَ المُقَـدِّمُ، وَأَنْتَ المُـؤَخِّـرُ لا إِلهَ إِلاّ أَنْـت"
+            "text": "اللّهُـمَّ اغْـفِرْ لي ما قَدَّمْـتُ وَما أَخَّرْت، وَما أَسْـرَرْتُ وَما أَعْلَـنْت، وَما أَسْـرَفْت، وَما أَنْتَ أَعْـلَمُ بِهِ مِنِّي. أَنْتَ المُقَـدِّمُ، وَأَنْتَ المُـؤَخِّـرُ لا إِلهَ إِلاّ أَنْـت"
           },
           {
             "kind": "transliteration",
@@ -1762,7 +1774,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ أَعِـنِّي عَلـى ذِكْـرِكَ وَشُكْـرِك ، وَحُسْـنِ عِبـادَتِـك"
+            "text": "اللّهُـمَّ أَعِـنِّي عَلـى ذِكْـرِكَ وَشُكْـرِك، وَحُسْـنِ عِبـادَتِـك"
           },
           {
             "kind": "transliteration",
@@ -1816,7 +1828,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ بِعِلْـمِكَ الغَـيْبِ وَقُـدْرَتِـكَ عَلـى الْخَلقِ أَحْـيِني ما عَلِـمْتَ الحـياةَ خَـيْراً لـي، وَتَوَفَّـني إِذا عَلِـمْتَ الوَفـاةَ خَـيْراً لـي، اللّهُـمَّ إِنِّـي أَسْـأَلُـكَ خَشْيَتَـكَ في الغَـيْبِ وَالشَّهـادَةِ، وَأَسْـأَلُـكَ كَلِمَـةَ الحَـقِّ في الرِّضـا وَالغَضَـب، وَأَسْـأَلُـكَ القَصْدَ في الغِنـى وَالفَقْـر، وَأَسْأَلُكَ نَعيماً لا يَنْفَـد، وَأَسْـأَلُـكَ قُـرَّةَ عَيْـنٍ لا تَنْـقَطِعْ وَأَسْـأَلُـكَ الرِّضـا بَعْـدَ القَضـاء، وَأَسْـأَلُـكَ بَرْدَ الْعَـيْشِ بَعْـدَ الْمَـوْت، وَأَسْـأَلُـكَ لَـذَّةَ النَّظَـرِ إِلـى وَجْـهِكَ وَالشَّـوْقَ إِلـى لِقـائِـك، في غَـيرِ ضَـرّاءَ مُضِـرَّة، وَلا فِتْـنَةٍ مُضِلَّة، اللّهُـمَّ زَيِّـنّا بِزينَـةِ الإيـمان، وَاجْـعَلنا هُـداةً مُهْـتَدين"
+            "text": "اللّهُـمَّ بِعِلْـمِكَ الغَـيْبَ وَقُـدْرَتِـكَ عَلـى الْخَلقِ أَحْـيِني ما عَلِـمْتَ الحـياةَ خَـيْراً لـي، وَتَوَفَّـني إِذا عَلِـمْتَ الوَفـاةَ خَـيْراً لـي، اللّهُـمَّ إِنِّـي أَسْـأَلُـكَ خَشْيَتَـكَ في الغَـيْبِ وَالشَّهـادَةِ، وَأَسْـأَلُـكَ كَلِمَـةَ الحَـقِّ في الرِّضـا وَالغَضَـب، وَأَسْـأَلُـكَ القَصْدَ في الغِنـى وَالفَقْـر، وَأَسْأَلُكَ نَعيماً لا يَنْفَـد، وَأَسْـأَلُـكَ قُـرَّةَ عَيْـنٍ لا تَنْـقَطِعُ، وَأَسْـأَلُـكَ الرِّضـا بَعْـدَ القَضـاء، وَأَسْـأَلُـكَ بَرْدَ الْعَـيْشِ بَعْـدَ الْمَـوْت، وَأَسْـأَلُـكَ لَـذَّةَ النَّظَـرِ إِلـى وَجْـهِكَ وَالشَّـوْقَ إِلـى لِقـائِـك، في غَـيرِ ضَـرّاءَ مُضِـرَّة، وَلا فِتْـنَةٍ مُضِلَّة، اللّهُـمَّ زَيِّـنّا بِزينَـةِ الإيـمان، وَاجْـعَلنا هُـداةً مُهْـتَدين"
           },
           {
             "kind": "transliteration",
@@ -1824,7 +1836,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, by Your Knowledge of the unseen and by Your Power over creation, let me live if You know that life is good for me, and let me die if You know that death is good for me. O Allah, I ask You to grant me fear of You in private and in public. I ask you for the word of truth in times of contentment and anger. I ask You for moderation in wealth and in poverty. I ask you for blessings never ceasing and the coolness of my eye (i.e. pleasure) that never ends. I ask You for pleasure after Your Judgment and I ask You for a life of coolness after death. I ask You for the delight of gazing upon Your Face, and the joy of meeting You, without any harm and misleading trials befalling me. O Allah, dress us with the beauty of Faith and make us guides who are upon (correct) guidance."
+            "text": "O Allah, by Your Knowledge of the unseen and by Your Power over creation, let me live if You know that life is good for me, and let me die if You know that death is good for me. O Allah, I ask You to grant me fear of You in private and in public. I ask you for the word of truth in times of contentment and anger. I ask You for moderation in wealth and in poverty. I ask you for blessings never ceasing and the coolness of my eye (i.e. pleasure) that never ends. I ask You to make me pleased with what You have decreed, and I ask You for a life of coolness after death. I ask You for the delight of gazing upon Your Face, and the joy of meeting You, without any harm and misleading trials befalling me. O Allah, dress us with the beauty of Faith and make us guides who are upon (correct) guidance."
           },
           {
             "kind": "reference",
@@ -1834,15 +1846,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أَسْأَلُـكَ يا اللهُ بِأَنَّـكَ الواحِـدُ الأَحَـد الصَّـمَدُ الَّـذي لَـمْ يَلِـدْ وَلَمْ يولَدْ، وَلَمْ يَكـنْ لَهُ كُـفُواً أَحَـد ، أَنْ تَغْـفِرْ لي ذُنـوبي إِنَّـكَ أَنْـتَ الغَفـورُ الرَّحيم"
+            "text": "اللّهُـمَّ إِنِّـي أَسْأَلُـكَ يا اللهُ بِأَنَّـكَ الواحِـدُ الأَحَـد الصَّـمَدُ الَّـذي لَـمْ يَلِـدْ وَلَمْ يولَدْ، وَلَمْ يَكـنْ لَهُ كُـفُواً أَحَـد، أَنْ تَغْـفِرَ لي ذُنـوبي إِنَّـكَ أَنْـتَ الغَفـورُ الرَّحيم"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma innī as'aluka yā Allāh bi'annaka ‘l-Wāḥidu ‘l-Aḥaduṣ-ṣamad, alladhī lam yalid wa lam yūlad, wa lam yakun lahu kufuwan aḥad, an taghfir lī dhunūbī, innaka anta ‘l-Ghafūrur-Raḥīm."
+            "text": "Allāhumma innī as'aluka yā Allāh bi'annaka ‘l-Wāḥidu ‘l-Aḥaduṣ-ṣamad, alladhī lam yalid wa lam yūlad, wa lam yakun lahu kufuwan aḥad, an taghfira lī dhunūbī, innaka anta ‘l-Ghafūrur-Raḥīm."
           },
           {
             "kind": "translation",
-            "text": "O Allah, I ask You. O Allah, You are the One, the Only, Self-Sufficient Master, Who was not begotten and begets not, and none is equal to Him. Forgive me my sins, surely you are Forgiving, Merciful."
+            "text": "O Allah, I ask You, O Allah, by Your being the One, the Only, the Self-Sufficient Master, Who begets not and was not begotten, and none is equal to Him, to forgive me my sins. Surely You are Forgiving, Merciful."
           },
           {
             "kind": "reference",
@@ -1852,7 +1864,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أَسْأَلُـكَ بِأَنَّ لَكَ الْحَـمْدُ لا إِلـهَ إِلاّ أَنْـتَ وَحْـدَكَ لا شَـريكَ لَـكَ المَنّـانُ يا بَديـعَ السَّمواتِ وَالأَرْضِ يا ذا الجَلالِ وَالإِكْـرام يا حَـيُّ يا قَـيّومُ إِنِّـي أَسْأَلُـكَ الجَـنَّةَ وَأَعـوذُ بِـكَ مِنَ الـنّار"
+            "text": "اللّهُـمَّ إِنِّـي أَسْأَلُـكَ بِأَنَّ لَكَ الْحَـمْدَ لا إِلـهَ إِلاّ أَنْـتَ وَحْـدَكَ لا شَـريكَ لَـكَ المَنّـانُ يا بَديـعَ السَّمواتِ وَالأَرْضِ يا ذا الجَلالِ وَالإِكْـرام يا حَـيُّ يا قَـيّومُ إِنِّـي أَسْأَلُـكَ الجَـنَّةَ وَأَعـوذُ بِـكَ مِنَ الـنّار"
           },
           {
             "kind": "transliteration",
@@ -1963,15 +1975,36 @@
         [
           {
             "kind": "arabic",
-            "text": "لا إلهَ إلاّ اللّهُ وحدَهُ لا شريكَ لهُ لهُ المُـلْكُ ولهُ الحَمْد وهوَ على كلّ شَيءٍ قَدير اللّهُـمَّ لا مانِعَ لِما أَعْطَـيْت وَلا مُعْطِـيَ لِما مَنَـعْت وَلا يَنْفَـعُ ذا الجَـدِّ مِنْـكَ الجَـد"
+            "text": "لا إلهَ إلاّ اللّهُ وحدَهُ لا شريكَ لهُ لهُ المُـلْكُ ولهُ الحَمْد وهوَ على كلّ شَيءٍ قَدير"
+          },
+          {
+            "kind": "count",
+            "text": "Say it 3 times",
+            "times": 3
           },
           {
             "kind": "transliteration",
-            "text": "Lā 'ilāha 'illallāh, waḥdahu lā sharīka lah, lahu ‘l-mulku wa lahu ‘l-ḥamd, wa huwa `alā kulli shay'in qadīr, Allāhumma lā māni`a limā 'a`ṭayt, wa lā mu`ṭiya limā mana`t, wa lā yanfa`u dhal-jaddi minkal-jadd."
+            "text": "Lā 'ilāha 'illallāh, waḥdahu lā sharīka lah, lahu ‘l-mulku wa lahu ‘l-ḥamd, wa huwa `alā kulli shay'in qadīr."
           },
           {
             "kind": "translation",
-            "text": "None has the right to be worshipped but Allah alone, He has no partner, His is the dominion and His is the praise, and He is Able to do all things. O Allah, there is none who can withhold what You give, and none may give what You have withheld, and the might of the mighty person cannot benefit him against You."
+            "text": "None has the right to be worshipped but Allah alone, He has no partner, His is the dominion and His is the praise, and He is Able to do all things."
+          },
+          {
+            "kind": "context",
+            "text": "Then say:"
+          },
+          {
+            "kind": "arabic",
+            "text": "اللّهُـمَّ لا مانِعَ لِما أَعْطَـيْت وَلا مُعْطِـيَ لِما مَنَـعْت وَلا يَنْفَـعُ ذا الجَـدِّ مِنْـكَ الجَـد"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Allāhumma lā māni`a limā 'a`ṭayt, wa lā mu`ṭiya limā mana`t, wa lā yanfa`u dhal-jaddi minkal-jadd."
+          },
+          {
+            "kind": "translation",
+            "text": "O Allah, there is none who can withhold what You give, and none may give what You have withheld, and the might of the mighty person cannot benefit him against You."
           },
           {
             "kind": "reference",
@@ -2043,7 +2076,7 @@
         [
           {
             "kind": "context",
-            "text": "Recite these three surahs in Arabic after each prayer. After the Maghrib and Fajr prayers, recite them three times each.",
+            "text": "Recite these three surahs in Arabic after each prayer.",
             "arabic": "بَعْدَ كُلِّ صَلاَةٍ."
           },
           {
@@ -2229,11 +2262,11 @@
           {
             "kind": "context",
             "text": "Jabir bin Abdullah (RA) said: The Prophet (ﷺ) used to teach us to seek Allah's Counsel in all matters, as he used to teach us a Surah from the Qur'an. He would say: When anyone of you has an important matter to decide, let him pray two Rak'ahs other than the obligatory prayer, and then say:",
-            "arabic": "قال جابر بن عبد الله رضي الله عنهما : كان رسول الله صلى الله عليه وسلم ، يُعلمنا الاستخارة في الأمور كلها كما يعلمُنا السورة من القرآن ، يقول : إذا هم أحدكم بالأمر فليركع ركعتين من غير الفريضة ، ثم ليقل:"
+            "arabic": "قال جابر بن عبد الله رضي الله عنهما: كان رسول الله صلى الله عليه وسلم، يُعلمنا الاستخارة في الأمور كلها كما يعلمُنا السورة من القرآن، يقول: إذا هم أحدكم بالأمر فليركع ركعتين من غير الفريضة، ثم ليقل:"
           },
           {
             "kind": "arabic",
-            "text": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ ، وَتَعْلَمُ وَلَا أَعْلَمُ ، وَأَنْتَ عَلَّامُ الْغُيُوبِ ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ (يسمي حاجته) خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي (أو قال : عَاجِلِهِ وَآجِلِهِ) فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ، ثُمَّ بَارِكْ لِي فِيهِ ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي (أو قال : عَاجِلِهِ وَآجِلِهِ) فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ، ثُمَّ أَرْضِنِي بِهِ"
+            "text": "اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ (يسمي حاجته) خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي (أو قال: عَاجِلِهِ وَآجِلِهِ) فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي، ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي (أو قال: عَاجِلِهِ وَآجِلِهِ) فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ"
           },
           {
             "kind": "transliteration",
@@ -2292,6 +2325,10 @@
       "parts": [
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "الْحَمْدُ لِلَّهِ وَحْدَهُ، وَالصَّلاَةُ وَالسَّلاَمُ عَلَى مَنْ لاَ نَبِيَّ بَعْدَهُ"
           },
@@ -2315,7 +2352,7 @@
         [
           {
             "kind": "context",
-            "text": "Recite Ayat al-Kursi."
+            "text": "In the morning and in the evening, recite Ayat al-Kursi."
           },
           {
             "kind": "arabic",
@@ -2348,7 +2385,7 @@
         [
           {
             "kind": "context",
-            "text": "Recite these three surahs in Arabic, three times each.",
+            "text": "In the morning and in the evening, recite these three surahs in Arabic, three times each.",
             "arabic": "ثلاث مرات"
           },
           {
@@ -2417,6 +2454,14 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
             "text": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي القَـبْر."
           },
@@ -2429,9 +2474,20 @@
             "text": "We have entered a new day and with it all dominion is Allah's. Praise is to Allah. None has the right to be worshipped but Allah alone, Who has no partner. To Allah belongs the dominion, and to Him is the praise and He is Able to do all things. My Lord, I ask You for the goodness of this day and of the days that come after it, and I seek refuge in You from the evil of this day and of the days that come after it. My Lord, I seek refuge in You from laziness and helpless old age. My Lord, I seek refuge in You from the punishment of Hell-fire, and from the punishment of the grave."
           },
           {
-            "kind": "note",
-            "text": "Say \"Amsaynā wa amsal-mulku lillāh\" (\"We have ended another day and with it, all dominion is Allah's\") in place of \"Aṣbaḥnā wa aṣbaḥal-mulku lillāh\". And say \"Rabbi as'aluka khayra mā fī hādhihil-laylati, wa khayra mā ba`dahā, wa a`ūdhu bika min sharri mā fī hādhihil-laylati wa sharri mā ba`dahā\" (\"I ask You for the good things of this night and of the nights that come after it and I seek refuge in You from the evil of this night and of the nights that come after it\").",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ، وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ، وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Amsaynā wa amsal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa `alā kulli shay'in Qadīr. Rabbi as'aluka khayra mā fī hādhihil-laylati, wa khayra mā ba`dahā, wa a`ūdhu bika min sharri mā fī hādhihil-laylati wa sharri mā ba`dahā, Rabbi a`ūdhu bika minal-kasali, wa sū'il-kibar, Rabbi a`ūdhu bika min `adhābin fin-nāri wa `adhābin fil-qabr."
+          },
+          {
+            "kind": "translation",
+            "text": "We have ended another day and with it, all dominion is Allah's. Praise is to Allah. None has the right to be worshipped but Allah alone, Who has no partner. To Allah belongs the dominion, and to Him is the praise and He is Able to do all things. My Lord, I ask You for the good things of this night and of the nights that come after it, and I seek refuge in You from the evil of this night and of the nights that come after it. My Lord, I seek refuge in You from laziness and helpless old age. My Lord, I seek refuge in You from the punishment of Hell-fire, and from the punishment of the grave."
           },
           {
             "kind": "reference",
@@ -2440,12 +2496,16 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "heading",
             "text": "Morning"
           },
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ بِكَ أَصْـبَحْنا وَبِكَ أَمْسَـينا وَبِكَ نَحْـيا وَبِكَ نَمـوتُ وَإِلَـيْكَ النِّـشور"
+            "text": "اللّهُـمَّ بِكَ أَصْـبَحْنا وَبِكَ أَمْسَـينا وَبِكَ نَحْـيا وَبِكَ نَمـوتُ وَإِلَـيْكَ النُّـشور"
           },
           {
             "kind": "transliteration",
@@ -2479,6 +2539,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "اللّهـمَّ أَنْتَ رَبِّـي لا إلهَ إلاّ أَنْتَ خَلَقْتَنـي وَأَنا عَبْـدُك وَأَنا عَلـى عَهْـدِكَ وَوَعْـدِكَ ما اسْتَـطَعْـت أَعـوذُ بِكَ مِنْ شَـرِّ ما صَنَـعْت أَبـوءُ لَـكَ بِنِعْـمَتِـكَ عَلَـيَّ وَأَبـوءُ بِذَنْـبي فَاغْفـِرْ لي فَإِنَّـهُ لا يَغْـفِرُ الذُّنـوبَ إِلاّ أَنْتَ"
           },
@@ -2501,14 +2565,23 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening.",
+            "arabic": "أربع مرات حينَ يصْبِح أوْ يمسي"
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أَصْبَـحْتُ أُشْهِدُك ، وَأُشْـهِدُ حَمَلَـةَ عَـرْشِـك ، وَمَلائِكَتَك ، وَجَمـيعَ خَلْـقِك ، أَنَّـكَ أَنْـتَ اللهُ لا إلهَ إلاّ أَنْـتَ وَحْـدَكَ لا شَريكَ لَـك ، وَأَنَّ مُحَمّداً عَبْـدُكَ وَرَسـولُـك ."
+            "text": "اللّهُـمَّ إِنِّـي أَصْبَـحْتُ أُشْهِدُك، وَأُشْـهِدُ حَمَلَـةَ عَـرْشِـك، وَمَلائِكَتَك، وَجَمـيعَ خَلْـقِك، أَنَّـكَ أَنْـتَ اللهُ لا إلهَ إلاّ أَنْـتَ وَحْـدَكَ لا شَريكَ لَـك، وَأَنَّ مُحَمّداً عَبْـدُكَ وَرَسـولُـك."
           },
           {
             "kind": "count",
-            "text": "Say it 4 times, morning or evening",
+            "text": "Say it 4 times",
             "times": 4,
-            "arabic": "أربع مرات حينَ يصْبِح أوْ يمسي"
+            "arabic": "أربع مرات"
           },
           {
             "kind": "transliteration",
@@ -2519,9 +2592,26 @@
             "text": "O Allah, I have entered a new morning and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
           },
           {
-            "kind": "note",
-            "text": "Say \"Allāhumma innī amsaytu...\" (\"O Allah, I have ended another day...\") in place of \"Allāhumma innī aṣbaḥtu\".",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ: أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ"
+          },
+          {
+            "kind": "count",
+            "text": "Say it 4 times",
+            "times": 4,
+            "arabic": "أربع مرات"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Allāhumma innī amsaytu ush-hiduka wa ush-hidu ḥamalata `arshik, wa malā'ikataka wa jamī`a khalqik, annaka antallāhu lā ilāha illā ant, waḥdaka lā sharīka lak, wa anna Muḥammadan `abduka wa rasūluk."
+          },
+          {
+            "kind": "translation",
+            "text": "O Allah, I have ended another day and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
           },
           {
             "kind": "virtue",
@@ -2534,8 +2624,16 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
-            "text": "اللّهُـمَّ ما أَصْبَحَ بي مِـنْ نِعْـمَةٍ أَو بِأَحَـدٍ مِـنْ خَلْـقِك ، فَمِـنْكَ وَحْـدَكَ لا شريكَ لَـك ، فَلَـكَ الْحَمْـدُ وَلَـكَ الشُّكْـر"
+            "text": "اللّهُـمَّ ما أَصْبَحَ بي مِـنْ نِعْـمَةٍ أَو بِأَحَـدٍ مِـنْ خَلْـقِك، فَمِـنْكَ وَحْـدَكَ لا شريكَ لَـك، فَلَـكَ الْحَمْـدُ وَلَـكَ الشُّكْـر"
           },
           {
             "kind": "transliteration",
@@ -2546,9 +2644,20 @@
             "text": "O Allah, whatever blessing has been received by me or anyone of Your creation is from You alone, You have no partner. All praise is for you and thanks is to You."
           },
           {
-            "kind": "note",
-            "text": "Say \"Allāhumma mā 'amsā bī...\" (\"O Allah, as I... enter this evening...\") in place of \"Allāhumma mā aṣbaḥa bī\".",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Allāhumma mā amsā bī min ni`matin aw bi aḥadin min khalqik, fa minka waḥdaka lā sharīka lak, falaka ‘l-ḥamdu wa lakash-shukr."
+          },
+          {
+            "kind": "translation",
+            "text": "O Allah, whatever blessing has been received by me or anyone of Your creation this evening is from You alone, You have no partner. All praise is for you and thanks is to You."
           },
           {
             "kind": "virtue",
@@ -2560,6 +2669,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "اللّهُـمَّ عافِـني في بَدَنـي، اللّهُـمَّ عافِـني في سَمْـعي، اللّهُـمَّ عافِـني في بَصَـري، لا إلهَ إلاّ أَنْتَ. اللّهُـمَّ إِنّـي أَعوذُ بِكَ مِنَ الْكُـفر، وَالفَـقْر، وَأَعـوذُ بِكَ مِنْ عَذابِ القَـبْر، لا إلهَ إلاّ أَنْـتَ."
@@ -2585,6 +2698,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "حَسْبِـيَ اللّهُ لا إلهَ إلاّ هُوَ عَلَـيهِ تَوَكَّـلتُ وَهُوَ رَبُّ العَرْشِ العَظـيم."
           },
@@ -2604,17 +2721,21 @@
           },
           {
             "kind": "virtue",
-            "text": "Allah will grant whoever recites this seven times in the morning or evening whatever he desires from this world or the next."
+            "text": "Whoever recites this seven times in the morning and in the evening, Allah will suffice him against whatever concerns him of this world and the next."
           },
           {
             "kind": "reference",
-            "text": "Source: Ibn As-Sunni (no. 71), Abu Dawud 4/321. Both reports are attributed directly to the Prophet (ﷺ) (Marfu'). The chain of transmission is sound (Sahih). Ibn As-Sunni."
+            "text": "Source: Ibn As-Sunni (no. 71), Abu Dawud 4/321. Ibn As-Sunni's report is attributed to the Prophet (ﷺ) (Marfu') and Abu Dawud's to a Companion (Mawquf). The chain of transmission is sound (Sahih). Ibn As-Sunni."
           }
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّـي أسْـأَلُـكَ العَـفْوَ وَالعـافِـيةَ في الدُّنْـيا وَالآخِـرَة ، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ العَـفْوَ وَالعـافِـيةَ في ديني وَدُنْـيايَ وَأهْـلي وَمالـي ، اللّهُـمَّ اسْتُـرْ عَوْراتي وَآمِـنْ رَوْعاتـي ، اللّهُـمَّ احْفَظْـني مِن بَـينِ يَدَيَّ وَمِن خَلْفـي وَعَن يَمـيني وَعَن شِمـالي ، وَمِن فَوْقـي ، وَأَعـوذُ بِعَظَمَـتِكَ أَن أُغْـتالَ مِن تَحْتـي"
+            "text": "اللّهُـمَّ إِنِّـي أسْـأَلُـكَ العَـفْوَ وَالعـافِـيةَ في الدُّنْـيا وَالآخِـرَة، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ العَـفْوَ وَالعـافِـيةَ في ديني وَدُنْـيايَ وَأهْـلي وَمالـي، اللّهُـمَّ اسْتُـرْ عَوْراتي وَآمِـنْ رَوْعاتـي، اللّهُـمَّ احْفَظْـني مِن بَـينِ يَدَيَّ وَمِن خَلْفـي وَعَن يَمـيني وَعَن شِمـالي، وَمِن فَوْقـي، وَأَعـوذُ بِعَظَمَـتِكَ أَن أُغْـتالَ مِن تَحْتـي"
           },
           {
             "kind": "transliteration",
@@ -2622,7 +2743,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, I seek Your forgiveness and Your protection in this world and the next. O Allah, I seek Your forgiveness and Your protection in my religion, in my worldly affairs, in my family and in my wealth. O Allah, conceal my secrets and preserve me from anguish. O Allah, guard me from what is in front of me and behind me, from my left, and from my right, and from above me. I seek refuge in Your Greatness from being struck down from beneath me."
+            "text": "O Allah, I seek Your forgiveness and Your protection in this world and the next. O Allah, I seek Your forgiveness and Your protection in my religion, in my worldly affairs, in my family and in my wealth. O Allah, conceal my secrets and preserve me from anguish. O Allah, guard me from what is in front of me and behind me, from my right, and from my left, and from above me. I seek refuge in Your Greatness from being struck down from beneath me."
           },
           {
             "kind": "reference",
@@ -2631,8 +2752,12 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "اللّهُـمَّ عالِـمَ الغَـيْبِ وَالشّـهادَةِ فاطِـرَ السّماواتِ وَالأرْضِ رَبَّ كـلِّ شَـيءٍ وَمَليـكَه ، أَشْهَـدُ أَنْ لا إِلـهَ إِلاّ أَنْت ، أَعـوذُ بِكَ مِن شَـرِّ نَفْسـي وَمِن شَـرِّ الشَّيْـطانِ وَشِـرْكِه ، وَأَنْ أَقْتَـرِفَ عَلـى نَفْسـي سوءاً أَوْ أَجُـرَّهُ إِلـى مُسْـلِم"
+            "text": "اللّهُـمَّ عالِـمَ الغَـيْبِ وَالشّـهادَةِ فاطِـرَ السّماواتِ وَالأرْضِ رَبَّ كـلِّ شَـيءٍ وَمَليـكَه، أَشْهَـدُ أَنْ لا إِلـهَ إِلاّ أَنْت، أَعـوذُ بِكَ مِن شَـرِّ نَفْسـي وَمِن شَـرِّ الشَّيْـطانِ وَشِـرْكِه، وَأَنْ أَقْتَـرِفَ عَلـى نَفْسـي سوءاً أَوْ أَجُـرَّهُ إِلـى مُسْـلِم"
           },
           {
             "kind": "transliteration",
@@ -2649,8 +2774,12 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "بِسـمِ اللهِ الذي لا يَضُـرُّ مَعَ اسمِـهِ شَيءٌ في الأرْضِ وَلا في السّمـاءِ وَهـوَ السّمـيعُ العَلـيم ."
+            "text": "بِسـمِ اللهِ الذي لا يَضُـرُّ مَعَ اسمِـهِ شَيءٌ في الأرْضِ وَلا في السّمـاءِ وَهـوَ السّمـيعُ العَلـيم."
           },
           {
             "kind": "count",
@@ -2677,8 +2806,12 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "رَضيـتُ بِاللهِ رَبَّـاً وَبِالإسْلامِ ديـناً وَبِمُحَـمَّدٍ نَبِيّـاً ."
+            "text": "رَضيـتُ بِاللهِ رَبَّـاً وَبِالإسْلامِ ديـناً وَبِمُحَـمَّدٍ نَبِيّـاً."
           },
           {
             "kind": "count",
@@ -2705,8 +2838,12 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "يا حَـيُّ يا قَيّـومُ بِـرَحْمَـتِكَ أَسْتَـغـيث ، أَصْلِـحْ لي شَـأْنـي كُلَّـه ، وَلا تَكِلـني إِلى نَفْـسي طَـرْفَةَ عَـين"
+            "text": "يا حَـيُّ يا قَيّـومُ بِـرَحْمَـتِكَ أَسْتَـغـيث، أَصْلِـحْ لي شَـأْنـي كُلَّـه، وَلا تَكِلـني إِلى نَفْـسي طَـرْفَةَ عَـين"
           },
           {
             "kind": "transliteration",
@@ -2723,12 +2860,16 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "heading",
             "text": "Morning"
           },
           {
             "kind": "arabic",
-            "text": "أَصْبَـحْـنا وَأَصْبَحَ المُلكُ للهِ رَبِّ العـالَمـين ، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ خَـيْرَ هـذا الـيَوْم ، فَـتْحَهُ ، وَنَصْـرَهُ ، وَنـورَهُ وَبَـرَكَتَـهُ ، وَهُـداهُ ، وَأَعـوذُ بِـكَ مِـنْ شَـرِّ ما فـيهِ وَشَـرِّ ما بَعْـدَه"
+            "text": "أَصْبَـحْـنا وَأَصْبَحَ المُلكُ للهِ رَبِّ العـالَمـين، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ خَـيْرَ هـذا الـيَوْم، فَـتْحَهُ، وَنَصْـرَهُ، وَنـورَهُ وَبَـرَكَتَـهُ، وَهُـداهُ، وَأَعـوذُ بِـكَ مِـنْ شَـرِّ ما فـيهِ وَشَـرِّ ما بَعْـدَه"
           },
           {
             "kind": "transliteration",
@@ -2745,7 +2886,7 @@
           },
           {
             "kind": "arabic",
-            "text": "أَمْسَيْـنا وَأَمْسـى المُـلكُ للهِ رَبِّ العـالَمـين ، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ خَـيْرَ هـذهِ اللَّـيْلَة ، فَتْحَهـا ، وَنَصْـرَهـا ، وَنـورَهـا وَبَـرَكَتَـهـا ، وَهُـداهـا ، وَأَعـوذُ بِـكَ مِـنْ شَـرِّ ما فيها وَشَرِّ ما بَعْـدَهـا"
+            "text": "أَمْسَيْـنا وَأَمْسـى المُـلكُ للهِ رَبِّ العـالَمـين، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ خَـيْرَ هـذهِ اللَّـيْلَة، فَتْحَهـا، وَنَصْـرَهـا، وَنـورَهـا وَبَـرَكَتَـهـا، وَهُـداهـا، وَأَعـوذُ بِـكَ مِـنْ شَـرِّ ما فيها وَشَرِّ ما بَعْـدَهـا"
           },
           {
             "kind": "transliteration",
@@ -2757,13 +2898,21 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Abu Dawud 4/322. Its transmission chain is good (Hasan). See also Ibn Al-Qayyim, Zadul- Ma'ad 2/273."
+            "text": "Source: Abu Dawud 4/322. Its transmission chain is good (Hasan). See also Ibn Al-Qayyim, Zadul-Ma'ad 2/373."
           }
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
-            "text": "أَصْبَحْنا [أَمْسَينا] علـى فِطْـرَةِ الإسْلام، وَعَلـى كَلِـمَةِ الإخْـلاص، وَعلـى دينِ نَبِـيِّنا مُحَـمَّدٍ وَعَلـى مِلَّـةِ أبينـا إِبْـراهيـمَ حَنيـفاً مُسْلِـماً وَمـا كـانَ مِنَ المُشـرِكيـن"
+            "text": "أَصْبَحْنا علـى فِطْـرَةِ الإسْلام، وَعَلـى كَلِـمَةِ الإخْـلاص، وَعلـى دينِ نَبِـيِّنا مُحَـمَّدٍ وَعَلـى مِلَّـةِ أبينـا إِبْـراهيـمَ حَنيـفاً مُسْلِـماً وَمـا كـانَ مِنَ المُشـرِكيـن"
           },
           {
             "kind": "transliteration",
@@ -2774,19 +2923,34 @@
             "text": "We have entered a new day upon the natural religion of Islam, the word of sincere devotion, the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and the faith of our father Ibrahim. He was upright (in worshipping Allah), and a Muslim. He was not of those who worship others besides Allah."
           },
           {
-            "kind": "note",
-            "text": "Say the word in brackets, \"Amsaynā `alā fiṭratil-Islām...\" (\"We end this day...\"), in place of \"Aṣbaḥnā\".",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "أَمْسَيْنا علـى فِطْـرَةِ الإسْلام، وَعَلـى كَلِـمَةِ الإخْـلاص، وَعلـى دينِ نَبِـيِّنا مُحَـمَّدٍ وَعَلـى مِلَّـةِ أبينـا إِبْـراهيـمَ حَنيـفاً مُسْلِـماً وَمـا كـانَ مِنَ المُشـرِكيـن"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Amsaynā `alā fiṭrati ‘l-Islām, wa `alā kalimati ‘l-ikhlāṣ, wa `alā dīni nabiyyinā Muḥammadin (ṣallallāhu `alayhi wa sallam), wa `alā millati abīnā Ibrāhīm, ḥanīfan Musliman wa mā kāna mina ‘l-mushrikīn."
+          },
+          {
+            "kind": "translation",
+            "text": "We end this day upon the natural religion of Islam, the word of sincere devotion, the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and the faith of our father Ibrahim. He was upright (in worshipping Allah), and a Muslim. He was not of those who worship others besides Allah."
           },
           {
             "kind": "reference",
-            "text": "Source: Ahmad 3/406-7, 5/123, An-Nasa'i, 'Amalul- Yawm wal-Laylah (no. 34), At-Tirmidhi 4/209."
+            "text": "Source: Ahmad 3/406-7, Ibn As-Sunni, 'Amalul-Yawm wal-Laylah (no. 34). See also Al-Albani, Sahihul-Jami' As-Saghir 4/209."
           }
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "سُبْحـانَ اللهِ وَبِحَمْـدِهِ ."
+            "text": "سُبْحـانَ اللهِ وَبِحَمْـدِهِ."
           },
           {
             "kind": "count",
@@ -2808,13 +2972,17 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari 4/2071."
+            "text": "Source: Muslim 4/2071."
           }
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
-            "text": "لا إلهَ إلاّ اللّهُ وحْـدَهُ لا شَـريكَ لهُ، لهُ المُـلْكُ ولهُ الحَمْـد، وهُوَ على كُلّ شَيءٍ قَدير ."
+            "text": "لا إلهَ إلاّ اللّهُ وحْـدَهُ لا شَـريكَ لهُ، لهُ المُـلْكُ ولهُ الحَمْـد، وهُوَ على كُلّ شَيءٍ قَدير."
           },
           {
             "kind": "count",
@@ -2852,8 +3020,12 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning."
+          },
+          {
             "kind": "arabic",
-            "text": "لا إلهَ إلاّ اللّهُ وحْـدَهُ لا شَـريكَ لهُ، لهُ المُـلْكُ ولهُ الحَمْـد، وهُوَ على كُلّ شَيءٍ قَدير ."
+            "text": "لا إلهَ إلاّ اللّهُ وحْـدَهُ لا شَـريكَ لهُ، لهُ المُـلْكُ ولهُ الحَمْـد، وهُوَ على كُلّ شَيءٍ قَدير."
           },
           {
             "kind": "count",
@@ -2880,8 +3052,12 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning."
+          },
+          {
             "kind": "arabic",
-            "text": "سُبْحـانَ اللهِ وَبِحَمْـدِهِ عَدَدَ خَلْـقِه ، وَرِضـا نَفْسِـه ، وَزِنَـةَ عَـرْشِـه ، وَمِـدادَ كَلِمـاتِـه ."
+            "text": "سُبْحـانَ اللهِ وَبِحَمْـدِهِ عَدَدَ خَلْـقِه، وَرِضـا نَفْسِـه، وَزِنَـةَ عَـرْشِـه، وَمِـدادَ كَلِمـاتِـه."
           },
           {
             "kind": "count",
@@ -2927,6 +3103,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "During the day."
+          },
+          {
             "kind": "arabic",
             "text": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ"
           },
@@ -2950,6 +3130,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the evening."
+          },
           {
             "kind": "arabic",
             "text": "أَعـوذُ بِكَلِمـاتِ اللّهِ التّـامّـاتِ مِنْ شَـرِّ ما خَلَـق"
@@ -2978,6 +3162,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ"
@@ -3178,7 +3366,7 @@
           },
           {
             "kind": "virtue",
-            "text": "These two Verses will be sufficient for anyone who recites them at night before sleeping."
+            "text": "These two Verses will be sufficient for anyone who recites them at night."
           },
           {
             "kind": "link",
@@ -3239,7 +3427,7 @@
           },
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ قِنـي عَذابَـكَ يَـوْمَ تَبْـعَثُ عِبـادَك ."
+            "text": "اللّهُـمَّ قِنـي عَذابَـكَ يَـوْمَ تَبْـعَثُ عِبـادَك."
           },
           {
             "kind": "transliteration",
@@ -3339,15 +3527,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ رَبَّ السّمـواتِ السَّبْـعِ وَرَبَّ العَـرْشِ العَظـيم رَبَّنـا وَرَبَّ كُـلِّ شَـيء فالِـقَ الحَـبِّ وَالنَّـوى وَمُنْزِلَ التَّـوْراةِ وَالإنْجـيل والفُـرْقان أَعـوذُ بِـكَ مِن شَـرِّ كُـلِّ شَـيءٍ أَنْـتَ آخِـذٌ بِنـاصِـيَتِه اللّهُـمَّ أَنْـتَ الأوَّلُ فَلَـيسَ قَبْـلَكَ شَيء وَأَنْـتَ الآخِـرُ فَلَـيسَ بَعْـدَكَ شَيء وَأَنْـتَ الظّـاهِـرُ فَلَـيْسَ فَـوْقَـكَ شَيء وَأَنْـتَ الْبـاطِـنُ فَلَـيْسَ دونَـكَ شَيء اقـْضِ عَنّـا الـدَّيْـنَ وَأَغْـنِنـا مِنَ الفَـقْر"
+            "text": "اللّهُـمَّ رَبَّ السّمـواتِ السَّبْـعِ وَرَبَّ الأَرْضِ وَرَبَّ العَـرْشِ العَظـيم رَبَّنـا وَرَبَّ كُـلِّ شَـيء فالِـقَ الحَـبِّ وَالنَّـوى وَمُنْزِلَ التَّـوْراةِ وَالإنْجـيل والفُـرْقان أَعـوذُ بِـكَ مِن شَـرِّ كُـلِّ شَـيءٍ أَنْـتَ آخِـذٌ بِنـاصِـيَتِه اللّهُـمَّ أَنْـتَ الأوَّلُ فَلَـيسَ قَبْـلَكَ شَيء وَأَنْـتَ الآخِـرُ فَلَـيسَ بَعْـدَكَ شَيء وَأَنْـتَ الظّـاهِـرُ فَلَـيْسَ فَـوْقَـكَ شَيء وَأَنْـتَ الْبـاطِـنُ فَلَـيْسَ دونَـكَ شَيء اقـْضِ عَنّـا الـدَّيْـنَ وَأَغْـنِنـا مِنَ الفَـقْر"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma Rabbas-samāwātis-sab`i wa Rabba ‘l-`Arshi ‘l-`Aẓīm, Rabbanā wa Rabba kulli shay', fāliqa ‘l-ḥabbi wan-nawā, wa munzilat-Tawrāti wal-'Injīli, wal-Furqān, a`ūdhu bika min sharri kulli shay'in anta ākhidhun bināṣiyatih. Allāhumma anta ‘l-awwalu falaysa qablaka shay', wa antal-ākhiru falaysa ba`daka shay', wa antaẓ-ẓāhiru falaysa fawqaka shay', wa antal-bāṭinu falaysa dūnaka shay', iqḍi `annad-dayn, wa aghninā mina ‘l-faqr."
+            "text": "Allāhumma Rabbas-samāwātis-sab`i wa Rabba ‘l-arḍi wa Rabba ‘l-`Arshi ‘l-`Aẓīm, Rabbanā wa Rabba kulli shay', fāliqa ‘l-ḥabbi wan-nawā, wa munzilat-Tawrāti wal-'Injīli, wal-Furqān, a`ūdhu bika min sharri kulli shay'in anta ākhidhun bināṣiyatih. Allāhumma anta ‘l-awwalu falaysa qablaka shay', wa antal-ākhiru falaysa ba`daka shay', wa antaẓ-ẓāhiru falaysa fawqaka shay', wa antal-bāṭinu falaysa dūnaka shay', iqḍi `annad-dayn, wa aghninā mina ‘l-faqr."
           },
           {
             "kind": "translation",
-            "text": "O Allah! Lord of the seven heavens and Lord of the Magnificent Throne. Our Lord and the Lord of everything. Splitter of the grain and the date-stone, Revealer of the Torah and the Injeel and the Furqan (the Qur'an), I seek refuge in You from the evil of everything that You shall seize by the forelock. O Allah You are the First and nothing has come before you, and You are the Last, and nothing may come after You. You are the Most High, nothing is above You and You are the Most Near, and nothing is nearer than You. Remove our debts from us and enrich us against poverty."
+            "text": "O Allah! Lord of the seven heavens and Lord of the earth and Lord of the Magnificent Throne. Our Lord and the Lord of everything. Splitter of the grain and the date-stone, Revealer of the Torah and the Injeel and the Furqan (the Qur'an), I seek refuge in You from the evil of everything that You shall seize by the forelock. O Allah You are the First and nothing has come before you, and You are the Last, and nothing may come after You. You are the Most High, nothing is above You and You are the Most Near, and nothing is nearer than You. Remove our debts from us and enrich us against poverty."
           },
           {
             "kind": "note",
@@ -3419,7 +3607,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: At-Tirmidhi, An-Nasa'i. See also Al-Albani, Sahihul-Jami ' As-Saghir 4/255"
+            "text": "Source: At-Tirmidhi, An-Nasa'i. See also Al-Albani, Sahihul-Jami' As-Saghir 4/255"
           }
         ],
         [
@@ -3437,7 +3625,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, I submit myself to You, entrust my affairs to You, turn my face to You, and lay myself down depending upon You, hoping in You and fearing You. There is no refuge, and no escape, except to You. I believe in Your Book (the Qur'an) that You revealed, and the Prophet whom You sent."
+            "text": "O Allah, I submit myself to You, entrust my affairs to You, turn my face to You, and lay myself down depending upon You, hoping in You and fearing You. There is no refuge, and no escape from You, except to You. I believe in Your Book (the Qur'an) that You revealed, and the Prophet whom You sent."
           },
           {
             "kind": "virtue",
@@ -3563,7 +3751,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Abu Dawud 4/12. See also Al-Albani, Sahih At- Tirmidhi 3/171"
+            "text": "Source: Abu Dawud 4/12. See also Al-Albani, Sahih At-Tirmidhi 3/171"
           }
         ]
       ],
@@ -3654,7 +3842,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ اهْـدِنـي فـيمَنْ هَـدَيْـت، وَعـافِنـي فـيمَنْ عافَـيْت، وَتَوَلَّـني فـيمَنْ تَوَلَّـيْت، وَبارِكْ لـي فـيما أَعْطَـيْت، وَقِـني شَرَّ ما قَضَـيْت، فَإِنَّـكَ تَقْـضي وَلا يُقْـضى عَلَـيْك ، إِنَّـهُ لا يَـذِلُّ مَنْ والَـيْت، [ وَلا يَعِـزُّ مَن عـادَيْت ]، تَبـارَكْـتَ رَبَّـنا وَتَعـالَـيْت"
+            "text": "اللّهُـمَّ اهْـدِنـي فـيمَنْ هَـدَيْـت، وَعـافِنـي فـيمَنْ عافَـيْت، وَتَوَلَّـني فـيمَنْ تَوَلَّـيْت، وَبارِكْ لـي فـيما أَعْطَـيْت، وَقِـني شَرَّ ما قَضَـيْت، فَإِنَّـكَ تَقْـضي وَلا يُقْـضى عَلَـيْك، إِنَّـهُ لا يَـذِلُّ مَنْ والَـيْت، [ وَلا يَعِـزُّ مَن عـادَيْت ]، تَبـارَكْـتَ رَبَّـنا وَتَعـالَـيْت"
           },
           {
             "kind": "transliteration",
@@ -3825,11 +4013,11 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ إِنِّي أَعُوذُ بِكَ مِنَ الهَـمِّ وَ الْحُـزْنِ، والعَجْزِ والكَسَلِ والبُخْـلِ والجُـبْنِ، وضَلَعِ الـدَّيْنِ وغَلَبَـةِ الرِّجال"
+            "text": "اللّهُـمَّ إِنِّي أَعُوذُ بِكَ مِنَ الهَـمِّ وَالْحَزَنِ، والعَجْزِ والكَسَلِ والبُخْـلِ والجُـبْنِ، وضَلَعِ الـدَّيْنِ وغَلَبَـةِ الرِّجال"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma 'innī 'a`ūdhu bika mina ‘l-hammi wa ‘l-ḥuzn, wa ‘l-`ajzi wa ‘l-kasal, wa ‘l-bukhli wa ‘l-jubn, wa ḍala`id-dayn, wa ghalabatir-rijāl."
+            "text": "Allāhumma 'innī 'a`ūdhu bika mina ‘l-hammi wa ‘l-ḥazan, wa ‘l-`ajzi wa ‘l-kasal, wa ‘l-bukhli wa ‘l-jubn, wa ḍala`id-dayn, wa ghalabatir-rijāl."
           },
           {
             "kind": "translation",
@@ -3883,7 +4071,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari 8/154, Muslim 4/2092"
+            "text": "Source: Al-Bukhari 7/154, Muslim 4/2092"
           }
         ],
         [
@@ -3987,7 +4175,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, we ask You to restrain them by their necks, and we seek refuge in You from their evil."
+            "text": "O Allah, we place You before them [to protect us], and we seek refuge in You from their evil."
           },
           {
             "kind": "reference",
@@ -3997,15 +4185,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ أَنْتَ عَضُـدي، وَأَنْتَ نَصـيري، بِكَ أَجـولُ وَبِكَ أَصـولُ وَبِكَ أُقـاتِل"
+            "text": "اللّهُـمَّ أَنْتَ عَضُـدي، وَأَنْتَ نَصـيري، بِكَ أَحُولُ وَبِكَ أَصـولُ وَبِكَ أُقـاتِل"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma anta `aḍudī, wa anta naṣīrī, bika ajūlu, wa bika aṣūlu, wa bika uqātil."
+            "text": "Allāhumma anta `aḍudī, wa anta naṣīrī, bika aḥūlu, wa bika aṣūlu, wa bika uqātil."
           },
           {
             "kind": "translation",
-            "text": "O Allah, You are my strength and You are my support. For Your sake, I go forth and for Your sake, I advance and for Your sake, I fight."
+            "text": "O Allah, You are my strength and You are my support. By You I move, by You I advance, and by You I fight."
           },
           {
             "kind": "reference",
@@ -4083,7 +4271,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللَّهُ أَكْبَرُ، اللَّهُ أَعَزُّ مِنْ خَلْقِهِ جَمِيعاً ، اللَّهُ أَعَزُّ مِمَّا أَخَافُ وَأَحْذَرُ ، أَعُوذُ بِاللَّهِ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ ، الْمُمْسِكُ السَّمَواتِ السَّبْعَ أَنْ يَقَعْنَ عَلَى الأَرْضِ إِلاَّ بِإِذْنِهِ ، مِنْ شَرِّ عَبْدِكَ فُلاَنٍ ، وَجُنُودِهِ وَأَتْبَاعِهِ وَأَشْيَاعِهِ ، مِنَ الْجِنِّ وَالإِنْسِ ، اللَّهُمَّ كُنْ لِي جَاراً مِنْ شَرِّهِمْ ، جَلَّ ثَنَاؤُكَ وَعَزَّ جَارُكَ ، وَتَبَارَكَ اسْمُكَ ، وَلاَ إِلَهَ غَيْرُكَ"
+            "text": "اللَّهُ أَكْبَرُ، اللَّهُ أَعَزُّ مِنْ خَلْقِهِ جَمِيعاً، اللَّهُ أَعَزُّ مِمَّا أَخَافُ وَأَحْذَرُ، أَعُوذُ بِاللَّهِ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ، الْمُمْسِكُ السَّمَواتِ السَّبْعَ أَنْ يَقَعْنَ عَلَى الأَرْضِ إِلاَّ بِإِذْنِهِ، مِنْ شَرِّ عَبْدِكَ فُلاَنٍ، وَجُنُودِهِ وَأَتْبَاعِهِ وَأَشْيَاعِهِ، مِنَ الْجِنِّ وَالإِنْسِ، اللَّهُمَّ كُنْ لِي جَاراً مِنْ شَرِّهِمْ، جَلَّ ثَنَاؤُكَ وَعَزَّ جَارُكَ، وَتَبَارَكَ اسْمُكَ، وَلاَ إِلَهَ غَيْرُكَ"
           },
           {
             "kind": "count",
@@ -4253,7 +4441,7 @@
             "kind": "note",
             "text": "Then you should desist from doing what you are in doubt about.",
             "label": "Afterwards",
-            "arabic": "يَنْتَهِي عَمَّا شك فِيهِ."
+            "arabic": "يَنْتَهِي عَمَّا وَسْوَسَ فِيهِ."
           },
           {
             "kind": "reference",
@@ -4326,7 +4514,7 @@
     {
       "id": 41,
       "title": "Settling a debt",
-      "titleArabic": "الدعاء قضاء الدين",
+      "titleArabic": "دعاء قضاء الدين",
       "uid": "dua-041",
       "sequence": 41,
       "duplicateId": false,
@@ -4369,7 +4557,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah! I seek refuge with You from worry and grief, from incapacity and laziness, from cowardice and miserliness, from being heavily in debt and from being overpowered by (other) men."
+            "text": "O Allah! I seek refuge with You from worry and grief, from incapacity and laziness, from miserliness and cowardice, from being heavily in debt and from being overpowered by (other) men."
           },
           {
             "kind": "reference",
@@ -4472,11 +4660,11 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, there is no ease other than what You make easy. If You please You ease sorrow."
+            "text": "O Allah, there is no ease other than what You make easy. And You make the difficult easy, if You will."
           },
           {
             "kind": "reference",
-            "text": "Source: Ibn Hibban in his Sahih (no. 2427), and Ibn As- Sunni (no. 351). Al-Hafidh (Ibn Hajar) said that this Hadith is authentic. It was also declared authentic by 'Abdul-Qadir Al-Arna'ut in his checking of An-Nawawi's Kitabul-Athkar p. 106."
+            "text": "Source: Ibn Hibban in his Sahih (no. 2427), and Ibn As-Sunni (no. 351). Al-Hafidh (Ibn Hajar) said that this Hadith is authentic. It was also declared authentic by 'Abdul-Qadir Al-Arna'ut in his checking of An-Nawawi's Kitabul-Athkar p. 106."
           }
         ]
       ],
@@ -4565,7 +4753,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Abu Dawud 1/206, At-Tirmidhi. See also Al-Albani, Sahih At-Tirmidhi 1/77, and Surat Al-Mu'minun, 23:98-9."
+            "text": "Source: Abu Dawud 1/206, At-Tirmidhi. See also Al-Albani, Sahih At-Tirmidhi 1/77, and Surat Al-Mu'minun, 23:97-98."
           }
         ],
         [
@@ -4663,11 +4851,11 @@
           },
           {
             "kind": "arabic",
-            "text": "قَدَّرَ اللهُ وَما شـاءَ فَعَـل"
+            "text": "قَدَرُ اللهِ وَما شـاءَ فَعَـل"
           },
           {
             "kind": "transliteration",
-            "text": "Qaddarallāhu wa mā shā'a fa`al."
+            "text": "Qadarullāhi wa mā shā'a fa`al."
           },
           {
             "kind": "translation",
@@ -4728,12 +4916,8 @@
           },
           {
             "kind": "heading",
-            "text": "Reply",
+            "text": "The reply of the person being congratulated",
             "arabic": "وَيَرُدُّ عَلَيْهِ الْمُهَنَّأُ فَيَقُولُ:"
-          },
-          {
-            "kind": "context",
-            "text": "The reply of the person being congratulated is to say:"
           },
           {
             "kind": "arabic",
@@ -4790,7 +4974,7 @@
           },
           {
             "kind": "arabic",
-            "text": "أُعيذُكُما بِكَلِماتِ اللهِ التّامَّة ، مِنْ كُلِّ شَيْطانٍ وَهامَّة ، وَمِنْ كُلِّ عَيْنٍ لامَّة"
+            "text": "أُعيذُكُما بِكَلِماتِ اللهِ التّامَّة، مِنْ كُلِّ شَيْطانٍ وَهامَّة، وَمِنْ كُلِّ عَيْنٍ لامَّة"
           },
           {
             "kind": "transliteration",
@@ -4852,7 +5036,7 @@
         [
           {
             "kind": "arabic",
-            "text": "أَسْـأَلُ اللهَ العَـظيـم، رَبَّ العَـرْشِ العَـظيـم أَنْ يَشْفـيك ."
+            "text": "أَسْـأَلُ اللهَ العَـظيـم، رَبَّ العَـرْشِ العَـظيـم أَنْ يَشْفـيك."
           },
           {
             "kind": "count",
@@ -4913,7 +5097,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Hisn al-Muslim 149"
+            "text": "Source: At-Tirmidhi (no. 969), Ibn Majah (no. 1442), and Ahmad 1/97. See also Al-Albani, Sahih Ibn Majah 1/244 and Sahih At-Tirmidhi 1/286. Ahmad Shakir also graded it authentic."
           }
         ]
       ],
@@ -4967,15 +5151,15 @@
           {
             "kind": "context",
             "text": "As he was dying, the Prophet (ﷺ) dipped his hands in water and wiped his face saying:",
-            "arabic": "جعل النبي صلى الله عليه وسلم عند موته يدخل يديه في الماء فيمسح بهما وجههُ ويقول :"
+            "arabic": "جعل النبي صلى الله عليه وسلم عند موته يدخل يديه في الماء فيمسح بهما وجههُ ويقول:"
           },
           {
             "kind": "arabic",
-            "text": "لَا إِلَهَ إِلَّا اللهُ إِنَّ لِلمَوْتِ لَسَكَرات"
+            "text": "لَا إِلَهَ إِلَّا اللهُ إِنَّ لِلمَوْتِ سَكَرات"
           },
           {
             "kind": "transliteration",
-            "text": "Lā ilāha illallāh inna li ‘l-mawti la-sakarāt."
+            "text": "Lā ilāha illallāh inna li ‘l-mawti sakarāt."
           },
           {
             "kind": "translation",
@@ -5087,15 +5271,15 @@
         [
           {
             "kind": "arabic",
-            "text": "إِنّا للهِ وَإِنَّا إِلَيْهِ راجِعـون ، اللهُمَّ أْجُرْني في مُصـيبَتي، وَاخْلُـفْ لي خَيْـراً مِنْـها"
+            "text": "إِنّا للهِ وَإِنَّا إِلَيْهِ راجِعـون، اللهُمَّ أْجُرْني في مُصـيبَتي، وَأَخْلِفْ لي خَيْـراً مِنْـها"
           },
           {
             "kind": "transliteration",
-            "text": "Innā lillāhi wa innā ilayhi rāji`ūn, Allāhumma-jurni fī muṣībatī wa 'khluf lī khayran minhā."
+            "text": "Innā lillāhi wa innā ilayhi rāji`ūn, Allāhumma-jurni fī muṣībatī wa akhlif lī khayran minhā."
           },
           {
             "kind": "translation",
-            "text": "We are from Allah and unto Him we return. O Allah take me out of my plight and bring to me after it something better."
+            "text": "Indeed, we belong to Allah, and indeed to Him we shall return. O Allah, reward me in my affliction and replace it for me with something better."
           },
           {
             "kind": "reference",
@@ -5129,7 +5313,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللهُمَّ اغْفِـرْ لِـفلان (باسـمه) وَارْفَعْ دَرَجَتَـهُ في المَهْـدِييـن ، وَاخْـلُفْـهُ في عَقِـبِهِ في الغابِـرين، وَاغْفِـرْ لَنـا وَلَـهُ يا رَبَّ العـالَمـين، وَافْسَـحْ لَهُ في قَبْـرِهِ وَنَـوِّرْ لَهُ فيه"
+            "text": "اللهُمَّ اغْفِـرْ لِـفلان (باسـمه) وَارْفَعْ دَرَجَتَـهُ في المَهْـدِييـن، وَاخْـلُفْـهُ في عَقِـبِهِ في الغابِـرين، وَاغْفِـرْ لَنـا وَلَـهُ يا رَبَّ العـالَمـين، وَافْسَـحْ لَهُ في قَبْـرِهِ وَنَـوِّرْ لَهُ فيه"
           },
           {
             "kind": "transliteration",
@@ -5137,7 +5321,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, forgive [name of the person] and elevate his station among those who are guided. Send him along the path of those who came before, and forgive us and him, O Lord of the worlds. Enlarge for him his grave, and shed light upon him in it."
+            "text": "O Allah, forgive [name of the person] and elevate his station among those who are guided. Be his successor in his descendants who remain, and forgive us and him, O Lord of the worlds. Enlarge for him his grave, and shed light upon him in it."
           },
           {
             "kind": "reference",
@@ -5170,7 +5354,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللهُمَّ اغْفِـرْ لَهُ وَارْحَمْـه ، وَعافِهِ وَاعْفُ عَنْـه ، وَأَكْـرِمْ نُزُلَـه ، وَوَسِّـعْ مُدْخَـلَه ، وَاغْسِلْـهُ بِالْمـاءِ وَالثَّـلْجِ وَالْبَـرَدْ ، وَنَقِّـهِ مِنَ الْخطـايا كَما نَـقّيْتَ الـثَّوْبَ الأَبْيَـضَ مِنَ الدَّنَـسْ ، وَأَبْـدِلْهُ داراً خَـيْراً مِنْ دارِه ، وَأَهْلاً خَـيْراً مِنْ أَهْلِـه ، وَزَوْجَـاً خَـيْراً مِنْ زَوْجِه ، وَأَدْخِـلْهُ الْجَـنَّة ، وَأَعِـذْهُ مِنْ عَذابِ القَـبْر [وَعَذابِ النّـار]"
+            "text": "اللهُمَّ اغْفِـرْ لَهُ وَارْحَمْـه، وَعافِهِ وَاعْفُ عَنْـه، وَأَكْـرِمْ نُزُلَـه، وَوَسِّـعْ مُدْخَـلَه، وَاغْسِلْـهُ بِالْمـاءِ وَالثَّـلْجِ وَالْبَـرَدْ، وَنَقِّـهِ مِنَ الْخطـايا كَما نَـقّيْتَ الـثَّوْبَ الأَبْيَـضَ مِنَ الدَّنَـسْ، وَأَبْـدِلْهُ داراً خَـيْراً مِنْ دارِه، وَأَهْلاً خَـيْراً مِنْ أَهْلِـه، وَزَوْجَـاً خَـيْراً مِنْ زَوْجِه، وَأَدْخِـلْهُ الْجَـنَّة، وَأَعِـذْهُ مِنْ عَذابِ القَـبْر [وَعَذابِ النّـار]"
           },
           {
             "kind": "transliteration",
@@ -5188,7 +5372,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللهُمَّ اغْفِـرْ لِحَيِّـنا وَمَيِّتِـنا، وَشـاهِدِنا وَغائِبِـنا ، وَصَغيـرِنا وَكَبيـرِنا ، وَذَكَـرِنا وَأُنْثـانا . اللهُمَّ مَنْ أَحْيَيْـتَهُ مِنّا فَأَحْيِـهِ عَلى الإِسْلام ، وَمَنْ تَوَفَّـيْتَهُ مِنّا فَتَوَفَّـهُ عَلى الإِيـمان ، اللهُمَّ لا تَحْـرِمْنـا أَجْـرَه ، وَلا تُضِـلَّنا بَعْـدَه"
+            "text": "اللهُمَّ اغْفِـرْ لِحَيِّـنا وَمَيِّتِـنا، وَشـاهِدِنا وَغائِبِـنا، وَصَغيـرِنا وَكَبيـرِنا، وَذَكَـرِنا وَأُنْثـانا. اللهُمَّ مَنْ أَحْيَيْـتَهُ مِنّا فَأَحْيِـهِ عَلى الإِسْلام، وَمَنْ تَوَفَّـيْتَهُ مِنّا فَتَوَفَّـهُ عَلى الإِيـمان، اللهُمَّ لا تَحْـرِمْنـا أَجْـرَه، وَلا تُضِـلَّنا بَعْـدَه"
           },
           {
             "kind": "transliteration",
@@ -5206,7 +5390,7 @@
         [
           {
             "kind": "arabic",
-            "text": "اللهُمَّ إِنَّ فُلانَ بْنَ فُلانٍ في ذِمَّـتِك ، وَحَبْـلِ جِـوارِك ، فَقِـهِ مِنْ فِتْـنَةِ الْقَـبْرِ وَعَذابِ النّـار ، وَأَنْتَ أَهْلُ الْوَفـاءِ وَالْـحَقِّ ، فَاغْفِـرْ لَهُ وَارْحَمْـهُ ، إِنَّكَ أَنْتَ الغَـفورُ الـرَّحيم"
+            "text": "اللهُمَّ إِنَّ فُلانَ بْنَ فُلانٍ في ذِمَّـتِك، وَحَبْـلِ جِـوارِك، فَقِـهِ مِنْ فِتْـنَةِ الْقَـبْرِ وَعَذابِ النّـار، وَأَنْتَ أَهْلُ الْوَفـاءِ وَالْـحَقِّ، فَاغْفِـرْ لَهُ وَارْحَمْـهُ، إِنَّكَ أَنْتَ الغَـفورُ الـرَّحيم"
           },
           {
             "kind": "transliteration",
@@ -5288,7 +5472,7 @@
           },
           {
             "kind": "arabic",
-            "text": "اللهُمَّ اجْعَلْهُ فَرَطاً وَذُخْراً لِوالِدَيه ، وَشَفيعاً مُجاباً . اللهُمَّ ثَقِّلْ بِهِ مَوازينَهُما وَأَعْظِمْ بِهِ أُجورَهُما ، وَأَلْحِقْهُ بِصالِحِ المؤْمِنين ، وَاجْعَلْهُ في كَفالَةِ إِبْراهيم ، وَقِهِ بِرَحْمَتِكَ عَذابَ الْجَحيم ، وَأَبْدِلْهُ داراً خَيْراً مِنْ دارِه ، وَأَهْلاً خَيْراً مِنْ أَهْلِه ، اللهُمَّ اغْفِرْ لِأَسْلافِنا ، وَأَفْراطِنا ، وَمَنْ سَبَقَنا بِالإيمان"
+            "text": "اللهُمَّ اجْعَلْهُ فَرَطاً وَذُخْراً لِوالِدَيه، وَشَفيعاً مُجاباً. اللهُمَّ ثَقِّلْ بِهِ مَوازينَهُما وَأَعْظِمْ بِهِ أُجورَهُما، وَأَلْحِقْهُ بِصالِحِ المؤْمِنين، وَاجْعَلْهُ في كَفالَةِ إِبْراهيم، وَقِهِ بِرَحْمَتِكَ عَذابَ الْجَحيم، وَأَبْدِلْهُ داراً خَيْراً مِنْ دارِه، وَأَهْلاً خَيْراً مِنْ أَهْلِه، اللهُمَّ اغْفِرْ لِأَسْلافِنا، وَأَفْراطِنا، وَمَنْ سَبَقَنا بِالإيمان"
           },
           {
             "kind": "transliteration",
@@ -5360,7 +5544,7 @@
         [
           {
             "kind": "arabic",
-            "text": "إِنَّ للهِ ما أَخَذَ وَلَهُ ما أَعْطى . وَكُلُّ شَيءٍ عِنْدَهُ بِأَجَلٍ مُسَمَّى ... فَلْتَصْبِر وَلْتَحْتَسِب"
+            "text": "إِنَّ للهِ ما أَخَذَ وَلَهُ ما أَعْطى. وَكُلُّ شَيءٍ عِنْدَهُ بِأَجَلٍ مُسَمًّى ... فَلْتَصْبِر وَلْتَحْتَسِب"
           },
           {
             "kind": "transliteration",
@@ -5368,16 +5552,16 @@
           },
           {
             "kind": "translation",
-            "text": "Surely, Allah takes what is His, and what He gives is His, and to all things He has appointed a time... so have patience and be rewarded."
+            "text": "Surely, Allah takes what is His, and what He gives is His, and to all things He has appointed a time... so have patience and seek the reward from Allah."
           },
           {
             "kind": "context",
             "text": "It is also good to say:",
-            "arabic": "وإن قال : ... فحسن"
+            "arabic": "وإن قال: ... فحسن"
           },
           {
             "kind": "arabic",
-            "text": "أَعْظَمَ اللهُ أَجْرَك ، وَأَحْسَنَ عَزاءَك وَغَفَرَ لِمَيِّتِك"
+            "text": "أَعْظَمَ اللهُ أَجْرَك، وَأَحْسَنَ عَزاءَك وَغَفَرَ لِمَيِّتِك"
           },
           {
             "kind": "transliteration",
@@ -5385,7 +5569,7 @@
           },
           {
             "kind": "translation",
-            "text": "May Allah magnify your reward, and make perfect your bereavement, and forgive your departed."
+            "text": "May Allah magnify your reward, and give you excellent solace, and forgive your departed."
           },
           {
             "kind": "reference",
@@ -5503,11 +5687,11 @@
         [
           {
             "kind": "arabic",
-            "text": "السَّلامُ عَلَـيْكُمْ أَهْلَ الدِّيارِ مِنَ المؤْمِنيـنَ وَالْمُسْلِمين، وَإِنّا إِنْ شاءَ اللهُ بِكُـمْ لاحِقـون، نَسْأَلُ اللهَ لنـا وَلَكُـمْ العـافِيَة"
+            "text": "السَّلامُ عَلَـيْكُمْ أَهْلَ الدِّيارِ مِنَ المؤْمِنيـنَ وَالْمُسْلِمين، وَإِنّا إِنْ شاءَ اللهُ بِكُـمْ لاحِقـون، أَسْأَلُ اللهَ لنـا وَلَكُـمْ العـافِيَة"
           },
           {
             "kind": "transliteration",
-            "text": "Assalāmu `alaykum ahlad-diyāri minal-mu'minīna wa ‘l-muslimīn, wa innā in shā' Allāhu bikum lāḥiqūn nas'alullāha lanā wa lakumul-`āfiyah."
+            "text": "Assalāmu `alaykum ahlad-diyāri minal-mu'minīna wa ‘l-muslimīn, wa innā in shā' Allāhu bikum lāḥiqūn as'alullāha lanā wa lakumul-`āfiyah."
           },
           {
             "kind": "translation",
@@ -5515,7 +5699,8 @@
           },
           {
             "kind": "note",
-            "text": "Another narration in Muslim adds: [May Allah have mercy on the first of us and the last of us]."
+            "text": "Another narration in Muslim adds, before \"I ask Allah\": wa yarḥamullāhul-mustaqdimīna minnā wal-musta'khirīn, May Allah have mercy on the first of us and the last of us.",
+            "arabic": "[وَيَرْحَمُ اللهُ الْمُسْتَقْدِمِينَ مِنَّا وَالْمُسْتَأْخِرِينَ]"
           },
           {
             "kind": "reference",
@@ -5584,7 +5769,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Muslim 2/616, Al-Bukhari 4/76."
+            "text": "Source: Muslim 2/666, Al-Bukhari 4/76."
           }
         ]
       ],
@@ -5626,7 +5811,7 @@
           },
           {
             "kind": "translation",
-            "text": "Glory is to Him Whom thunder and angels glorify due to fear of Him."
+            "text": "Glory is to Him Whom the thunder glorifies with His praise, and so do the angels, out of fear of Him."
           },
           {
             "kind": "reference",
@@ -5660,15 +5845,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُمَّ اسْقِـنا غَيْـثاً مُغيـثاً مَريئاً مُريـعاً، نافِعـاً غَيْـرَ ضار، عاجِـلاً غَـيْرَ آجِل"
+            "text": "اللّهُمَّ اسْقِـنا غَيْـثاً مُغيـثاً مَريئاً مَريـعاً، نافِعـاً غَيْـرَ ضار، عاجِـلاً غَـيْرَ آجِل"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma ‘sqinā ghaythan mughīthan marī'an murī`a, nāfi`an ghayra ḍārr, `ājilan ghayra ājil."
+            "text": "Allāhumma ‘sqinā ghaythan mughīthan marī'an marī`a, nāfi`an ghayra ḍārr, `ājilan ghayra ājil."
           },
           {
             "kind": "translation",
-            "text": "O Allah, shower upon us abundant rain, beneficial not harmful, swiftly and not delayed."
+            "text": "O Allah, shower upon us abundant rain, wholesome and fertile, beneficial not harmful, swiftly and not delayed."
           },
           {
             "kind": "reference",
@@ -5833,11 +6018,11 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, let the rain fall around us and not upon us, O Allah, (let it fall) on the pastures, hills, valleys, and the roots of trees."
+            "text": "O Allah, let the rain fall around us and not upon us, O Allah, (let it fall) on the hillocks and small mountains, the bottoms of the valleys, and the places where trees grow."
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari 1/224, Muslim 1/614"
+            "text": "Source: Al-Bukhari 1/224, Muslim 2/614"
           }
         ]
       ],
@@ -5920,7 +6105,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Abu Dawud 2/306 and others. See also Al- Albani, Sahihul-Jami' As-Saghir 4/209."
+            "text": "Source: Abu Dawud 2/306 and others. See also Al-Albani, Sahihul-Jami' As-Saghir 4/209."
           }
         ],
         [
@@ -5938,7 +6123,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Ibn Majah 1/557 from a supplication of Abdullah bin 'Amr. Al-Hafidh graded it as good in his checking of An-Nawawi's Kitabul-'Athkar. See Sharhul- Athkar 4/342."
+            "text": "Source: Ibn Majah 1/557 from a supplication of Abdullah bin 'Amr. Al-Hafidh graded it as good in his checking of An-Nawawi's Kitabul-'Athkar. See Sharhul-Athkar 4/342."
           }
         ]
       ],
@@ -6229,7 +6414,7 @@
           },
           {
             "kind": "translation",
-            "text": "With you, those who are fasting have broken their fast, you have fed those who are righteous, and the angels recite their prayers upon you."
+            "text": "May those who fast break their fast with you, may the righteous eat your food, and may the angels send blessings upon you."
           },
           {
             "kind": "reference",
@@ -6364,7 +6549,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, bless us in our dates and bless us in our town, bless us in our Sa' and in our Mudd."
+            "text": "O Allah, bless us in our fruit and bless us in our town, bless us in our Sa' and in our Mudd."
           },
           {
             "kind": "note",
@@ -6749,7 +6934,7 @@
           {
             "kind": "context",
             "text": "Ibn Umar (RA) said: Allah's Messenger (ﷺ) used to repeat in a single sitting, a hundred times before he got up:",
-            "arabic": "عن ابن عمر قال : كان يعد لرسول الله صلى الله عليه وسلم في المجلس الواحد مائة مرة من قبل أن يقوم"
+            "arabic": "عن ابن عمر قال: كان يعد لرسول الله صلى الله عليه وسلم في المجلس الواحد مائة مرة من قبل أن يقوم"
           },
           {
             "kind": "arabic",
@@ -6937,11 +7122,11 @@
         [
           {
             "kind": "arabic",
-            "text": "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ ، وَالِاسْتِعَاذَةُ بِاللَّهِ مِنْ فِتْنَتِهِ عَقِبَ التَّشَهُّدِ الْأَخِيرِ مِنْ كُلِّ صَلاَةٍ."
+            "text": "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ، وَالِاسْتِعَاذَةُ بِاللَّهِ مِنْ فِتْنَتِهِ عَقِبَ التَّشَهُّدِ الْأَخِيرِ مِنْ كُلِّ صَلاَةٍ."
           },
           {
             "kind": "translation",
-            "text": "Whoever memorizes ten 'Ayat (Verses) from the beginning of Surat Al-Kahf, will be protected from the False Messiah if he recites in every prayer after the final Tashahhud before ending the prayer, seeking the protection of Allah from the trials of the False Messiah."
+            "text": "Whoever memorises ten verses from the beginning of Surah Al-Kahf will be protected from the False Messiah. Protection is also sought against the trials of the False Messiah in every prayer after the final tashahhud."
           },
           {
             "kind": "link",
@@ -7046,7 +7231,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 4/88."
+            "text": "Source: Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 4/288."
           }
         ]
       ],
@@ -7059,7 +7244,7 @@
     },
     {
       "id": 91,
-      "title": "To the debtor when his debt is settled",
+      "title": "To the lender when you repay a loan",
       "titleArabic": "الدعاء لمن أقرض عند القضاء",
       "uid": "dua-091",
       "sequence": 91,
@@ -7140,7 +7325,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Ahmad 4/403. See also Al-Albani, Sahihul-Jami' As-Saghir 3/233 and Sahihut-Targhib wat- Tarhib 1/19."
+            "text": "Source: Ahmad 4/403. See also Al-Albani, Sahihul-Jami' As-Saghir 3/233 and Sahihut-Targhib wat-Tarhib 1/19."
           }
         ]
       ],
@@ -7202,7 +7387,7 @@
     },
     {
       "id": 94,
-      "title": "The scorn of ascribing things to evil omens",
+      "title": "Invocation against an evil omen",
       "titleArabic": "دعاء كراهية الطيرة",
       "uid": "dua-094",
       "sequence": 94,
@@ -7376,15 +7561,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُمَّ رَبَّ السَّـمواتِ السّـبْعِ وَما أَظْلَلْن، وَرَبَّ الأَراضيـنَ السّـبْعِ وَما أقْلَلْـن، وَرَبَّ الشَّيـاطينِ وَما أَضْلَلْـن، وَرَبَّ الرِّياحِ وَما ذَرَيْـن، أَسْـأَلُـكَ خَيْـرَ هذهِ الْقَـرْيَةِ وَخَيْـرَ أَهْلِـها، وَخَيْـرَ ما فيها، وَأَعـوذُ بِكَ مِنْ شَـرِّها وَشَـرِّ أَهْلِـها، وَشَـرِّ ما فيها"
+            "text": "اللّهُمَّ رَبَّ السَّـمواتِ السّـبْعِ وَما أَظْلَلْن، وَرَبَّ الأَرَضِينَ السّـبْعِ وَما أقْلَلْـن، وَرَبَّ الشَّيـاطينِ وَما أَضْلَلْـن، وَرَبَّ الرِّياحِ وَما ذَرَيْـن، أَسْـأَلُـكَ خَيْـرَ هذهِ الْقَـرْيَةِ وَخَيْـرَ أَهْلِـها، وَخَيْـرَ ما فيها، وَأَعـوذُ بِكَ مِنْ شَـرِّها وَشَـرِّ أَهْلِـها، وَشَـرِّ ما فيها"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma Rabbas-samāwātis-sab`i wa mā aẓlaln, Wa Rabba ‘l-arāḍīnas-sab`i wa mā aqlaln, wa Rabbash-shayāṭīni wa mā aḍlaln, wa Rabbar-riyāḥi wa mā dharayn. As'aluka khayra hādhihi ‘l-qaryah, wa khayra ahlihā, wa khayra mā fīhā, wa a`ūdhu bika min sharrihā, wa sharri ahlihā, wa sharri mā fīhā."
+            "text": "Allāhumma Rabbas-samāwātis-sab`i wa mā aẓlaln, Wa Rabba ‘l-araḍīnas-sab`i wa mā aqlaln, wa Rabbash-shayāṭīni wa mā aḍlaln, wa Rabbar-riyāḥi wa mā dharayn. As'aluka khayra hādhihi ‘l-qaryah, wa khayra ahlihā, wa khayra mā fīhā, wa a`ūdhu bika min sharrihā, wa sharri ahlihā, wa sharri mā fīhā."
           },
           {
             "kind": "translation",
-            "text": "O Allah, Lord of the seven heavens and all they overshadow, Lord of the seven worlds and all they uphold, Lord of the devils and all they lead astray, Lord of the winds and all they scatter. I ask You for the goodness of this town, and for the goodness of its people, and for the goodness it contains. I seek refuge in You from its evil, from the evil of its people, and from the evil it contains."
+            "text": "O Allah, Lord of the seven heavens and all they overshadow, Lord of the seven earths and all they uphold, Lord of the devils and all they lead astray, Lord of the winds and all they scatter. I ask You for the goodness of this town, and for the goodness of its people, and for the goodness it contains. I seek refuge in You from its evil, from the evil of its people, and from the evil it contains."
           },
           {
             "kind": "reference",
@@ -7685,15 +7870,15 @@
         [
           {
             "kind": "arabic",
-            "text": "سَمِـعَ سـامِعٌ بِحَمْـدِ اللهِ وَحُسْـنِ بَلائِـهِ عَلَيْـنا. رَبَّنـا صـاحِبْـنا وَأَفْـضِل عَلَيْـنا عائِذاً باللهِ مِنَ النّـار"
+            "text": "سَمَّعَ سَامِعٌ بِحَمْـدِ اللهِ وَحُسْـنِ بَلائِـهِ عَلَيْـنا. رَبَّنـا صـاحِبْـنا وَأَفْـضِل عَلَيْـنا عائِذاً باللهِ مِنَ النّـار"
           },
           {
             "kind": "transliteration",
-            "text": "Sami`a sāmi`un biḥamdillāhi wa ḥusni balā'ihi `alaynā. Rabbanā ṣāḥibnā, wa afḍil `alaynā, `ā'idhan billāhi minan-nār."
+            "text": "Samma`a sāmi`un biḥamdillāhi wa ḥusni balā'ihi `alaynā. Rabbanā ṣāḥibnā, wa afḍil `alaynā, `ā'idhan billāhi minan-nār."
           },
           {
             "kind": "translation",
-            "text": "He Who listens has heard that we praise Allah for the good things He gives us. Our Lord, be with us and bestow Your favor upon us. I seek the protection of Allah from the Fire."
+            "text": "Let he who listens inform others of our praise for Allah and of His gracious favors upon us. Our Lord, be with us and bestow Your favor upon us. I seek the protection of Allah from the Fire."
           },
           {
             "kind": "note",
@@ -7845,7 +8030,7 @@
           },
           {
             "kind": "translation",
-            "text": "Praise is to Allah Who by His blessings all good things are perfected."
+            "text": "Praise is to Allah by Whose blessings all good things are perfected."
           },
           {
             "kind": "context",
@@ -8018,7 +8203,7 @@
           },
           {
             "kind": "translation",
-            "text": "Three characteristics, whoever combines them, has completed his faith: to be just, to spread greetings to all people and to spend (charitably) out of the little you have."
+            "text": "Three characteristics, whoever combines them, has completed his faith: to be just with oneself, to spread greetings to all people and to spend (charitably) out of the little you have."
           },
           {
             "kind": "reference",
@@ -8216,7 +8401,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, whomever of the believers I have abused, give him the reward of a sacrificial slaughter for it on the Day of Resurrection."
+            "text": "O Allah, whomever of the believers I have abused, make it a means by which he may draw close to You on the Day of Resurrection."
           },
           {
             "kind": "reference",
@@ -8251,7 +8436,7 @@
           {
             "kind": "context",
             "text": "The Prophet (ﷺ) said: If any of you praises his companion then let him say:",
-            "arabic": "قال صلى الله عليه وسلم: \"إِذَا كَانَ أَحَدُكُم مَادِحاً صَاحِبَهُ لاَ مَحَالَةَ فَلْيَقُلْ:"
+            "arabic": "قال صلى الله عليه وسلم: إِذَا كَانَ أَحَدُكُم مَادِحاً صَاحِبَهُ لاَ مَحَالَةَ فَلْيَقُلْ:"
           },
           {
             "kind": "arabic",
@@ -8556,7 +8741,7 @@
             "kind": "note",
             "text": "Then he would ask Allah for what he liked, repeating the same thing like this three times. He did at Mount Marwah as he did at Mount Safa.",
             "label": "Afterwards",
-            "arabic": "ثُمَّ دَعَا بَيْنَ ذلكَ. قَالَ مِثْلَ هَذَا ثَلاَثَ مَرَّاتٍ) الْحَدِيثُ. وَفِيهِ: (فَفَعَلَ عَلَى الْمَرْوَةِ كَمَا فَعَلَ عَلَى الصَّفَا)"
+            "arabic": "ثُمَّ دَعَا بَيْنَ ذلكَ. قَالَ مِثْلَ هَذَا ثَلاَثَ مَرَّاتٍ الْحَدِيثُ. وَفِيهِ: (فَفَعَلَ عَلَى الْمَرْوَةِ كَمَا فَعَلَ عَلَى الصَّفَا)"
           },
           {
             "kind": "link",
@@ -8598,11 +8783,11 @@
           {
             "kind": "context",
             "text": "The Prophet (ﷺ) said: The best invocation is that of the Day of Arafat, and the best that anyone can say is what I and the Prophets before me have said:",
-            "arabic": "خير الدعاء دعاء يوم عرفة ، وخيرُ ما قلت أنا والنبيُّون من قبلي :"
+            "arabic": "خير الدعاء دعاء يوم عرفة، وخيرُ ما قلت أنا والنبيُّون من قبلي:"
           },
           {
             "kind": "arabic",
-            "text": "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَريكَ لَهُ ، لَهُ المُلْكُ ولَهُ الحَمْدُ وهُوَ عَلَى كُلِّ شَيْءٍ قَديرٌ."
+            "text": "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَريكَ لَهُ، لَهُ المُلْكُ ولَهُ الحَمْدُ وهُوَ عَلَى كُلِّ شَيْءٍ قَديرٌ."
           },
           {
             "kind": "transliteration",
@@ -8649,7 +8834,7 @@
           },
           {
             "kind": "translation",
-            "text": "He (ﷺ) rode Al-Qaswa until he reached Al-Mash'ar Al-Haram, he then faced the qiblah, supplicated to Allah, and extolled His greatness and oneness. He stood until the sun shone but left before it rose."
+            "text": "He (ﷺ) rode Al-Qaswa until he reached Al-Mash'ar Al-Haram, he then faced the qiblah, supplicated to Allah, and extolled His greatness and oneness. He remained standing until it became very bright, and then he departed before the sun rose."
           },
           {
             "kind": "reference",
@@ -8981,7 +9166,7 @@
           },
           {
             "kind": "reference",
-            "text": "Source: Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 6/181, Muslim 4/2208."
+            "text": "Source: Al-Bukhari, cf. Al-Asqalani, Fathul-Bari 6/381, Muslim 4/2208."
           }
         ]
       ],
@@ -9102,7 +9287,7 @@
         [
           {
             "kind": "arabic",
-            "text": "قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم: \"وَاللَّهِ إِنِّي لأَسْتَغفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةٍ\""
+            "text": "قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم: \"وَاللَّهِ إِنِّي لأَسْتَغفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةً\""
           },
           {
             "kind": "translation",
@@ -9412,6 +9597,10 @@
             "text": "Glorified is Allah, and The praise is for Allah, and There is none worthy of worship but Allah, and Allah is the Most Great."
           },
           {
+            "kind": "note",
+            "text": "It does not matter which one you start with."
+          },
+          {
             "kind": "reference",
             "text": "Source: Muslim 3/1685."
           }
@@ -9432,7 +9621,7 @@
           },
           {
             "kind": "translation",
-            "text": "There is none worthy of worship but Allah, Who has no partner, Allah is the Great, the Most Great, and praise is to Allah in abundance, glory is to Allah, Lord of the worlds. There is no power and no might but by Allah the Mighty, the Wise."
+            "text": "There is none worthy of worship but Allah alone, Who has no partner, Allah is the Great, the Most Great, and praise is to Allah in abundance, glory is to Allah, Lord of the worlds. There is no power and no might but by Allah the Mighty, the Wise."
           },
           {
             "kind": "context",
@@ -9531,7 +9720,7 @@
           {
             "kind": "context",
             "text": "The good deeds which endure are:",
-            "arabic": "الباقيات الصالحات :"
+            "arabic": "الباقيات الصالحات:"
           },
           {
             "kind": "arabic",
