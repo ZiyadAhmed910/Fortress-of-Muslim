@@ -45,8 +45,11 @@ async function fetchJson(url) {
   return response.json();
 }
 
-/** Drops a surah's text, so that it is read again. */
-export const forgetSurah = (number) => surahs.delete(number);
+/** Drops a surah's text and colours, so that they are read again. */
+export function forgetSurah(number) {
+  surahs.delete(number);
+  colours.delete(number);
+}
 
 /** { bismillah, ayahs } of a surah that has been loaded. */
 export const surahText = (number) => surahs.get(number);

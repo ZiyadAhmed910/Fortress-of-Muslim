@@ -16,8 +16,8 @@
 // The text cannot be shown in another font: it writes some letters, the ayah numbers and the margin
 // signs with the font's own private characters. That is also why copying an ayah gives the other style.
 //
-// A corrected text or font from the makers goes in a new folder (indopak-v2), because phones keep what
-// they have saved under this address.
+// A corrected text or font from the makers replaces these files in place. Phones that saved the old ones
+// fetch the changed ones again by themselves (correctSavedQuran in sw.js).
 
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
