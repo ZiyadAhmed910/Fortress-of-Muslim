@@ -5,9 +5,9 @@ import { Line } from './common.js';
 const PRETEND = 23;
 let right = null; // known here because this page is also a teacher; no student's page is told it
 
-function pretend(room, code, skill) {
+function pretend({ room, code, pass }, skill) {
   let answered = 0;
-  const seat = { t: 'join', code, pick: true };
+  const seat = { t: 'join', code, pass, pick: true };
   const line = new Line(room, seat, (m) => {
     if (m.t === 'in') Object.assign(seat, { id: m.id, token: m.token });
     if (m.t === 'over' || m.t === 'no') line.end();
@@ -38,7 +38,7 @@ export async function pretendClass(open, say, settings = { count: 5, secs: 20, s
   const crowd = [];
   addEventListener('pagehide', () => { left = true; host.say({ t: 'finish' }); });
   for (let i = 0; i < PRETEND; i += 1) {
-    crowd.push(pretend(room.room, room.code, 0.35 + Math.random() * 0.6));
+    crowd.push(pretend(room, 0.35 + Math.random() * 0.6));
     await new Promise((resolve) => { setTimeout(resolve, 120 + Math.random() * 260); });
   }
   say(`${PRETEND} pretend students are in. Join them on the student's phone, then press Start.`);

@@ -69,44 +69,49 @@ check(/^\d{6}$/.test(opened.code), `a room opens with a code (${opened.code})`);
 check((await post({}, { origin: 'https://elsewhere.example' })).status === 403, 'another website cannot open one');
 
 const found = await (await fetch(`${origin}/class/api/code/${opened.code}`)).json();
-check(found.room === opened.room && Object.keys(found).length === 1, 'the code finds the room, and gives away nothing else');
+check(found.room === opened.room && found.pass === opened.pass && Object.keys(found).length === 2, 'the code finds the room, and gives away nothing else');
 check((await fetch(`${origin}/class/api/code/${opened.code === '100000' ? '100001' : '100000'}`)).status === 404, 'a wrong code finds nothing');
 
+const door = { code: opened.code, pass: opened.pass };
 const teacher = new Client(opened.room, { t: 'host', key: opened.key });
 const screen = new Client(opened.room, { t: 'screen', key: opened.view });
 await Promise.all([teacher.opened, screen.opened]);
 const alone = await (await fetch(`${base}/class/api/questions`, { method: 'POST', body: JSON.stringify({ settings: { topics: ['surahs'], count: 20 } }) })).json();
 check(alone.questions.length === 20 && alone.questions.every((q) => !q.arabic || typeof q.arabic === 'string') && alone.questions.some((q) => q.arabic), 'questions for a smart board on its own, Arabic included');
-const smartboard = new Client(opened.room, { t: 'screen', code: opened.code });
+const smartboard = new Client(opened.room, { t: 'screen', ...door });
 check((await smartboard.until((m) => m.t === 'screen', 'the board by code')).code === opened.code, 'a smart board can show the class with only the code');
-const lastWeek = new Client(opened.room, { t: 'screen', code: '111111' });
-check((await lastWeek.closed) === 4004, 'and not with another code');
+const lastWeek = new Client(opened.room, { t: 'screen', code: opened.code, pass: 'guess' });
+check((await lastWeek.closed) === 4004, 'and not without having looked the code up');
 const intruder = new Client(opened.room, { t: 'host', key: '0'.repeat(40) });
 check((await intruder.closed) === 4004, 'a made-up teacher key is turned away');
 
 let started = performance.now();
-const students = Array.from({ length: COUNT }, (_, i) => new Client(opened.room, { t: 'join', code: opened.code, name: `Student ${i + 1}` }, i % 4 === 3));
+const students = Array.from({ length: COUNT }, (_, i) => new Client(opened.room, { t: 'join', ...door, name: `Student ${i + 1}` }, i % 4 === 3));
 await Promise.all(students.map((s) => s.until((m) => m.t === 'you', 'a seat')));
 console.log(`     ${COUNT} students seated, ${Math.floor(COUNT / 4)} of them without sockets, in ${Math.round(performance.now() - started)} ms`);
 await teacher.until((m) => m.players?.length === COUNT, 'the full list');
 check(teacher.last.players.every((p) => p.on), `the teacher sees all ${COUNT} connected`);
-const copycat = new Client(opened.room, { t: 'join', code: opened.code, name: 'student 1' });
+const copycat = new Client(opened.room, { t: 'join', ...door, name: 'student 1' });
 check((await copycat.until((m) => m.t === 'no', 'a refusal')).why === 'taken', 'two students cannot share a name');
-copycat.say({ t: 'join', code: opened.code, pick: true });
+copycat.say({ t: 'join', ...door, name: 'sh1t' });
+check((await copycat.until((m) => m.t === 'no' && m.why !== 'taken', 'a refusal')).why === 'rude', 'a swear word does not reach the wall');
+copycat.say({ t: 'join', ...door, pick: true });
 await copycat.until((m) => m.t === 'you', 'a given name');
 check(copycat.last.name !== undefined, `asking for a name gives one (${copycat.last.name})`);
-const stranger = new Client(opened.room, { t: 'join', code: '111111', name: 'Sneaky' });
+const stranger = new Client(opened.room, { t: 'join', code: '111111', pass: opened.pass, name: 'Sneaky' });
 check((await stranger.until((m) => m.t === 'no', 'a refusal')).why === 'closed', 'last week\'s code does not work');
 
 let last = 0;
+// A press right after a step is taken for a double press, so this teacher waits a moment, as people do.
+const press = async (from) => { await wait(900); teacher.say({ t: 'next', from }); };
 const delays = [];
 for (let n = 1; n <= 5; n += 1) {
   await teacher.until((m) => (n === 1 ? m.phase === 'lobby' : m.phase === 'board' && m.n === n - 1), 'the step before');
-  teacher.say({ t: 'next', from: n === 1 ? 'lobby:0' : `board:${n - 2}` });
+  await press(n === 1 ? 'lobby:0' : `board:${n - 2}`);
   const ready = await teacher.until((m) => m.phase === 'ready' && m.n === n, 'the question');
   const right = ready.q.answer;
   students[0].say({ t: 'answer', n, choice: right }); // too early: must not count
-  teacher.say({ t: 'next', from: `ready:${n - 1}` });
+  await press(`ready:${n - 1}`);
   await Promise.all(students.map((s) => s.until((m) => m.phase === 'open' && m.n === n, 'the answers')));
   const arrivals = students.map((s) => s.all.findLast((m) => m.phase === 'open' && m.n === n).at);
   delays.push(Math.max(...arrivals) - Math.min(...arrivals));
@@ -118,7 +123,7 @@ for (let n = 1; n <= 5; n += 1) {
     const mine = students[4].all.find((m) => m.t === 'in');
     students[4].ws.close();
     await wait(60);
-    students[4] = new Client(opened.room, { t: 'join', code: opened.code, id: mine.id, token: mine.token });
+    students[4] = new Client(opened.room, { t: 'join', ...door, id: mine.id, token: mine.token });
     const back = await students[4].until((m) => m.phase === 'open' && m.n === n, 'the same question again');
     check(back.name === 'Student 5' && back.left > 0, 'a dropped phone comes back to its own place, in the same question');
     playing[4] = students[4];
@@ -131,13 +136,24 @@ for (let n = 1; n <= 5; n += 1) {
   copycat.say({ t: 'answer', n, choice: right });
   await screen.until((m) => m.phase === 'open' && m.n === n && m.answered === COUNT, 'every answer on the screen');
   console.log(`     question ${n}: ${COUNT} answers counted in ${Math.round(performance.now() - started)} ms`);
-  if (n === 2) teacher.say({ t: 'next', from: 'open:1' });
+  if (n === 4) {
+    // The last phone blinks off with everyone else done: the round waits for it.
+    const mine = students.at(-1).all.find((m) => m.t === 'in');
+    students.at(-1).ws.close();
+    await wait(1500);
+    check(teacher.last.phase === 'open', 'the round waits for a phone that dropped out');
+    students[COUNT - 1] = new Client(opened.room, { t: 'join', ...door, id: mine.id, token: mine.token });
+    await students.at(-1).until((m) => m.phase === 'open' && m.n === n, 'the same question again');
+  }
+  if (n === 2) await press('open:1');
   else students.at(-1).say({ t: 'answer', n, choice: (right + 1) % ready.q.options.length }); // the last one in closes it
   const shut = await students[0].until((m) => m.phase === 'closed' && m.n === n, 'the result');
   check(shut.choice === right && shut.points > 90, `question ${n}: the first tap stands and scores ${shut.points}`);
   last += shut.points;
-  teacher.say({ t: 'next', from: `closed:${n - 1}` });
-  teacher.say({ t: 'next', from: `closed:${n - 1}` }); // a double press
+  teacher.say({ t: 'next', from: `closed:${n - 1}` }); // the end of a double press
+  await wait(200);
+  check(teacher.last.phase === 'closed', 'a double press skips nothing');
+  await press(`closed:${n - 1}`);
   if (n < 5) {
     const board = await screen.until((m) => m.phase === 'board' && m.n === n, 'the leaders');
     check(board.top[0].name === 'Student 1' && board.top[0].score === last, `question ${n}: the fastest right answer leads`);
@@ -157,14 +173,18 @@ console.log(`     one phone downloaded ${(bytes / 1024).toFixed(1)} KB of game i
 teacher.say({ t: 'remove', id: students[1].all.find((m) => m.t === 'in').id });
 check((await students[1].until((m) => m.t === 'no', 'being removed')).why === 'removed', 'the teacher can remove a name');
 await teacher.until((m) => m.players?.length === COUNT, 'the shorter list');
-teacher.say({ t: 'lock', on: true });
-await teacher.until((m) => m.locked === true, 'the closed door');
-const asked = performance.now();
+let asked = performance.now();
 teacher.say({ t: 'again', settings: { count: 5, secs: 10 } });
 const again = await students[0].until((m) => m.phase === 'lobby' && m.total === 5 && m.at > asked, 'another round');
 check(again.name === 'Student 1', 'the same class can play again');
-students[1].say({ t: 'join', code: opened.code, name: 'Another' });
-check((await students[1].until((m) => m.t === 'no' && m.why !== 'removed', 'a refusal')).why === 'locked', 'a closed door stays closed');
+asked = performance.now();
+students[1].say({ t: 'join', ...door, name: 'Student. 2' });
+check((await students[1].until((m) => m.t === 'no' && m.at > asked, 'a refusal')).why === 'removed', 'a removed name cannot come straight back');
+teacher.say({ t: 'lock', on: true });
+await teacher.until((m) => m.locked === true, 'the closed door');
+asked = performance.now();
+students[1].say({ t: 'join', ...door, name: 'Another' });
+check((await students[1].until((m) => m.t === 'no' && m.at > asked, 'a refusal')).why === 'locked', 'a closed door stays closed');
 
 teacher.say({ t: 'finish' });
 check((await Promise.all([students[0].closed, students[3].closed])).every((code) => code === 4003), 'closing the room sends everyone out');
