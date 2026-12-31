@@ -253,8 +253,8 @@ export async function mount(root, ctx) {
 
   async function show(route) {
     const [part] = route.parts;
-    const number = /^\d{1,2}$/.test(part ?? '') ? Number(part) : 0;
-    const target = part === 'about' ? 'about' : names[number - 1] ? number : null;
+    const name = names.find((candidate) => candidate.s === part);
+    const target = part === 'about' ? 'about' : name?.n ?? null;
     if (part && !target) {
       ctx.navigate('', { replace: true });
       return;
@@ -275,7 +275,6 @@ export async function mount(root, ctx) {
       return;
     }
 
-    const name = names[number - 1];
     if (name) ctx.setTitle(name.t, name.m);
     else ctx.setTitle('About this list', '99 Names');
     try {
@@ -294,13 +293,13 @@ export async function mount(root, ctx) {
 
   const openName = (n, replace = false) => {
     if (!open) wallScroll = window.scrollY;
-    ctx.navigate(String(n), { replace });
+    ctx.navigate(names[n - 1]?.s ?? n, { replace });
   };
 
   async function shareName() {
     const name = names[open - 1];
     const text = `${name.ar}\n${name.t}: ${name.m}`;
-    const url = `${location.origin}/others/99-names/${name.n}`;
+    const url = `${location.origin}/others/99-names/${name.s}`;
     try {
       if (navigator.share) await navigator.share({ title: name.t, text, url });
       else {
