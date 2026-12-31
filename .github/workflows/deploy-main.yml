@@ -55,6 +55,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Deploy the PDF maker to Cloudflare production
+        if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
+        run: npm run deploy:production --workspace @fortress/pdf
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Deploy PWA to Cloudflare production
         id: cloudflare
         if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}

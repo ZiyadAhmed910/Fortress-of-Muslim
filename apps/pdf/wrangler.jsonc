@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Makes the PDFs. No address of its own: the PWA Worker calls it over a service binding, so like
+  // apps/classroom it must be deployed before the PWA Worker.
+  "name": "fortress-pdf",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true }],
+  "env": { "test": { "name": "fortress-pdf-test" }, "production": { "name": "fortress-pdf-production" } }
+}

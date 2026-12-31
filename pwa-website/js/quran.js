@@ -1,3 +1,4 @@
+import { pdfLink } from './pdf.js';
 import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
 import { searchVerses, versePrompt } from './quran-verse-search.js';
@@ -923,6 +924,7 @@ function renderSurah(surah) {
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>
     ${prefs.paginated ? renderPager(page, totalPages) : ''}
+    ${pdfLink(`/quran/${surah.number}`, 'surah')}
     ${renderSurahNav(surah.number)}
     ${renderUtilityBar(surah, faved)}
   `;

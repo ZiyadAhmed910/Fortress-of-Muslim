@@ -1,3 +1,4 @@
+import { bindPdfLinks } from './pdf.js';
 import { state } from './state.js';
 import { els } from './dom.js';
 import { loadDuas } from './data.js';
@@ -243,6 +244,7 @@ function bindEvents() {
 
   bindSwipe();
   bindDuaLinks(openCanonicalRoute);
+  bindPdfLinks();
 
   document.addEventListener('keydown', (event) => {
     if (!els.app.classList.contains('is-reader')) return;

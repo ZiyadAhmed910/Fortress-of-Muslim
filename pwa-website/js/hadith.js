@@ -2,6 +2,7 @@ import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
 import { state } from './state.js';
 import { apiRequest } from './online.js';
+import { pdfLink } from './pdf.js';
 import { escapeHtml } from './utils.js';
 
 const view = { collection: '', query: '', cursor: null, loading: false, initialized: false, controller: null };
@@ -138,6 +139,7 @@ function renderHadith(hadith) {
       </dl>
       <div class="hadith-text">${segments}</div>
       <a class="source-link" href="${escapeHtml(hadith.canonicalUrl)}">Open canonical record</a>
+      ${pdfLink(escapeHtml(new URL(hadith.canonicalUrl).pathname), 'hadith')}
     `;
   syncAddress();
 }
