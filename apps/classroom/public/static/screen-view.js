@@ -102,7 +102,7 @@ export function screenView(stage) {
     const arch = (p, cls) => (p ? `<div class="arch ${cls}">${ARCH}${lantern()}<b dir="auto">${esc(p.name)}</b><i>${nth(p.rank)}, ${p.score} points</i></div>` : '');
     show('final', `<div class="end"><h1>Ma sha Allah, well done everyone</h1></div>
       ${one ? `<div class="arches">${arch(two, 'a2')}${arch(one, 'a1')}${arch(three, 'a3')}</div>` : `<div class="center">${MARK}</div>`}
-      <div class="end"><p class="share">Together the class got <b>${v.share}%</b> of the answers right.</p></div>`);
+      <div class="end"><p class="share">${v.share >= 50 ? `Together the class got <b>${v.share}%</b> of the answers right.` : 'Every question is something new learned together.'}</p></div>`);
   }
 
   return {
