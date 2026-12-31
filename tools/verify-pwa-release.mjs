@@ -60,9 +60,10 @@ if (!/<Files "sw\.js">[\s\S]*?no-store, no-cache, must-revalidate[\s\S]*?<\/File
 // The shell is what every visitor downloads. The features behind the Others tab (js/others/ and
 // css/others/) are not in it: each is fetched the first time someone opens it, and
 // test/others.test.js keeps them out of the precache. So they are counted apart below, each against
-// its own budget, in the compressed bytes that opening it really costs.
+// its own budget, in the compressed bytes that opening it really costs. js/on-demand/ holds the parts
+// of the app itself that most visits never use, on the same terms.
 const SHELL_BUDGET_BYTES = 500_000;
-const shellBytes = await directoryBytes(join(root, 'js'), ['others']) + await directoryBytes(join(root, 'css'), ['others'])
+const shellBytes = await directoryBytes(join(root, 'js'), ['others', 'on-demand']) + await directoryBytes(join(root, 'css'), ['others'])
   + (await stat(join(root, 'styles.css'))).size;
 if (shellBytes > SHELL_BUDGET_BYTES) {
   throw new Error(`PWA JavaScript and CSS shell exceeds ${SHELL_BUDGET_BYTES / 1000} KB (${shellBytes} bytes).`);
@@ -81,6 +82,16 @@ for (const { id } of OTHERS) {
   if (bytes > FEATURE_BUDGET_BYTES) {
     throw new Error(`The ${id} feature is ${bytes} bytes of compressed code; it may be ${FEATURE_BUDGET_BYTES / 1000} KB.`);
   }
+}
+
+const ON_DEMAND_BUDGET_BYTES = 10_000;
+let onDemandBytes = 0;
+for (const name of await readdir(join(root, 'js', 'on-demand'))) onDemandBytes += gzipSync(await readFile(join(root, 'js', 'on-demand', name))).length;
+if (onDemandBytes > ON_DEMAND_BUDGET_BYTES) {
+  throw new Error(`js/on-demand is ${onDemandBytes} bytes of compressed code; it may be ${ON_DEMAND_BUDGET_BYTES / 1000} KB.`);
+}
+if (assets.some((asset) => asset.includes('/on-demand/')) || /js\/on-demand\//.test(html)) {
+  throw new Error('js/on-demand must be in neither the install nor the first load.');
 }
 
 if (!html.includes('name="viewport"')) throw new Error('PWA viewport metadata is missing.');

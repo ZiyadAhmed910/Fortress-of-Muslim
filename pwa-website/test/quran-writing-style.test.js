@@ -53,6 +53,8 @@ describe('what the style costs people who do not use it', () => {
     const assets = /const ASSETS = \[([\s\S]*?)\n\];/.exec(read('sw.js'))[1];
     expect(assets).not.toMatch(/indopak/);
     expect(read('index.html')).not.toMatch(/indopak-v1/);
+    // Its code is asked for in only two places, both when someone has chosen it.
+    expect(read('js/quran.js')).not.toMatch(/^import .*on-demand/m);
     expect(read('css/online.css') + read('css/settings.css')).not.toMatch(/indopak-v1/);
   });
 

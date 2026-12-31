@@ -121,7 +121,8 @@ The browser check covers:
   (250 KB to 300 KB in 0.24.0). The step after this one is a deploy-time minification pass, not a
   further raise. The budget counts raw bytes of `js/`, `css/` and `styles.css`, without the features
   in their `others/` folders, which are downloaded only when opened and have a budget of 40 KB of
-  compressed code each: it does not
+  compressed code each, and without `js/on-demand/`, the parts of the app itself that most visits never
+  use (10 KB compressed for all of it, never precached): it does not
   see `data/duas.json`, precached on install and costing about as much again, and it taxes the
   explanatory comments this repo deliberately writes, which compress harder than code does
 

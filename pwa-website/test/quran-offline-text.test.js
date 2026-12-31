@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { downloadFullQuran, savedSurahNumbers, writeQuranStorage } from '../js/quran.js';
+import { downloadFullQuran, savedSurahNumbers } from '../js/on-demand/quran-offline.js';
+import { writeQuranStorage } from '../js/quran.js';
 
 // "Download the full Quran" used to fetch every surah and rely on the service worker to store each
 // one on the way past. With no worker in control -- a hard reload, or the first visit before it took
