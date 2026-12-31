@@ -67,7 +67,7 @@ async function setup(error = '') {
   const round = again && state.phase === 'final';
   app.innerHTML = `<form class="setup">
     <h1>${again ? (round ? 'Another round' : 'Change the quiz') : 'Start a class quiz'}</h1>
-    <p>Students join on their phones with a code. Put the questions on the big screen and go at your own pace. ${again || lent ? '' : '<a href="/class/try">Try it first with a pretend class</a>'}</p>
+    <p>Students join on their phones with a code. Put the questions on the big screen and go at your own pace. ${again || lent ? '' : '<a href="/class/try">Try it first with a pretend class</a> or <a href="/class/about">read how it works</a>.'}</p>
     <fieldset><legend>Topics <small>choose any, or leave empty for a mix</small></legend><div class="chips" id="topics"></div></fieldset>
     <fieldset><legend>Age</legend><div class="chips">${[{ id: 'any', label: 'All ages' }, ...catalogue.ages.map((a) => ({ id: a.id, label: `${a.name} <small>${a.label}</small>` }))].map((a) => chip('radio', 'age', a.id, a.label, wanted.age === a.id)).join('')}</div></fieldset>
     <div class="row">

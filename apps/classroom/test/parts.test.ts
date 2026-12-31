@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogue, cleanSettings, pick } from '../src/bank';
 import type { Bank } from '../src/bank';
-import { policyFor, sameOrigin, whoIs } from '../src/http';
+import { listed, policyFor, sameOrigin, whoIs } from '../src/http';
 import { HOST_KEY, SHORT_KEY, newCode, newHostKey, roomIdOf, roomIdOfHost, viewKeyOf } from '../src/keys';
 import { MAX_NAME, cleanName, friendlyName, nameKey } from '../src/names';
 import { manifestFor } from '../src/powerpoint';
@@ -33,6 +33,10 @@ describe('choosing questions', () => {
   });
   it('brings new questions before repeating any', () => {
     expect(pick({ topics: [], age: 'any', count: 2 }, ['q1', 'q3'], Math.random, bank).map((q) => q.id).sort()).toEqual(['q2', 'q5']);
+  });
+  it('mixes the topics evenly when one has far more questions', () => {
+    const many: Bank = { ...bank, questions: [...Array.from({ length: 50 }, (_, i) => question(`big-${i}`, 'one', ['teen'])), question('s1', 'two', ['teen']), question('s2', 'two', ['teen'])] };
+    expect(pick({ topics: [], age: 'any', count: 5 }, [], Math.random, many).filter((q) => q.topic === 'two')).toHaveLength(2);
   });
   it('gives the youngest three choices, the right one among them', () => {
     const young: Bank = { ...bank, questions: [question('q6', 'one', ['little'], { options: ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id === 'a' ? 'right' : id })) })] };
@@ -125,5 +129,14 @@ describe('the PowerPoint add-in file', () => {
     expect(live).toContain('<SourceLocation DefaultValue="https://fortressofmuslim.org/class/powerpoint"/>');
     expect(test).toContain('https://test.fortressofmuslim.org/class/powerpoint');
     expect(/<Id>(.*)<\/Id>/.exec(live)?.[1]).not.toBe(/<Id>(.*)<\/Id>/.exec(test)?.[1]);
+  });
+});
+
+describe('search engines', () => {
+  it('may list the page about the quiz and the page to join from, on the live site only', () => {
+    const at = (address: string) => listed(new URL(address));
+    expect(['/class', '/class/about'].map((path) => at(`https://fortressofmuslim.org${path}`))).toEqual([true, true]);
+    for (const path of ['/class/123456', '/class/teach', '/class/try', '/class/powerpoint', '/class/screen/abcdefghjkmnpqrstuvw']) expect(at(`https://fortressofmuslim.org${path}`), path).toBe(false);
+    expect(at('https://test.fortressofmuslim.org/class/about')).toBe(false);
   });
 });

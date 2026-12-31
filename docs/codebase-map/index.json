@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:45:04.508Z",
+  "generatedAt": "2026-12-31T17:47:32.923Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -794,7 +794,7 @@
     },
     {
       "path": "apps/classroom/src/bank.ts",
-      "lines": 101,
+      "lines": 109,
       "language": "ts",
       "exports": [
         "interface Bank",
@@ -867,11 +867,12 @@
     },
     {
       "path": "apps/classroom/src/http.ts",
-      "lines": 34,
+      "lines": 39,
       "language": "ts",
       "exports": [
         "function whoIs",
         "function sameOrigin",
+        "const listed",
         "type Page",
         "function policyFor"
       ],
@@ -880,7 +881,7 @@
     },
     {
       "path": "apps/classroom/src/index.ts",
-      "lines": 116,
+      "lines": 123,
       "language": "ts",
       "exports": [
         "default export"
@@ -888,12 +889,13 @@
       "imports": [
         "./bank",
         "./env",
+        "./game",
         "./http",
         "./http",
         "./keys",
         "./powerpoint"
       ],
-      "routeCount": 1
+      "routeCount": 0
     },
     {
       "path": "apps/classroom/src/keys.ts",
@@ -968,7 +970,7 @@
     },
     {
       "path": "apps/classroom/test/parts.test.ts",
-      "lines": 130,
+      "lines": 143,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -3196,14 +3198,6 @@
     {
       "style": "manual",
       "method": "(any)",
-      "path": "/class",
-      "matchKind": "exact",
-      "file": "apps/classroom/src/index.ts",
-      "line": 48
-    },
-    {
-      "style": "manual",
-      "method": "(any)",
       "path": "/health",
       "matchKind": "exact",
       "file": "apps/mcp/src/index.ts",
@@ -4069,7 +4063,8 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "apps/api/test/ask-policy.test.ts"
+        "apps/api/test/ask-policy.test.ts",
+        "apps/classroom/src/bank.ts"
       ]
     },
     {
@@ -4241,6 +4236,15 @@
       "referencedBy": [
         "pwa-website/js/quran.js",
         "pwa-website/sw.js"
+      ]
+    },
+    {
+      "name": "from",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/src/http.ts",
+        "apps/classroom/test/parts.test.ts"
       ]
     },
     {

@@ -55,7 +55,7 @@ legend small{color:var(--soft);font-weight:500;font-size:.92rem}
 .bar1 .code{display:flex;align-items:baseline;gap:.7rem;margin-right:auto;font-size:.95rem;color:var(--soft)}
 .bar1 .code b{font-size:2.1rem;line-height:1;letter-spacing:.02em;color:var(--glow);font-variant-numeric:tabular-nums}
 .stagebox{display:flex;flex-direction:column;gap:1rem;padding:1.4rem;min-height:25rem}
-.step{display:flex;justify-content:space-between;gap:1rem;color:var(--soft);font-weight:600}
+.step{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--soft);font-weight:600}
 .step b{color:var(--gold)}
 .bar{height:.55rem;border-radius:1rem;background:rgba(255,255,255,.13);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:1rem;background:var(--gold);transform-origin:0 50%}

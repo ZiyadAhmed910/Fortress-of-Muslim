@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T17:45:04.508Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T17:47:32.923Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -146,18 +146,18 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen.js` | js | 23 |  |  |
 | `apps/classroom/public/static/teach.js` | js | 303 |  |  |
 | `apps/classroom/public/static/try.js` | js | 58 |  |  |
-| `apps/classroom/src/bank.ts` | ts | 101 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
+| `apps/classroom/src/bank.ts` | ts | 109 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
 | `apps/classroom/src/directory.ts` | ts | 71 |  | const MAX_WRONG, const MAX_NEW_ROOMS, type Lookup, class Directory |
 | `apps/classroom/src/env.ts` | ts | 9 |  | interface Env |
 | `apps/classroom/src/game.ts` | ts | 203 |  | type Phase, interface Question, interface Settings, interface Game, interface Player, interface Answer, +11 more |
-| `apps/classroom/src/http.ts` | ts | 34 |  | function whoIs, function sameOrigin, type Page, function policyFor |
-| `apps/classroom/src/index.ts` | ts | 116 | 1 | default export |
+| `apps/classroom/src/http.ts` | ts | 39 |  | function whoIs, function sameOrigin, const listed, type Page, function policyFor |
+| `apps/classroom/src/index.ts` | ts | 123 |  | default export |
 | `apps/classroom/src/keys.ts` | ts | 40 |  | const HOST_KEY, const SHORT_KEY, function newHostKey, const viewKeyOf, const roomIdOf, const roomIdOfHost, +2 more |
 | `apps/classroom/src/names.ts` | ts | 36 |  | const MAX_NAME, function cleanName, const nameKey, function friendlyName |
 | `apps/classroom/src/powerpoint.ts` | ts | 47 |  | function manifestFor, const powerpointManifest |
 | `apps/classroom/src/room.ts` | ts | 444 |  | class Room |
 | `apps/classroom/test/game.test.ts` | ts | 84 |  |  |
-| `apps/classroom/test/parts.test.ts` | ts | 130 |  |  |
+| `apps/classroom/test/parts.test.ts` | ts | 143 |  |  |
 | `apps/classroom/test/qr.test.js` | js | 26 |  |  |
 | `apps/developers/public/app.js` | js | 63 |  |  |
 | `apps/developers/public/console.js` | js | 777 |  |  |
@@ -298,7 +298,6 @@ Not all of these are bugs; verify before assuming.
 | (any) | `/^\/v1\/control\/webhooks\/([^/]+` | manual (pattern) | `apps/auth/src/index.ts:454` |
 | (any) | `/^\/v1\/control\/webhooks\/([^/]+` | manual (pattern) | `apps/auth/src/index.ts:468` |
 | (any) | `/^\/v1\/control\/webhooks\/deliveries\/([^/]+` | manual (pattern) | `apps/auth/src/index.ts:481` |
-| (any) | `/class` | manual (exact) | `apps/classroom/src/index.ts:48` |
 | (any) | `/duas/` | manual (prefix) | `pwa-website/sw.js:16` |
 | GET | `/health` | hono | `apps/api/src/app.ts:151` |
 | (any) | `/health` | manual (exact) | `apps/auth/src/index.ts:52` |
@@ -468,7 +467,7 @@ Not all of these are bugs; verify before assuming.
 | disagreement_queue | table | `apps/api/migrations/0006_canonical_editorial.sql` | `apps/auth/src/admin-plane.ts` |
 | does | unknown | `(not defined in scanned files)` | `pwa-website/test/others.test.js` |
 | dua_metadata | table | `apps/api/migrations/0003_canonical_knowledge.sql` | (none) |
-| each | unknown | `(not defined in scanned files)` | `apps/api/test/ask-policy.test.ts` |
+| each | unknown | `(not defined in scanned files)` | `apps/api/test/ask-policy.test.ts`, `apps/classroom/src/bank.ts` |
 | editorial_assignments | table | `apps/api/migrations/0006_canonical_editorial.sql` | `apps/auth/src/editorial-plane.ts`, `apps/auth/test/editorial-pilot.test.ts` |
 | editorial_notifications | table | `apps/api/migrations/0016_editorial_notifications.sql` | `apps/auth/src/notifications.ts` |
 | editorial_record_state | table | `apps/api/migrations/0006_canonical_editorial.sql` | `apps/api/test/hadith-reference.test.ts`, `apps/api/test/publish-hadith-migration.test.ts`, `apps/api/test/rag-filters.test.ts`, `apps/api/test/reading-roles-migration.test.ts`, `apps/api/test/record-query.test.ts`, `apps/auth/src/admin-plane.ts`, `apps/auth/src/editorial-plane.ts`, `apps/auth/test/editorial-pilot.test.ts` |
@@ -487,6 +486,7 @@ Not all of these are bugs; verify before assuming.
 | filters | unknown | `(not defined in scanned files)` | `apps/api/test/ask-scope.test.ts` |
 | fitAssistantHeight | unknown | `(not defined in scanned files)` | `pwa-website/js/assistant.js` |
 | for | unknown | `(not defined in scanned files)` | `pwa-website/js/quran.js`, `pwa-website/sw.js` |
+| from | unknown | `(not defined in scanned files)` | `apps/classroom/src/http.ts`, `apps/classroom/test/parts.test.ts` |
 | game | table | `apps/classroom/src/room.ts` | (none) |
 | hadith_grades | table | `apps/api/migrations/0004_corpus_ingestion.sql` | (none) |
 | hadith_metadata | table | `apps/api/migrations/0003_canonical_knowledge.sql` | (none) |
