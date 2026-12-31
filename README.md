@@ -1923,6 +1923,15 @@ uploading to Bluehost.
   share them. Settings > Quran links to the guide under "Tajweed colouring".
 - Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
 
+### Unreleased — The tajweed guide, after its testers
+
+- "Name the rule" no longer offers a wrong answer that is also true: sun letters and the connecting alif came with "written but not said", and meem into meem
+  with "doubled meem". The wrong options for each rule are listed in `js/others/tajweed-practice.js`.
+- Words with ya or ha written onto a word that begins with a hamza (109:1) are left out of examples and questions until a teacher says how to teach them.
+- Large text: the answer sheet scrolls, a long word shrinks to stay inside its frame, and all of the guide follows the app's own text size buttons.
+- Screen readers hear which letters are marked, "Find the letters" shows a tick or a cross besides the colour, and small words are in ink.
+- Clear noon, clear meem and moon letters mark the letter they are about; short vowels, alif and hamza are explained; a double tap no longer skips an answer.
+
 ### Unreleased — The small alif in the Quran text
 
 - The coloured Quran text spelled the small alif of words like as-sirat (1:6) and dhalika (2:2) as U+0672, a letter that Android's Arabic font draws as an

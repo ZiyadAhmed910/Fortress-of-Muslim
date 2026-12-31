@@ -9,6 +9,7 @@ const QUESTIONS = [
   ['The length of the hum', 'The guide says “about 2 counts”, and that some teachers give no number. Two sources give two counts. The third says that ikhfa can’t be given a count. Is “about 2 counts” right for a beginner?'],
   ['The lips in ikhfa shafawi and iqlab', 'One source closes them, one says they meet lightly, one says that they don’t close completely. The guide says so and sends people to their teacher. Which wording do you prefer?'],
   ['The separated madd', 'The guide teaches 4 or 5 counts, by the way of ash-Shatibiyyah, and mentions that 2 counts is also passed down from Hafs by another way. Is that enough?'],
+  ['يَـٰٓأَيُّهَا and هَـٰٓؤُلَآءِ', 'Here يا and ها are written joined to a word that begins with a hamza. Should the guide teach this as a separated madd, as many books do? Until you say, no example or question uses such a word. The colour in the Quran is the same red either way.'],
   ['The connected madd at a stop', 'The guide says that 6 counts is also allowed when the hamza is the last letter and you stop on it. Is that right for this way?'],
   ['Ayn in Maryam 19:1 and Ash-Shura 42:2', 'The guide says 4 or 6 counts, 6 preferred.'],
   ['ق into ك in Al-Mursalat 77:20', 'The guide only says that the first letter goes into the second. Should it mention that some keep a trace of the heavy ق?'],
