@@ -5,16 +5,8 @@
 .others-feature[data-feature="how-to-pray"] :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
 .others-feature[data-feature="how-to-pray"] :is(button, a, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* The panel behind every drawing. The drawings are cut out, so one file serves both themes. */
-.pray-stage {
-  --stage-top: #e9f0ea;
-  --stage-bottom: #cbdcd1;
-  display: block;
-  overflow: hidden;
-  border-radius: var(--card-radius);
-  background: linear-gradient(180deg, var(--stage-top), var(--stage-bottom));
-}
-:root.dark .pray-stage { --stage-top: #1d3b36; --stage-bottom: #0f2421; }
+/* Every picture is a whole scene in the app's own green, so one file serves both themes. */
+.pray-stage { display: block; overflow: hidden; border-radius: var(--card-radius); background: #17604f; }
 .pray-stage img { display: block; width: 100%; height: auto; }
 
 /* ---- The guide's front page ---- */
@@ -142,14 +134,9 @@
 @media (min-width: 860px) {
   .pray-step-body { grid-template-columns: 1.1fr 1fr; gap: 1.5rem; align-items: start; }
   .pray-figure { position: sticky; top: 5rem; }
-  .pray-figure.is-pair { grid-template-columns: 1fr; }
-  .pray-figure.is-pair .pray-stage img { max-height: 38vh; object-fit: contain; }
 }
 
 @media (prefers-reduced-motion: reduce) { .pray-ayahs li { transition: none; } }
 
 /* A step's picture is a button that opens it to the whole screen. */
 button.pray-stage { width: 100%; padding: 0; border: 0; cursor: zoom-in; }
-/* Whole screen (js/others/shared-picture-viewer.js) keeps the panel, or dark hair is lost on black. */
-.pv-picture[src*="how-to-pray"] { background: linear-gradient(180deg, #e9f0ea, #cbdcd1); }
-:root.dark .pv-picture[src*="how-to-pray"] { background: linear-gradient(180deg, #1d3b36, #0f2421); }
