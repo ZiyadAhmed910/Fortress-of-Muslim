@@ -104,8 +104,8 @@ describe('requests', () => {
     expect(whoIs(ask({ 'cf-connecting-ip': '2001:db8:1:2:aaaa::1' }))).toBe(whoIs(ask({ 'cf-connecting-ip': '2001:db8:1:2:bbbb::9' })));
     expect(whoIs(ask({ 'cf-connecting-ip': '203.0.113.7' }))).toBe('203.0.113.7');
   });
-  it('let only the screens be framed', () => {
-    for (const page of ['student', 'teach'] as const) expect(policyFor(page, 'h', 'n')).toContain("frame-ancestors 'none'");
+  it('let other sites frame only the big screen', () => {
+    for (const page of ['student', 'teach'] as const) expect(policyFor(page, 'h', 'n')).toContain("frame-ancestors 'self'");
     for (const page of ['screen', 'powerpoint'] as const) expect(policyFor(page, 'h', 'n')).not.toContain('frame-ancestors');
   });
 });
