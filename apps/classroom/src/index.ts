@@ -88,7 +88,8 @@ async function questionsFor(request: Request): Promise<Response> {
   try {
     const body = JSON.parse(text) as { settings?: unknown; seen?: unknown };
     const seen = Array.isArray(body?.seen) ? body.seen.filter((id): id is string => typeof id === 'string') : [];
-    return json({ questions: pick(cleanSettings(body?.settings), seen) });
+    // Arabic goes out as its text alone, as it does in a live class: the board reads both.
+    return json({ questions: pick(cleanSettings(body?.settings), seen).map((q) => ({ ...q, arabic: q.arabic?.text })) });
   } catch { return json({ error: 'not json' }, 400); }
 }
 
