@@ -62,6 +62,7 @@ covering favourites, settings, tasbih, layout and Quran preferences.
 │   ├── admin/            Admin Console (static portal over the Auth Worker's /v1/admin/*)
 │   ├── api/              Cloudflare Worker public API
 │   ├── auth/             Identity, credentials, OAuth, control, admin and editorial planes
+│   ├── classroom/        Live classroom quiz at /class: rooms, scoring, teacher, student and big-screen pages
 │   ├── developers/       Developer documentation and API explorer
 │   ├── mcp/              MCP gateway for agents
 │   ├── media/            Audio from R2 (media.fortressofmuslim.org), with play and download counts

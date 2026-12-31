@@ -18,6 +18,7 @@ The repository is a monorepo so applications share contracts and domain logic wh
 | Authorization | `auth.fortressofmuslim.org` | OAuth and OpenID Connect endpoints |
 | Admin | `admin.fortressofmuslim.org` | Content and platform control plane |
 | Media | `media.fortressofmuslim.org` | Self-hosted audio from R2: dua recitation (with play and download counts) and, since 0.50.3, Quran recitation and word-by-word audio (switchable back to the external hosts from Admin -> App settings) |
+| Classroom | `fortressofmuslim.org/class` | Live classroom quiz; a separate Worker behind the PWA's `CLASSROOM` service binding, with no host of its own |
 | Status | `status.fortressofmuslim.org` | Independent service status |
 
 Every application runs on Cloudflare. The PWA moved from Bluehost to Workers static assets on
@@ -35,6 +36,7 @@ apps/
   status/           Static service health dashboard
   admin/            Administrative control plane
   mcp/              MCP gateway
+  classroom/        Live classroom quiz Worker (Durable Objects, no database)
   media/            Media Worker: serves audio from R2 and counts plays and downloads
 packages/
   contracts/        Shared API schemas and types
