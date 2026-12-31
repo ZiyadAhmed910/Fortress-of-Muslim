@@ -6,6 +6,7 @@
 //
 //   /class                        join (also /class/123456, which is what the QR code opens)
 //   /class/teach                  the teacher's page
+//   /class/try                    all three side by side, with a pretend class
 //   /class/screen/<view key>      the big screen
 //   /class/powerpoint             the big screen as a PowerPoint add-in, and /class/powerpoint.xml
 //   /class/api/...                opening a room, looking up a code
@@ -85,6 +86,7 @@ export default {
     }
     if (path === '/api/catalogue') return json(catalogue());
     if (path === '' || /^\/[0-9]{6}$/.test(path)) return page(request, env, 'student');
+    if (path === '/try') return page(request, env, 'try');
     if (path === '/teach') return page(request, env, 'teach');
     if (path === '/powerpoint') return page(request, env, 'powerpoint');
     if (path === '/powerpoint.xml') return powerpointManifest(url.origin);
