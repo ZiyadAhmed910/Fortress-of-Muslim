@@ -744,7 +744,7 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="quran" aria-expanded="false" aria-controls="settings-panel-quran">
-                <span><strong>Quran</strong><small>Translation, tajweed, reading mode, offline download</small></span>
+                <span><strong>Quran</strong><small>Writing style, translation, tajweed, reading mode, offline download</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-quran" data-settings-panel="quran" hidden>
@@ -755,6 +755,25 @@
               </span>
               <input id="quranTranslationToggle" type="checkbox">
             </label>
+            <fieldset class="setting-row setting-row-stack quran-script" id="quranScriptOptions">
+              <legend>
+                <strong>Writing style</strong>
+                <small>The same Quran in two ways of writing. IndoPak is the one printed in Pakistan, India and Bangladesh.</small>
+              </legend>
+              <div class="quran-script-choices">
+                <label class="quran-script-choice">
+                  <input type="radio" name="quranScript" value="uthmani">
+                  <span class="quran-script-sample" dir="rtl" lang="ar" aria-hidden="true">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ</span>
+                  <span class="quran-script-name">Uthmani</span>
+                </label>
+                <label class="quran-script-choice">
+                  <input type="radio" name="quranScript" value="indopak">
+                  <span class="quran-script-sample is-picture" aria-hidden="true"></span>
+                  <span class="quran-script-name">IndoPak</span>
+                </label>
+              </div>
+              <small id="quranScriptNote" hidden>Tajweed colours, word by word, search, copying and sharing use the Uthmani style.</small>
+            </fieldset>
             <label class="setting-row">
               <span>
                 <strong>Tajweed colouring</strong>
@@ -807,7 +826,7 @@
             <div class="setting-row">
               <span>
                 <strong>Offline Quran</strong>
-                <small>Surahs are saved as you read them. Download everything, word-by-word included (about 9 MB), to read with no connection. Recitation audio downloads per surah, from the reader.</small>
+                <small>Surahs are saved as you read them. Download everything, word-by-word included (about 9 MB), to read with no connection, in the writing style chosen above. Recitation audio downloads per surah, from the reader.</small>
               </span>
               <button class="small-action-button" id="quranDownloadButton" type="button">Download</button>
             </div>
@@ -937,7 +956,7 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="about" aria-expanded="false" aria-controls="settings-panel-about">
-                <span><strong>About</strong><small>Version info</small></span>
+                <span><strong>About</strong><small>Credits, version info</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-about" data-settings-panel="about" hidden>
@@ -947,6 +966,12 @@
                     <small>Show the first-run introduction again.</small>
                   </span>
                   <button class="small-action-button" id="replayOnboardingButton" type="button">Show</button>
+                </div>
+                <div class="setting-row">
+                  <span>
+                    <strong>IndoPak Quran text and font</strong>
+                    <small>Made by Ayman Siddiqui and R. Siddiqua of <a href="https://quranwbw.com" target="_blank" rel="noopener">QuranWBW.com</a> as Sadaqa-e-Jaria, and published by the <a href="https://qul.tarteel.ai/resources/font/242" target="_blank" rel="noopener">Quranic Universal Library</a>. Used here unchanged.</small>
+                  </span>
                 </div>
                 <div class="settings-version" id="appVersion" aria-label="App version">Version dev</div>
               </section>

@@ -629,6 +629,20 @@
   text-align: right;
 }
 
+/* The IndoPak writing style. Its font is loaded by js/quran.js, and its text can be drawn in no other.
+   The font's private letters and signs count as left-to-right to a browser, which then swaps two of them
+   that stand together (53:37 showed its last letters after the ayah number): the whole line is held
+   right-to-left. */
+.is-indopak {
+  direction: rtl;
+  unicode-bidi: bidi-override;
+  font-family: "AlQuran IndoPak";
+  font-size: calc(1.75rem * var(--font-scale) * var(--arabic-scale));
+  line-height: 2.3;
+}
+.is-indopak .with-sign { white-space: nowrap; }
+.indopak-numbering { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.84rem; text-align: center; }
+
 .ayah-english {
   margin: 0;
   color: color-mix(in srgb, var(--ink) 88%, var(--muted));

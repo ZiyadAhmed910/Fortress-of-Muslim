@@ -1,0 +1,13 @@
+Quran text and font in the IndoPak writing style
+
+Made by Ayman Siddiqui and R. Siddiqua for QuranWBW.com and Quran.com, as Sadaqa-e-Jaria (a continuing charity).
+Published on the Quranic Universal Library (QUL) by Tarteel:
+  text  https://qul.tarteel.ai/resources/quran-script/indopak-nastaleeq-script-ayah-by-ayah
+  font  https://qul.tarteel.ai/resources/font/242  (AlQuran IndoPak by QuranWBW, v4.2.2)
+
+These files belong to their makers and are not covered by any licence of this repository. The makers allow use only in
+free apps with no ads and no paywall, with clear credit. Do not sell, change or relicense the text or the font, and do
+not make other fonts from it. Any other use needs the makers' written permission.
+
+The makers credit these sources: King Fahd Glorious Quran Printing Complex (KFGQPC), TypeMyBook.com (Ata Rafi), InPage,
+the Al Qalam Quran Majeed font, Ghandhara Software, and Abdul Majeed Khan, Arif Karim, Shakir-ul-Qadree and Jawad.

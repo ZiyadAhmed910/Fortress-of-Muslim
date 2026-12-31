@@ -48,6 +48,11 @@ import {
 const INDEX_URL = './data/quran/index.json';
 const surahUrl = (number) => `./data/quran/surah-${number}.json`;
 const wordsUrl = (number) => `./data/quran/words-${number}.json`;
+// The IndoPak writing style: its own text, and the one font that can show it. Neither is fetched until
+// someone chooses it. tools/build-quran-indopak.mjs says where both come from.
+const INDOPAK_DIR = './data/quran/indopak-v1/';
+const INDOPAK_FONT = `${INDOPAK_DIR}font.woff2`;
+const indopakUrl = (number) => `${INDOPAK_DIR}${number}.json`;
 // How many surah files the offline download keeps in flight -- the same reasoning as the audio
 // download's window, over 114 static files instead of one surah's ayahs.
 const SURAH_CONCURRENCY = 5;
@@ -56,6 +61,8 @@ const PAGE_SIZE = 20;
 
 let index = null;
 const loaded = new Map();
+const indopak = new Map();
+let indopakFont = null;
 let prefs = loadPrefs();
 let page = 0;
 // Set when a surah ended while the screen was off: the recitation moved on, the page has not yet.
@@ -70,7 +77,7 @@ let followWhenVisible = false;
 // default to new installs. Either way a stored preference is an answer someone gave, and changing the
 // default must not overwrite it.
 export function loadPrefs() {
-  const fallback = { favouriteSurahs: [], favouriteAyahs: [], lastRead: null, tajweed: true, translation: true, paginated: false, browseMode: 'surah' };
+  const fallback = { favouriteSurahs: [], favouriteAyahs: [], lastRead: null, tajweed: true, translation: true, script: 'uthmani', paginated: false, browseMode: 'surah' };
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!parsed || typeof parsed !== 'object') return fallback;
@@ -80,6 +87,7 @@ export function loadPrefs() {
       lastRead: parsed.lastRead && Number.isInteger(parsed.lastRead.surah) ? parsed.lastRead : null,
       tajweed: parsed.tajweed !== false,
       translation: parsed.translation !== false,
+      script: parsed.script === 'indopak' ? 'indopak' : 'uthmani',
       paginated: parsed.paginated === true,
       browseMode: parsed.browseMode === 'juz' ? 'juz' : 'surah',
     };
@@ -125,7 +133,8 @@ export function writeQuranStorage(raw) {
 // same correction is made here to what they see.
 const mended = (markup) => markup.replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>');
 
-// Strips tajweed spans and the ornate ayah-end numeral so copy/share yields clean Arabic. Mirrors
+// Strips tajweed spans and the ornate ayah-end numeral so copy/share yields clean Arabic, in either
+// writing style: the IndoPak text holds characters only its own font can show. Mirrors
 // stripTajweed() in tools/build-quran-data.mjs -- both must agree on what "plain" means.
 function stripTajweed(markup) {
   return mended(markup)
@@ -143,6 +152,32 @@ function tajweedHtml(markup) {
     .replace(/&lt;\/tajweed&gt;/g, '</span>')
     .replace(/&lt;span class=end&gt;(.*?)&lt;\/span&gt;/g, '<span class="ayah-end">$1</span>');
 }
+
+/**
+ * Gets the IndoPak text of a surah and its font ready to draw. False when either cannot be had, and the
+ * surah is then shown in the Uthmani style: in any other font this text has empty boxes where some
+ * letters should be, so it is never drawn without its own.
+ */
+async function loadIndopak(number) {
+  try {
+    indopakFont ??= new FontFace('AlQuran IndoPak', `url("${absoluteUrl(INDOPAK_FONT)}")`).load();
+    const [font, text] = await Promise.all([indopakFont, indopak.get(number) ?? fetchJson(indopakUrl(number))]);
+    document.fonts.add(font);
+    indopak.set(number, text);
+    return true;
+  } catch {
+    indopakFont = null;
+    return false;
+  }
+}
+
+/** The IndoPak text to draw for a surah, or null when the Uthmani style is the one to draw. */
+const indopakText = (number) => (prefs.script === 'indopak' ? indopak.get(number) ?? null : null);
+
+// A pause sign or an ayah's number stands after a space of its own. Kept with the word before it, so that
+// a line never begins with one. Only wrapped, never changed.
+const indopakHtml = (text) => escapeHtml(text)
+  .replace(/\S+(?: [^\s\u0621-\u064a\u0671-\u06d3]+)+/g, '<span class="with-sign">$&</span>');
 
 export function initQuran() {
   els.quranSearch.addEventListener('input', renderQuranList);
@@ -363,6 +398,20 @@ export function initQuranSettings() {
     renderSurah(loaded.get(state.quranSurah));
     if (reading) document.getElementById(`ayah-${state.quranSurah}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
   });
+  els.quranScriptOptions.addEventListener('change', async (event) => {
+    prefs.script = event.target.value === 'indopak' ? 'indopak' : 'uthmani';
+    savePrefs();
+    syncQuranSettingsControls();
+    syncQuranDownloadButton();
+    const number = state.quranSurah;
+    if (prefs.script === 'indopak' && !(await loadIndopak(number || 1))) {
+      toast('The IndoPak style needs a connection the first time. Until then the Quran stays in the Uthmani style.');
+    }
+    if (!number || number !== state.quranSurah) return;
+    const reading = nearestAyahToCentre();
+    renderSurah(loaded.get(number));
+    if (reading) document.getElementById(`ayah-${number}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
   els.quranReadingModeSelect.addEventListener('change', () => {
     prefs.paginated = els.quranReadingModeSelect.value === 'pages';
     page = 0;
@@ -387,6 +436,8 @@ export function syncQuranSettingsControls() {
   els.quranTajweedToggle.checked = prefs.tajweed;
   els.quranTranslationToggle.checked = prefs.translation;
   els.quranReadingModeSelect.value = prefs.paginated ? 'pages' : 'scroll';
+  for (const option of els.quranScriptOptions.querySelectorAll('input')) option.checked = option.value === prefs.script;
+  els.quranScriptNote.hidden = prefs.script !== 'indopak';
 }
 
 function toggleSurahFavourite(number) {
@@ -697,6 +748,11 @@ export async function openSurah(number, scrollToAyah = null) {
   }
   if (state.quranSurah !== number) return; // user navigated away while it loaded
 
+  if (prefs.script === 'indopak') {
+    if (!(await loadIndopak(number))) toast('This surah is not saved in the IndoPak style yet, so it is shown in the Uthmani style.');
+    if (state.quranSurah !== number) return;
+  }
+
   // Word data is a separate ~25KB-to-200KB file per surah, fetched only when word mode is on. A
   // failure here degrades to the ordinary flowing text rather than blocking the surah from opening:
   // being unable to show glosses is not a reason to be unable to read.
@@ -902,6 +958,7 @@ function stopObservingReadingPosition() {
 function renderSurah(surah) {
   if (!surah) return;
   const faved = prefs.favouriteSurahs.includes(surah.number);
+  const inIndopak = indopakText(surah.number);
   const totalPages = Math.ceil(surah.ayahs.length / PAGE_SIZE);
   const visible = prefs.paginated
     ? surah.ayahs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
@@ -916,9 +973,10 @@ function renderSurah(surah) {
     </header>
     ${surah.bismillahPre ? `
       <div class="surah-bismillah" id="bismillah-${surah.number}">
-        <p class="surah-bismillah-text" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <p class="surah-bismillah-text${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar">${inIndopak ? escapeHtml(inIndopak.bismillah) : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'}</p>
         <button class="ayah-action" type="button" data-play-bismillah="${surah.number}" aria-label="Play the Bismillah, then the surah">▶ Play</button>
       </div>` : ''}
+    ${inIndopak && surah.number === 1 ? '<p class="indopak-numbering">This print counts the ayahs of Al-Fatihah from after the Bismillah, so the numbers in its circles are one lower than the ones beside them until the last ayah.</p>' : ''}
     <ol class="ayah-list${prefs.translation ? '' : ' is-arabic-only'}">
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>
@@ -1050,14 +1108,17 @@ function renderAyah(surah, ayah) {
   // its markup spans word boundaries and would have to be cut mid-rule. Settings says so plainly
   // rather than letting the colouring vanish unexplained.
   const words = isWordMode() ? renderAyahWords(surah.number, ayah.n) : '';
-  const arabic = prefs.tajweed ? tajweedHtml(ayah.tj) : escapeHtml(stripTajweed(ayah.tj));
+  // The IndoPak text comes with no tajweed marking from its makers, so it is drawn without colours.
+  const inIndopak = indopakText(surah.number)?.ayahs[ayah.n - 1];
+  const uthmani = () => (prefs.tajweed ? tajweedHtml(ayah.tj) : escapeHtml(stripTajweed(ayah.tj)));
+  const arabic = inIndopak ? indopakHtml(inIndopak) : uthmani();
   return `
     <li class="ayah${ayah.sajdah ? ' has-sajdah' : ''}${faved ? ' is-favourite' : ''}" id="ayah-${surah.number}-${ayah.n}">
       <div class="ayah-head">
         <span class="ayah-number">${key}</span>
         ${ayah.sajdah ? '<span class="sajdah-mark" title="Verse of prostration (sajdah)">۩ Sajdah</span>' : ''}
       </div>
-      ${words || `<p class="ayah-arabic" dir="rtl" lang="ar">${arabic}</p>`}
+      ${words || `<p class="ayah-arabic${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar">${arabic}</p>`}
       ${prefs.translation ? `<p class="ayah-english" lang="en">${escapeHtml(ayah.en)}</p>` : ''}
       <div class="ayah-actions">
         <button class="ayah-action" type="button" data-play-ayah="${key}" aria-label="Play ayah ${key}">▶ Play</button>
@@ -1133,17 +1194,27 @@ const absoluteUrl = (path) => new URL(path, document.baseURI).href;
  * Read straight from the cache rather than from anything remembered, because the cache is what
  * actually opens a surah offline -- and Settings > Data or the browser can clear it at any time.
  */
-export async function savedSurahNumbers({ withWords = false } = {}) {
+export async function savedSurahNumbers({ withWords = false, withIndopak = false } = {}) {
   if (typeof caches === 'undefined' || !(await caches.has(QURAN_TEXT_CACHE))) return new Set();
   const cache = await caches.open(QURAN_TEXT_CACHE);
-  const text = new Set();
-  const words = new Set();
-  for (const request of await cache.keys()) {
-    const match = /\/data\/quran\/(surah|words)-(\d+)\.json$/.exec(new URL(request.url).pathname);
-    if (match) (match[1] === 'surah' ? text : words).add(Number(match[2]));
+  const saved = new Set((await cache.keys()).map((request) => request.url));
+  const complete = new Set();
+  for (let number = 1; number <= 114; number += 1) {
+    if (surahFiles(number, { withWords, withIndopak }).every((url) => saved.has(url))) complete.add(number);
   }
-  return withWords ? new Set([...text].filter((number) => words.has(number))) : text;
+  return complete;
 }
+
+// Everything a surah needs to open offline. The IndoPak font is one file for the whole Quran, so it goes
+// with the first surah.
+const surahFiles = (number, { withWords, withIndopak }) => [
+  surahUrl(number),
+  ...(withWords ? [wordsUrl(number)] : []),
+  ...(withIndopak ? [indopakUrl(number)] : []),
+  ...(withIndopak && number === 1 ? [INDOPAK_FONT] : []),
+].map(absoluteUrl);
+
+const wholeSurah = () => ({ withWords: true, withIndopak: prefs.script === 'indopak' });
 
 /**
  * Saves every surah so the whole Quran is readable offline. Reports progress as it goes.
@@ -1160,7 +1231,8 @@ export async function savedSurahNumbers({ withWords = false } = {}) {
  * The word-by-word files come too (2.9MB for all 114, next to 5.9MB of text). They were only ever
  * stored as a surah was opened in word mode, so someone who had "downloaded the full Quran" found
  * word mode empty the first time they tried it offline. A surah counts as saved once both its files
- * are; one saved before this change only fetches its word file.
+ * are; one saved before this change only fetches its word file. With the IndoPak writing style chosen,
+ * its text and font are part of the download in the same way.
  */
 export async function downloadFullQuran(onProgress) {
   if (typeof caches === 'undefined') throw new Error('This browser cannot store the Quran offline.');
@@ -1168,8 +1240,10 @@ export async function downloadFullQuran(onProgress) {
   const surahs = index.surahs;
   const total = surahs.length;
   const cache = await caches.open(QURAN_TEXT_CACHE);
-  const [text, complete] = await Promise.all([savedSurahNumbers(), savedSurahNumbers({ withWords: true })]);
-  const pending = surahs.filter((surah) => !complete.has(surah.number));
+  const saved = new Set((await cache.keys()).map((request) => request.url));
+  const wanted = wholeSurah();
+  const missing = new Map(surahs.map(({ number }) => [number, surahFiles(number, wanted).filter((url) => !saved.has(url))]));
+  const pending = surahs.filter((surah) => missing.get(surah.number).length);
   let done = total - pending.length;
   let failed = 0;
   let quotaExceeded = false;
@@ -1181,10 +1255,8 @@ export async function downloadFullQuran(onProgress) {
   await Promise.all(Array.from({ length: Math.min(SURAH_CONCURRENCY, pending.length) }, async () => {
     while (next < pending.length && !quotaExceeded) {
       const surah = pending[next++];
-      const paths = text.has(surah.number) ? [wordsUrl(surah.number)] : [surahUrl(surah.number), wordsUrl(surah.number)];
       try {
-        for (const path of paths) {
-          const url = absoluteUrl(path);
+        for (const url of missing.get(surah.number)) {
           const response = await fetch(url);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           await cache.put(url, response);
@@ -1205,7 +1277,7 @@ export async function syncQuranDownloadButton() {
   const button = els.quranDownloadButton;
   if (!button || button.dataset.busy) return;
   try {
-    const saved = (await savedSurahNumbers({ withWords: true })).size;
+    const saved = (await savedSurahNumbers(wholeSurah())).size;
     const total = index?.surahs.length ?? 114;
     button.textContent = saved >= total ? 'Saved' : saved > 0 ? `Download (${saved}/${total} saved)` : 'Download';
     button.title = saved >= total ? 'Every surah is saved on this device. Press to check again.' : '';
