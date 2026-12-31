@@ -2,7 +2,7 @@ import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
 import { state } from './state.js';
 import { apiRequest } from './online.js';
-import { pdfLink } from './pdf.js';
+import { pdfIcon } from './pdf.js';
 import { escapeHtml } from './utils.js';
 
 const view = { collection: '', query: '', cursor: null, loading: false, initialized: false, controller: null };
@@ -131,7 +131,7 @@ function renderHadith(hadith) {
       <button class="inline-back" data-close-hadith type="button" aria-label="Back to Hadith results">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Results</span>
       </button>
-      <header><span>${escapeHtml(hadith.collection.title)} ${escapeHtml(hadith.displayNumber)}</span><h2>${escapeHtml(hadith.chapter?.title || hadith.title)}</h2></header>
+      <header><div><span>${escapeHtml(hadith.collection.title)} ${escapeHtml(hadith.displayNumber)}</span><h2>${escapeHtml(hadith.chapter?.title || hadith.title)}</h2></div>${pdfIcon(escapeHtml(new URL(hadith.canonicalUrl).pathname), 'hadith')}</header>
       <dl class="hadith-metadata">
         <div><dt>Book</dt><dd>${escapeHtml(hadith.book?.title || 'Not specified')}</dd></div>
         <div><dt>Narrator</dt><dd>${escapeHtml(hadith.narrator || 'Not specified')}</dd></div>
@@ -140,7 +140,6 @@ function renderHadith(hadith) {
       </dl>
       <div class="hadith-text">${segments}</div>
       <a class="source-link" href="${escapeHtml(hadith.canonicalUrl)}">Open canonical record</a>
-      ${pdfLink(escapeHtml(new URL(hadith.canonicalUrl).pathname), 'hadith')}
     `;
   syncAddress();
 }

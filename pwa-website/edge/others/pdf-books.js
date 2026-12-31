@@ -16,6 +16,6 @@ export async function pages(load) {
       + heading('Hisn al-Muslim')
       + para(`All ${entries.length} chapters of duas and remembrances: the Arabic, how to say it, what it means, and the source of each.`)
       + links([['/books/hisn-al-muslim.pdf', 'Hisn al-Muslim in Arabic and English (PDF)']])
-      + para('Every dua, surah and hadith on the site also has a PDF of its own, from the button under its text.'),
+      + para('Every dua, surah and hadith on the site also has a PDF of its own, from the button at its top.'),
   }];
 }

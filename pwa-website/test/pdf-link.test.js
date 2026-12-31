@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The PDF button: a plain link in a browser tab, the share sheet in the installed app on an iPhone, and on
-// Android one button that saves and one that shares.
+// Android a choice between saving and sharing.
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36';
 let click;
 let shared;
@@ -19,7 +19,6 @@ async function start(userAgent = 'Mozilla/5.0 (iPhone)') {
   pdf.bindPdfLinks();
 }
 const link = (href = 'https://fortressofmuslim.org/hisn/chapter41.pdf') => ({ href, dataset: { pdf: 'dua' }, ariaBusy: null });
-const shareButton = (file) => ({ dataset: { sharePdf: '' }, previousElementSibling: file, ariaBusy: null });
 const press = async (target) => {
   const event = { target: { closest: () => target }, preventDefault: vi.fn() };
   await click(event);
@@ -47,10 +46,12 @@ describe('the PDF button', () => {
     for (const file of ['sw.js', 'index.html']) expect(readFileSync(file, 'utf8')).not.toContain('pdf-share');
   });
 
-  it('is a link to the page with .pdf after it', () => {
-    expect(pdf.pdfLink('/quran/93', 'surah')).toContain('href="/quran/93.pdf"');
-    expect(pdf.pdfLink('/quran/93', 'surah')).toContain('target="_blank" rel="noopener">PDF of this surah</a>');
-    expect(pdf.pdfLink('/quran/93', 'surah')).not.toContain('Share PDF');
+  it('is an icon at the top of a surah, a hadith and a dua, that says what it is', () => {
+    expect(pdf.pdfIcon('/quran/93', 'surah')).toMatch(/^<a class="star-button pdf-button" href="\/quran\/93\.pdf" target="_blank" rel="noopener" data-pdf="surah" aria-label="PDF of this surah"/);
+    const [quran, hadith, html] = ['js/quran.js', 'js/hadith.js', 'index.html'].map((file) => readFileSync(file, 'utf8'));
+    expect(quran.slice(quran.indexOf('<header class="surah-header">'), quran.indexOf('<ol class="ayah-list'))).toContain('pdfIcon(');
+    expect(hadith.slice(hadith.indexOf('<header>'), hadith.indexOf('<dl class="hadith-metadata">'))).toContain('pdfIcon(');
+    expect(html).toMatch(/id="readerFavouriteButton"[^\n]*\n\s*<a class="star-button pdf-button" id="readerPdfButton"[^>]*aria-label="PDF of this dua"/);
   });
 
   it('is left to the browser in a tab', async () => {
@@ -84,32 +85,44 @@ describe('the PDF button', () => {
   });
 });
 
-describe('the PDF buttons on Android', () => {
-  beforeEach(() => start(ANDROID));
-
-  it('saves the file itself, so nobody has to print it to keep it', async () => {
-    expect(pdf.pdfLink('/hisn/chapter41', 'dua')).toMatch(/<a [^>]*href="\/hisn\/chapter41\.pdf"[^>]* download>Save PDF<\/a><button [^>]*data-share-pdf>Share PDF<\/button>/);
-    for (standalone of [false, true]) expect((await press(link())).preventDefault).not.toHaveBeenCalled();
-    expect(shared).toEqual([]);
-    expect((await toasts())[0]).toBe('Saving to your Downloads folder.');
+describe('the PDF button on Android', () => {
+  let dialog;
+  beforeEach(async () => {
+    await start(ANDROID);
+    const { Window } = await import('happy-dom');
+    const page = new Window().document;
+    document.createElement = (name) => {
+      dialog = page.createElement(name);
+      Object.assign(dialog, { showModal: vi.fn(), close: vi.fn() });
+      return dialog;
+    };
+    document.body = { append: vi.fn() };
   });
+  const target = () => ({ ...link(), getAttribute: () => '/hisn/chapter41.pdf' });
 
-  it('shares the file from the button beside it', async () => {
-    const button = shareButton(link());
-    await press(button);
-    expect(shared[0].files[0].name).toBe('Dua 41 - Settling a debt.pdf');
-    expect(button.ariaBusy).toBe('false');
+  it('asks whether to save or share, so nobody has to print a file to keep it', async () => {
+    for (standalone of [false, true]) expect((await press(target())).preventDefault).toHaveBeenCalled();
+    expect(dialog.showModal).toHaveBeenCalled();
+    expect(dialog.querySelector('h2').textContent).toBe('PDF of this dua');
+    expect(dialog.querySelector('a[download]').getAttribute('href')).toBe('/hisn/chapter41.pdf');
+    expect(asked).toBe(0);
+    dialog.querySelector('a[download]').click();
+    expect(await toasts()).toEqual(['Saving to your Downloads folder.']);
   });
 
   it('keeps a file that took too long, and shares it on the next press', async () => {
-    const share = navigator.share;
+    const { share } = navigator;
     navigator.share = refuse('NotAllowedError');
-    const button = shareButton(link());
-    await press(button);
-    expect(await toasts()).toEqual(['The PDF is ready. Press again to share it.']);
+    await press(target());
+    const button = dialog.querySelector('[type="button"]');
+    button.click();
+    await vi.waitFor(async () => expect(await toasts()).toEqual(['The PDF is ready. Press again to share it.']));
+    expect(dialog.close).not.toHaveBeenCalled();
     navigator.share = share;
-    await press(button);
-    expect(shared).toHaveLength(1);
+    await vi.waitFor(() => expect(button.ariaBusy).toBe('false'));
+    button.click();
+    await vi.waitFor(() => expect(dialog.close).toHaveBeenCalled());
+    expect(shared[0].files[0].name).toBe('Dua 41 - Settling a debt.pdf');
     expect(asked).toBe(1);
   });
 });

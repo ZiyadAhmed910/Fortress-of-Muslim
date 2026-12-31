@@ -142,10 +142,12 @@
 .hadith-metadata dt { color: var(--muted); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
 .hadith-metadata dd { margin: 0.18rem 0 0; font-size: 0.85rem; }
 .hadith-text { padding: 0.45rem 0; }
-/* The PDF of the dua, surah or hadith on screen (js/pdf.js). */
-.pdf-links { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin: 1.1rem 0 0.3rem; }
-.pdf-link { padding: 0.7rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; color: var(--accent-strong); background: var(--paper-strong); font: inherit; font-size: 0.88rem; font-weight: 750; text-decoration: none; }
-.pdf-link[aria-busy="true"] { opacity: 0.55; }
+/* The PDF of the dua, surah or hadith on screen (js/pdf.js), at the top of each. */
+.pdf-button[aria-busy="true"] { opacity: 0.55; }
+.hadith-detail header { display: flex; gap: 0.7rem; align-items: start; justify-content: space-between; }
+.hadith-detail header .pdf-button, .surah-header .pdf-button { flex: none; }
+.pdf-dialog-choices { display: grid; gap: 0.6rem; }
+.pdf-dialog-choices > * { padding: 0.8rem; text-align: center; text-decoration: none; }
 .source-link { display: inline-flex; margin-top: 0.5rem; color: var(--accent-strong); font-weight: 800; }
 /* Ask reads bottom-up like every other chat, the composer pinned beneath the conversation. With it
    above, the answer was off-screen on a phone and Ask looked broken. */
@@ -561,7 +563,8 @@
 
 .star-toggle.active { color: #d0a215; }
 
-.surah-header { margin: 0.9rem 0; text-align: center; }
+.surah-header { position: relative; margin: 0.9rem 0; padding: 0 3rem; text-align: center; }
+.surah-header .pdf-button { position: absolute; top: 0; right: 0; }
 .surah-header h2 { margin: 0; font-size: 1.28rem; }
 
 .surah-header h2 span {

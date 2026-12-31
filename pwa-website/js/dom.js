@@ -62,6 +62,7 @@ export const els = {
   favouritesButton: document.getElementById('favouritesButton'),
   readerCard: document.getElementById('readerCard'),
   duaTitle: document.getElementById('duaTitle'),
+  readerPdfButton: document.getElementById('readerPdfButton'),
   readerFavouriteButton: document.getElementById('readerFavouriteButton'),
   partCount: document.getElementById('partCount'),
   duaContent: document.getElementById('duaContent'),
