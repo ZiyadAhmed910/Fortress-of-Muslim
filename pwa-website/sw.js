@@ -30,6 +30,22 @@ const legacyQuranUrl = (url) => {
   const rest = url.pathname.slice('/quran/'.length);
   return rest.startsWith('wbw/') ? `https://audio.qurancdn.com/${rest}` : `https://everyayah.com/data/${rest}`;
 };
+// Surahs whose tajweed colours were put right (tools/tajweed/corrections.mjs). A saved surah is never fetched
+// again, so copies saved before that are fetched once more, the next time a surah is opened online.
+const RECOLOURED = [2, 3, 4, 5, 8, 17, 18, 20, 34, 36, 38, 43, 44, 47, 55, 67, 75];
+async function refreshRecoloured() {
+  const cache = await caches.open(QURAN_CACHE);
+  const done = './data/quran/recoloured-1';
+  if (await cache.match(done)) return;
+  await Promise.all(RECOLOURED.map(async (number) => {
+    const file = `./data/quran/surah-${number}.json`;
+    if (!(await cache.match(file))) return;
+    const response = await fetch(new Request(file, { cache: 'reload' }));
+    if (!response.ok) throw new Error(`Could not refresh ${file}: ${response.status}`);
+    await cache.put(file, response);
+  }));
+  await cache.put(done, new Response(''));
+}
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
   || url.pathname.includes('/data/quran/words-')
   // The IndoPak writing style: its text and font, fetched only once someone chooses it.
@@ -299,6 +315,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const target = isQuranBody(url) ? QURAN_CACHE : CACHE_NAME;
+  if (target === QURAN_CACHE) event.waitUntil(refreshRecoloured().catch(() => {})); // offline: next time
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

@@ -1893,6 +1893,15 @@ uploading to Bluehost.
   share them. Settings > Quran links to the guide under "Tajweed colouring".
 - Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
 
+### Unreleased — Tajweed colours corrected in 26 ayahs
+
+- In 26 ayahs a colour in the Quran reader taught a wrong sound, such as the spoken lam of "iltaqa" shown as silent
+  (3:155). Each was checked against a second coloured mushaf and a tajweed text; `tools/tajweed/corrections.mjs` holds
+  the word, the colour before and after, the reason and the source. **A tajweed teacher still has to read the list.**
+- Only colours changed. The tool stops if a letter, vowel, sign or space would change, and `build-quran-data.mjs`
+  applies the same list to a fresh download.
+- A surah saved on a device before this is fetched once more, the next time a surah is opened online.
+
 ### Unreleased — The 99 Names of Allah
 
 - Others > 99 Names: every name drawn in Arabic calligraphy, with its meaning, where it is found, a

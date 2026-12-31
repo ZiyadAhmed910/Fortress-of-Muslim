@@ -28,6 +28,7 @@
 
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { correct } from './tajweed/corrections.mjs';
 
 const OUT_DIR = new URL('../data/quran/', import.meta.url);
 const CACHE_DIR = new URL('../../.quran-cache/', import.meta.url);
@@ -150,8 +151,9 @@ for (const chapter of chapters) {
     const ar = i === 0 ? openingText(chapter.id, bismillahPre, arabic[cursor]) : arabic[cursor];
     // Upstream dropped the opening tag of one word, 32:3 iftarahu, leaving a bare ">" in the text. The
     // same word is marked madda_normal in every other place it occurs (10:38, 11:13, 21:5, 25:4, 46:8).
-    const tj = tajweedVerses[i].text_uthmani_tajweed
-      .replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>');
+    // The colours that taught a wrong sound are put right too, each with its reason in tajweed/corrections.mjs.
+    const tj = correct(`${chapter.id}:${i + 1}`, tajweedVerses[i].text_uthmani_tajweed
+      .replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>'));
     if (i === 0 && bismillahPre) assertTajweedHasNoBismillah(chapter.id, tj);
     const ayah = { n: i + 1, ar, tj, en: english[cursor] };
     const sajdah = sajdahByAyah.get(i + 1);
