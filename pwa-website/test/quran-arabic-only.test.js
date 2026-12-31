@@ -29,6 +29,15 @@ describe('the translation setting', () => {
 });
 
 describe('the tajweed markup', () => {
+  it('has one vowel sign to a letter, in every ayah', () => {
+    // 5:3 had a kasra and a double kasra under one hamza.
+    for (let surah = 1; surah <= 114; surah += 1) {
+      for (const { n, tj } of JSON.parse(read(`data/quran/surah-${surah}.json`)).ayahs) {
+        expect(tj.replace(/<[^>]*>/g, ''), `${surah}:${n}`).not.toMatch(/[\u064b-\u0650\u0652]\u0651?[\u064b-\u0650\u0652]/);
+      }
+    }
+  });
+
   it('has no broken tag in any ayah, which would show as a stray sign in the text', () => {
     // 32:3 had one: an opening tag lost upstream, leaving ">" in the middle of a word.
     for (let number = 1; number <= 114; number += 1) {

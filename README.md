@@ -1908,6 +1908,12 @@ uploading to Bluehost.
   share them. Settings > Quran links to the guide under "Tajweed colouring".
 - Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
 
+### Unreleased — A stray vowel sign in 5:3
+
+- Al-Ma'idah 5:3 showed a kasra and a double kasra under one hamza (li-ithm). The source of the coloured text has it;
+  the plain text, the word data and Quran.com's mushaf have one kasra, and now this one does too.
+- A test checks that no letter in the coloured text carries two vowel signs. No other ayah had one.
+
 ### Unreleased — Tajweed colours corrected in 53 ayahs
 
 - In 53 ayahs a colour in the Quran reader taught a wrong sound or was missing, such as the spoken lam of "iltaqa"

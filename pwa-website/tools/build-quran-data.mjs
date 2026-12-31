@@ -153,7 +153,9 @@ for (const chapter of chapters) {
     // same word is marked madda_normal in every other place it occurs (10:38, 11:13, 21:5, 25:4, 46:8).
     // The colours that taught a wrong sound are put right too, each with its reason in tajweed/corrections.mjs.
     const tj = correct(`${chapter.id}:${i + 1}`, tajweedVerses[i].text_uthmani_tajweed
-      .replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>'));
+      .replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>')
+      // One hamza upstream carries a double kasra beside its own kasra: 5:3 li-ithm.
+      .replace('\u0625\u064d\u0650', '\u0625\u0650'));
     if (i === 0 && bismillahPre) assertTajweedHasNoBismillah(chapter.id, tj);
     const ayah = { n: i + 1, ar, tj, en: english[cursor] };
     const sajdah = sajdahByAyah.get(i + 1);
