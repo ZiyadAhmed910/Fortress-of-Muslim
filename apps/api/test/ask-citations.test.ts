@@ -60,6 +60,28 @@ const envAnswering = (answer: string) => ({
 const ask = (answer: string) =>
   answerQuestion(envAnswering(answer), repository, 'what do I say when travelling?', 'citations-test');
 
+describe('the text a citation opens to', () => {
+  it('reads in the order of the page, without the Arabic of a comment among the English', async () => {
+    const framed = {
+      ...dua,
+      parts: [[
+        { kind: 'comment' as const, text: 'When setting out, say:' },
+        { kind: 'comment' as const, text: 'فَإِذَا سَافَرَ قَالَ' },
+        { kind: 'arabic' as const, text: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا' },
+        { kind: 'translation' as const, text: 'Glory to Him who has subjected this to us.' },
+        { kind: 'comment' as const, text: 'Say it 3 times' },
+      ]],
+    };
+    const result = await answerQuestion(
+      envAnswering('Say the travel supplication [1].'),
+      { ...repository, getAskDua: async () => framed } as unknown as ContentRepository,
+      'what do I say when travelling?', 'citations-test',
+    );
+    expect(result.sources[0]!.translation).toBe('When setting out, say: Glory to Him who has subjected this to us. Say it 3 times');
+    expect(result.sources[0]!.arabic).toBe('سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا');
+  });
+});
+
 describe('which answers survive the citation rule', () => {
   it('keeps an answer whose quoted Arabic sits on its own line', async () => {
     // The reported failure, exactly.

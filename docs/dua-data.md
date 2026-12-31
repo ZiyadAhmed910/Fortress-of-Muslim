@@ -37,8 +37,20 @@ public addresses all point at them.
 
 ## The canonical copy
 
-The API's D1 copy still has the older text: its segments know only the kinds before `context` became
-common to all readings (a narration there is a `comment`). Bringing it in line means one new revision
-for each changed reading, with `context`, `heading`, `count`, `note`, `virtue` and `link` either added
-to its kinds or folded into `comment`, roles for 31:2, 125:1 and 131:1 set to `instruction`, and those
-readings embedded again for Ask. That is an editorial release and is not part of this change.
+The API, MCP and Ask read their own copy of the duas from D1. A change to `duas.json` does not reach
+it by itself; a migration does, written by `apps/api/tools/build-dua-text-migration.mjs`:
+
+1. `--queries` prints two SELECTs. Run them on the test and the production database and save the
+   results, outside the repository, as `{ "segments": rows, "references": rows }`.
+2. Run it with `--current test.json --current production.json`. It writes a draft to
+   `apps/api/drafts/`, which no deployment reads. Run it again after every further change to
+   `duas.json`; the last run should be on the text that is merged.
+3. The migration records the text as verified and published by the owner's account, so it waits for
+   the owner's yes. Then add `--approved`: the file moves to `apps/api/migrations/`, and the next push
+   to `dev` runs it on the test database, a push to `main` on production.
+4. Once it is on `dev` it never runs there again. For later changes, export again and pass a new
+   `--slug`.
+
+D1 knows four kinds of segment. `context`, `heading`, `count`, `note`, `virtue` and `link` become
+`comment` segments, in their place, each followed by its Arabic as a second `comment`; a `label` stays
+in front of its text, and a link reads "See: ...".
