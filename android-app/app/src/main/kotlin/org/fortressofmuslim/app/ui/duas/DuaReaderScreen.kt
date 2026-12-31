@@ -209,13 +209,13 @@ private fun Pieces(part: List<DuaSegment>, role: String, fs: Float, arabicScale:
     pieces.forEachIndexed { i, seg ->
         val first = pieces.take(i).none { it.kind == seg.kind && !DuaLayout.isLeadIn(it) }
         when {
-            DuaLayout.isLeadIn(seg) -> Beside(seg, p.muted, 1f, fs, arabicScale)
+            DuaLayout.isLeadIn(seg) -> Beside(seg, p.muted, fs, arabicScale)
             seg.kind == "context" -> Panel(if (first) "When and how" else null, seg.text, seg.arabic, fs, arabicScale)
             seg.kind == "note" -> Panel(seg.label ?: "Note", seg.text, seg.arabic, fs, arabicScale, quiet = true)
             seg.kind == "virtue" -> Panel(seg.label ?: "The reward", seg.text, seg.arabic, fs, arabicScale, gold = true)
             seg.kind == "heading" -> Column {
                 if (i > 0) Spacer(Modifier.padding(top = 0.4.rd, bottom = 1.1.rd).fillMaxWidth().height(1.dp).background(p.line))
-                Beside(seg, p.accentStrong, 1f, fs, arabicScale)
+                Beside(seg, p.accentStrong, fs, arabicScale)
             }
             seg.kind == "count" -> FlowRow(
                 Modifier.box(0.dp, mix(p.accent, 0.16f), pill = true, border = null).padding(horizontal = 0.85.rd, vertical = 0.25.rd),
@@ -228,7 +228,7 @@ private fun Pieces(part: List<DuaSegment>, role: String, fs: Float, arabicScale:
                 Modifier.fillMaxWidth().box(0.6.rd, Color.Transparent).press { onLink(seg) }.padding(horizontal = 0.9.rd, vertical = 0.7.rd),
                 horizontalArrangement = Arrangement.spacedBy(1.rd), verticalAlignment = Alignment.CenterVertically,
             ) {
-                T(seg.text, (1 * fs).rsp, p.accentStrong, Modifier.weight(1f), weight = 700)
+                T(seg.text, (1.0 * fs).rsp, p.accentStrong, Modifier.weight(1f), weight = 700)
                 T("\u203A", (1.2 * fs).rsp, p.accentStrong, weight = 700)
             }
             seg.kind == "arabic" && !words -> SmallArabic(seg.text, p.muted, 1.2 * fs * arabicScale, Modifier.fillMaxWidth())
@@ -255,11 +255,11 @@ private fun SmallArabic(text: String, color: Color, size: Double, modifier: Modi
 /** A line that joins two blocks or names one, with the Arabic that says the same beside it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Beside(seg: DuaSegment, color: Color, size: Float, fs: Float, arabicScale: Float) = FlowRow(
+private fun Beside(seg: DuaSegment, color: Color, fs: Float, arabicScale: Float) = FlowRow(
     Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    T(seg.text, (size * fs).rsp, color, weight = 700, lineHeight = 1.48)
-    seg.arabic?.let { SmallArabic(it, color, 1.2 * size * fs * arabicScale) }
+    T(seg.text, (1.0 * fs).rsp, color, weight = 700, lineHeight = 1.48)
+    seg.arabic?.let { SmallArabic(it, color, 1.2 * fs * arabicScale) }
 }
 
 /** What explains the words sits in a panel: when and how to say them, a note, the reward. */
