@@ -10,7 +10,7 @@
 .pray-stage img { display: block; width: 100%; height: auto; }
 
 /* ---- The guide's front page ---- */
-.pray-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.pray-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.2rem, 1fr)); gap: 0.75rem; }
 .pray-door {
   display: grid;
   overflow: hidden;
@@ -31,8 +31,9 @@
 .pray-list li + li { border-top: 1px solid var(--line); }
 .pray-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.35rem 0.75rem;
   width: 100%;
   min-height: 3.6rem;
   padding: 0.6rem 0.7rem 0.6rem 0.95rem;
@@ -41,7 +42,7 @@
   background: none;
   text-align: left;
 }
-.pray-row-text { display: grid; flex: 1; gap: 0.1rem; min-width: 0; }
+.pray-row-text { display: grid; flex: 1 1 6rem; gap: 0.1rem; min-width: 0; }
 .pray-row-count { min-width: 4.6rem; font-size: 0.88rem; font-weight: 650; text-align: right; }
 .pray-row svg, .pray-bar svg { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pray-row svg { color: var(--muted); }
@@ -62,6 +63,7 @@
 .pray-step-body { display: grid; gap: 1rem; margin-top: 0.9rem; }
 .pray-figure { display: grid; gap: 0.6rem; margin: 0; touch-action: pan-y; }
 .pray-figure.is-pair { grid-template-columns: 1fr 1fr; }
+.pray-place { margin: 0 0 0.35rem; color: var(--accent-strong); font-size: 0.9rem; font-weight: 750; }
 .pray-text h2 { font-size: 1.35rem; outline: 0; text-wrap: balance; }
 .pray-times {
   display: inline-block;
@@ -75,7 +77,8 @@
 }
 .pray-do { margin: 0 0 0.6rem; font-size: calc(1.02rem * var(--font-scale)); line-height: 1.55; }
 .pray-words { display: grid; gap: 0.5rem; margin-bottom: 0.7rem; }
-.pray-words p { margin: 0; }
+.pray-words p { margin: 0; white-space: pre-line; }
+.pray-words .pray-meaning + .pray-words-head { margin-top: 0.5rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 .pray-words-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 .pray-words-head b { margin-left: auto; color: var(--accent-strong); }
 .pray-words .o-arabic { text-align: right; }
@@ -88,6 +91,12 @@
 .pray-ayahs li { margin: 0 -0.5rem; padding: 0.35rem 0.5rem; border-radius: 0.7rem; transition: background 200ms ease; }
 .pray-ayahs .is-bismillah .o-arabic { text-align: center; }
 .pray-ayahs .is-heard { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+
+/* All steps in words, under the first one. */
+.pray-in-words { margin-top: 1.1rem; }
+.pray-in-words summary { padding: 0.6rem 0; color: var(--accent-strong); font-weight: 700; cursor: pointer; }
+.pray-steps .pray-in-words ol { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+.pray-in-words p { margin: 0.25rem 0 0; line-height: 1.5; }
 
 /* Pictures of every step, to jump to one. */
 .pray-steps ol, .pray-rakah ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.4rem; }
@@ -102,8 +111,7 @@
   bottom: 0;
   left: 0;
   z-index: 9;
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+  display: flex;
   gap: 0.6rem;
   max-width: 960px;
   margin: 0 auto;
@@ -111,16 +119,17 @@
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px);
 }
-.pray-bar .o-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; }
+.pray-bar .o-button { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; gap: 0.35rem; min-height: 3rem; padding-inline: 0.5rem; font-size: min(1rem, 6vw); }
+.pray-bar .o-button:last-child { flex-grow: 3; }
 
 /* ---- One of the five prayers ---- */
-.pray-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0; }
+.pray-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); gap: 0.6rem; margin: 0; }
 .pray-facts div { padding: 0.7rem 0.75rem; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--paper-strong); }
 .pray-facts dt { color: var(--muted); font-size: 0.78rem; }
 .pray-facts dd { margin: 0.15rem 0 0; font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
 
 /* ---- Before you pray ---- */
-.pray-before li { display: grid; grid-template-columns: 5.4rem 1fr; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.pray-before li { display: grid; grid-template-columns: minmax(0, 5.4rem) minmax(0, 1fr); overflow-wrap: anywhere; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--line); line-height: 1.5; }
 .pray-before li:first-child { border-top: 0; }
 .pray-before li > span:only-child { grid-column: 1 / -1; }
 
@@ -134,6 +143,14 @@
 @media (min-width: 860px) {
   .pray-step-body { grid-template-columns: 1.1fr 1fr; gap: 1.5rem; align-items: start; }
   .pray-figure { position: sticky; top: 5rem; }
+}
+
+/* A phone on its side: the picture beside the words, and all of it between the header and the buttons. */
+@media (min-width: 560px) and (max-height: 560px) {
+  .pray-step-body { grid-template-columns: 1fr 1.1fr; gap: 1.1rem; align-items: start; }
+  .pray-figure { position: sticky; top: 4.5rem; }
+  .pray-figure.is-pair { grid-template-columns: 1fr 1fr; }
+  .pray-figure .pray-stage img, .pray-figure.is-pair .pray-stage img { max-height: max(7rem, calc(100vh - 11.3rem)); object-fit: contain; }
 }
 
 @media (prefers-reduced-motion: reduce) { .pray-ayahs li { transition: none; } }

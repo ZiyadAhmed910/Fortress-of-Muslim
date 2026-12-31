@@ -217,7 +217,7 @@
       ]
     },
     "tashahhud": {
-      "sources": ["bukhari:831", "muslim:498", "muslim:580", "muslim:579", "finger", "hanafi", "hanbali", "shafii", "maliki"],
+      "sources": ["bukhari:789", "bukhari:831", "muslim:498", "muslim:580", "muslim:579", "finger", "hanafi", "hanbali", "shafii", "maliki"],
       "differ": [
         {
           "topic": "The finger",
@@ -231,7 +231,7 @@
     },
     "third": {"sources": ["bukhari:776", "aloud", "rakahs"]},
     "last": {
-      "sources": ["bukhari:828", "bukhari:831", "bukhari:3370", "hanafi", "risala", "shafii", "hanbali"],
+      "sources": ["bukhari:789", "bukhari:828", "bukhari:831", "bukhari:3370", "hanafi", "risala", "shafii", "hanbali"],
       "differ": [
         {
           "topic": "How to sit",
