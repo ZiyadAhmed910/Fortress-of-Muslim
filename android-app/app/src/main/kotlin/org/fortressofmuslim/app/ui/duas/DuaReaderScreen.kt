@@ -75,7 +75,7 @@ import kotlin.math.abs
 /** reader.js ROLE_NOTES: a part with no words to recite says so first. */
 private val roleNotes = mapOf(
     "instruction" to ("Guidance" to "What to do here. There are no set words to recite."),
-    "virtue" to ("Virtue" to "The reward of a deed, not words to recite."),
+    "virtue" to ("Hadith" to "Something the Prophet (ﷺ) taught, not words to recite."),
 )
 
 /**

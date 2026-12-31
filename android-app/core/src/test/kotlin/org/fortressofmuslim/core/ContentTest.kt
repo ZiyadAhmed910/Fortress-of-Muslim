@@ -17,6 +17,18 @@ class ContentTest {
         assertTrue(content.duas.flatMap { it.parts.flatten() }.any { it.kind == "arabic" })
     }
 
+    /** Nobody types vowel marks: the searches in pwa-website/test/dua-search.test.js. */
+    @Test fun duasAreFoundInPlainArabic() {
+        fun find(query: String) = content.duas.filter { Search.normalize(query) in Search.duaText(it) }.map { it.id }
+        val searches = listOf(
+            "أستخيرك" to 26, "آمنت بالله" to 40, "رب اغفر لي" to 20, "الملك القدوس" to 33,
+            "لا حول ولا قوة إلا بالله" to 10, "سبحان الله" to 130, "audhu billah" to 40, "three times" to 16,
+        )
+        for ((query, chapter) in searches) assertTrue(chapter in find(query), query)
+        assertEquals(find("أستخيرك"), find("استخيرك"))
+        assertEquals("له الملك وله الحمد", Search.normalize("لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ"))
+    }
+
     @Test fun duaAudioPointsAtRealDuas() {
         val uids = content.duas.map { it.uid }.toSet()
         assertTrue(content.duaAudio.readings.keys.all { it in uids })
