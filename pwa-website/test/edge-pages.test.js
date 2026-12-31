@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../edge/worker.js';
+import { duaSearchText, plainLatin } from '../edge/dua-search.js';
 
 // What a crawler receives for a content URL, before any JavaScript runs -- served by the real Worker
 // from the real index.html and data files. Before this, every one of these was the home page's HTML
@@ -32,11 +33,11 @@ describe('a dua page', () => {
   it('has its own title, description, canonical and text', async () => {
     const { status, html } = await get('/hisn/chapter27');
     expect(status).toBe(200);
-    expect(tag(html, /<title>([^<]*)<\/title>/)).toBe('27. In the morning and evening - Fortress of Muslim');
+    expect(tag(html, /<title>([^<]*)<\/title>/)).toBe('Morning and evening duas and adhkar - Fortress of Muslim');
     expect(tag(html, /<link rel="canonical" href="([^"]*)">/)).toBe(`${ORIGIN}/hisn/chapter27`);
     expect(tag(html, /<meta property="og:url" content="([^"]*)">/)).toBe(`${ORIGIN}/hisn/chapter27`);
     const description = tag(html, /<meta name="description" content="([^"]*)">/);
-    expect(description).toMatch(/^In the morning and evening: /);
+    expect(description).toMatch(/^25 morning and evening adhkar in Arabic/);
     expect(description.length).toBeLessThanOrEqual(160);
     const article = tag(html, /<article id="prerender" class="prerender">([\s\S]*?)<\/article>/);
     expect(article).toContain('<h2>27. In the morning and evening</h2>');
@@ -55,6 +56,44 @@ describe('a dua page', () => {
   it('is a 404 when the dua does not exist, not an empty shell', async () => {
     expect((await get('/hisn/chapter999')).status).toBe(404);
     expect((await get('/hisn/chapter0')).status).toBe(404);
+  });
+});
+
+describe('what a search result says about each dua', () => {
+  const { entries } = JSON.parse(readFileSync(resolve(ROOT, 'data/duas.json'), 'utf8'));
+  const pages = entries.map((entry) => ({ entry, ...duaSearchText(entry) }));
+
+  it('has a title and a description of its own for all 132, short enough to be shown', () => {
+    expect(pages).toHaveLength(132);
+    for (const { entry, title, description } of pages) {
+      expect(title, `chapter ${entry.id}`).toBeTruthy();
+      expect(title.length, title).toBeLessThanOrEqual(66);
+      expect(description.length, title).toBeGreaterThan(50);
+      expect(description.length, description).toBeLessThanOrEqual(158);
+      expect(`${title}${description}`, title).not.toMatch(/undefined|\s{2}|[āīūḥṣḍṭẓ`]/);
+    }
+    expect(new Set(pages.map((page) => page.title)).size).toBe(132);
+    expect(new Set(pages.map((page) => page.description)).size).toBe(132);
+  });
+
+  // "Allahumma ikfini" is how "Allahummak-fini" is written by someone who says the words apart.
+  const letters = (text) => plainLatin(text).toLowerCase().replace(/allahumma[ ']*i/g, 'allahumma').replace(/[^a-z]/g, '');
+
+  it('quotes only words that are in the chapter', () => {
+    // Before eating has no transliteration, but its Arabic says Bismillah.
+    expect(JSON.stringify(entries[68].parts)).toContain('بِسْمِ اللَّهِ');
+    for (const { entry, title } of pages.filter((page) => page.entry.id !== 69)) {
+      const quoted = title.match(/ \(([^)]+)\)$/)?.[1];
+      if (!quoted) continue;
+      const readings = entry.parts.map((part) => letters(part.filter((segment) => segment.kind === 'transliteration').map((segment) => segment.text).join(' ')));
+      expect(readings.some((reading) => reading.includes(letters(quoted))), title).toBe(true);
+    }
+  });
+
+  it('does not call a chapter a dua when it has no words to recite', () => {
+    for (const { entry, title } of pages) {
+      if (entry.partRoles.every((role) => role === 'instruction' || role === 'virtue') && entry.id !== 120) expect(title).not.toMatch(/dua/i);
+    }
   });
 });
 

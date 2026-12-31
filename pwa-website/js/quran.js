@@ -1,5 +1,5 @@
 import { els } from './dom.js';
-import { setScreen } from './seo.js';
+import { leaveRecord, setScreen, syncAddress } from './seo.js';
 import { searchVerses, versePrompt } from './quran-verse-search.js';
 import { state } from './state.js';
 import { escapeHtml, toast } from './utils.js';
@@ -206,6 +206,7 @@ export function initQuran() {
     onAyahChange: (surahNumber, ayahNumber) => {
       markRead(surahNumber, ayahNumber);
       trackJuz(surahNumber, ayahNumber);
+      if (surahNumber === state.quranSurah) nameAyahInAddress(ayahNumber);
     },
     // Listening continues past the end of a surah the way reading does. The reader has to follow
     // the recitation there, so the continuation lives here rather than in the player.
@@ -261,7 +262,7 @@ function bindSurahSwipe() {
 }
 
 function onReaderClick(event) {
-  if (event.target.closest('[data-close-surah]')) return showSurahList();
+  if (event.target.closest('[data-close-surah]')) return leaveRecord(showSurahList);
 
   const pageBtn = event.target.closest('[data-page]');
   if (pageBtn) {
@@ -428,7 +429,7 @@ async function shareWholeSurah(number) {
   const surah = loaded.get(number);
   if (!surah) return;
   const text = `${surah.nameSimple} (${surah.nameEnglish}) — ${surah.ayahCount} ayahs
-${location.origin}${location.pathname}`;
+${location.origin}/quran/${number}/1`;
   if (navigator.share) {
     try { await navigator.share({ title: surah.nameSimple, text }); } catch { /* user dismissed */ }
     return;
@@ -469,6 +470,7 @@ export function showSurahList() {
   stopObservingReadingPosition();
   if (isPlaying()) stopPlayback();
   state.quranSurah = null;
+  state.quranAyah = null;
   state.quranJuz = null;
   els.app.classList.remove('is-surah');
   els.quranReader.hidden = true;
@@ -672,11 +674,14 @@ export async function openSurah(number, scrollToAyah = null) {
   const meta = index?.surahs.find((surah) => surah.number === number);
   if (!meta) return;
   state.quranSurah = number;
+  state.quranAyah = scrollToAyah || 1;
+  scrolledByHand = false;
   page = 0;
   els.app.classList.add('is-surah');
   els.quranBrowse.hidden = true;
   els.quranReader.hidden = false;
   setScreen(meta.nameSimple, `${meta.nameEnglish} · ${meta.ayahCount} ayahs`);
+  syncAddress();
   els.quranReader.innerHTML = `<div class="empty-state">Loading ${escapeHtml(meta.nameSimple)}...</div>`;
   window.scrollTo({ top: 0, behavior: 'instant' });
 
@@ -826,6 +831,18 @@ function flushReadMark() {
  */
 let scrollTracker = null;
 
+// Opening a surah scrolls too, and must not move the address: a crawler would be told that
+// /quran/2/1 is really /quran/2/3.
+let scrolledByHand = false;
+for (const type of ['pointerdown', 'touchmove', 'wheel', 'keydown']) {
+  window.addEventListener(type, () => { scrolledByHand = true; }, { passive: true });
+}
+
+function nameAyahInAddress(ayahNumber) {
+  state.quranAyah = ayahNumber;
+  syncAddress();
+}
+
 function observeReadingPosition(surahNumber) {
   stopScrollTracking();
   let idle = null;
@@ -836,6 +853,8 @@ function observeReadingPosition(surahNumber) {
       if (!ayah) return;
       markRead(surahNumber, ayah);
       trackJuz(surahNumber, ayah);
+      // With the first ayah on screen, the surah's own address is the one to copy.
+      if (scrolledByHand) nameAyahInAddress(isFirstAyahVisible(surahNumber) ? 1 : ayah);
     }, 150);
   };
   scrollTracker = () => {
@@ -843,6 +862,11 @@ function observeReadingPosition(surahNumber) {
     window.removeEventListener('scroll', onScroll);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+function isFirstAyahVisible(surahNumber) {
+  const first = document.getElementById(`ayah-${surahNumber}-1`)?.getBoundingClientRect();
+  return Boolean(first) && first.bottom > 0 && first.top < window.innerHeight;
 }
 
 function nearestAyahToCentre() {

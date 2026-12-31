@@ -1821,6 +1821,17 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Dua pages people can find, and an address bar you can copy from
+
+- Each of the 132 dua pages has a title and description written for search results, such as "Dua for
+  settling a debt (Allahumma ikfini)", in place of the chapter's number and book title. The addresses,
+  the names shown in the app and the duas themselves are unchanged (`pwa-website/edge/dua-search.js`).
+- The app no longer replaces the title and description the server sent with a shorter one while that
+  page is open, for duas, verses and hadith alike.
+- The address bar follows what is open: the surah at the ayah being read or recited, the dua, the
+  hadith. Back closes it and returns to the list, however many surahs or duas were read through.
+- Sharing a surah shares its own link. It used to share whatever the address bar said, often the home page.
+
 ### Unreleased — The 99 Names of Allah
 
 - Others > 99 Names: every name drawn in Arabic calligraphy, with its meaning, where it is found, a

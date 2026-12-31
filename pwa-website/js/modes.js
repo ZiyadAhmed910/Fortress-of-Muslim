@@ -1,5 +1,5 @@
 import { els } from './dom.js';
-import { setScreen } from './seo.js';
+import { setScreen, syncAddress } from './seo.js';
 import { fitAssistantHeight } from './assistant.js';
 import { state } from './state.js';
 import { activateHadith } from './hadith.js';
@@ -73,6 +73,7 @@ export function setContentMode(requestedMode) {
   } else {
     setScreen('Ask Fortress', 'Answers with the sources to check them - online');
   }
+  syncAddress();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 

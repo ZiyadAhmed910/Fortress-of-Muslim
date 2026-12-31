@@ -21,6 +21,7 @@
 // Plain string replacement, not HTMLRewriter: index.html is ours and its tags are fixed, and this
 // way the whole thing runs -- and is tested -- outside the Workers runtime.
 
+import { duaSearchText } from './dua-search.js';
 import { findOther, parseOthersPath, readyOthers } from '../js/others-registry.js';
 
 const SITE = 'Fortress of Muslim';
@@ -48,11 +49,17 @@ async function duaPage(sequence, load) {
   const body = entry.parts.map((part) => `<section>${part.map((segment) => (
     /[؀-ۿ]/.test(segment.text) ? arabic(segment.text) : `<p>${escapeHtml(segment.text)}</p>`
   )).join('')}</section>`).join('');
-  return {
-    title: `${entry.id}. ${entry.title}`,
+  // What a search result says, and what the page itself is headed: the app's own name for the chapter.
+  const heading = `${entry.id}. ${entry.title}`;
+  const search = duaSearchText(entry) ?? {
+    title: heading,
     description: summary(translation ? `${entry.title}: ${translation}` : `${entry.title}, from Hisn al-Muslim.`),
+  };
+  return {
+    ...search,
+    heading,
     path: `/hisn/chapter${sequence}`,
-    body: `<h2>${escapeHtml(`${entry.id}. ${entry.title}`)}</h2>${entry.titleArabic ? arabic(entry.titleArabic) : ''}${body}`,
+    body: `<h2>${escapeHtml(heading)}</h2>${entry.titleArabic ? arabic(entry.titleArabic) : ''}${body}`,
   };
 }
 
@@ -167,9 +174,9 @@ export function applyPage(html, page) {
   out = replaceTag(out, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${title}">`);
   out = replaceTag(out, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${description}">`);
   // The page has one main heading, and it should name the page: the app header's <h1> said "Fortress
-  // of Muslim" on every URL, so it carries the page's title here (the app sets the same on start)
+  // of Muslim" on every URL, so it carries the page's name here (the app sets the same on start)
   // and the text below uses <h2>.
-  out = replaceTag(out, /<h1 id="screenTitle">[^<]*<\/h1>/, `<h1 id="screenTitle">${escapeHtml(page.title)}</h1>`);
+  out = replaceTag(out, /<h1 id="screenTitle">[^<]*<\/h1>/, `<h1 id="screenTitle">${escapeHtml(page.heading ?? page.title)}</h1>`);
   out = replaceTag(out, /<main>/, `<main>\n        <article id="prerender" class="prerender">${page.body}</article>`);
   return out;
 }

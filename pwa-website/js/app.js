@@ -17,7 +17,8 @@ import {
 import { applyWaitingUpdate, dismissInstallBanner, promptInstall, setupInstallPrompt, setupServiceWorker } from './pwa.js';
 import { exportUserData, importUserDataFile } from './userData.js';
 import { initAssistant } from './assistant.js';
-import { initHadith } from './hadith.js';
+import { closeHadith, initHadith, isHadithOpen } from './hadith.js';
+import { leaveRecord, syncAddress } from './seo.js';
 import { initQuran, initQuranDownload, initQuranSettings, isSurahOpen, showSurahList, rerenderOpenSurah } from './quran.js';
 import { initQuranAudioSettings } from './quran-audio.js';
 import { initDuaAudio, initDuaAudioDownload } from './dua-audio.js';
@@ -87,6 +88,7 @@ async function init() {
     await openCanonicalRoute();
     openAdhkarFromNotificationUrl();
     openScreenFromShortcutUrl();
+    syncAddress();
     // A phone app is left open across midnight far more often than it is reloaded, so the calendar
     // rechecks its date on every return to it. activateCalendar() does nothing if the day is the same.
     document.addEventListener('visibilitychange', () => {
@@ -103,12 +105,22 @@ async function init() {
   }
 
   setupServiceWorker();
-  window.addEventListener('popstate', async () => {
-    const handled = await openCanonicalRoute();
-    // Others is the one tab with an address of its own, so Back out of it arrives at a plain "/".
-    if (!handled && state.contentMode === 'others') setContentMode(state.modeBeforeOthers);
+  window.addEventListener('popstate', async (event) => {
+    if (await openCanonicalRoute()) return;
+    // A plain "/": whatever was open closes, and the tab this entry was made on comes back.
+    closeOpenRecord();
+    const mode = event.state?.screen ?? (state.contentMode === 'others' ? state.modeBeforeOthers : state.contentMode);
+    if (mode !== state.contentMode) setContentMode(mode);
   });
 }
+
+function closeOpenRecord() {
+  if (state.contentMode === 'quran' && isSurahOpen()) showSurahList();
+  if (state.contentMode === 'hadith' && isHadithOpen()) closeHadith();
+  if (state.contentMode === 'duas' && isDuaOpen()) showHome();
+}
+
+const isDuaOpen = () => els.app.classList.contains('is-reader');
 
 // The boot fallback's recovery lands on ?reset=<timestamp> so the request cannot match any cache
 // entry. Once the shell is up that marker has done its job, so drop it from the address bar rather
@@ -179,7 +191,8 @@ function bindEvents() {
   // shared reader view, so it closes itself before falling through to the dua reader's own handling.
   els.backButton.addEventListener('click', () => {
     if (isOtherOpen()) return backFromOther();
-    if (isSurahOpen()) return showSurahList();
+    if (isSurahOpen()) return leaveRecord(showSurahList);
+    if (isDuaOpen()) return leaveRecord(showHome);
     showHome();
   });
   els.settingsButton.addEventListener('click', () => {
@@ -233,6 +246,6 @@ function bindEvents() {
     if (!els.app.classList.contains('is-reader')) return;
     if (event.key === 'ArrowRight') previousPart();
     if (event.key === 'ArrowLeft') nextPart();
-    if (event.key === 'Escape') showHome();
+    if (event.key === 'Escape') leaveRecord(showHome);
   });
 }
