@@ -8,7 +8,7 @@ const DATA = 'data/others/how-to-pray';
 export const files = [`${DATA}/guide.json`, 'data/duas.json'];
 
 const HOME = '/others/how-to-pray';
-const picture = (name, alt) => `<p><img src="/${DATA}/pictures/${name}.webp" alt="${escapeHtml(alt)}" width="840" height="630" loading="lazy" decoding="async"></p>`;
+const picture = (name, alt) => `<p><img src="/${DATA}/pictures/${name}.svg" alt="${escapeHtml(alt)}" width="800" height="600" loading="lazy" decoding="async"></p>`;
 
 const words = ({ arabic: ar, transliteration, meaning }) => arabic(ar) + (transliteration ? para(transliteration) : '') + para(meaning);
 

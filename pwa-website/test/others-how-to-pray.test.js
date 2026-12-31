@@ -11,7 +11,7 @@ const read = (path) => JSON.parse(readFileSync(resolve(process.cwd(), path), 'ut
 const guide = read('data/others/how-to-pray/guide.json');
 const duas = read('data/duas.json').entries;
 const steps = [...guide.wudu, ...guide.prayer];
-const picture = (name) => `data/others/how-to-pray/pictures/${name}.webp`;
+const picture = (name) => `data/others/how-to-pray/pictures/${name}.svg`;
 
 describe('the guide', () => {
   it('gives every step a source that has a name and an address', () => {

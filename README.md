@@ -1960,7 +1960,8 @@ uploading to Bluehost.
   `docs/how-to-pray-sources.json` for whoever checks the guide, and are not on the page.
 - The words come from the app's own duas and Quran, so a correction there reaches the guide. The
   takbir, Ameen and the salam have no recording in the app and so have no Listen button.
-- About 300 KB, nearly all pictures, fetched when the guide is first opened and kept for offline use.
+- The pictures are drawn as SVG in one flat style, like the surah pictures: about 200 KB compressed for
+  all 19, fetched when the guide is first opened and kept for offline use.
 - Wudu, the prayer, each of the five prayers and "Before you pray" have their own search pages
   (`edge/others/how-to-pray.js`). A step's picture opens to the whole screen and zooms.
 - `test/others-how-to-pray.test.js` checks that every step names a source and every dua exists.

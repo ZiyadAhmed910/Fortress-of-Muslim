@@ -18,7 +18,7 @@ import { openPicture, pictureTookBack } from './shared-picture-viewer.js';
 // they have no button.
 
 const DATA = 'data/others/how-to-pray/guide.json';
-const picture = (name) => `data/others/how-to-pray/pictures/${name}.webp`;
+const picture = (name) => `data/others/how-to-pray/pictures/${name}.svg`;
 const FLOWS = {
   wudu: { title: 'Wudu', subtitle: 'Washing before the prayer' },
   prayer: { title: 'The prayer', subtitle: 'One step at a time' },
@@ -58,7 +58,7 @@ export async function mount(root, ctx) {
 
   // ---- Pieces ----
 
-  const image = (name, alt, extra = '') => `<img src="${ctx.url(picture(name))}" alt="${escapeHtml(alt)}" width="840" height="630" decoding="async" ${extra}>`;
+  const image = (name, alt, extra = '') => `<img src="${ctx.url(picture(name))}" alt="${escapeHtml(alt)}" width="800" height="600" decoding="async" ${extra}>`;
 
   const listen = (key, { seconds, by } = {}) => `
     <button class="dua-audio-button pray-listen" type="button" data-sound="${key}" aria-pressed="false">

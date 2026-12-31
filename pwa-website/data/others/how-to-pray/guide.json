@@ -24,7 +24,7 @@
       "title": "Rinse your mouth",
       "times": "3 times",
       "picture": "wudu-mouth",
-      "alt": "The right hand brings water to the mouth",
+      "alt": "The cupped right hand brings water to the mouth",
       "do": ["Take water with your right hand, move it around your mouth and let it out."]
     },
     {
@@ -32,7 +32,7 @@
       "title": "Rinse your nose",
       "times": "3 times",
       "picture": "wudu-nose",
-      "alt": "The left hand at the nose, clearing the water out",
+      "alt": "Finger and thumb of the left hand at the nose, water running out",
       "do": ["Breathe a little water into your nose, then blow it out using your left hand.", "Be gentle if you are fasting, so no water goes down."]
     },
     {
@@ -48,7 +48,7 @@
       "title": "Wash your arms",
       "times": "3 times each",
       "picture": "wudu-arms",
-      "alt": "The right arm held under water while the left hand washes it up to the elbow",
+      "alt": "The right arm under running water while the left hand rubs it below the elbow",
       "do": [
         "Wash the right arm from the fingertips up to and including the elbow.",
         "Then wash the left arm the same way. Let water pass between your fingers."
@@ -59,7 +59,7 @@
       "title": "Wipe your head",
       "times": "Once",
       "picture": "wudu-head",
-      "alt": "Both wet hands on top of the head",
+      "alt": "Both wet hands on top of the head, with an arrow to the back of the head and forward again",
       "do": ["Wet your hands. Start at the front of your head, pass them back to the nape of the neck, then bring them forward again."]
     },
     {
@@ -67,7 +67,7 @@
       "title": "Wipe your ears",
       "times": "Once",
       "picture": "wudu-ears",
-      "alt": "The index fingers inside the ears and the thumbs behind them",
+      "alt": "The index finger inside the ear and the thumb behind it",
       "do": ["With your hands still wet, wipe the inside of your ears with your index fingers and the back of them with your thumbs."]
     },
     {
@@ -75,7 +75,7 @@
       "title": "Wash your feet",
       "times": "3 times each",
       "picture": "wudu-feet",
-      "alt": "Sitting on a stool, washing the right foot under running water",
+      "alt": "Sitting on a stool, washing the right foot under running water. A close view shows the little finger between the toes",
       "do": [
         "Wash the right foot up to and including the ankle, then the left.",
         "Rub between your toes with your little finger, and check that your heels are wet."
@@ -105,7 +105,7 @@
       "title": "Raise your hands and say the takbir",
       "short": "Takbir",
       "picture": "takbir",
-      "alt": "Standing with both hands raised beside the head, palms towards the qibla",
+      "alt": "Standing with both hands raised beside the head, palms towards the qibla. A close view shows both palms from the front",
       "do": [
         "Raise both hands with the palms towards the qibla, level with your shoulders or your ears.",
         "Say the takbir. The prayer has begun, so leave everything else until it ends."
@@ -117,7 +117,7 @@
       "title": "Fold your hands and say the opening dua",
       "short": "Opening dua",
       "picture": "qiyam",
-      "alt": "Standing with the right hand over the left, eyes lowered",
+      "alt": "Standing with the right hand over the left, eyes lowered. A close view shows the hands",
       "do": [
         "Place your right hand over your left, and look down to where your forehead will rest.",
         "Say an opening dua quietly. Either of these is from the Sunnah."
@@ -129,7 +129,7 @@
       "title": "Recite Al-Fatihah",
       "short": "Al-Fatihah",
       "picture": "qiyam",
-      "alt": "Standing with the right hand over the left, eyes lowered",
+      "alt": "Standing with the right hand over the left, eyes lowered. A close view shows the hands",
       "do": ["Seek refuge in Allah, then recite Al-Fatihah. It is part of every rak‘ah.", "Say Ameen when you finish."],
       "say": [{"dua": "dua-082", "part": 1}, {"surah": 1}, {"phrase": "ameen"}],
       "note": "Recite aloud in Fajr and in the first two rak‘ahs of Maghrib and Isha. Recite quietly in the rest."
@@ -139,7 +139,7 @@
       "title": "Recite another surah",
       "short": "A surah",
       "picture": "qiyam",
-      "alt": "Standing with the right hand over the left, eyes lowered",
+      "alt": "Standing with the right hand over the left, eyes lowered. A close view shows the hands",
       "do": ["In the first two rak‘ahs, recite some more of the Quran. A short surah is enough."],
       "say": [{"surahs": [112, 108, 103, 113, 114]}]
     },
