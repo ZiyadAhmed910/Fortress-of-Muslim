@@ -224,7 +224,8 @@ async function connect() {
   const room = await roomFor(viewKey);
   line?.end();
   line = new Line(room, { t: 'host', key: hostKey }, (message) => {
-    if (message.t === 'empty') { setup(); return; }
+    // The room is gone, so there is nothing to stay connected to until the next one is opened.
+    if (message.t === 'empty') { line.end(); line = null; state = null; net.hidden = true; setup(); return; }
     if (message.t !== 'host') return;
     if (editing) { state = message; return; }
     const before = state && `${state.phase}${state.n}`;
