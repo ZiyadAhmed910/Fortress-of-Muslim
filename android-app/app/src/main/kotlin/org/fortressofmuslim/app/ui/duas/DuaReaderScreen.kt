@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import org.fortressofmuslim.app.FortressApp
 import org.fortressofmuslim.app.playback.MediaKey
+import org.fortressofmuslim.app.ui.Routes
 import org.fortressofmuslim.app.ui.theme.LocalPwa
 import org.fortressofmuslim.app.ui.web.ArabicFamily
 import org.fortressofmuslim.app.ui.web.Bar
@@ -66,24 +68,15 @@ import org.fortressofmuslim.app.ui.web.rd
 import org.fortressofmuslim.app.ui.web.rsp
 import org.fortressofmuslim.app.ui.web.themeShadow
 import org.fortressofmuslim.core.Dua
+import org.fortressofmuslim.core.DuaLayout
 import org.fortressofmuslim.core.DuaSegment
 import kotlin.math.abs
 
-/** reader.js ROLE_NOTES: what a part is, when it is not a plain supplication. */
+/** reader.js ROLE_NOTES: a part with no words to recite says so first. */
 private val roleNotes = mapOf(
-    "framed" to ("In context" to "The narration around the words, as the book gives them."),
-    "instruction" to ("Guidance" to "What to do here -- there are no set words to recite."),
+    "instruction" to ("Guidance" to "What to do here. There are no set words to recite."),
     "virtue" to ("Virtue" to "The reward of a deed, not words to recite."),
 )
-
-/** reader.js segmentClass: Arabic script reads as Arabic, a quoted line as a translation. */
-private fun segmentClass(seg: DuaSegment): String {
-    if (seg.kind == "context") return "context"
-    val text = seg.text.trim()
-    if (text.any { it in '؀'..'ۿ' }) return "arabic"
-    if (text.startsWith('‘') || text.startsWith('“')) return "translation"
-    return seg.kind
-}
 
 /**
  * The website's reader: one part of one dua at a time. Previous and next step through the parts,
@@ -143,6 +136,10 @@ fun DuaReaderScreen(nav: NavHostController, id: Int, group: String) {
                 starred = dua.id in s.favouriteDuas,
                 onStar = { app.settings.toggleFavouriteDua(dua.id) },
                 onSwipe = { if (it < 0) next() else previous() },
+                onLink = { seg ->
+                    app.player.stopIf { it is MediaKey.DuaPart }
+                    nav.navigate(seg.dua?.let { Routes.dua(it) } ?: Routes.surah(seg.surah ?: 1, seg.from ?: 0))
+                },
             )
         }
     }
@@ -151,6 +148,7 @@ fun DuaReaderScreen(nav: NavHostController, id: Int, group: String) {
 @Composable
 private fun ReaderCard(
     dua: Dua, part: Int, fs: Float, arabicScale: Float, starred: Boolean, onStar: () -> Unit, onSwipe: (Float) -> Unit,
+    onLink: (DuaSegment) -> Unit,
 ) {
     val p = LocalPwa.current
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
@@ -195,32 +193,90 @@ private fun ReaderCard(
         DuaAudio(dua, part)
         // .dua-content: a 1.25rem gap between the role note and each segment.
         Column(verticalArrangement = Arrangement.spacedBy(1.25.rd)) {
-            roleNotes[role]?.let { (label, detail) -> RoleNote(role, label, detail, fs) }
-            dua.parts.getOrNull(part).orEmpty().forEach { seg -> Segment(seg.text, segmentClass(seg), role, fs, arabicScale) }
+            roleNotes[role]?.let { (label, detail) -> Panel(label, detail, null, fs, arabicScale, gold = role == "virtue") }
+            Pieces(dua.parts.getOrNull(part).orEmpty(), role, fs, arabicScale, onLink)
+        }
+    }
+}
+
+/** js/dua-layout.js partHtml: the pieces of one reading, each looking like what it is. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Pieces(part: List<DuaSegment>, role: String, fs: Float, arabicScale: Float, onLink: (DuaSegment) -> Unit) {
+    val p = LocalPwa.current
+    val words = DuaLayout.recited(role)
+    val pieces = remember(part, role) { DuaLayout.ordered(part, role) }
+    pieces.forEachIndexed { i, seg ->
+        val first = pieces.take(i).none { it.kind == seg.kind && !DuaLayout.isLeadIn(it) }
+        when {
+            DuaLayout.isLeadIn(seg) -> Beside(seg, p.muted, 1f, fs, arabicScale)
+            seg.kind == "context" -> Panel(if (first) "When and how" else null, seg.text, seg.arabic, fs, arabicScale)
+            seg.kind == "note" -> Panel(seg.label ?: "Note", seg.text, seg.arabic, fs, arabicScale, quiet = true)
+            seg.kind == "virtue" -> Panel(seg.label ?: "The reward", seg.text, seg.arabic, fs, arabicScale, gold = true)
+            seg.kind == "heading" -> Column {
+                if (i > 0) Spacer(Modifier.padding(top = 0.4.rd, bottom = 1.1.rd).fillMaxWidth().height(1.dp).background(p.line))
+                Beside(seg, p.accentStrong, 1f, fs, arabicScale)
+            }
+            seg.kind == "count" -> FlowRow(
+                Modifier.box(0.dp, mix(p.accent, 0.16f), pill = true, border = null).padding(horizontal = 0.85.rd, vertical = 0.25.rd),
+                horizontalArrangement = Arrangement.spacedBy(0.5.rd), itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                T(seg.text, (0.98 * fs).rsp, p.accentStrong, weight = 700)
+                seg.arabic?.let { SmallArabic(it, p.accentStrong, 1.18 * fs * arabicScale) }
+            }
+            seg.kind == "link" -> Row(
+                Modifier.fillMaxWidth().box(0.6.rd, Color.Transparent).press { onLink(seg) }.padding(horizontal = 0.9.rd, vertical = 0.7.rd),
+                horizontalArrangement = Arrangement.spacedBy(1.rd), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                T(seg.text, (1 * fs).rsp, p.accentStrong, Modifier.weight(1f), weight = 700)
+                T("\u203A", (1.2 * fs).rsp, p.accentStrong, weight = 700)
+            }
+            seg.kind == "arabic" && !words -> SmallArabic(seg.text, p.muted, 1.2 * fs * arabicScale, Modifier.fillMaxWidth())
+            else -> Column {
+                val label = when (seg.kind) { "transliteration" -> "Pronunciation"; "translation" -> if (words) "Meaning" else null; else -> null }
+                if (first && label != null) SmallLabel(label, p.muted, fs)
+                Segment(seg.text, seg.kind, role, fs, arabicScale)
+            }
         }
     }
 }
 
 @Composable
-private fun RoleNote(role: String, label: String, detail: String, fs: Float) {
+private fun SmallLabel(text: String, color: Color, fs: Float) =
+    T(text, (0.72 * fs).rsp, color, Modifier.padding(bottom = 0.2.rd), weight = 750, letterSpacing = 0.05, lineHeight = 1.4)
+
+/** Arabic that explains: set like the words to recite, but never as large. */
+@Composable
+private fun SmallArabic(text: String, color: Color, size: Double, modifier: Modifier = Modifier) = T(
+    text, size.rsp, color, modifier, lineHeight = 1.8, align = TextAlign.Right, family = ArabicFamily,
+    style = TextStyle(textDirection = TextDirection.Rtl),
+)
+
+/** A line that joins two blocks or names one, with the Arabic that says the same beside it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Beside(seg: DuaSegment, color: Color, size: Float, fs: Float, arabicScale: Float) = FlowRow(
+    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    T(seg.text, (size * fs).rsp, color, weight = 700, lineHeight = 1.48)
+    seg.arabic?.let { SmallArabic(it, color, 1.2 * size * fs * arabicScale) }
+}
+
+/** What explains the words sits in a panel: when and how to say them, a note, the reward. */
+@Composable
+private fun Panel(label: String?, text: String, arabic: String?, fs: Float, arabicScale: Float, gold: Boolean = false, quiet: Boolean = false) {
     val p = LocalPwa.current
-    val virtue = role == "virtue"
-    val rule = if (virtue) Color(0xFFB8892A) else p.accent
-    Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-            .box(0.6.rd, if (virtue) mix(Color(0xFFD4A23A), 0.11f) else mix(p.accent, 0.09f), border = null),
-    ) {
-        Spacer(Modifier.width(3.dp).fillMaxHeight().background(rule))
-        Column(
-            Modifier.padding(start = 0.75.rd - 3.dp, end = 0.75.rd, top = 0.55.rd, bottom = 0.55.rd),
-            verticalArrangement = Arrangement.spacedBy(0.18.rd),
-        ) {
+    val tone = if (gold) Color(0xFFD4A23A) else if (quiet) p.muted else p.accent
+    var open by rememberSaveable(text) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().box(0.6.rd, mix(tone, 0.10f), border = null).padding(horizontal = 0.8.rd, vertical = 0.65.rd)) {
+        if (label != null) SmallLabel(label, p.muted, fs)
+        T(text, (0.98 * fs).rsp, p.ink, lineHeight = 1.48)
+        if (arabic != null) {
             T(
-                label.uppercase(), 0.72.rsp,
-                if (virtue) (if (p.dark) Color(0xFFE7C178) else Color(0xFF9A6F17)) else p.accentStrong,
-                weight = 750, letterSpacing = 0.07,
+                if (open) "Hide the Arabic" else "In Arabic", (0.84 * fs).rsp, p.accentStrong,
+                Modifier.press { open = !open }.padding(top = 0.4.rd, bottom = 0.2.rd), weight = 600,
             )
-            T(detail, (0.84 * fs).rsp, p.muted, lineHeight = 1.4)
+            if (open) SmallArabic(arabic, p.ink, 1.18 * fs * arabicScale, Modifier.fillMaxWidth())
         }
     }
 }
@@ -247,7 +303,6 @@ fun Segment(text: String, cls: String, role: String, fs: Float, arabicScale: Flo
             },
             lineHeight = line,
         )
-        "context" -> T(text, (0.95 * fs).rsp, p.muted, italic = true, lineHeight = 1.5)
         "reference" -> Column {
             Spacer(Modifier.fillMaxWidth().height(1.dp).background(p.line))
             T(text, (0.78 * fs).rsp, p.muted, Modifier.padding(top = 0.8.rd), lineHeight = 1.5)
@@ -332,7 +387,7 @@ private fun BoxScope.ReaderControls(
 /** reader.js entryText: the number and title, then each part (labelled when there are several). */
 fun entryText(dua: Dua): String {
     val body = dua.parts.mapIndexed { i, part ->
-        val lines = part.joinToString("\n") { it.text }
+        val lines = DuaLayout.text(part, dua.partRoles.getOrNull(i) ?: "supplication")
         if (dua.parts.size > 1) "Part ${i + 1}/${dua.parts.size}\n$lines" else lines
     }.joinToString("\n\n")
     return "${dua.id}. ${dua.title}\n\n$body"

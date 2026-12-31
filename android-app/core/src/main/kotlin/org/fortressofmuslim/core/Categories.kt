@@ -50,7 +50,7 @@ object Search {
             Categories.categoriesOf(dua).forEach { append(it).append(' ') }
             dua.moods.forEach { append(it).append(' ') }
             dua.tags.forEach { append(it).append(' ') }
-            dua.parts.flatten().forEach { append(it.text).append(' ') }
+            dua.parts.flatten().forEach { seg -> listOfNotNull(seg.text, seg.arabic, seg.label).forEach { append(it).append(' ') } }
         },
     )
 

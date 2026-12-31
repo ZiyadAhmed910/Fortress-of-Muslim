@@ -74,6 +74,10 @@ class ScreensTest(private val name: String, private val route: String, private v
             "16-tasbih" to "tasbih",
             "17-calendar" to "calendar",
             "18-settings" to "settings",
+            "19-dua-friday-prophet" to "dua/107?group=all",
+            "20-dua-istikhara" to "dua/26?group=all",
+            "21-dua-before-sleep" to "dua/28?group=all",
+            "22-dua-guidance" to "dua/131?group=all",
         ).flatMap { (n, r) -> listOf(arrayOf(n, r, "dark"), arrayOf(n, r, "light")) }
     }
 }
