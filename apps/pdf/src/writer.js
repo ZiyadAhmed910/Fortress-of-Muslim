@@ -21,7 +21,7 @@ const utf16 = (text) => Array.from({ length: text.length }, (_, i) => hex4(text.
 export const textString = (text) => `<FEFF${utf16(text)}>`;
 export const color = (value) => [1, 3, 5].map((at) => num(parseInt(value.slice(at, at + 2), 16) / 255)).join(' ');
 
-const MIRROR = Object.fromEntries(['()', '[]', '{}', '«»', '﴾﴿', '<>'].flatMap(([a, b]) => [[a, b], [b, a]]));
+const MIRROR = Object.fromEntries(['()', '[]', '{}', '«»', '<>'].flatMap(([a, b]) => [[a, b], [b, a]]));
 
 async function deflate(bytes) {
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));

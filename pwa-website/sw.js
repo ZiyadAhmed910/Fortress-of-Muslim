@@ -232,6 +232,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   // The live classroom quiz is a separate Worker's pages, not this app's shell.
   if (/^\/class(\/|$)/.test(url.pathname)) return;
+  // A PDF is a file to open, not a screen of the app.
+  if (url.pathname.endsWith('.pdf')) return;
   // A surah's picture comes from its saved copy, else the network. The page does the saving, so a
   // picture fetched only to look at is not stored twice, in this build's cache as well.
   if (isSurahArt(url)) {

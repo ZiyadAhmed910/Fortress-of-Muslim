@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "samples": "node tools/make-samples.mjs"
+    "samples": "node tools/make-samples.mjs",
+    "deploy:test": "wrangler deploy --env test",
+    "deploy:production": "wrangler deploy --env production"
   },
   "dependencies": {
     "bidi-js": "1.1.0",

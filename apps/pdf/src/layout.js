@@ -107,7 +107,9 @@ function toWords(spans, rtl) {
       if (run.visible) {
         const shaped = shapeRun(run.face, run.visible, run.level % 2 === 1);
         run.scale = (run.style.size * (run.face.scale ?? 1)) / run.face.font.upem;
-        run.glyphs = shaped.glyphs;
+        // The font sets a pause sign high enough to look like part of the line above. Brought down to sit
+        // just over its own.
+        run.glyphs = run.face.mushaf ? shaped.glyphs.map((glyph) => (/^[\u06d6-\u06db]$/.test(glyph.text) ? { ...glyph, dy: glyph.dy - 210 } : glyph)) : shaped.glyphs;
         run.width = shaped.units * run.scale;
       }
     }
