@@ -30,6 +30,8 @@
   font-size: calc(1.18rem * var(--font-scale));
   line-height: 1.28;
   text-align: start;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .star-button {
