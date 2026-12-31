@@ -99,7 +99,7 @@ __PIPE__
   function show(html, mid) {
     app.className = mid ? 'mid' : '';
     app.innerHTML = html;
-    var open = $('.full'); if (open) open.remove();
+    var open = document.querySelector('.full'); if (open) open.remove();
   }
   function run(bar, left, span) {
     if (!bar || !span) return;
