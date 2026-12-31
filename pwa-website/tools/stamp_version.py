@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -67,6 +68,22 @@ def stamp_brand(build_version: str) -> None:
     for path in paths:
         replace(path, r"(icons/[a-z0-9-]+\.(?:svg|png|ico|jpg))(?:\?v=[^\"']*)?",
                 rf"\1?v={build_version}")
+
+
+# What correctSavedQuran() in sw.js compares a phone's saved surahs with. Written from the files being
+# published, so nobody has to remember to say that one of them changed.
+def write_quran_versions() -> int:
+    folder = ROOT / "data" / "quran"
+    if not folder.is_dir():
+        return 0
+    versions = {
+        path.relative_to(folder).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+        for path in sorted(folder.rglob("*"))
+        # index.json and juz.json belong to the app shell, which every update fetches again.
+        if path.suffix in (".json", ".woff2") and path.name not in ("versions.json", "index.json", "juz.json")
+    }
+    (folder / "versions.json").write_text(json.dumps(versions, separators=(",", ":")), encoding="utf-8")
+    return len(versions)
 
 
 # The version people see in Settings. It used to be "1." plus `git rev-list --count HEAD`, which
@@ -137,8 +154,9 @@ def main() -> None:
     stamped_modules = stamp_module_imports(build_version)
     stamp_artwork(build_version)
     stamp_brand(build_version)
+    quran_files = write_quran_versions()
 
-    print(f"Stamped app version {shown_version} ({build_version}); {stamped_modules} module file(s) re-imported at this build")
+    print(f"Stamped app version {shown_version} ({build_version}); {stamped_modules} module file(s) re-imported at this build, {quran_files} Quran files listed")
 
 
 if __name__ == "__main__":

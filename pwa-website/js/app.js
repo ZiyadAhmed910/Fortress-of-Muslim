@@ -21,7 +21,7 @@ import { exportUserData, importUserDataFile } from './userData.js';
 import { initAssistant } from './assistant.js';
 import { closeHadith, initHadith, isHadithOpen } from './hadith.js';
 import { leaveRecord, syncAddress } from './seo.js';
-import { initQuran, initQuranDownload, initQuranSettings, isSurahOpen, showSurahList, rerenderOpenSurah } from './quran.js';
+import { initQuran, initQuranDownload, initQuranSettings, isSurahOpen, showSurahList, rerenderOpenSurah, useCorrectedFiles } from './quran.js';
 import { initQuranAudioSettings } from './quran-audio.js';
 import { initDuaAudio, initDuaAudioDownload } from './dua-audio.js';
 import { refreshAppConfig } from './app-config.js';
@@ -106,7 +106,7 @@ async function init() {
     console.error(error);
   }
 
-  setupServiceWorker();
+  setupServiceWorker({ onQuranCorrected: useCorrectedFiles });
   window.addEventListener('popstate', async (event) => {
     if (await openCanonicalRoute()) return;
     // A plain "/": whatever was open closes, and the tab this entry was made on comes back.

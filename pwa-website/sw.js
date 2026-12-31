@@ -1,9 +1,9 @@
 const APP_VERSION = 'build-dev';
 const CACHE_NAME = `fortress-of-muslim-${APP_VERSION}`;
-// Quran text is immutable scripture, so it is keyed by content version rather than by build and is
-// deliberately NOT cleared on activate. Surah bodies are fetched on demand and can add up to ~2.4MB
-// once someone downloads the lot; putting them in the per-build cache would throw that away on the
-// next deploy and silently take the Quran offline for anyone who had saved it.
+// Saved surahs are deliberately NOT cleared on activate. They are fetched on demand and can add up to
+// ~2.4MB once someone downloads the lot; putting them in the per-build cache would throw that away on
+// the next deploy and silently take the Quran offline for anyone who had saved it. When a file is
+// corrected, correctSavedQuran() below replaces that one file.
 const QURAN_CACHE = 'fortress-quran-v1';
 // Recitation audio is cross-origin and far larger again -- a single surah can run to tens of
 // megabytes -- so it gets its own cache that survives deploys for exactly the same reason.
@@ -30,22 +30,6 @@ const legacyQuranUrl = (url) => {
   const rest = url.pathname.slice('/quran/'.length);
   return rest.startsWith('wbw/') ? `https://audio.qurancdn.com/${rest}` : `https://everyayah.com/data/${rest}`;
 };
-// Surahs whose tajweed colours were put right (tools/tajweed/corrections.mjs). A saved surah is never fetched
-// again, so copies saved before that are fetched once more, the next time a surah is opened online.
-const RECOLOURED = [2, 3, 4, 5, 8, 17, 18, 20, 34, 36, 38, 43, 44, 47, 55, 67, 75];
-async function refreshRecoloured() {
-  const cache = await caches.open(QURAN_CACHE);
-  const done = './data/quran/recoloured-1';
-  if (await cache.match(done)) return;
-  await Promise.all(RECOLOURED.map(async (number) => {
-    const file = `./data/quran/surah-${number}.json`;
-    if (!(await cache.match(file))) return;
-    const response = await fetch(new Request(file, { cache: 'reload' }));
-    if (!response.ok) throw new Error(`Could not refresh ${file}: ${response.status}`);
-    await cache.put(file, response);
-  }));
-  await cache.put(done, new Response(''));
-}
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
   || url.pathname.includes('/data/quran/words-')
   // The IndoPak writing style: its text and font, fetched only once someone chooses it.
@@ -315,7 +299,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const target = isQuranBody(url) ? QURAN_CACHE : CACHE_NAME;
-  if (target === QURAN_CACHE) event.waitUntil(refreshRecoloured().catch(() => {})); // offline: next time
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -353,4 +336,56 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data?.type === 'CORRECT_SAVED_QURAN') {
+    correcting ??= correctSavedQuran().catch(() => {}).finally(() => { correcting = null; });
+    event.waitUntil(correcting);
+  }
 });
+
+// ---- Corrections to a saved Quran ----
+//
+// A saved surah is always opened from its saved copy, so on its own it would keep a mistake for good.
+// Every deploy publishes data/quran/versions.json, a short hash of each Quran file (written by
+// tools/stamp_version.py, so a correction needs nothing more than the corrected file). The page asks for
+// this check once it is up and online; files whose hash has changed are fetched again and the rest are
+// left alone. A saved copy is only ever replaced by a new one that arrived whole and is the published
+// one, so a lost connection, a full device or a half-finished deploy leaves it as it was.
+//
+// The list each check worked from is kept beside the surahs, and only once every file has passed. The
+// next check then looks only at what has changed since, and an interrupted one is picked up again.
+const QURAN_VERSIONS = './data/quran/versions.json';
+let correcting = null;
+
+async function versionOf(response) {
+  const hash = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+  return [...new Uint8Array(hash).subarray(0, 5)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function correctSavedQuran() {
+  if (!(await caches.has(QURAN_CACHE))) return; // nothing saved, so not even the list is fetched
+  const cache = await caches.open(QURAN_CACHE);
+  const list = await fetch(new Request(QURAN_VERSIONS, { cache: 'no-cache' }));
+  if (!list.ok) return;
+  const published = await list.clone().json();
+  const checked = await (await cache.match(QURAN_VERSIONS))?.json() ?? {};
+  if (JSON.stringify(published) === JSON.stringify(checked)) return;
+  const folder = new URL('./data/quran/', self.location.href).href;
+  const corrected = [];
+  try {
+    for (const { url } of await cache.keys()) {
+      const file = url.startsWith(folder) ? url.slice(folder.length) : '';
+      const version = published[file];
+      if (!version || version === checked[file]) continue;
+      if (await versionOf(await cache.match(url)) === version) continue;
+      const fresh = await fetch(new Request(url, { cache: 'no-cache' }));
+      if (!fresh.ok || await versionOf(fresh.clone()) !== version) throw new Error(`${file} did not arrive as published`);
+      await cache.put(url, fresh);
+      corrected.push(file);
+    }
+    await cache.put(QURAN_VERSIONS, list);
+  } finally {
+    if (corrected.length) {
+      for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'QURAN_CORRECTED', files: corrected });
+    }
+  }
+}

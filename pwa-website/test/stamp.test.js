@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -14,7 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 const ROOT = process.cwd();
 const BUILD = 'build-0123456789';
 const work = mkdtempSync(join(tmpdir(), 'fortress-stamp-'));
-for (const entry of ['index.html', 'art-preview.html', 'styles.css', 'sw.js', 'manifest.json', 'js', 'tools/stamp_version.py']) {
+for (const entry of ['index.html', 'art-preview.html', 'styles.css', 'sw.js', 'manifest.json', 'js', 'data/quran', 'tools/stamp_version.py']) {
   if (existsSync(resolve(ROOT, entry))) cpSync(resolve(ROOT, entry), join(work, entry), { recursive: true });
 }
 const python = process.platform === 'win32' ? 'python' : 'python3';
@@ -49,6 +50,17 @@ describe('the stamped build', () => {
     const styles = readFileSync(join(work, 'styles.css'), 'utf8');
     expect(styles).toContain(`css/base.css?v=${BUILD}`);
     expect(html).toContain(`<link rel="preload" as="style" href="css/base.css?v=${BUILD}">`);
+  });
+
+  it('lists a hash of every Quran file a phone may have saved, for the check in sw.js', () => {
+    const versions = JSON.parse(readFileSync(join(work, 'data', 'quran', 'versions.json'), 'utf8'));
+    for (let number = 1; number <= 114; number += 1) {
+      for (const file of [`surah-${number}.json`, `words-${number}.json`, `indopak-v1/${number}.json`]) expect(versions[file], file).toMatch(/^[0-9a-f]{10}$/);
+    }
+    expect(versions['indopak-v1/font.woff2']).toMatch(/^[0-9a-f]{10}$/);
+    expect(versions['index.json']).toBeUndefined();
+    const published = readFileSync(resolve(ROOT, 'data/quran/surah-32.json'));
+    expect(versions['surah-32.json']).toBe(createHash('sha256').update(published).digest('hex').slice(0, 10));
   });
 
   it('stamps the service worker with the same build', () => {
