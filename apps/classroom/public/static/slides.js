@@ -4,6 +4,8 @@
 // A .pptx is a zip of XML files. The few parts PowerPoint needs are written out here, which is a
 // hundredth of the size of a library that can write any presentation.
 
+import { saw, seen } from './common.js';
+
 const W = 13.333;
 const H = 7.5;
 const NIGHT = '0B3139';
@@ -173,7 +175,7 @@ export function zip(files) {
 // ---------------------------------------------------------------- asked for by the setup page
 
 export async function download(settings, topics) {
-  const reply = await fetch('/class/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings, seen: [] }) });
+  const reply = await fetch('/class/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings, seen: seen() }) });
   const { questions } = await reply.json();
   if (!questions?.length) throw new Error('no questions');
   const pictures = new Map();
@@ -188,6 +190,7 @@ export async function download(settings, topics) {
   link.download = `Class quiz${topics.length === 1 ? ` - ${topics[0]}` : ''}.pptx`;
   document.body.append(link);
   link.click();
+  saw(...questions.map((q) => q.id));
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }

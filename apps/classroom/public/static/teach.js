@@ -1,4 +1,4 @@
-import { Line, badge, esc, nth, roomFor, runBar, spaced, viewFor } from './common.js';
+import { Line, badge, esc, letter, nth, roomFor, runBar, saw, seen, spaced, viewFor } from './common.js';
 import { qrSvg } from './qr.js';
 
 // Three screens. Setting up holds every choice. The lobby is the board itself, made to be shown, with
@@ -11,6 +11,7 @@ const sheet = document.getElementById('sheet');
 const board = document.getElementById('board');
 const frame = board.querySelector('iframe');
 const dock = board.querySelector('.dock');
+const tell = board.querySelector('.tell');
 const KEY = 'classTeacher';
 const LAST = 'classSettings';
 
@@ -19,16 +20,13 @@ const store = {
   set(name, value) { try { localStorage.setItem(name, value); } catch { /* private browsing: this visit only */ } },
 };
 
-// A phone used as the remote arrives with the key after the #, which browsers never send anywhere.
-// It is taken out of the address at once, so it is not left on show or in a bookmark.
-const carried = /^#k=([0-9a-f]{40})$/.exec(location.hash)?.[1];
-if (carried) {
-  store.set(KEY, carried);
-  history.replaceState(null, '', location.pathname);
-}
+// A phone about to be the remote arrives with a ticket after the #, good for one use. It asks the
+// teacher's page for the key, and that page asks the teacher.
+const borrowing = /^#b=([a-z2-9]{20})\.([a-z2-9]{20})$/.exec(location.hash);
+if (borrowing) history.replaceState(null, '', location.pathname);
 // The try-it page lends a key for its own room, which must not replace the teacher's.
 const lent = /^#try=([0-9a-f]{40})$/.exec(location.hash)?.[1];
-let hostKey = carried ?? lent ?? store.get(KEY);
+let hostKey = lent ?? store.get(KEY);
 let viewKey = '';
 let line = null;
 let state = null;
@@ -39,12 +37,14 @@ let catalogue = null;
 let editing = false;
 // The results are up in place of the board's last picture.
 let aside = false;
+// The ticket now on show for a phone to become the remote, and whether one has asked with it.
+let lending = null;
 
 // way: 'join', students answer on their own devices; 'board', the class guesses out loud.
 // show: where the class sees it: 'here', 'other' (another computer) or 'ppt'.
 const wanted = { way: 'join', show: 'here', topics: [], age: 'any', count: 10, secs: 20, timer: 0, speed: true, names: 'typed' };
 if (!lent) try { Object.assign(wanted, JSON.parse(store.get(LAST) ?? '{}')); } catch { /* start from the usual choices */ }
-if (carried) wanted.show = 'other';
+if (borrowing) wanted.show = 'other';
 const remember = () => { if (!lent) store.set(LAST, JSON.stringify(wanted)); };
 
 const screenUrl = () => `${location.origin}/class/screen/${viewKey}`;
@@ -204,7 +204,7 @@ async function openRoom() {
   button.textContent = 'Opening...';
   let answer = null;
   try {
-    const response = await fetch('/class/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: hostKey ?? undefined, settings: wanted }) });
+    const response = await fetch('/class/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: hostKey ?? undefined, settings: wanted, seen: seen() }) });
     answer = await response.json();
   } catch { answer = { error: 'offline' }; }
   if (!answer.key) {
@@ -226,7 +226,9 @@ async function connect() {
   line = new Line(room, { t: 'host', key: hostKey }, (message) => {
     // The room is gone, so there is nothing to stay connected to until the next one is opened.
     if (message.t === 'empty') { line.end(); line = null; state = null; net.hidden = true; setup(); return; }
+    if (message.t === 'borrow') { asked(message.ticket); return; }
     if (message.t !== 'host') return;
+    if (message.phase === 'open' && message.q.id && !lent) saw(message.q.id);
     if (editing) { state = message; return; }
     const before = state && `${state.phase}${state.n}`;
     state = message;
@@ -243,13 +245,13 @@ const NEXT = {
 function people(s) {
   const here = s.players.filter((p) => p.on).length;
   const list = s.phase === 'lobby' ? [...s.players].sort((a, b) => b.id - a.id) : s.players;
-  return `<h2>Students <span>${here === s.players.length ? here : `${here} of ${s.players.length} connected`}</span></h2>${list.length ? `<ul>${list.map((p) => `<li class="${p.done ? 'done' : ''}${p.on ? '' : ' away'}"><span class="dot" title="${p.done ? 'Answered' : 'Not answered'}"></span><b dir="auto" title="${p.on ? '' : 'Not connected'}">${esc(p.name)}</b><i>${s.phase === 'lobby' ? '' : p.score}</i><button data-remove="${p.id}" aria-label="Remove ${esc(p.name)}" title="Remove this name">&times;</button></li>`).join('')}</ul>` : '<p class="empty">Names appear here as students join.</p>'}`;
+  return `<h2>Students <span>${here === s.players.length ? here : `${here} of ${s.players.length} connected`}</span></h2>${list.length ? `<ul>${list.map((p) => `<li class="${p.done ? 'done' : ''}${p.on ? '' : ' away'}"><span class="dot" title="${p.done ? 'Answered' : 'Not answered'}"></span><b dir="auto" title="${p.on ? '' : 'Not connected'}">${esc(p.name)}</b><i>${s.phase === 'lobby' || !board.hidden ? '' : p.score}</i><button data-remove="${p.id}" aria-label="Remove ${esc(p.name)}" title="Remove this name">&times;</button></li>`).join('')}</ul>` : '<p class="empty">Names appear here as students join.</p>'}`;
 }
 
 function answers(s) {
   const { q } = s;
   const open = s.counts || peek;
-  return `<ul class="answers">${q.options.map((text, i) => `<li class="${open && i === q.answer ? 'yes' : ''}">${badge(i)}<span dir="auto">${esc(text)}</span>${s.counts ? `<em>${s.counts[i]}</em>` : ''}</li>`).join('')}</ul>
+  return `<ul class="answers">${q.options.map((text, i) => `<li class="${open && i === q.answer ? 'yes' : ''}">${badge(i)}${letter(i)}<span dir="auto">${esc(text)}</span>${s.counts ? `<em>${s.counts[i]}</em>` : ''}</li>`).join('')}</ul>
     ${s.counts ? `<p class="explain" dir="auto">${esc(q.explain)}${q.source ? ` <b>${esc(q.source)}</b>` : ''}</p>` : `<button class="link" data-do="peek">${peek ? 'Hide the answer' : 'Show me the answer'}</button>`}`;
 }
 
@@ -269,7 +271,7 @@ function results(s) {
   return `<div class="results"><div class="panel"><h1>Quiz finished</h1><p class="big"><b>${s.share}%</b> of answers were right, across ${s.players.length} students.</p>
     ${hardest ? `<p class="explain">Worth going over again: "${esc(hardest.prompt)}" The answer is ${esc(hardest.answer)}, and ${hardest.right} of ${s.players.length} knew it.</p>` : ''}
     <div class="start"><button class="go" data-do="again">Play again with this class</button>${wanted.show === 'here' ? '<button class="btn" data-do="results">Back to the board</button>' : ''}<button class="btn" data-do="finish">Close the room and delete it</button></div>
-    <p class="hint">Only you can see this page. Names and answers are deleted by themselves half an hour after the quiz ends.</p></div>
+    <p class="hint">${wanted.show === 'here' ? 'This page names every student, so keep it off the board.' : 'Only you can see this page.'} Names and answers are deleted by themselves half an hour after the quiz ends.</p></div>
     <div class="live"><div class="panel wide"><table><thead><tr><th>Student</th><th>Right</th><th>Points</th></tr></thead><tbody>${s.players.map((p) => `<tr><td dir="auto">${esc(p.name)}</td><td>${p.correct} of ${s.review.length}</td><td>${p.score}</td></tr>`).join('')}</tbody></table></div>
     <div class="panel wide"><table><thead><tr><th>Question</th><th>Right</th></tr></thead><tbody>${s.review.map((q) => `<tr><td dir="auto">${esc(q.prompt)}<small>${esc(q.answer)}</small></td><td>${q.right}</td></tr>`).join('')}</tbody></table></div></div></div>`;
 }
@@ -300,6 +302,11 @@ function draw() {
   if (list) list.innerHTML = people(s);
   const onBoard = s.phase === 'lobby' || (wanted.show === 'here' && !aside);
   boarding(onBoard);
+  tell.hidden = !onBoard || s.phase !== 'lobby' || wanted.show === 'here';
+  if (!tell.hidden) {
+    tell.innerHTML = wanted.show === 'ppt' ? 'To show this to the class, open the board link on your slide.'
+      : `On the board's computer, open <b>${esc(location.host)}/class/screen</b> and type <b>${spaced(s.code)}</b>`;
+  }
   if (onBoard) { shown = 'board'; drawDock(s); return; }
   if (s.phase === 'final') {
     shown = 'final';
@@ -325,6 +332,33 @@ function draw() {
 function open(html) {
   sheet.innerHTML = `<button class="x" aria-label="Close" data-close>&times;</button>${html}`;
   if (!sheet.open) sheet.showModal();
+}
+
+/** A phone has come with a ticket. Only the one on show counts, and only once. */
+function asked(ticket) {
+  if (!lending || lending.ticket !== ticket || lending.asked) return;
+  lending.asked = true;
+  confirm('Is this your phone?', 'A phone has just scanned the code. Say yes only if it is yours: it will be able to run your quizzes.', 'Yes, it is mine', () => {
+    lending = null;
+    line.say({ t: 'lend', ticket, key: hostKey });
+  });
+}
+sheet.addEventListener('close', () => {
+  if (lending?.asked) line?.say({ t: 'lend', ticket: lending.ticket });
+  lending = null;
+});
+
+/** On the phone: asks for the key, and waits for the teacher to agree on the other screen. */
+function borrow([, room, ticket]) {
+  const word = (title, text, more = '') => { app.innerHTML = `<div class="setup"><h1>${title}</h1><p>${text}</p>${more}</div>`; };
+  word('Look at your other screen', 'It is asking whether this phone is yours. Press Yes there, and the controls appear here.');
+  const asker = new Line(room, { t: 'borrow', ticket }, async (message) => {
+    const good = message.t === 'lent' && /^[0-9a-f]{40}$/.test(message.key) && await roomFor(await viewFor(message.key)) === room;
+    asker.end();
+    net.hidden = true;
+    if (good) { hostKey = message.key; store.set(KEY, hostKey); connect(); return; }
+    word('That code is no longer good', 'On your other screen, open More, then "Run it from my phone", and scan the new one.');
+  }, (up) => { net.hidden = up; });
 }
 
 function confirm(title, text, yes, act) {
@@ -373,7 +407,11 @@ const actions = {
   window() { sheet.close(); wanted.show = 'other'; window.open(screenUrl(), 'class-board', 'popup,width=1280,height=720'); draw(); },
   mine() { sheet.close(); wanted.show = 'other'; draw(); },
   here() { sheet.close(); wanted.show = 'here'; shown = ''; draw(); },
-  results() { aside = !aside; draw(); },
+  results() {
+    const swap = () => { aside = !aside; draw(); };
+    if (aside || board.hidden) swap();
+    else confirm('Can the class see this screen?', 'The results name every student and show their score.', 'Show the results', swap);
+  },
   full() {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(() => {});
@@ -381,7 +419,10 @@ const actions = {
   copy(button) { copy(screenUrl(), button); },
   copyboard(button) { copy(boardUrl(), button); },
   remote() {
-    open(`<h2>Your phone as the remote</h2><p>Scan this with your own phone, and keep it off the board: whoever scans it can run your quizzes.</p>${qrSvg(`${location.origin}/class/teach#k=${hostKey}`, 'QR code for the teacher remote')}`);
+    const letters = 'abcdefghijkmnpqrstuvwxyz23456789';
+    const ticket = [...crypto.getRandomValues(new Uint8Array(20))].map((b) => letters[b % 32]).join('');
+    lending = { ticket, asked: false };
+    open(`<h2>Your phone as the remote</h2><p>Scan this with your own phone. This screen then asks you to say yes. The code works once.</p>${qrSvg(`${location.origin}/class/teach#b=${line.room}.${ticket}`, 'QR code for the teacher remote')}`);
   },
   change() { setup({ again: true }); },
   again() { setup({ again: true }); },
@@ -422,4 +463,4 @@ if ('BroadcastChannel' in window) {
   };
 }
 
-if (hostKey) connect(); else setup();
+if (borrowing) borrow(borrowing); else if (hostKey) connect(); else setup();

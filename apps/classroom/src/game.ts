@@ -106,6 +106,7 @@ function questionFor(game: Game, teacher: boolean) {
   const optionsOut = game.phase !== 'ready';
   const answerOut = game.phase !== 'ready' && game.phase !== 'open';
   return {
+    ...(teacher ? { id: q.id } : {}),
     prompt: q.prompt,
     ...(q.arabic ? { arabic: q.arabic.text } : {}),
     ...(q.image ? { image: q.image } : {}),

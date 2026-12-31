@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T18:53:58.323Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T18:56:48.704Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -138,8 +138,8 @@ Not all of these are bugs; verify before assuming.
 | `apps/auth/test/editorial-pilot.test.ts` | ts | 641 |  |  |
 | `apps/auth/test/security.test.ts` | ts | 43 |  |  |
 | `apps/auth/test/webhooks.test.ts` | ts | 195 |  |  |
-| `apps/classroom/public/static/board.js` | js | 111 |  |  |
-| `apps/classroom/public/static/common.js` | js | 115 |  |  |
+| `apps/classroom/public/static/board.js` | js | 122 |  |  |
+| `apps/classroom/public/static/common.js` | js | 121 |  |  |
 | `apps/classroom/public/static/pipe.js` | js | 66 |  |  |
 | `apps/classroom/public/static/powerpoint.js` | js | 63 |  |  |
 | `apps/classroom/public/static/pretend.js` | js | 46 |  |  |
@@ -147,19 +147,19 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen-view.js` | js | 140 |  |  |
 | `apps/classroom/public/static/screen.js` | js | 68 |  |  |
 | `apps/classroom/public/static/sizes.js` | js | 33 |  |  |
-| `apps/classroom/public/static/slides.js` | js | 194 |  |  |
-| `apps/classroom/public/static/teach.js` | js | 426 |  |  |
+| `apps/classroom/public/static/slides.js` | js | 197 |  |  |
+| `apps/classroom/public/static/teach.js` | js | 467 |  |  |
 | `apps/classroom/public/static/try.js` | js | 18 |  |  |
 | `apps/classroom/src/bank.ts` | ts | 112 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
 | `apps/classroom/src/directory.ts` | ts | 99 |  | const MAX_WRONG, const MAX_NEW_ROOMS, type Lookup, class Directory |
 | `apps/classroom/src/env.ts` | ts | 9 |  | interface Env |
-| `apps/classroom/src/game.ts` | ts | 218 |  | type Phase, interface Question, interface Settings, interface Game, interface Player, interface Answer, +13 more |
+| `apps/classroom/src/game.ts` | ts | 219 |  | type Phase, interface Question, interface Settings, interface Game, interface Player, interface Answer, +13 more |
 | `apps/classroom/src/http.ts` | ts | 39 |  | function whoIs, function sameOrigin, const listed, type Page, function policyFor |
-| `apps/classroom/src/index.ts` | ts | 143 |  | default export |
+| `apps/classroom/src/index.ts` | ts | 144 |  | default export |
 | `apps/classroom/src/keys.ts` | ts | 40 |  | const HOST_KEY, const SHORT_KEY, function newHostKey, const viewKeyOf, const roomIdOf, const roomIdOfHost, +2 more |
 | `apps/classroom/src/names.ts` | ts | 40 |  | const MAX_NAME, function cleanName, const nameKey, const nameCore, function friendlyName |
 | `apps/classroom/src/powerpoint.ts` | ts | 47 |  | function manifestFor, const powerpointManifest |
-| `apps/classroom/src/room.ts` | ts | 483 |  | class Room |
+| `apps/classroom/src/room.ts` | ts | 495 |  | class Room |
 | `apps/classroom/src/rude.ts` | ts | 66 |  | function plain, function isRude |
 | `apps/classroom/test/game.test.ts` | ts | 84 |  |  |
 | `apps/classroom/test/parts.test.ts` | ts | 166 |  |  |
