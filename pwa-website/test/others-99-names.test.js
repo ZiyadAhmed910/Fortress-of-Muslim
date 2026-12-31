@@ -26,6 +26,8 @@ describe('the names', () => {
     expect(names.map((name) => name.n)).toEqual(Array.from({ length: 99 }, (_, i) => i + 1));
     expect(new Set(names.map((name) => name.ar)).size).toBe(99);
     expect(new Set(names.map((name) => name.t)).size).toBe(99);
+    expect(new Set(names.map((name) => name.s)).size).toBe(99);
+    for (const name of names) expect(name.s).toMatch(/^[a-z]+(-[a-z]+)*$/);
     expect(Object.keys(details)).toHaveLength(99);
     expect(calligraphy.n).toHaveLength(99);
     for (const name of names) {
@@ -137,13 +139,13 @@ describe('the screens', () => {
     expect(root.querySelectorAll('.n99-tile')).toHaveLength(99);
     root.querySelector('[data-n99-open="91"]').click();
     await vi.waitFor(() => expect(page().textContent).toContain('Never use this name by itself'));
-    expect(ctx.navigate).toHaveBeenLastCalledWith('91', { replace: false });
+    expect(ctx.navigate).toHaveBeenLastCalledWith('ad-darr', { replace: false });
     expect(root.querySelector('.n99-wall').hidden).toBe(true);
     expect(page().textContent).toContain('From the narrated list');
     expect(page().textContent).toContain('not a narrated dua');
     page().querySelector('[data-n99-step="next"]').click();
     await vi.waitFor(() => expect(page().querySelector('h2').textContent).toBe(names[91].t));
-    expect(ctx.navigate).toHaveBeenLastCalledWith('92', { replace: true });
+    expect(ctx.navigate).toHaveBeenLastCalledWith('an-nafi', { replace: true });
     instance.onRoute({ parts: [] });
     expect(page().hidden).toBe(true);
     expect(root.querySelector('.n99-wall').hidden).toBe(false);
@@ -151,7 +153,7 @@ describe('the screens', () => {
 
   it('draws every page without a gap', async () => {
     for (const name of names) {
-      await instance.onRoute({ parts: [String(name.n)] });
+      await instance.onRoute({ parts: [name.s] });
       expect(page().querySelector('h2').textContent).toBe(name.t);
       expect(page().innerHTML, name.t).not.toMatch(/undefined|\[object Object|NaN/);
     }
@@ -160,9 +162,8 @@ describe('the screens', () => {
   });
 
   it('goes back to the wall for an address that is not a name', async () => {
-    await instance.onRoute({ parts: ['100'] });
+    await instance.onRoute({ parts: ['al-nothing'] });
     expect(ctx.navigate).toHaveBeenLastCalledWith('', { replace: true });
-    await instance.onRoute({ parts: ['0'] });
     expect(page().hidden).toBe(true);
   });
 
