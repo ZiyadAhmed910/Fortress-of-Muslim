@@ -1,7 +1,6 @@
 /* The Others tab: the menu, the frame a feature opens in, and the few pieces features share.
    Features bring their own stylesheet (css/others/<id>.css), loaded when they are opened. */
 :root {
-  --on-accent: #ffffff;
   --good: #1a7650;
   --bad: #b3372c;
   --gold: #8f6410;
@@ -9,7 +8,6 @@
 }
 
 :root.dark {
-  --on-accent: #0a2233;
   --good: #5fd39a;
   --bad: #ff9187;
   --gold: #ecc063;

@@ -56,6 +56,9 @@ let index = null;
 const loaded = new Map();
 // The IndoPak writing style, fetched only for someone who has chosen it: js/on-demand/quran-indopak.js.
 let indopak = null;
+// Counts every surah opened and every return to the list, so work that waited on the network can tell that
+// something newer has been asked for since.
+let visit = 0;
 let prefs = loadPrefs();
 let page = 0;
 // Set when a surah ended while the screen was off: the recitation moved on, the page has not yet.
@@ -373,7 +376,11 @@ export function initQuranSettings() {
   els.quranTranslationToggle.addEventListener('change', () => {
     prefs.translation = els.quranTranslationToggle.checked;
     savePrefs();
-    if (!state.quranSurah) return showSurahList();
+    if (!state.quranSurah) {
+      // Any other tab keeps its own name; the Quran list says the new setting when it is next shown.
+      if (state.contentMode === 'quran') showSurahList();
+      return;
+    }
     // The two layouts are very different heights, so the page is put back at the ayah being read
     // rather than wherever the old scroll position happens to land.
     const reading = nearestAyahToCentre();
@@ -481,6 +488,7 @@ async function shareAyah(key) {
 
 export async function activateQuran() {
   if (!index) {
+    const mine = visit;
     els.quranList.innerHTML = '<div class="empty-state">Loading surahs...</div>';
     try {
       index = await fetchJson(INDEX_URL);
@@ -488,8 +496,11 @@ export async function activateQuran() {
       els.quranList.innerHTML = '<div class="empty-state">The Quran index could not be loaded. Check your connection and try again.</div>';
       return;
     }
+    // A link opens its own ayah while the list is still loading, and someone may have gone to another tab.
+    if (visit !== mine || state.contentMode !== 'quran') return;
   }
-  if (state.quranSurah) openSurah(state.quranSurah);
+  // Back to a surah that was left open: at the ayah it was left at, not its first.
+  if (state.quranSurah) openSurah(state.quranSurah, state.quranAyah > 1 ? state.quranAyah : null);
   else showSurahList();
 }
 
@@ -500,6 +511,7 @@ async function fetchJson(url) {
 }
 
 export function showSurahList() {
+  visit += 1;
   stopObservingReadingPosition();
   if (isPlaying()) stopPlayback();
   state.quranSurah = null;
@@ -693,7 +705,9 @@ async function loadSurahData(number) {
     return null;
   }
 }
+
 export async function openSurah(number, scrollToAyah = null) {
+  const mine = visit += 1;
   // The index is normally loaded by opening the Quran tab, but a citation can arrive here without
   // that having happened -- and returning silently made "Open in the Quran" do nothing at all.
   if (!index) {
@@ -703,6 +717,7 @@ export async function openSurah(number, scrollToAyah = null) {
       toast('The Quran index could not be loaded. Check your connection and try again.');
       return;
     }
+    if (visit !== mine) return;
   }
   const meta = index?.surahs.find((surah) => surah.number === number);
   if (!meta) return;
@@ -724,15 +739,16 @@ export async function openSurah(number, scrollToAyah = null) {
       surah = await fetchJson(surahUrl(number));
       loaded.set(number, surah);
     } catch {
+      if (visit !== mine) return;
       els.quranReader.innerHTML = `<div class="empty-state">This surah is not downloaded and could not be fetched. Connect to the internet, or download the full Quran from Settings.</div>`;
       return;
     }
   }
-  if (state.quranSurah !== number) return; // user navigated away while it loaded
+  if (visit !== mine) return; // user navigated away while it loaded
 
   if (prefs.script === 'indopak') {
     if (!(await loadIndopak(number))) toast('This surah is not saved in the IndoPak style yet, so it is shown in the Uthmani style.');
-    if (state.quranSurah !== number) return;
+    if (visit !== mine) return;
   }
 
   // Word data is a separate ~25KB-to-200KB file per surah, fetched only when word mode is on. A
@@ -744,7 +760,7 @@ export async function openSurah(number, scrollToAyah = null) {
     } catch {
       toast('Word-by-word data could not be loaded for this surah.');
     }
-    if (state.quranSurah !== number) return;
+    if (visit !== mine) return;
   }
   // The surah file, not the index, says whether the Bismillah opens it; without it the player never
   // recited the Bismillah when a surah was started from the page.

@@ -130,7 +130,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 1.1rem;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
   box-shadow: 0 12px 34px rgba(3, 57, 93, 0.34);
   transform: translateX(-50%);

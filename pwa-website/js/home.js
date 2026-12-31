@@ -13,10 +13,14 @@ export function setOpenEntryHandler(handler) {
 }
 
 export function filterList() {
+  // The dua reader steps through the list it was opened from. Starring a dua in it, or importing a backup
+  // over it, changes the list underneath and must not move the reader to another dua, or to none.
+  const reading = els.app.classList.contains('is-reader') ? state.filtered : null;
   state.visibleCount = 36;
   applyFilters();
   renderList();
   renderAdvancedCardCounts();
+  if (reading) state.filtered = reading;
 }
 
 /**

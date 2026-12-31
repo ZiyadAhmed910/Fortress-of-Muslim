@@ -29,7 +29,7 @@
   white-space: nowrap;
 }
 
-.content-mode-switch button.active { color: white; background: var(--accent-strong); }
+.content-mode-switch button.active { color: var(--on-accent); background: var(--accent-strong); }
 
 .content-mode-switch svg,
 .online-search svg,
@@ -93,7 +93,7 @@
 
 .online-search > svg { justify-self: center; color: var(--accent-strong); }
 .online-search input { min-width: 0; min-height: 3rem; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 1rem; }
-.online-search button { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border: 0; border-radius: 50%; color: white; background: var(--accent-strong); }
+.online-search button { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border: 0; border-radius: 50%; color: var(--on-accent); background: var(--accent-strong); }
 .online-filter-strip { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.7rem 0; scrollbar-width: none; }
 
 .online-filter {
@@ -211,7 +211,7 @@
 }
 .assistant-bar-controls { display: flex; align-items: center; gap: 0.5rem; }
 .assistant-bar-controls .assistant-hint { flex: 1; margin: 0; text-align: right; }
-.primary-action { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 2.5rem; padding: 0 0.9rem; border: 0; border-radius: 0.7rem; color: white; background: var(--accent-strong); font-weight: 850; }
+.primary-action { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 2.5rem; padding: 0 0.9rem; border: 0; border-radius: 0.7rem; color: var(--on-accent); background: var(--accent-strong); font-weight: 850; }
 .primary-action:disabled { opacity: 0.55; }
 .assistant-note, .assistant-remaining, .assistant-hint { color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
 .assistant-bar select {
@@ -402,7 +402,7 @@
   font-weight: 750;
   white-space: nowrap;
 }
-.tasbih-preset-tab.active { border-color: var(--accent-strong); color: white; background: var(--accent-strong); }
+.tasbih-preset-tab.active { border-color: var(--accent-strong); color: var(--on-accent); background: var(--accent-strong); }
 
 .tasbih-tap-area {
   display: grid;
@@ -488,7 +488,7 @@
   padding: 0.8rem 1rem;
   border: 0;
   border-radius: 0.8rem;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
   text-align: left;
 }
@@ -619,7 +619,7 @@
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   background: var(--accent-strong);
-  color: white;
+  color: var(--on-accent);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -875,7 +875,7 @@
 
 .worship-subnav button.active {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* Content clears the floating bar in the modes that show it. */
@@ -1016,7 +1016,9 @@
 /* With the translation hidden each ayah still has its own row. Its buttons move up beside its number,
    into the space the English left, so more of the surah fits on the screen. */
 .is-arabic-only .ayah {
-  grid-template-columns: auto 1fr;
+  /* minmax(0, ...): the buttons must never be what sets the width. With large text they are wider than a
+     phone together, and the row grew past its edge, taking the start of each Arabic line with it. */
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 0.15rem 0.6rem;
   align-items: center;
   padding-block: 0.75rem 0.6rem;
@@ -1024,7 +1026,7 @@
 
 .is-arabic-only .ayah-arabic,
 .is-arabic-only .ayah-words { grid-row: 2; grid-column: 1 / -1; }
-.is-arabic-only .ayah-actions { grid-row: 1; grid-column: 2; justify-content: flex-end; }
+.is-arabic-only .ayah-actions { grid-row: 1; grid-column: 2; flex-wrap: wrap; justify-content: flex-end; }
 .is-arabic-only .ayah-action { white-space: nowrap; }
 
 @media (max-width: 390px) {
@@ -1095,7 +1097,7 @@
 
 .quran-player-toggle {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.9rem;
 }
 
@@ -1261,7 +1263,7 @@ body.has-player .reader-controls {
   justify-items: center;
   padding: 1.4rem 1rem;
   border-radius: 0.9rem;
-  color: white;
+  color: var(--on-accent);
   background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   text-align: center;
 }
