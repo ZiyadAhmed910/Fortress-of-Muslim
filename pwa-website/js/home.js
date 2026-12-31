@@ -4,7 +4,7 @@ import { els } from './dom.js';
 import { escapeHtml } from './utils.js';
 import { applyFilters, shouldUseFavouriteFilter } from './filters.js';
 import { applySettings, updateAdvancedNavActive } from './settings.js';
-import { CATEGORY_GROUPS, countByGroup, countByMood, DEFAULT_MOOD, filterEntryByGroup, MOOD_GROUPS, QUICK_FILTERS, groupLabel, normalizeSearch } from './categories.js';
+import { CATEGORY_GROUPS, countByGroup, countByMood, DEFAULT_MOOD, filterEntryByGroup, MOOD_GROUPS, QUICK_FILTERS, groupLabel, findMatch, normalizeSearch } from './categories.js';
 
 let openEntryHandler = () => {};
 
@@ -199,17 +199,14 @@ function rowMeta(entry) {
 
 function highlightMatch(value) {
   const raw = String(value);
-  const query = normalizeSearch(els.searchInput.value);
-  if (!query) return escapeHtml(raw);
+  const match = findMatch(raw, normalizeSearch(els.searchInput.value));
+  if (!match) return escapeHtml(raw);
 
-  const lower = normalizeSearch(raw);
-  const index = lower.indexOf(query);
-  if (index < 0) return escapeHtml(raw);
-
+  const [start, end] = match;
   return [
-    escapeHtml(raw.slice(0, index)),
-    `<mark>${escapeHtml(raw.slice(index, index + query.length))}</mark>`,
-    escapeHtml(raw.slice(index + query.length)),
+    escapeHtml(raw.slice(0, start)),
+    `<mark>${escapeHtml(raw.slice(start, end))}</mark>`,
+    escapeHtml(raw.slice(end)),
   ].join('');
 }
 

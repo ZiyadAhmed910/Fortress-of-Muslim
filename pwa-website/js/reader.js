@@ -61,7 +61,7 @@ export function renderReader() {
 /** The two kinds of reading with no words to recite say so first (js/dua-layout.js lays out the rest). */
 const ROLE_NOTES = {
   instruction: { label: 'Guidance', detail: 'What to do here. There are no set words to recite.' },
-  virtue: { label: 'Virtue', detail: 'The reward of a deed, not words to recite.' },
+  virtue: { label: 'Hadith', detail: 'Something the Prophet (ﷺ) taught, not words to recite.' },
 };
 
 export function currentEntry() {
@@ -76,6 +76,7 @@ export function previousPart() {
     state.currentPart = currentEntry().parts.length - 1;
   }
   renderReader();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 export function nextPart() {
@@ -87,6 +88,7 @@ export function nextPart() {
     state.currentPart = 0;
   }
   renderReader();
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 export function entryText(entry) {
