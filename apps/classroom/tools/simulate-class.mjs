@@ -55,6 +55,14 @@ class Client {
   }
 }
 
+// Just after a deploy, some requests still reach the version before it. The game starts once the
+// answer to a question only this version understands has come back a few times running.
+for (let good = 0, tries = 0; good < 5 && tries < 60; tries += 1) {
+  const reply = await fetch('/class/live/aaaaaaaaaaaaaaaaaaaa/poll', { method: 'POST', body: '{"sid":"nobody"}' }).catch(() => null);
+  good = reply?.status === 410 ? good + 1 : 0;
+  if (!good) await wait(1000);
+}
+
 const post = (body, headers = {}) => fetch(`${origin}/class/api/rooms`, { method: 'POST', headers: { origin, 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
 const opened = await (await post({ settings: { count: 5, secs: 10, speed: true } })).json();
 check(/^\d{6}$/.test(opened.code), `a room opens with a code (${opened.code})`);

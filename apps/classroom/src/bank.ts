@@ -67,7 +67,11 @@ export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used:
   return shuffle(chosen, random).map((q) => {
     // True/false keeps its order; anything else is shuffled, the same for the whole class so that
     // "B" on the wall is "B" on every phone.
-    const options = q.options.length === 2 && /^true$/i.test(q.options[0]?.text ?? '') ? q.options : shuffle(q.options, random);
+    // The youngest get three to choose from, as in the personal quiz.
+    const right = q.options.filter((o) => o.id === q.answer);
+    const wrong = q.options.filter((o) => o.id !== q.answer);
+    const some = settings.age === 'little' ? [...right, ...shuffle(wrong, random).slice(0, 2)] : q.options;
+    const options = q.options.length === 2 && /^true$/i.test(q.options[0]?.text ?? '') ? q.options : shuffle(some, random);
     return {
       id: q.id, topic: q.topic, prompt: q.prompt,
       ...(q.arabic ? { arabic: q.arabic } : {}),
