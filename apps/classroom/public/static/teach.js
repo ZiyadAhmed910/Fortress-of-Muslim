@@ -172,7 +172,7 @@ function stagebox(s) {
   }
   const step = `<div class="step"><span>Question <b>${s.n}</b> of ${s.total}</span><span><b data-n>${s.answered}</b> of <span data-p>${s.players.length}</span> answered</span></div>`;
   const timer = s.span ? '<div class="bar"><i></i></div>' : '';
-  const ask = `<p class="ask" dir="auto">${esc(s.q.prompt)}</p>${s.q.arabic ? `<p class="ar" dir="rtl" lang="ar">${esc(s.q.arabic)}</p>` : ''}`;
+  const ask = `<div class="askrow"><p class="ask" dir="auto">${esc(s.q.prompt)}</p>${s.q.image ? `<img class="pic" src="/${esc(s.q.image.src.replace(/^\/+/, ''))}" alt="${esc(s.q.image.alt)}">` : ''}</div>${s.q.arabic ? `<p class="ar" dir="rtl" lang="ar">${esc(s.q.arabic)}</p>` : ''}`;
   if (s.phase === 'board') {
     return `${step}<p class="ask">Leaders so far</p><ul class="answers">${s.players.filter((p) => p.score > 0).slice(0, 5).map((p) => `<li><em>${nth(p.rank)}</em><span dir="auto">${esc(p.name)}</span><em>${p.score}</em></li>`).join('')}</ul>${drive}`;
   }

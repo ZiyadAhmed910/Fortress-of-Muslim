@@ -1,8 +1,8 @@
 // The questions. They live in this Worker, not in anything a student's phone downloads.
 //
 // It is the personal quiz's own bank, built by pwa-website/tools/quiz/build-quiz.mjs, so a question
-// corrected there is corrected here with the next deploy. Questions whose clue is a recitation are left out: a classroom has one
-// speaker and thirty phones.
+// corrected there is corrected here with the next deploy. Questions whose clue is a recitation are
+// left out: a classroom has one speaker and thirty phones.
 
 import type { Question, Settings } from './game';
 import bankFile from '../../../pwa-website/data/others/quiz/questions.json';
