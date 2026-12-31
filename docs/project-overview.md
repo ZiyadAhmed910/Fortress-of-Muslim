@@ -141,7 +141,9 @@ ranges honoured, and only prefixes in `PUBLIC_PREFIXES` are served: `duas/`, and
 here from everyayah.com and audio.qurancdn.com on the owner's decision, laid out as those hosts had
 it. Only `duas/` is counted (`COUNTED_PREFIXES`). It exists mainly for counting: each play (a request for the start of a file) and each offline download
 (`?intent=download`) is tallied into `media_daily_stats` in that environment's content D1, which the
-Admin console's Audio usage page reports on (`GET /v1/admin/media-stats`, CSV export). Plays from a
+Admin console's Audio usage page reports on (`GET /v1/admin/media-stats`, CSV export). A recording
+the app fetches early, so that play starts at once (`?intent=ahead`, `js/on-demand/sound.js`), is not
+counted; `?intent=play` counts it when it is played. Plays from a
 copy saved on the phone are not counted. The dua recordings are used under a written agreement
 whose provider must not be named in this repo; `tools/verify-public-canonical-boundary.mjs` fails
 the check if any tracked file does. The private tooling that matched and uploaded them lives outside

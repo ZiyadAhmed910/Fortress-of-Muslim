@@ -38,7 +38,8 @@ const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
 // Each surah's lock-screen picture (js/player-artwork.js), saved by the page the first time the
 // surah plays or when its audio is downloaded. Its own cache, kept across deploys like the audio.
 const SURAH_ART_CACHE = 'fortress-surah-art-v1';
-const isSurahArt = (url) => url.pathname.includes('/assets/surah-art/');
+// The duas' pictures (js/on-demand/dua-artwork.js) are kept with them.
+const isSurahArt = (url) => /\/assets\/(?:surah|dua)-art\//.test(url.pathname);
 // Everything the app needs to start. A module that js/app.js reaches and this list does not is missing
 // after an update until the next connection, and without it nothing starts (test/sw-shell.test.js).
 const ASSETS = [

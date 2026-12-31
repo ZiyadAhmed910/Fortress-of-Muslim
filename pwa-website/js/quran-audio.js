@@ -333,6 +333,23 @@ export function setPlaybackSurah(surah) {
   if (playing && playing.surah !== surah.number) stopPlayback();
   if (range && range.surah !== surah.number) range = null;
   if (playing) playing.total = surah.ayahCount;
+  else warmStart(surah);
+}
+
+// The first sounds of the surah that is open, fetched while it is being read so that play starts at
+// once (js/on-demand/sound.js). What follows them is preloadNextAyah's.
+let ahead = null;
+function setSound(url) {
+  if (ahead) ahead.load(audio, url);
+  else audio.src = url;
+}
+function warmStart(surah) {
+  const warm = () => {
+    if (playing || surahMeta !== surah) return;
+    ahead.warm([...(opensWithBismillah(surah) ? [bismillahUrl(prefs.reciter)] : []), ayahAudioUrl(prefs.reciter, surah.number, 1)]);
+  };
+  if (ahead) warm();
+  else import('./on-demand/sound.js').then((module) => { ahead = module; warm(); }, () => {});
 }
 
 /**
@@ -384,7 +401,7 @@ function watchForStall() {
 async function startFile(src, autoplay) {
   // The ayah still sounding during a settle can report 'playing'; that was not this file.
   if (playing) playing.started = false;
-  audio.src = src;
+  setSound(src);
   if (!autoplay) return;
   watchForStall();
   try {
@@ -493,7 +510,7 @@ function onAyahEnded() {
     playing.retried = false;
     playing.started = false;
     playing.reloaded = false;
-    audio.src = ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah);
+    setSound(ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah));
     watchForStall();
     audio.play().catch(() => {});
     if (!document.hidden) highlightPlaying();

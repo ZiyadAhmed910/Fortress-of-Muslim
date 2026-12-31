@@ -39,6 +39,8 @@ export const OTHERS = [
     online: false,
     css: true,
     files: [
+      'js/on-demand/dua-artwork.js',
+      'js/on-demand/sound.js',
       'js/others/how-to-pray-words.js',
       'js/others/shared-picture-viewer.js',
       'data/others/how-to-pray/guide.json',
@@ -72,7 +74,7 @@ export const OTHERS = [
     ready: true,
     online: false,
     css: true,
-    files: ['js/others/tajweed-practice.js', 'data/others/tajweed/guide.json'],
+    files: ['js/on-demand/sound.js', 'js/others/tajweed-practice.js', 'data/others/tajweed/guide.json'],
     tint: 'green',
     icon: '<path d="M12 6.8C9.8 5 6.9 4.5 3.5 5v13.2c3.4-.5 6.3 0 8.5 1.8 2.2-1.8 5.1-2.3 8.5-1.8V5c-3.4-.5-6.3 0-8.5 1.8Z"/><path d="M12 6.8V20"/><path d="M6.3 9.3c1.2 0 2.2.2 3.2.7M6.3 12.8c1.2 0 2.2.2 3.2.7"/><circle cx="16" cy="11.5" r="1.9"/>',
   },

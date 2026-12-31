@@ -1,6 +1,7 @@
 import { els } from './dom.js';
 import { escapeHtml, isTestHost, toast } from './utils.js';
 import { keepDownloads } from './offline-library.js';
+import { pictureOr } from './player-artwork.js';
 
 // Recorded recitation for the duas, served from our own media host (apps/media) out of R2.
 //
@@ -10,7 +11,8 @@ import { keepDownloads } from './offline-library.js';
 // and a few recordings are still being checked against the text, so absence is normal, not an error.
 //
 // The media host counts plays and downloads for the audio's provider. It only sees what reaches it:
-// a play is counted when a file is fetched from the start, an offline download once when it is
+// a play is counted when a file is fetched from the start to be heard (one fetched early is counted
+// when it is played, see duaSound), an offline download once when it is
 // saved, and a play from a downloaded copy is not counted at all, because it never leaves the phone.
 
 const MAP_URL = './data/dua-audio.json';
@@ -24,6 +26,7 @@ let map = null;
 let mapPromise = null;
 let audio = null;
 let playing = null; // { uid, part, index, title }
+let waiting = false; // pressed, and no sound yet
 let downloadAbort = null;
 // The part the reader is showing, so a map that loads after the first render can still fill it in.
 let current = null;
@@ -35,6 +38,37 @@ export function mediaBase(hostname = location.hostname, fallback = map?.base) {
 export function trackUrl(track, base = mediaBase()) {
   return `${base}/${track.path}`;
 }
+
+/**
+ * A track as js/on-demand/sound.js wants it. A recording fetched early has not been heard, so it is
+ * asked for with ?intent=ahead, which the media host does not count; the play is counted when it is
+ * played, by ?intent=play.
+ */
+export function duaSound(track, base = mediaBase()) {
+  const url = trackUrl(track, base);
+  return { url, ahead: `${url}?intent=ahead`, played: `${url}?intent=play`, bytes: track.bytes };
+}
+
+// Fetching sounds before they are pressed, and the duas' pictures: brought in when a dua with a
+// recording is opened, not with the app.
+let ahead = null;
+let pictureFor = null;
+function loadAhead() {
+  import('./on-demand/sound.js').then((module) => {
+    ahead = module;
+    warmAhead();
+  }, () => {});
+}
+
+/** This part's recordings, then the next part's: what someone reading along presses next. */
+function warmAhead() {
+  if (!ahead || !current || (playing && !audio.paused)) return;
+  const { entry, partIndex } = current;
+  ahead.warm([...tracksFor(entry.uid, partIndex), ...tracksFor(entry.uid, partIndex + 1)].map((track) => duaSound(track)));
+}
+
+/** Who recites the duas, once the map has loaded. */
+export const duaReciter = () => map?.reciter ?? '';
 
 export function loadDuaAudio() {
   if (map) return Promise.resolve(map);
@@ -85,8 +119,11 @@ export function initDuaAudio() {
     if (event.detail !== 'dua' && !audio.paused) audio.pause();
   });
   audio.addEventListener('pause', renderButtons);
+  audio.addEventListener('playing', () => setWaiting(false));
+  audio.addEventListener('waiting', () => setWaiting(true));
   audio.addEventListener('ended', () => {
     playing = null;
+    warmAhead();
     renderButtons();
     updateMediaSession();
   });
@@ -122,6 +159,8 @@ export function renderDuaAudio(entry, partIndex) {
     </button>
   `).join('');
   renderButtons();
+  if (tracks.length && !ahead) loadAhead();
+  else if (tracks.length) warmAhead();
 }
 
 // Named once, above the buttons, rather than on each: the same voice reads every dua.
@@ -140,7 +179,9 @@ function toggleTrack(index) {
   const track = tracksFor(entry.uid, partIndex)[index];
   if (!track) return;
   playing = { uid: entry.uid, part: partIndex, index, title: entry.title, label: track.label };
-  audio.src = trackUrl(track);
+  waiting = true;
+  if (ahead) ahead.load(audio, duaSound(track));
+  else audio.src = trackUrl(track);
   audio.play().catch(() => {});
   updateMediaSession();
   renderButtons();
@@ -156,12 +197,19 @@ export function stopDuaAudio() {
   updateMediaSession();
 }
 
+function setWaiting(on) {
+  waiting = on;
+  renderButtons();
+}
+
 function renderButtons() {
   if (!els.duaAudio) return;
   for (const button of els.duaAudio.querySelectorAll('[data-dua-track]')) {
     const active = Boolean(playing && current && playing.uid === current.entry.uid
       && playing.part === current.partIndex && playing.index === Number(button.dataset.duaTrack) && !audio.paused);
     button.classList.toggle('is-playing', active);
+    button.classList.toggle('is-loading', active && waiting);
+    button.setAttribute('aria-busy', String(active && waiting));
     button.setAttribute('aria-pressed', String(active));
   }
   if ('mediaSession' in navigator && playing) navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
@@ -187,6 +235,18 @@ function bindMediaSession() {
   }
 }
 
+// The picture for what the dua is about (js/on-demand/dua-artwork.js), once it is here; the app icon until then.
+function duaPicture(uid) {
+  const url = pictureFor?.(uid);
+  if (!pictureFor) {
+    import('./on-demand/dua-artwork.js').then((module) => {
+      pictureFor = module.duaPictureUrl;
+      updateMediaSession();
+    }, () => {});
+  }
+  return pictureOr(url, () => { if (playing?.uid === uid) updateMediaSession(); });
+}
+
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
   if (!playing) return;
@@ -195,10 +255,7 @@ function updateMediaSession() {
       title: playing.label ? `${playing.title} · ${playing.label}` : playing.title,
       artist: map?.reciter || 'Fortress of Muslim',
       album: 'Supplications',
-      artwork: [
-        { src: 'icons/icon-192.png?v=build-dev', sizes: '192x192', type: 'image/png' },
-        { src: 'icons/icon-512.png?v=build-dev', sizes: '512x512', type: 'image/png' },
-      ],
+      artwork: duaPicture(playing.uid),
     });
   }
 }

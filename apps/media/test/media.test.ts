@@ -153,3 +153,28 @@ describe('tallying', () => {
     await expect(tally(broken, 'x', 'play')).resolves.toBeUndefined();
   });
 });
+
+describe('a recording fetched before it is played', () => {
+  it('is not counted when it is fetched, and is when it is played', async () => {
+    const { env, ctx, tallies, settle } = fakeEnv();
+    const early = await worker.fetch(get('/duas/v1/dua-001/1.mp3?intent=ahead'), env, ctx);
+    await settle();
+    expect(early.status).toBe(200);
+    expect((await early.arrayBuffer()).byteLength).toBe(1000);
+    expect(tallies).toHaveLength(0);
+
+    const played = await worker.fetch(get('/duas/v1/dua-001/1.mp3?intent=play'), env, ctx);
+    await settle();
+    expect(played.status).toBe(204);
+    expect(played.headers.get('access-control-allow-origin')).toBe('*');
+    expect(tallies.map((row) => row.slice(1))).toEqual([['duas/v1/dua-001/1.mp3', 'play']]);
+  });
+
+  it('counts nothing for a file that is not there, or for the Quran', async () => {
+    const { env, ctx, tallies, settle } = fakeEnv();
+    expect((await worker.fetch(get('/duas/v1/made-up.mp3?intent=play'), env, ctx)).status).toBe(404);
+    expect((await worker.fetch(get('/quran/Alafasy_128kbps/001001.mp3?intent=play'), env, ctx)).status).toBe(204);
+    await settle();
+    expect(tallies).toHaveLength(0);
+  });
+});
