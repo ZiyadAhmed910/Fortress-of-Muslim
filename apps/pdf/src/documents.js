@@ -1,0 +1,407 @@
+// The designs: a dua, a surah and a hadith as an A5 page. A5 because most of these are opened on a
+// phone, where an A4 page has to be zoomed, and because it is a real book size for anyone who prints.
+
+import { qrCells } from '../../classroom/public/static/qr.js';
+import { drawLogo, drawPattern, drawStar } from './art.js';
+import { drawLine, paragraph } from './layout.js';
+import { PdfDocument } from './writer.js';
+
+const SITE = 'https://fortressofmuslim.org';
+const WIDTH = 419.53;
+const HEIGHT = 595.28;
+const MARGIN = 36;
+const INNER = WIDTH - MARGIN * 2;
+const BOTTOM = HEIGHT - 44;
+
+// The colours of the site's own mark.
+const TEAL = '#0f3b42';
+const TEAL_LINE = '#1c4e55';
+const GOLD_LIGHT = '#eccf92';
+const GOLD = '#8f6410';
+const INK = '#17252a';
+const SOFT = '#33474d';
+const MUTED = '#5b6b70';
+const LINE = '#dcd5c4';
+const CREAM = '#f8f4ea';
+const WHITE = '#ffffff';
+
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+export const arabicNumber = (value) => String(value).replace(/\d/g, (digit) => ARABIC_DIGITS[digit]);
+
+/**
+ * Tries a document at its natural size, then a little tighter if that saves a page: a last page with
+ * two lines on it, or only the way back to the site, is a page nobody wanted.
+ */
+async function fitted(make) {
+  let best;
+  for (const [density, compact] of [[1, false], [0.95, false], [1, true], [0.93, true], [0.87, true], [0.82, true]]) {
+    const book = make({ density, compact });
+    if (!best || book.pdf.pages.length < best.pdf.pages.length) best = book;
+    if (best.pdf.pages.length === 1 || (best.pdf.pages.length > 2 && best.fullness > 0.5)) break;
+  }
+  return best.finish();
+}
+
+export class Book {
+  constructor({ harfbuzz, fonts, date, density = 1, compact = false, ...info }) {
+    this.density = density;
+    this.compact = compact;
+    this.pdf = new PdfDocument({ harfbuzz, width: WIDTH, height: HEIGHT, date, ...info });
+    this.fonts = fonts;
+    this.y = 0;
+  }
+
+  style(kind, size, fill, extra = {}) {
+    const { sans, sansBold, serif, serifItalic, arabic, quran } = this.fonts;
+    // Arabic letters that turn up in Latin text (ﷺ, a name) come from the Arabic font.
+    const faces = {
+      sans: [sans, serif, arabic], bold: [sansBold, serif, arabic], serif: [serif, arabic], italic: [serifItalic, serif, arabic],
+      arabic: [arabic, serif], quran: [quran, arabic],
+    }[kind];
+    return { faces, size, fill, ...extra };
+  }
+
+  /** One paragraph at a fixed place, for headings and footers. Returns its height. */
+  text(spans, x, y, options, role = 'P', extra = {}) {
+    const block = paragraph(spans, { align: 'start', ...options });
+    const ascent = options.lineHeight * (options.baseline ?? 0.76);
+    this.pdf.mark(role, { lang: options.rtl ? 'ar' : undefined, ...extra }, () => {
+      block.lines.forEach((line, i) => drawLine(this.pdf, line, x, y + ascent + i * options.lineHeight));
+    });
+    return block.height;
+  }
+
+  newPage() {
+    this.pdf.addPage();
+    if (this.pdf.pages.length > 1) {
+      // Later pages carry the title small, so a loose printed page still says what it is.
+      let { runningTitle } = this;
+      const options = { width: 2000, lineHeight: 12 };
+      const tooLong = (text) => paragraph({ text, style: this.style('sans', 8, MUTED) }, options).lines[0].width > INNER - 19;
+      if (tooLong(runningTitle)) [runningTitle] = runningTitle.split(' · ');
+      while (tooLong(runningTitle)) runningTitle = `${runningTitle.replace(/…$/, '').split(' ').slice(0, -1).join(' ')}…`;
+      drawLogo(this.pdf, MARGIN, 22, 13, GOLD);
+      this.text({ text: runningTitle, style: this.style('sans', 8, MUTED) }, MARGIN + 19, 23, { width: INNER - 19, lineHeight: 12 });
+      this.pdf.line(MARGIN, 42, WIDTH - MARGIN, 42, LINE);
+      this.y = 56;
+    }
+  }
+
+  room() { return BOTTOM - this.y; }
+
+  /** A size, line height or gap of the body, at this document's density. */
+  d(value) { return value * this.density; }
+
+  /** Flows a paragraph down the page and on to the next, never leaving one line alone on either. */
+  flow(spans, { gap = 0, x = MARGIN, width = INNER, role = 'P', baseline = 0.72, keep = false, ...options }) {
+    const block = paragraph(spans, { width, ...options });
+    const { lineHeight, lines } = block;
+    let element = { role, lang: options.rtl ? 'ar' : undefined, kids: [] };
+    this.pdf.structure.push(element);
+    let index = 0;
+    if (keep && block.height > this.room() && block.height < BOTTOM - 56) this.newPage();
+    while (index < lines.length) {
+      let fit = Math.floor((this.room() + lineHeight * 0.15) / lineHeight);
+      const left = lines.length - index;
+      if (fit < left) {
+        if (left - fit === 1) fit -= 1;
+        if (fit < 2) {
+          this.newPage();
+          continue;
+        }
+      }
+      const batch = lines.slice(index, index + fit);
+      this.pdf.mark(role, { element }, () => {
+        batch.forEach((line, i) => drawLine(this.pdf, line, x, this.y + (i + baseline) * lineHeight));
+      });
+      this.y += batch.length * lineHeight;
+      index += batch.length;
+      if (index < lines.length) this.newPage();
+    }
+    this.y += gap;
+    return element;
+  }
+
+  measure(spans, options) { return paragraph(spans, { width: INNER, ...options }).height; }
+
+  /** The heading band. `picture` is a square JPEG; without one the Arabic title has the room. */
+  heading({ eyebrow, title, subtitle, titleArabic, arabicFont = 'arabic', picture }) {
+    const { pdf } = this;
+    const small = this.compact;
+    const side = picture ? (small ? 84 : 100) : 0;
+    const textWidth = INNER - (side ? side + 18 : 0);
+    const titleSpan = { text: title, style: this.style('bold', 20, WHITE) };
+    const subtitleSpan = subtitle && { text: subtitle, style: this.style('serif', 11.5, '#cfe0dd') };
+    const arabicSpan = titleArabic && { text: titleArabic, style: this.style(arabicFont, 20, GOLD_LIGHT) };
+    const arabicOptions = { width: textWidth, lineHeight: 32, rtl: true, align: 'end' };
+    // Both titles on one line, English left and Arabic right, when they are short enough.
+    const natural = (span, options) => Math.max(...paragraph(span, { width: 2000, ...options }).lines.map((line) => line.width));
+    const beside = titleArabic && !picture && natural(titleSpan, { lineHeight: 26 }) + natural(arabicSpan, arabicOptions) + 24 < INNER;
+    const titleOptions = { width: textWidth, lineHeight: 26 };
+    const content = 20 + this.measure(titleSpan, titleOptions) + (subtitle ? this.measure(subtitleSpan, { width: textWidth, lineHeight: 16 }) : 0)
+      + (titleArabic && !beside ? this.measure(arabicSpan, arabicOptions) + 2 : 0);
+    const top = small ? 50 : 58;
+    const height = Math.max(content, side) + top + (small ? 14 : 20);
+    pdf.rect(0, 0, WIDTH, height, TEAL);
+    drawPattern(pdf, 0, 0, WIDTH, height, TEAL_LINE);
+    pdf.rect(0, height, WIDTH, 2.4, '#c39a52');
+    const brand = small ? 18 : 23;
+    drawLogo(pdf, MARGIN, brand, 19, GOLD_LIGHT);
+    this.text({ text: 'Fortress of Muslim', style: this.style('bold', 10, WHITE) }, MARGIN + 27, brand + 2, { width: 200, lineHeight: 14 });
+    this.text({ text: 'fortressofmuslim.org', style: this.style('sans', 8.5, '#cfe0dd') }, WIDTH - MARGIN - 160, brand + 2.5, { width: 160, lineHeight: 14, align: 'end' });
+    pdf.link(MARGIN, brand - 3, INNER, 24, SITE, 'Fortress of Muslim');
+
+    let y = top + Math.max(0, (side - content) / 2);
+    y += this.text({ text: eyebrow.toUpperCase(), style: this.style('bold', 8, GOLD_LIGHT) }, MARGIN, y, { width: textWidth, lineHeight: 14 });
+    y += 6;
+    if (beside) this.text(arabicSpan, MARGIN, y - 5, { ...arabicOptions, align: 'start' }, 'H1');
+    y += this.text(titleSpan, MARGIN, y, titleOptions, 'H1');
+    if (subtitle) y += this.text(subtitleSpan, MARGIN, y, { width: textWidth, lineHeight: 16 });
+    if (titleArabic && !beside) this.text(arabicSpan, MARGIN, y + 2, arabicOptions, 'H1');
+    if (picture) {
+      const x = WIDTH - MARGIN - side;
+      const py = top + Math.max(0, (content - side) / 2);
+      pdf.clipped(x, py, side, side, () => pdf.jpeg(picture.name, picture.bytes, x, py, side, side, picture.alt), 10);
+      pdf.rect(x, py, side, side, null, { radius: 10, stroke: '#c39a52', lineWidth: 1 });
+    }
+    this.y = height + (small ? 18 : 26);
+  }
+
+  /** The way back to the site: a button to press on a screen, and a QR code for a printed page. */
+  invitation({ url, title, note, button }) {
+    const { pdf } = this;
+    const small = this.compact;
+    const height = small ? 58 : 92;
+    if (this.room() < height + 2) this.newPage();
+    // At the foot of the page when that is near, so it reads as the end and not as part of the text.
+    const y = Math.max(this.y, this.room() < 260 ? BOTTOM - height - 4 : 0);
+    pdf.rect(MARGIN, y, INNER, height, CREAM, { radius: 10, stroke: LINE });
+    const code = small ? 42 : 68;
+    const qx = MARGIN + (small ? 8 : 12);
+    const qy = y + (height - code) / 2;
+    const cells = qrCells(url);
+    const unit = code / cells.length;
+    const squares = [];
+    cells.forEach((row, r) => {
+      for (let c = 0; c < row.length;) {
+        let end = c;
+        while (end < row.length && row[end]) end += 1;
+        if (end > c) squares.push(`${(c * unit).toFixed(3)} ${(r * unit).toFixed(3)} ${((end - c) * unit).toFixed(3)} ${unit.toFixed(3)} re`);
+        c = end + 1;
+      }
+    });
+    pdf.path(squares.join(' '), { x: qx, y: qy, fill: TEAL });
+    const x = qx + code + (small ? 12 : 16);
+    const label = { text: button, style: this.style('bold', small ? 8.5 : 9, WHITE) };
+    const labelWidth = paragraph(label, { width: 400, lineHeight: 12 }).lines[0].width;
+    const bx = small ? WIDTH - MARGIN - 12 - labelWidth - 26 : x;
+    const by = small ? y + height / 2 - 11.5 : y + height - 34;
+    const width = small ? bx - x - 10 : WIDTH - MARGIN - x - 12;
+    this.text({ text: title, style: this.style('bold', small ? 9.5 : 10.5, INK) }, x, y + (small ? 8 : 11), { width, lineHeight: small ? 14 : 15 });
+    this.text({ text: note, style: this.style('serif', small ? 8.5 : 9.5, SOFT) }, x, y + (small ? 22 : 26), { width, lineHeight: small ? 11 : 12.5 });
+    pdf.rect(bx, by, labelWidth + 26, 23, TEAL, { radius: 11.5 });
+    this.text(label, bx + 13, by + 5, { width: labelWidth + 1, lineHeight: 12, baseline: 0.8 });
+    pdf.link(bx, by, labelWidth + 26, 23, url, button);
+    pdf.link(qx, qy, code, code, url, button);
+    this.url = url;
+    this.fullness = pdf.pages.length === 1 || pdf.pages.length > 12 ? 1 : (y + height) / BOTTOM;
+    this.y = y + height + 10;
+  }
+
+  finish() {
+    const { pdf, url } = this;
+    const total = pdf.pages.length;
+    const shown = url.replace('https://', '');
+    pdf.pages.forEach((page, index) => {
+      pdf.page = page;
+      const y = HEIGHT - 30;
+      pdf.line(MARGIN, y, WIDTH - MARGIN, y, LINE);
+      this.text({ text: shown, style: this.style('sans', 7.5, MUTED) }, MARGIN, y + 5, { width: INNER - 60, lineHeight: 11 });
+      pdf.link(MARGIN, y + 2, 180, 16, url, shown);
+      if (total > 1) this.text({ text: `${index + 1} / ${total}`, style: this.style('sans', 7.5, MUTED) }, WIDTH - MARGIN - 60, y + 5, { width: 60, lineHeight: 11, align: 'end' });
+    });
+    return pdf.save();
+  }
+}
+
+/** A chapter of Hisn al-Muslim: `entry` as it is in pwa-website/data/duas.json. */
+export const duaPdf = (entry, options) => fitted((fit) => duaBook(entry, { ...options, fit }));
+function duaBook(entry, { harfbuzz, fonts, date, hasAudio, fit }) {
+  const url = `${SITE}/hisn/chapter${entry.sequence}`;
+  const book = new Book({
+    harfbuzz, fonts, date, ...fit,
+    title: `${entry.title}: dua ${entry.id} of Hisn al-Muslim`,
+    subject: `The Arabic, transliteration, translation and source of "${entry.title}", from Hisn al-Muslim.`,
+    keywords: ['dua', 'Hisn al-Muslim', entry.title, entry.titleArabic].filter(Boolean).join(', '),
+  });
+  book.runningTitle = `${entry.title} · dua ${entry.id} of Hisn al-Muslim`;
+  book.newPage();
+  book.heading({ eyebrow: `Dua ${entry.id} · Hisn al-Muslim`, title: entry.title, titleArabic: entry.titleArabic });
+
+  const d = (value) => book.d(value);
+  const many = entry.parts.length > 1;
+  entry.parts.forEach((part, index) => {
+    const arabicStyle = book.style('arabic', d(20), INK);
+    const arabicOptions = { rtl: true, align: 'center', lineHeight: d(36.5), baseline: 0.66 };
+    const kinds = {
+      arabic: [arabicStyle, arabicOptions, 6],
+      transliteration: [book.style('italic', d(11.5), '#1b5a62'), { lineHeight: d(17), align: 'center' }, 8],
+      reference: [book.style('sans', 8, MUTED), { lineHeight: 12, align: 'center' }, index === entry.parts.length - 1 ? 8 : 18],
+      translation: [book.style('serif', d(12), INK), { lineHeight: d(17.5), align: 'center' }, 7],
+    };
+    const blocks = part.map((segment) => {
+      const [style, options, gap] = kinds[segment.kind] ?? kinds.translation;
+      // Centred lines suit a few words. A long passage is set as a paragraph.
+      const align = segment.text.length < 280 ? 'center' : segment.kind === 'arabic' ? 'justify' : 'start';
+      return [segment.text, style, { ...options, align, lastLine: 'center' }, gap];
+    });
+    // A reading stays on one page when a page can hold it.
+    const height = blocks.reduce((sum, [text, style, options, gap]) => sum + book.measure({ text, style }, options) + d(gap), many ? d(22) : 0) - 8;
+    if (index && height > book.room() && (height < BOTTOM - 56 || book.room() < 150)) book.newPage();
+    if (many) {
+      const cy = book.y + d(4);
+      if (index && book.y > 60) {
+        book.pdf.line(MARGIN + 60, cy, WIDTH / 2 - 20, cy, LINE);
+        book.pdf.line(WIDTH / 2 + 20, cy, WIDTH - MARGIN - 60, cy, LINE);
+      }
+      drawStar(book.pdf, WIDTH / 2, cy, 12, { fill: CREAM, stroke: '#c39a52', lineWidth: 0.8 });
+      book.text({ text: String(index + 1), style: book.style('bold', 9, GOLD) }, WIDTH / 2 - 15, cy - 6, { width: 30, lineHeight: 12, align: 'center' });
+      book.y += d(22);
+    }
+    for (const [text, style, options, gap] of blocks) book.flow({ text, style }, { ...options, gap: d(gap) });
+  });
+  book.invitation({
+    url,
+    title: hasAudio ? 'Hear this dua and save it' : 'Open this dua on the site',
+    note: 'Free, without adverts, and it works offline once saved to your phone.',
+    button: 'Open this dua',
+  });
+  return book;
+}
+
+/** A hadith as the API returns it (/v1/hadith/resolve). */
+export const hadithPdf = (hadith, options) => fitted((fit) => hadithBook(hadith, { ...options, fit }));
+function hadithBook(hadith, { harfbuzz, fonts, date, fit }) {
+  const url = hadith.canonicalUrl;
+  const name = `${hadith.collection.title} ${hadith.displayNumber}`;
+  const where = hadith.book ? `Book ${hadith.book.number}: ${hadith.book.title}` : hadith.collection.title;
+  const book = new Book({
+    harfbuzz, fonts, date, ...fit,
+    title: hadith.book?.title ? `${name}: ${hadith.book.title}` : name,
+    subject: `${name} in Arabic and English${hadith.chapter?.title ? `. ${hadith.chapter.title}` : ''}`,
+    keywords: ['hadith', hadith.collection.title, name, hadith.book?.title].filter(Boolean).join(', '),
+  });
+  book.runningTitle = `${name} · ${where}`;
+  book.newPage();
+  book.heading({ eyebrow: `Hadith · ${where}`, title: name, subtitle: hadith.chapter?.title });
+
+  const d = (value) => book.d(value);
+  const arabic = hadith.segments.filter((segment) => segment.kind === 'arabic');
+  const rest = hadith.segments.filter((segment) => segment.kind !== 'arabic');
+  for (const segment of arabic) {
+    book.flow({ text: segment.text, style: book.style('arabic', d(17), INK) }, { rtl: true, align: 'justify', lastLine: 'center', lineHeight: d(32), baseline: 0.66, gap: d(12) });
+  }
+  if (arabic.length && rest.length) {
+    book.pdf.line(WIDTH / 2 - 44, book.y, WIDTH / 2 - 12, book.y, '#c39a52');
+    book.pdf.line(WIDTH / 2 + 12, book.y, WIDTH / 2 + 44, book.y, '#c39a52');
+    drawStar(book.pdf, WIDTH / 2, book.y, 4.5, { fill: '#c39a52' });
+    book.y += 16;
+  }
+  if (hadith.narrator) book.flow({ text: hadith.narrator, style: book.style('bold', 10, '#1b5a62') }, { lineHeight: 15, gap: 5 });
+  for (const segment of rest) {
+    book.flow({ text: segment.text, style: book.style(segment.kind === 'transliteration' ? 'italic' : 'serif', d(12), INK) }, { lineHeight: d(17.5), gap: d(9) });
+  }
+  const facts = [`Source: ${name}, ${where}.`];
+  if (hadith.grade?.value) facts.push(`Grade: ${hadith.grade.value}${hadith.grade.authority ? ` (${hadith.grade.authority})` : ''}.`);
+  book.flow({ text: facts.join(' '), style: book.style('sans', 8, MUTED) }, { lineHeight: 12, gap: 12 });
+  book.invitation({
+    url,
+    title: 'Read it on the site',
+    note: 'Search more than 14,000 hadith in Arabic and English, free and without adverts.',
+    button: 'Open this hadith',
+  });
+  return book;
+}
+
+const BISMILLAH_FROM = 1; // Al-Fatihah's first ayah is the bismillah that opens the other surahs.
+
+/**
+ * A surah. `ayahs` is [{ n, text, translation? }]; with translations each ayah has its English under
+ * it, and without them the Arabic runs on as it does in a mushaf.
+ */
+export const surahPdf = (surah, options) => fitted((fit) => surahBook(surah, { ...options, fit }));
+function surahBook(surah, { harfbuzz, fonts, date, ayahs, bismillah, picture, credits, fit }) {
+  const url = `${SITE}/quran/${surah.number}/1`;
+  const translated = ayahs.some((ayah) => ayah.translation);
+  const name = `Surah ${surah.nameSimple}`;
+  const book = new Book({
+    harfbuzz, fonts, date, ...fit,
+    title: `${name} (${surah.nameEnglish}) in Arabic${translated ? ' and English' : ''}`,
+    subject: `${name}, surah ${surah.number} of the Quran, ${surah.ayahCount} ayahs${translated ? ', with English translation' : ''}.`,
+    keywords: ['Quran', name, `Surah ${surah.number}`, surah.nameArabic, surah.nameEnglish].join(', '),
+  });
+  // A long surah is set at the size of a printed mushaf, a short one larger.
+  const long = ayahs.reduce((sum, ayah) => sum + ayah.text.length, 0) > 2600;
+  const d = (value) => book.d(value) * (long ? 0.84 : 1);
+  const place = surah.revelationPlace === 'madinah' ? 'Madinah' : 'Makkah';
+  book.runningTitle = `${name} · ${surah.nameEnglish}`;
+  book.newPage();
+  book.heading({
+    eyebrow: `Surah ${surah.number} · ${place} · ${surah.ayahCount} ayahs`, title: surah.nameSimple, subtitle: surah.nameEnglish,
+    titleArabic: `سورة ${surah.nameArabic}`, picture,
+  });
+  if (surah.bismillahPre && surah.number !== BISMILLAH_FROM) {
+    book.flow({ text: bismillah, style: book.style('quran', book.d(20), TEAL) }, { rtl: true, align: 'center', lineHeight: book.d(42), baseline: 0.62, gap: 3 });
+  }
+  const marker = (n) => `\u06dd${arabicNumber(n)}`;
+  if (translated) {
+    for (const ayah of ayahs) {
+      const spans = [{ text: `${ayah.text} `, style: book.style('quran', d(19), INK) }, { text: marker(ayah.n), style: book.style('quran', d(19), GOLD) }];
+      const options = { rtl: true, align: 'justify', lastLine: 'start', lineHeight: d(39), baseline: 0.62 };
+      const english = { text: ayah.translation, style: book.style('serif', d(11.5), SOFT) };
+      const englishOptions = { lineHeight: d(16) };
+      const height = book.measure(spans, options) + book.measure(english, { ...englishOptions, width: INNER - 24 });
+      // An ayah and its meaning stay together unless they would not fit on any page.
+      if (height + 12 > book.room() && (height < BOTTOM - 70 || book.room() < 160)) book.newPage();
+      book.flow(spans, { ...options, gap: d(2) });
+      if (book.room() < Math.min(book.measure(english, { ...englishOptions, width: INNER - 24 }), d(32)) - 2) book.newPage();
+      book.text({ text: String(ayah.n), style: book.style('bold', 8.5, GOLD) }, MARGIN, book.y + 0.6, { width: 22, lineHeight: d(16) });
+      book.flow(english, { ...englishOptions, x: MARGIN + 24, width: INNER - 24, gap: d(9) });
+    }
+  } else {
+    mushaf(book, ayahs, marker, d);
+  }
+  book.flow({ text: credits, style: book.style('sans', 7.5, MUTED) }, { lineHeight: 11, gap: 10, align: 'center' });
+  book.invitation({
+    url,
+    title: 'Listen as you read',
+    note: 'Hear the recitation ayah by ayah, with tajweed colours. Free and without adverts.',
+    button: 'Open this surah',
+  });
+  return book;
+}
+
+/** Running Arabic, page by page: a page ends where an ayah does whenever one ends near its foot. */
+function mushaf(book, ayahs, marker, d) {
+  const lineHeight = d(44);
+  const options = { rtl: true, align: 'justify', lastLine: 'center', lineHeight, baseline: 0.62 };
+  const text = book.style('quran', d(21), INK);
+  const gold = book.style('quran', d(21), GOLD);
+  const spansOf = (list) => list.flatMap((ayah, i) => [
+    { text: `${ayah.text} `, style: text }, { text: `${marker(ayah.n)}${i < list.length - 1 ? ' ' : ''}`, style: gold },
+  ]);
+  let start = 0;
+  while (start < ayahs.length) {
+    const fit = Math.floor((book.room() + lineHeight * 0.15) / lineHeight);
+    let end = start;
+    while (end < ayahs.length && book.measure(spansOf(ayahs.slice(start, end + 1)), options) <= fit * lineHeight + 0.01) end += 1;
+    const lines = end > start ? Math.round(book.measure(spansOf(ayahs.slice(start, end)), options) / lineHeight) : 0;
+    // A long ayah that would leave a third of the page empty is let run over the page instead.
+    if (end < ayahs.length && lines < fit * 0.66) end += 1;
+    book.flow(spansOf(ayahs.slice(start, end)), options);
+    start = end;
+    if (start < ayahs.length && book.room() < lineHeight * 2) book.newPage();
+    else if (start < ayahs.length && lines >= fit * 0.66) book.newPage();
+  }
+  book.y += d(10);
+}
