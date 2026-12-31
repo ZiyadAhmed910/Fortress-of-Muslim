@@ -21,6 +21,8 @@
 // Plain string replacement, not HTMLRewriter: index.html is ours and its tags are fixed, and this
 // way the whole thing runs -- and is tested -- outside the Workers runtime.
 
+import { findOther, parseOthersPath, readyOthers } from '../js/others-registry.js';
+
 const SITE = 'Fortress of Muslim';
 const ORIGIN = 'https://fortressofmuslim.org';
 
@@ -86,6 +88,8 @@ async function versePage(surahNumber, ayahNumber, load) {
  */
 export async function pageFor(pathname, load, fetchHadith) {
   const path = pathname.replace(/\/+$/, '');
+  const other = parseOthersPath(path);
+  if (other) return othersPage(other);
   const dua = path.match(/^\/hisn\/chapter([0-9]{1,4})$/);
   if (dua) return duaPage(Number(dua[1]), load);
   const verse = path.match(/^\/quran\/([0-9]{1,3})\/([0-9]{1,3})$/);
@@ -93,6 +97,28 @@ export async function pageFor(pathname, load, fetchHadith) {
   const hadith = path.match(/^\/([a-z0-9-]+)\/book([^/]+)\/([^/]+)$/);
   if (hadith && fetchHadith) return hadithPage(hadith[1], decodeURIComponent(hadith[2]), decodeURIComponent(hadith[3]), fetchHadith);
   return undefined;
+}
+
+/** The Others menu, or one feature of it. A feature that is not ready yet has no page (a 404). */
+function othersPage({ id }) {
+  if (!id) {
+    const features = readyOthers();
+    return {
+      title: 'Others',
+      description: summary(`More to learn, and quick tools. ${features.map((entry) => `${entry.name}: ${entry.summary}`).join('. ')}`),
+      path: '/others',
+      body: `<ul>${features.map((entry) => `<li><a href="/others/${entry.id}">${escapeHtml(entry.name)}</a>: ${escapeHtml(entry.summary)}</li>`).join('')}</ul>`,
+    };
+  }
+  const entry = findOther(id);
+  if (!entry) return null;
+  // One canonical address per feature, whatever screen of it the link names.
+  return {
+    title: entry.name,
+    description: summary(entry.description ?? `${entry.summary}. Free and without adverts.`),
+    path: `/others/${entry.id}`,
+    body: `<h2>${escapeHtml(entry.name)}</h2><p>${escapeHtml(entry.summary)}.</p>`,
+  };
 }
 
 /**

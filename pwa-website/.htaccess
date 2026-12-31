@@ -7,11 +7,12 @@ RewriteEngine On
 RewriteCond %{QUERY_STRING} (^|&)v=build-[0-9a-f]+(&|$)
 RewriteRule \.(js|css|svg|png|ico)$ - [E=FORTRESS_STAMPED:1]
 
-# The app owns three URL shapes, and only these are handed to it:
+# The app owns these URL shapes, and only these are handed to it:
 #
 #   /quran/<surah>/<ayah>      a verse
 #   /hisn/chapter<n>           a dua
 #   /<collection>/book<b>/<n>  a hadith
+#   /others/<feature>/...      the Others menu
 #
 # Anything else that is not a real file now 404s instead of being answered with the app shell.
 # A catch-all rewrite returns 200 and a page for every URL ever guessed at, which is a soft 404:
@@ -28,6 +29,11 @@ RewriteRule ^hisn/chapter[0-9]{1,4}/?$ index.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^[a-z0-9-]+/book[^/]+/[^/]+/?$ index.html [L]
+
+# The Others menu and the features in it: /others, /others/<feature>, /others/<feature>/<screen>...
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^others(?:/[a-z0-9-]+(?:/[A-Za-z0-9-]+){0,4})?/?$ index.html [L]
 
 # The root itself, and nothing beyond it.
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -8,6 +8,7 @@
 //      /quran/<surah>/<ayah>      a verse
 //      /hisn/chapter<n>           a dua
 //      /<collection>/book<b>/<n>  a hadith
+//      /others/<feature>/...      the Others menu and what it holds
 //    Anything else that is not a real file is a 404, not the app shell. A catch-all would answer
 //    every URL ever guessed at with 200 and a page -- a soft 404 that search engines index as
 //    empty duplicates of the site.
@@ -25,6 +26,7 @@
 // would redirect /reset.html to /reset, and the service worker recognises the reset page -- the
 // escape hatch for a broken install -- by its .html name.
 
+import { parseOthersPath } from '../js/others-registry.js';
 import { applyPage, pageFor } from './pages.js';
 
 // Parsed data files, kept for the life of the isolate: duas.json is read on every dua page, and
@@ -101,7 +103,7 @@ const APP_ROUTES = [
 const STAMPED = /(?:^|&)v=build-[0-9a-f]+(?:&|$)/;
 
 export function isAppRoute(pathname) {
-  return pathname === '/' || APP_ROUTES.some((route) => route.test(pathname));
+  return pathname === '/' || parseOthersPath(pathname) !== null || APP_ROUTES.some((route) => route.test(pathname));
 }
 
 /**
@@ -143,12 +145,17 @@ export function cacheControlFor(url) {
 
 export default {
   async fetch(request, env) {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const url = new URL(request.url);
+    // The live classroom quiz is its own Worker, on this domain at /class. It takes POSTs and
+    // sockets, so it is asked before the rule below that this site only answers GET and HEAD.
+    // Without the binding, /class is an address this site does not have.
+    const isClassroom = env.CLASSROOM && /^\/class(\/|$)/.test(url.pathname);
+    if (!isClassroom && request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
-    const url = new URL(request.url);
     const canonical = canonicalRedirect(url);
     if (canonical) return Response.redirect(canonical, 301);
+    if (isClassroom) return env.CLASSROOM.fetch(request);
     let response = await env.ASSETS.fetch(request);
     let body = response.body;
     if (response.status === 404 && isAppRoute(url.pathname)) {

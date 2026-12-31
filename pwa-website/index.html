@@ -121,6 +121,7 @@
     <link rel="preload" as="style" href="css/settings.css?v=build-dev">
     <link rel="preload" as="style" href="css/feedback.css?v=build-dev">
     <link rel="preload" as="style" href="css/online.css?v=build-dev">
+    <link rel="preload" as="style" href="css/others.css?v=build-dev">
     <link rel="preload" as="style" href="css/responsive.css?v=build-dev">
     <link rel="modulepreload" href="js/app-config.js?v=build-dev">
     <link rel="modulepreload" href="js/art-motion.js?v=build-dev">
@@ -140,6 +141,8 @@
     <link rel="modulepreload" href="js/modes.js?v=build-dev">
     <link rel="modulepreload" href="js/onboarding.js?v=build-dev">
     <link rel="modulepreload" href="js/online.js?v=build-dev">
+    <link rel="modulepreload" href="js/others.js?v=build-dev">
+    <link rel="modulepreload" href="js/others-registry.js?v=build-dev">
     <link rel="modulepreload" href="js/player-artwork.js?v=build-dev">
     <link rel="modulepreload" href="js/prayer-times.js?v=build-dev">
     <link rel="modulepreload" href="js/prayer.js?v=build-dev">
@@ -310,6 +313,10 @@
             <button data-content-group="worship" type="button">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/></svg>
               <span>Prayer</span>
+            </button>
+            <button data-content-mode="others" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><circle cx="16.75" cy="16.75" r="3.25"/></svg>
+              <span>Others</span>
             </button>
           </nav>
 
@@ -505,6 +512,11 @@
               <select id="calendarAdjust" aria-label="Hijri date convention"></select>
             </label>
             <div class="empty-state" id="calendarUnsupported" hidden>This browser has no Islamic calendar built in, so no date is shown rather than a guessed one.</div>
+          </section>
+
+          <section class="online-home others-home" id="othersHome" hidden>
+            <div id="othersMenu"></div>
+            <div id="othersFeature" hidden></div>
           </section>
 
           <section class="online-home tasbih-home" id="tasbihHome" hidden>

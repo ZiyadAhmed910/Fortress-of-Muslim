@@ -32,12 +32,15 @@ def replace(path: Path, pattern: str, value) -> None:
 # boot fallback appeared. Reloading could not fix it because clearing the service worker and
 # CacheStorage leaves the HTTP cache untouched. Stamping every import makes the URL itself change
 # per build, so a stale module can never be paired with a new one regardless of host headers.
-MODULE_IMPORT = re.compile(r"""(from\s+['"]\./[A-Za-z0-9._\-/]+\.js)(?:\?v=[^'"]*)?(['"])""")
+MODULE_IMPORT = re.compile(r"""((?:from\s+|import\s*\(\s*|import\s+)['"]\.{1,2}/[A-Za-z0-9._\-/]+\.js)(?:\?v=[^'"]*)?(['"])""")
 
 
 def stamp_module_imports(build_version: str) -> int:
     stamped = 0
-    for path in sorted((ROOT / "js").glob("*.js")):
+    # js/others/ holds the features the Others menu loads on demand. They import shell modules
+    # (../utils.js), and an unstamped address there would load a second copy of the module, with
+    # its own state, beside the one the app is already running.
+    for path in sorted((ROOT / "js").rglob("*.js")):
         text = path.read_text(encoding="utf-8")
         updated = MODULE_IMPORT.sub(rf"\1?v={build_version}\2", text)
         if updated != text:

@@ -1,0 +1,291 @@
+/* The Others tab: the menu, the frame a feature opens in, and the few pieces features share.
+   Features bring their own stylesheet (css/others/<id>.css), loaded when they are opened. */
+:root {
+  --on-accent: #ffffff;
+  --good: #1a7650;
+  --bad: #b3372c;
+  --gold: #8f6410;
+  --card-radius: 1rem;
+}
+
+:root.dark {
+  --on-accent: #0a2233;
+  --good: #5fd39a;
+  --bad: #ff9187;
+  --gold: #ecc063;
+}
+
+.others-home { padding-top: 0.35rem; }
+
+/* ---- The menu ---- */
+.others-heading {
+  margin: 0.2rem 0.15rem 0.65rem;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.others-grid,
+.others-tools {
+  display: grid;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.others-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.others-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.others-grid li,
+.others-tools li { display: grid; }
+
+/* The tiles are dark in both themes, like the picture cards on the Duas home they sit beside. */
+.others-tile {
+  --tile: 28 98 120;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.7rem;
+  align-items: end;
+  min-height: 10.4rem;
+  overflow: hidden;
+  padding: 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  border-radius: var(--card-radius);
+  color: #fff;
+  background:
+    radial-gradient(120% 85% at 100% 0%, rgb(var(--tile) / 0.95), transparent 72%),
+    linear-gradient(160deg, rgb(var(--tile) / 0.55), rgb(var(--tile) / 0.16)),
+    #081925;
+  box-shadow: 0 10px 26px rgb(4 18 28 / 0.2);
+  text-align: left;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+/* An eight-pointed star (two squares), faint, running off the corner. */
+.others-tile::before,
+.others-tile::after {
+  position: absolute;
+  top: -1.7rem;
+  right: -1.7rem;
+  width: 7.4rem;
+  height: 7.4rem;
+  border: 1.5px solid rgb(255 255 255 / 0.17);
+  border-radius: 0.5rem;
+  content: "";
+  pointer-events: none;
+}
+
+.others-tile::after { transform: rotate(45deg); }
+
+.others-tile[data-tint="gold"] { --tile: 164 112 26; }
+.others-tile[data-tint="teal"] { --tile: 22 124 116; }
+.others-tile[data-tint="violet"] { --tile: 104 80 172; }
+.others-tile[data-tint="rose"] { --tile: 166 66 92; }
+.others-tile[data-tint="blue"] { --tile: 28 104 168; }
+.others-tile[data-tint="green"] { --tile: 48 126 72; }
+
+.others-tile-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 0.95rem;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.others-tile-icon svg,
+.others-tool-icon svg,
+.others-problem-icon svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.others-tile-text { position: relative; z-index: 1; display: grid; gap: 0.22rem; }
+.others-tile-text strong { font-size: 1.08rem; line-height: 1.2; }
+.others-tile-text small { color: rgb(255 255 255 / 0.84); font-size: 0.79rem; line-height: 1.35; }
+
+.others-tile-online {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgb(5 16 24 / 0.62);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.others-tool {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.45rem 0.1rem;
+  border: 0;
+  border-radius: 0.8rem;
+  color: var(--ink);
+  background: transparent;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.others-tool-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  color: var(--accent-strong);
+  background: var(--paper-strong);
+  box-shadow: 0 4px 14px rgb(20 30 40 / 0.08);
+  transition: background 160ms ease;
+}
+
+.others-tile:active { transform: scale(0.98); }
+.others-tool:active .others-tool-icon { background: color-mix(in srgb, var(--accent) 16%, var(--paper-strong)); }
+
+@media (hover: hover) {
+  .others-tile:hover { box-shadow: 0 16px 34px rgb(4 18 28 / 0.32); transform: translateY(-2px); }
+  .others-tool:hover .others-tool-icon { background: color-mix(in srgb, var(--accent) 12%, var(--paper-strong)); }
+}
+
+.others-tile:focus-visible,
+.others-tool:focus-visible,
+.o-button:focus-visible,
+.o-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (min-width: 720px) {
+  .others-home { max-width: 58rem; }
+  .others-grid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
+  .others-tile { min-height: 12rem; padding: 1.1rem; }
+  .others-tools { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); max-width: 34rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .others-tile, .others-tool-icon { transition: none; }
+  .others-tile:hover, .others-tile:active { transform: none; }
+}
+
+/* ---- An open feature ---- The header stays, with its Back button; the tab bar makes room. */
+.is-feature .content-mode-switch,
+.is-feature .brand-title img { display: none; }
+.is-feature .back-button { visibility: visible; }
+.is-feature .brand-title { grid-template-columns: minmax(0, auto); }
+.is-feature .others-home { padding-top: 0.75rem; }
+
+.is-fullscreen .topbar { display: none; }
+.is-fullscreen main,
+.is-fullscreen .others-home { max-width: none; padding: 0; }
+.is-fullscreen .home-view { padding-bottom: 0; }
+
+.others-loading {
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 5rem auto;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent-strong);
+  border-radius: 50%;
+  animation: others-spin 800ms linear infinite;
+}
+
+@keyframes others-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .others-loading { animation-duration: 3s; } }
+
+.others-problem {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  max-width: 24rem;
+  margin: 2.5rem auto;
+  padding: 1.8rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--paper-strong);
+  text-align: center;
+}
+
+.others-problem-icon { color: var(--accent-strong); }
+.others-problem-icon svg { width: 2.4rem; height: 2.4rem; }
+.others-problem h2 { margin: 0; font-size: 1.15rem; }
+.others-problem p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+
+/* ---- Pieces features share ---- */
+.o-card {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--paper-strong);
+}
+
+.o-button {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--on-accent);
+  background: var(--accent-strong);
+  font-weight: 750;
+}
+
+.o-button.is-quiet { border-color: var(--line); color: var(--accent-strong); background: var(--paper-strong); }
+.o-button:disabled { cursor: default; opacity: 0.45; }
+
+.o-chip {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--paper-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.o-chip.is-active { border-color: var(--accent-strong); color: var(--on-accent); background: var(--accent-strong); }
+
+.o-note {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.o-progress {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.o-progress::before {
+  display: block;
+  width: var(--value, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-strong);
+  content: "";
+  transition: width 240ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) { .o-progress::before { transition: none; } }
+
+.o-arabic {
+  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-size: calc(1.7rem * var(--font-scale) * var(--arabic-scale));
+  line-height: 1.9;
+}

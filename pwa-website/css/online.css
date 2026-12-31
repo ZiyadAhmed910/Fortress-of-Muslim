@@ -1,7 +1,7 @@
 .content-mode-switch {
   display: flex;
   gap: 0.2rem;
-  width: min(100%, 30rem);
+  width: min(100%, 36rem);
   margin: 0.25rem auto 0.75rem;
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -69,7 +69,11 @@
 .mode-calendar .advanced-home,
 .mode-calendar .simple-home,
 .mode-calendar .advanced-bottom-nav,
-.mode-calendar .favourites-fab { display: none; }
+.mode-calendar .favourites-fab,
+.mode-others .advanced-home,
+.mode-others .simple-home,
+.mode-others .advanced-bottom-nav,
+.mode-others .favourites-fab { display: none; }
 
 .advanced-home[hidden],
 .simple-home[hidden] { display: none !important; }

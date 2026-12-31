@@ -4,6 +4,8 @@ import { activateHadith, openCanonicalHadith } from './hadith.js';
 import { setContentMode } from './modes.js';
 import { openSurah } from './quran.js';
 import { setCanonical } from './seo.js';
+import { openOther } from './others.js';
+import { parseOthersPath } from './others-registry.js';
 
 /**
  * Opens a canonical Fortress path in the app. Called on load for the current URL, and by a citation
@@ -33,6 +35,13 @@ export async function openCanonicalRoute(pathname = location.pathname) {
   // Every route is served the same HTML by a catch-all rewrite, so without this each one claims to
   // be the homepage and a crawler is told they are all the same page.
   setCanonical(path);
+  const other = parseOthersPath(path);
+  if (other) {
+    // Back and Forward between two screens of one feature must not close it on the way past.
+    if (state.contentMode !== 'others' || !other.id) setContentMode('others');
+    if (other.id) await openOther(other.id, { parts: other.parts });
+    return true;
+  }
   const hadith = path.match(/^\/([a-z0-9-]+)\/book([^/]+)\/([^/]+)$/i);
   if (hadith) {
     setContentMode('hadith');
