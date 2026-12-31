@@ -111,7 +111,7 @@
 
 .online-filter small { font-size: 0.68rem; opacity: 0.75; }
 .online-filter.active { border-color: var(--accent-strong); color: var(--accent-strong); }
-.online-indicator { color: #1a7650; font-size: 0.76rem; font-weight: 800; }
+.online-indicator { color: var(--good); font-size: 0.76rem; font-weight: 800; }
 .online-indicator::before { display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.3rem; border-radius: 50%; background: currentColor; content: ''; }
 .hadith-list { display: grid; gap: 0.55rem; }
 
@@ -572,6 +572,7 @@
 
 .surah-bismillah {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0.5rem;
   margin: 0 0 1.3rem;
