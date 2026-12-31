@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#070a1c"/><stop offset="0.55" stop-color="#141c3f"/><stop offset="1" stop-color="#2a2d55"/>
+    </linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.48" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.34"/>
+    </radialGradient>
+    <pattern id="lattice" width="112" height="112" patternUnits="userSpaceOnUse" x="32" y="8">
+      <polygon points="56,10 67,34 91,23 80,47 104,56 80,65 91,89 67,78 56,102 45,78 21,89 32,65 8,56 32,47 21,23 45,34" fill="none" stroke="#e9fff6" stroke-opacity="0.07" stroke-width="1.2"/>
+    </pattern>
+    
+  
+  <radialGradient id="twinkle" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fff4d0" stop-opacity="0.55"/>
+    <stop offset="0.45" stop-color="#fff4d0" stop-opacity="0.16"/>
+    <stop offset="1" stop-color="#fff4d0" stop-opacity="0"/>
+  </radialGradient>
+  
+  <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#ffd98a" stop-opacity="0.7"/>
+    <stop offset="0.45" stop-color="#ffd98a" stop-opacity="0.21"/>
+    <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d6680"/><stop offset="0.5" stop-color="#8a8296"/><stop offset="1" stop-color="#57506a"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  
+  
+  <circle cx="123.2" cy="84.4" r="0.4" fill="#e9f1ff" fill-opacity="0.24"/><circle cx="195.4" cy="136.7" r="0.8" fill="#e9f1ff" fill-opacity="0.42"/><circle cx="313.5" cy="62.4" r="0.6" fill="#e9f1ff" fill-opacity="0.53"/><circle cx="172.1" cy="70.6" r="0.9" fill="#e9f1ff" fill-opacity="0.24"/><circle cx="279.3" cy="113.6" r="1.1" fill="#e9f1ff" fill-opacity="0.30"/><circle cx="418.8" cy="68.0" r="0.7" fill="#e9f1ff" fill-opacity="0.24"/><circle cx="215.6" cy="130.4" r="0.5" fill="#e9f1ff" fill-opacity="0.49"/><circle cx="87.7" cy="124.5" r="0.7" fill="#e9f1ff" fill-opacity="0.51"/><circle cx="476.5" cy="150.3" r="0.9" fill="#e9f1ff" fill-opacity="0.44"/><circle cx="454.9" cy="8.4" r="0.9" fill="#e9f1ff" fill-opacity="0.31"/><circle cx="7.8" cy="175.0" r="0.6" fill="#e9f1ff" fill-opacity="0.37"/><circle cx="168.7" cy="35.4" r="1.0" fill="#e9f1ff" fill-opacity="0.32"/><circle cx="444.7" cy="176.4" r="0.7" fill="#e9f1ff" fill-opacity="0.37"/><circle cx="259.0" cy="190.6" r="0.8" fill="#e9f1ff" fill-opacity="0.39"/><circle cx="0.4" cy="59.0" r="0.9" fill="#e9f1ff" fill-opacity="0.28"/><circle cx="474.4" cy="127.3" r="0.5" fill="#e9f1ff" fill-opacity="0.31"/><circle cx="186.8" cy="40.0" r="0.4" fill="#e9f1ff" fill-opacity="0.39"/><circle cx="258.9" cy="42.0" r="1.0" fill="#e9f1ff" fill-opacity="0.22"/><circle cx="280.3" cy="65.3" r="0.9" fill="#e9f1ff" fill-opacity="0.45"/><circle cx="273.1" cy="127.3" r="1.1" fill="#e9f1ff" fill-opacity="0.50"/><circle cx="9.8" cy="102.8" r="1.0" fill="#e9f1ff" fill-opacity="0.54"/><circle cx="362.9" cy="210.8" r="0.6" fill="#e9f1ff" fill-opacity="0.35"/><circle cx="230.8" cy="163.2" r="0.6" fill="#e9f1ff" fill-opacity="0.35"/><circle cx="121.1" cy="41.8" r="0.7" fill="#e9f1ff" fill-opacity="0.35"/><circle cx="45.4" cy="46.4" r="0.9" fill="#e9f1ff" fill-opacity="0.27"/><circle cx="503.7" cy="223.6" r="0.8" fill="#e9f1ff" fill-opacity="0.52"/><circle cx="99.9" cy="195.8" r="1.0" fill="#e9f1ff" fill-opacity="0.52"/><circle cx="359.4" cy="114.0" r="0.7" fill="#e9f1ff" fill-opacity="0.32"/><circle cx="281.7" cy="209.2" r="0.9" fill="#e9f1ff" fill-opacity="0.36"/><circle cx="158.5" cy="51.7" r="1.0" fill="#e9f1ff" fill-opacity="0.43"/><circle cx="8.0" cy="66.4" r="1.0" fill="#e9f1ff" fill-opacity="0.24"/><circle cx="121.6" cy="90.3" r="0.6" fill="#e9f1ff" fill-opacity="0.52"/><circle cx="83.3" cy="163.8" r="0.5" fill="#e9f1ff" fill-opacity="0.55"/><circle cx="429.1" cy="68.4" r="0.9" fill="#e9f1ff" fill-opacity="0.22"/><circle cx="491.9" cy="155.9" r="0.5" fill="#e9f1ff" fill-opacity="0.45"/><circle cx="437.8" cy="97.4" r="0.7" fill="#e9f1ff" fill-opacity="0.55"/><circle cx="271.4" cy="53.4" r="0.6" fill="#e9f1ff" fill-opacity="0.36"/><circle cx="489.8" cy="85.6" r="0.8" fill="#e9f1ff" fill-opacity="0.25"/><circle cx="489.0" cy="128.9" r="0.7" fill="#e9f1ff" fill-opacity="0.32"/><circle cx="170.3" cy="139.2" r="0.8" fill="#e9f1ff" fill-opacity="0.22"/>
+  <!-- the sun and the moon side by side above -->
+  <circle cx="216" cy="76" r="46" fill="url(#sunGlow)"/><circle cx="216" cy="76" r="18" fill="#ffd98a"/>
+  <circle cx="296" cy="76" r="20" fill="#f4f1e4"/><circle cx="306" cy="70" r="17" fill="#141c3f"/>
+  <circle cx="441.95" cy="234.78" r="14" fill="url(#twinkle)"/><path d="M441.95 225.78 L443.95 232.78 L450.95 234.78 L443.95 236.78 L441.95 243.78 L439.95 236.78 L432.95 234.78 L439.95 232.78 Z" fill="#fff8e0"/><circle cx="419.26" cy="203.36" r="11.20" fill="url(#twinkle)"/><path d="M419.26 196.16 L420.86 201.76 L426.46 203.36 L420.86 204.96 L419.26 210.56 L417.66 204.96 L412.06 203.36 L417.66 201.76 Z" fill="#fff8e0"/><circle cx="387.31" cy="176.86" r="14" fill="url(#twinkle)"/><path d="M387.31 167.86 L389.31 174.86 L396.31 176.86 L389.31 178.86 L387.31 185.86 L385.31 178.86 L378.31 176.86 L385.31 174.86 Z" fill="#fff8e0"/><circle cx="347.91" cy="156.77" r="11.20" fill="url(#twinkle)"/><path d="M347.91 149.57 L349.51 155.17 L355.11 156.77 L349.51 158.37 L347.91 163.97 L346.31 158.37 L340.71 156.77 L346.31 155.17 Z" fill="#fff8e0"/><circle cx="303.29" cy="144.25" r="14" fill="url(#twinkle)"/><path d="M303.29 135.25 L305.29 142.25 L312.29 144.25 L305.29 146.25 L303.29 153.25 L301.29 146.25 L294.29 144.25 L301.29 142.25 Z" fill="#fff8e0"/><circle cx="256" cy="140" r="11.20" fill="url(#twinkle)"/><path d="M256 132.8 L257.6 138.4 L263.2 140 L257.6 141.6 L256 147.2 L254.4 141.6 L248.8 140 L254.4 138.4 Z" fill="#fff8e0"/><circle cx="208.70" cy="144.25" r="14" fill="url(#twinkle)"/><path d="M208.70 135.25 L210.70 142.25 L217.70 144.25 L210.70 146.25 L208.70 153.25 L206.70 146.25 L199.70 144.25 L206.70 142.25 Z" fill="#fff8e0"/><circle cx="164.08" cy="156.77" r="11.20" fill="url(#twinkle)"/><path d="M164.08 149.57 L165.68 155.17 L171.28 156.77 L165.68 158.37 L164.08 163.97 L162.48 158.37 L156.88 156.77 L162.48 155.17 Z" fill="#fff8e0"/><circle cx="124.68" cy="176.86" r="14" fill="url(#twinkle)"/><path d="M124.68 167.86 L126.68 174.86 L133.68 176.86 L126.68 178.86 L124.68 185.86 L122.68 178.86 L115.68 176.86 L122.68 174.86 Z" fill="#fff8e0"/><circle cx="92.73" cy="203.36" r="11.20" fill="url(#twinkle)"/><path d="M92.73 196.16 L94.33 201.76 L99.93 203.36 L94.33 204.96 L92.73 210.56 L91.13 204.96 L85.53 203.36 L91.13 201.76 Z" fill="#fff8e0"/><circle cx="70.04" cy="234.78" r="14" fill="url(#twinkle)"/><path d="M70.04 225.78 L72.04 232.78 L79.04 234.78 L72.04 236.78 L70.04 243.78 L68.04 236.78 L61.04 234.78 L68.04 232.78 Z" fill="#fff8e0"/>
+  <!-- the dunes -->
+  <path d="M-20 380 Q100 330 220 362 Q330 392 532 340 V532 H-20 Z" fill="#3a3550"/>
+  <path d="M-20 420 Q160 380 300 410 Q420 432 532 404 V532 H-20 Z" fill="#2a2740"/>
+  <!-- the well: a round stone wall, a wooden frame, rope and bucket -->
+  <g transform="translate(256 420)">
+    <ellipse cx="0" cy="34" rx="78" ry="14" fill="#16141f" fill-opacity="0.6"/>
+    <path d="M-62 -10 V28 Q0 46 62 28 V-10 Z" fill="url(#stone)"/>
+    <g stroke="#3a3446" stroke-width="1.4" fill="none">
+      <path d="M-62 6 Q0 22 62 6"/><path d="M-62 18 Q0 34 62 18"/>
+      <line x1="-46" y1="-6" x2="-46" y2="10"/><line x1="-32" y1="10" x2="-32" y2="24"/><line x1="-18" y1="-4" x2="-18" y2="14"/><line x1="-4" y1="10" x2="-4" y2="24"/><line x1="10" y1="-6" x2="10" y2="10"/><line x1="24" y1="10" x2="24" y2="24"/><line x1="38" y1="-4" x2="38" y2="14"/><line x1="52" y1="10" x2="52" y2="24"/>
+    </g>
+    <ellipse cx="0" cy="-10" rx="62" ry="12" fill="#8a8296"/><ellipse cx="0" cy="-10" rx="52" ry="8" fill="#0a0910"/>
+    <path d="M-54 -8 V-92 M54 -8 V-92" stroke="#6b4a2c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-62 -92 H62" stroke="#5a3a20" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="0" cy="-92" r="8" fill="#4a3020"/>
+    <path d="M0 -84 V-44" stroke="#b39b6a" stroke-width="1.6"/>
+    <path d="M-9 -44 H9 L7 -30 H-7 Z" fill="#7a5530"/>
+  </g>
+
+  <rect width="512" height="512" fill="url(#vig)"/>
+</svg>

@@ -1,0 +1,537 @@
+// The quiz: five questions a day, practice by topic, and a few quicker ways to play. Everything a
+// person does here stays on their device: there is no account, and nothing is sent anywhere.
+//
+// Opened by the Others shell (js/others.js). The questions are built and checked by tools/quiz.
+import { escapeHtml } from '../utils.js';
+import { ayahAudioUrl, currentReciter, otherSourceUrl, stopPlayback } from '../quran-audio.js';
+import { openPicture, pictureTookBack } from './shared-picture-viewer.js';
+import { dailyQuestions, dayKey, dayNumber, displayOptions, pairsFor, selectQuestions, shuffled, streakOf } from './quiz-bank.js';
+
+const BANK = 'data/others/quiz/questions.json';
+const STORAGE_KEY = 'fortress_quiz_v1';
+const CLOCK_SECONDS = 60;
+const PRACTICE_COUNT = 10;
+const MATCH_ROUNDS = 3;
+
+// ---- What is kept on the device ------------------------------------------------------------------
+function loadSaved() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
+    return { age: raw.age ?? '', daily: raw.daily ?? {}, history: raw.history ?? {}, best: raw.best ?? {} };
+  } catch {
+    return { age: '', daily: {}, history: {}, best: {} };
+  }
+}
+
+function save(saved) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch {
+    // Private browsing or full storage: the quiz still works, it just does not remember.
+  }
+}
+
+// ---- Drawing -------------------------------------------------------------------------------------
+const icon = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+const ICONS = {
+  clock: icon('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.6M9.5 3h5M12 3v3"/>'),
+  match: icon('<rect x="3" y="4" width="8" height="7" rx="1.8"/><rect x="13" y="13" width="8" height="7" rx="1.8"/><path d="M14 7.5h2.5a2 2 0 0 1 2 2V10M10 16.5H7.500a2 2 0 0 1-2-2V14"/>'),
+  listen: icon('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.500v3"/>'),
+  review: icon('<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4.500 4.500v4h4"/><path d="M12 8.500V12l2.300 1.500"/>'),
+  open: icon('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>'),
+  play: icon('<path d="M8 5.200v13.600L19 12 8 5.200Z"/>'),
+  stop: icon('<rect x="6.500" y="6.500" width="11" height="11" rx="1.500"/>'),
+  right: icon('<path d="m5 12.500 4.500 4.500L19 7.500"/>'),
+  wrong: icon('<path d="M7 7l10 10M17 7 7 17"/>'),
+};
+// The eight-point star of the app's own ornament, used to count questions and light up the score.
+const STAR_PATH = Array.from({ length: 16 }, (_, i) => {
+  const angle = (Math.PI / 8) * i - Math.PI / 2;
+  const radius = i % 2 ? 7.1 : 10.6;
+  return `${i ? 'L' : 'M'}${(12 + Math.cos(angle) * radius).toFixed(2)} ${(12 + Math.sin(angle) * radius).toFixed(2)}`;
+}).join('') + 'Z';
+const star = (state = '') => `<svg class="qz-star ${state}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export async function mount(root, ctx) {
+  const bank = await ctx.asset(BANK);
+  const saved = loadSaved();
+  const ages = bank.ages;
+  if (!ages.some((age) => age.id === saved.age)) saved.age = 'adult';
+  const topicOf = (id) => bank.topics.find((topic) => topic.id === id);
+  const surahPicture = (n) => `assets/surah-art/${String(n).padStart(3, '0')}.jpg?v=1`;
+  const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: ctx.signal });
+
+  // The screen on show: something to stop when it goes, and what its keys do.
+  let screen = {};
+  const show = (html, next = {}) => {
+    screen.stop?.();
+    screen = next;
+    root.innerHTML = `<div class="qz${saved.age === 'little' ? ' qz-little' : ''}">${html}</div>`;
+    scrollTo({ top: 0, behavior: 'instant' });
+  };
+  const $ = (selector) => root.querySelector(selector);
+
+  const remember = (question, right) => {
+    const entry = saved.history[question.id] ?? { right: 0, wrong: 0 };
+    entry[right ? 'right' : 'wrong'] += 1;
+    entry.last = right ? 1 : 0;
+    saved.history[question.id] = entry;
+    save(saved);
+  };
+  const missedNow = () => bank.questions.filter((q) => saved.history[q.id]?.last === 0);
+  const topicProgress = (id) => {
+    const pool = bank.questions.filter((q) => q.topic === id && q.ages.includes(saved.age) && !q.audio);
+    return { total: pool.length, known: pool.filter((q) => saved.history[q.id]?.last === 1).length };
+  };
+
+  // ---- Home ----------------------------------------------------------------------------------------
+  function home() {
+    ctx.setTitle('Quiz', 'A little knowledge every day');
+    const today = dayKey();
+    const done = saved.daily[today];
+    const five = dailyQuestions(bank, saved.age, today);
+    const streak = streakOf(saved.daily, today);
+    const cover = five.find((q) => q.image)?.image.src ?? surahPicture(topicOf(five[0].topic).picture);
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - 6 + i);
+      const played = saved.daily[dayKey(date)];
+      return `<li class="${i === 6 ? 'is-today' : ''}">${star(played ? 'is-lit' : '')}<span>${date.toLocaleDateString(undefined, { weekday: 'narrow' })}</span><span class="qz-sr">${played ? 'done' : 'not done'}</span></li>`;
+    }).join('');
+    const missed = missedNow().length;
+    const best = saved.best[`clock-${saved.age}`];
+    const mode = (path, name, art, note) => `<button class="qz-mode" type="button" data-go="${path}"><span class="qz-mode-icon">${art}</span><strong>${name}</strong><small>${note}</small></button>`;
+    const groups = [...new Set(bank.topics.map((topic) => topic.group))];
+    const inGroup = (group) => bank.topics.filter((topic) => topic.group === group);
+
+    show(`
+      <fieldset class="qz-ages"><legend>Questions for ages</legend><div>
+        ${ages.map((age) => `<label><input type="radio" name="qz-age" value="${age.id}"${age.id === saved.age ? ' checked' : ''}><span>${age.label.replace(' to ', '–').replace(' and up', '+')}</span></label>`).join('')}
+      </div></fieldset>
+      <section class="qz-today" aria-labelledby="qz-today-title">
+        <img src="${cover}" alt="" width="512" height="512">
+        <div class="qz-today-body">
+          <h2 id="qz-today-title">Today’s five</h2>
+          <p>${done ? `You got ${done.score} of ${done.ids.length}. Five new ones tomorrow.` : 'Five questions from five corners of Islam.'}</p>
+          <button class="qz-start" type="button" data-go="daily">${done ? 'See the answers' : 'Start'}</button>
+          <ol class="qz-week" aria-label="The last seven days">${week}</ol>
+          <p class="qz-streak">${streak > 1 ? `${streak} days in a row` : streak === 1 ? 'A good start. Come back tomorrow.' : 'Light up your first star today.'}</p>
+        </div>
+      </section>
+      <div class="qz-modes">
+        ${mode('clock', 'Beat the clock', ICONS.clock, best ? `Your best is ${best}` : 'As many as you can in a minute')}
+        ${mode('match', 'Match pairs', ICONS.match, 'Surahs and what they mean')}
+        ${mode('listen', 'Listen', ICONS.listen, 'Hear an ayah, name the surah')}
+        ${mode('review', 'Try again', ICONS.review, missed ? `${plural(missed, 'question')} you missed` : 'Questions you miss wait here')}
+      </div>
+      ${groups.map((group) => `
+        <section class="qz-group"><h2>${escapeHtml(group)}</h2><div class="qz-topics" style="--topics:${inGroup(group).length}">
+          ${inGroup(group).map((topic) => {
+            const { total, known } = topicProgress(topic.id);
+            return `<button class="qz-topic" type="button" data-go="topic/${topic.id}">
+              <img src="${surahPicture(topic.picture)}" alt="" width="512" height="512" loading="lazy">
+              <span class="qz-topic-label"><strong>${escapeHtml(topic.name)}</strong><small>${escapeHtml(topic.blurb)}</small></span>
+              <span class="qz-topic-count">${known ? `${known} of ${total}` : total}<span class="qz-sr">${known ? ' known' : ' questions'}</span></span>
+              <span class="qz-topic-bar"><i style="width:${total ? (known / total) * 100 : 0}%"></i></span>
+            </button>`;
+          }).join('')}
+        </div></section>`).join('')}
+      <p class="qz-foot">Every answer shows where it comes from.${bank.questions.some((q) => !q.checked) ? ' A knowledgeable person is still to check these questions, so please tell us if something looks wrong.' : ''} Your progress stays on this device.</p>`);
+
+    root.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => ctx.navigate(button.dataset.go)));
+    root.querySelectorAll('[name="qz-age"]').forEach((input) => input.addEventListener('change', () => {
+      saved.age = input.value;
+      save(saved);
+      home();
+      $(`[name="qz-age"][value="${saved.age}"]`).focus({ preventScroll: true });
+    }));
+  }
+
+  // ---- One question --------------------------------------------------------------------------------
+  const pictureHtml = (image) => `<button class="qz-picture" type="button" aria-label="Open the picture: ${escapeHtml(image.alt)}">
+      <img src="${image.src}" alt="${escapeHtml(image.alt)}" width="512" height="512"><span class="qz-picture-open">${ICONS.open}</span></button>`;
+  const optionHtml = (option, i) => `<button class="qz-option" type="button" data-option="${option.id}"><span class="qz-key" aria-hidden="true">${'ABCD'[i]}</span><span class="qz-option-text">${escapeHtml(option.text)}</span><span class="qz-mark"></span></button>`;
+  const sourcesHtml = (question) => question.sources.map((s) => (s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>` : `<span>${escapeHtml(s.label)}</span>`)).join('');
+
+  function questionHtml(question, options, { topicLabel = '' } = {}) {
+    return `<article class="qz-question${question.image ? ' has-picture' : ''}">
+      ${question.image ? pictureHtml(question.image) : ''}
+      <div class="qz-ask">
+        ${topicLabel ? `<p class="qz-topic-name">${escapeHtml(topicLabel)}</p>` : ''}
+        <h2 class="qz-prompt" tabindex="-1">${escapeHtml(question.prompt)}</h2>
+        ${question.arabic ? `<p class="qz-arabic o-arabic" dir="rtl" lang="ar">${escapeHtml(question.arabic.text)}</p>` : ''}
+        ${question.audio ? `<button class="qz-play" type="button"><span class="qz-play-icon">${ICONS.play}</span><span class="qz-play-label">Play the ayah</span></button>` : ''}
+        <div class="qz-options">${options.map(optionHtml).join('')}</div>
+      </div></article>`;
+  }
+
+  function markOptions(question, picked) {
+    root.querySelectorAll('.qz-option').forEach((button) => {
+      const right = button.dataset.option === question.answer;
+      const chosen = button.dataset.option === picked;
+      button.disabled = true;
+      button.classList.toggle('is-right', right);
+      button.classList.toggle('is-wrong', chosen && !right);
+      button.querySelector('.qz-mark').innerHTML = right ? `${ICONS.right}<span class="qz-sr">Right answer</span>` : chosen ? `${ICONS.wrong}<span class="qz-sr">Your answer</span>` : '';
+    });
+  }
+
+  /** The ayah as a clue. Falls back to the other audio host once, like the reader's own player. */
+  function ayahPlayer(button, { surah, ayah }) {
+    const audio = new Audio();
+    let tried = false;
+    const label = button.querySelector('.qz-play-label');
+    const state = (name, text) => {
+      button.dataset.state = name;
+      button.querySelector('.qz-play-icon').innerHTML = name === 'playing' ? ICONS.stop : ICONS.play;
+      label.textContent = text;
+    };
+    const play = () => {
+      stopPlayback();
+      state('loading', 'Loading the ayah');
+      audio.play().then(() => state('playing', 'Playing'), () => { if (button.dataset.state === 'loading' && tried) state('failed', 'It did not load. Try again'); });
+    };
+    audio.addEventListener('ended', () => state('ready', 'Play it again'));
+    audio.addEventListener('error', () => {
+      const other = tried ? null : otherSourceUrl(audio.src);
+      tried = true;
+      if (!other) return state('failed', 'It did not load. Try again');
+      audio.src = other;
+      return play();
+    });
+    button.addEventListener('click', () => {
+      if (button.dataset.state === 'playing') {
+        audio.pause();
+        audio.currentTime = 0;
+        state('ready', 'Play it again');
+        return;
+      }
+      if (button.dataset.state === 'failed' || !audio.src) {
+        tried = false;
+        audio.src = ayahAudioUrl(currentReciter().id, surah, ayah);
+      }
+      play();
+    });
+    return { play: () => button.click(), stop: () => { audio.pause(); audio.removeAttribute('src'); } };
+  }
+
+  function bindPicture(question, { onOpen, onClose } = {}) {
+    $('.qz-picture')?.addEventListener('click', async (event) => {
+      const img = event.currentTarget.querySelector('img');
+      onOpen?.();
+      await openPicture({ from: img, full: question.image.full, alt: question.image.alt });
+      onClose?.();
+    });
+  }
+
+  // ---- A set of questions, one after another -------------------------------------------------------
+  function playSet(questions, { title, kind, again }) {
+    if (!questions.length) return empty(title, kind);
+    ctx.setTitle(title, plural(questions.length, 'question'));
+    const answers = [];
+    const mixedTopics = kind !== 'topic' && kind !== 'listen';
+    const trail = (at) => questions.map((_, i) => star(answers[i] ? (answers[i].right ? 'is-lit' : 'is-missed') : i === at ? 'is-now' : '')).join('');
+
+    const ask = (at) => {
+      const question = questions[at];
+      const options = displayOptions(question, { most: saved.age === 'little' ? 3 : 4 });
+      let sound = null;
+      const answer = (id) => {
+        if (answers[at] || !options.some((o) => o.id === id)) return;
+        const right = id === question.answer;
+        answers[at] = { id: question.id, pick: id, right };
+        remember(question, right);
+        markOptions(question, id);
+        $('.qz-trail').innerHTML = trail(at);
+        const last = at === questions.length - 1;
+        const sheet = $('.qz-sheet');
+        sheet.classList.add(right ? 'is-right' : 'is-wrong');
+        sheet.innerHTML = `<div class="qz-sheet-in">
+          <div class="qz-sheet-text" role="status"><h3>${right ? 'That’s right' : `Not quite. It’s <span>${escapeHtml(question.options.find((o) => o.id === question.answer).text)}</span>`}</h3><p>${escapeHtml(question.explain)}</p></div>
+          <p class="qz-sources"><span class="qz-sr">Source: </span>${sourcesHtml(question)}</p>
+          <button class="qz-next" type="button">${last ? 'See how you did' : 'Next question'}</button></div>`;
+        sheet.hidden = false;
+        // Room underneath, so the options can still be scrolled clear of the sheet.
+        root.firstElementChild.style.paddingBottom = `${sheet.offsetHeight + 24}px`;
+        $('.qz-next').addEventListener('click', () => next(at));
+        $('.qz-next').focus({ preventScroll: true });
+      };
+      show(`<div class="qz-top"><div class="qz-trail" aria-hidden="true">${trail(at)}</div><p class="qz-count">${at + 1}<span> of ${questions.length}</span></p></div>
+        <p class="qz-offline o-note" hidden>You’re offline. You can finish this set, but pictures and sound may not load.</p>
+        ${questionHtml(question, options, { topicLabel: mixedTopics ? topicOf(question.topic).name : '' })}
+        <div class="qz-sheet" hidden></div>`, {
+        stop: () => sound?.stop(),
+        key: (key) => {
+          const n = '1234'.indexOf(key) + 1 || 'abcd'.indexOf(key.toLowerCase()) + 1;
+          if (n && options[n - 1]) answer(options[n - 1].id);
+        },
+      });
+      root.querySelectorAll('.qz-option').forEach((button) => button.addEventListener('click', () => answer(button.dataset.option)));
+      bindPicture(question);
+      connection(ctx.online?.() ?? true);
+      if (question.audio) sound = ayahPlayer($('.qz-play'), question.audio);
+      if (at) $('.qz-prompt').focus({ preventScroll: true });
+      const upcoming = questions[at + 1]?.image;
+      if (upcoming) new Image().src = upcoming.src;
+    };
+    const next = (at) => {
+      if (at + 1 < questions.length) return ask(at + 1);
+      if (kind === 'daily') {
+        saved.daily[dayKey()] = { score: answers.filter((a) => a.right).length, ids: answers.map((a) => a.id), picks: answers.map((a) => a.pick) };
+        // A year of days is plenty for the streak.
+        for (const key of Object.keys(saved.daily)) if (dayNumber(dayKey()) - dayNumber(key) > 370) delete saved.daily[key];
+        save(saved);
+      }
+      return results(questions, answers, { title, kind, again });
+    };
+    ask(0);
+    return undefined;
+  }
+
+  function empty(title, kind) {
+    ctx.setTitle(title, 'Quiz');
+    show(`<div class="qz-empty">${star('is-lit')}<h2>${kind === 'review' ? 'Nothing to try again' : 'No questions here yet'}</h2>
+      <p>${kind === 'review' ? 'When you miss a question, it waits here until you get it right.' : 'Try another topic, or another age group.'}</p>
+      <button class="qz-next" type="button">Back to the quiz</button></div>`);
+    $('.qz-next').addEventListener('click', () => ctx.navigate('', { replace: true }));
+  }
+
+  // ---- How it went ---------------------------------------------------------------------------------
+  const praise = (score, total) => {
+    const share = score / total;
+    if (share === 1) return ['Every one right', 'Masha’Allah. Keep what you know by sharing it with someone.'];
+    if (share >= 0.7) return ['Well done', 'You know this well. Have a look at what you missed.'];
+    if (share >= 0.4) return ['Good effort', 'Read the answers below, then try once more.'];
+    return ['Every try teaches you something', 'Read the answers below, then try once more.'];
+  };
+  const recapHtml = (questions, answers) => questions.map((question, i) => {
+    const pick = question.options.find((o) => o.id === answers[i]?.pick);
+    const right = question.options.find((o) => o.id === question.answer);
+    return `<details class="qz-recap ${answers[i]?.right ? 'is-right' : 'is-wrong'}"><summary><span class="qz-mark">${answers[i]?.right ? ICONS.right : ICONS.wrong}</span><span>${escapeHtml(question.prompt)}</span></summary>
+      <div><p><strong>${escapeHtml(right.text)}</strong></p>${pick && pick !== right ? `<p class="qz-you">You chose ${escapeHtml(pick.text)}.</p>` : ''}<p>${escapeHtml(question.explain)}</p><p class="qz-sources">${sourcesHtml(question)}</p></div></details>`;
+  }).join('');
+
+  function results(questions, answers, { title, kind, again, note = '' }) {
+    const score = answers.filter((a) => a.right).length;
+    const missed = questions.filter((_, i) => !answers[i].right);
+    const [heading, line] = praise(score, questions.length);
+    ctx.setTitle(title, kind === 'daily' ? 'Today’s five' : 'How you did');
+    show(`<section class="qz-result">
+        <div class="qz-score-stars" aria-hidden="true">${answers.map((a, i) => `<span style="--i:${i}">${star(a.right ? 'is-lit' : 'is-missed')}</span>`).join('')}</div>
+        <p class="qz-score"><strong>${score}</strong> of ${questions.length}</p>
+        <h2 tabindex="-1">${heading}</h2><p>${note || line}</p>
+        <div class="qz-result-actions">
+          ${missed.length && kind !== 'daily' ? `<button class="qz-next" type="button" data-act="missed">Try the ${missed.length === 1 ? 'one' : missed.length} you missed</button>` : ''}
+          ${again ? `<button class="${missed.length ? 'qz-quiet' : 'qz-next'}" type="button" data-act="again">Play again</button>` : ''}
+          <button class="${again ? 'qz-quiet' : 'qz-next'}" type="button" data-act="home">${kind === 'daily' ? 'Practise a topic' : 'Back to the quiz'}</button>
+        </div></section>
+      <section class="qz-recaps"><h2>Answers</h2>${recapHtml(questions, answers)}</section>`);
+    root.querySelectorAll('[data-act]').forEach((button) => button.addEventListener('click', () => {
+      if (button.dataset.act === 'home') ctx.navigate('', { replace: true });
+      else if (button.dataset.act === 'again') again();
+      else playSet(shuffled(missed), { title, kind: 'review', again: null });
+    }));
+    $('.qz-result h2').focus({ preventScroll: true });
+  }
+
+  // ---- The ways to play ----------------------------------------------------------------------------
+  function daily() {
+    const done = saved.daily[dayKey()];
+    const byId = (id) => bank.questions.find((q) => q.id === id);
+    if (done && done.ids.every(byId)) {
+      const questions = done.ids.map(byId);
+      return results(questions, questions.map((q, i) => ({ id: q.id, pick: done.picks[i], right: done.picks[i] === q.answer })), { title: 'Today’s five', kind: 'daily', note: 'Five new questions tomorrow, insha’Allah.' });
+    }
+    return playSet(dailyQuestions(bank, saved.age), { title: 'Today’s five', kind: 'daily' });
+  }
+
+  function practice(id) {
+    const topic = topicOf(id);
+    if (!topic) return home();
+    const start = () => playSet(selectQuestions(bank, { topic: id, age: saved.age, count: PRACTICE_COUNT, history: saved.history, filter: (q) => !q.audio }), { title: topic.name, kind: 'topic', again: start });
+    return start();
+  }
+
+  function listenRound() {
+    const start = () => playSet(selectQuestions(bank, { age: saved.age, count: 6, history: saved.history, filter: (q) => Boolean(q.audio) }), { title: 'Listen', kind: 'listen', again: start });
+    start();
+  }
+
+  function review() {
+    playSet(shuffled(missedNow()).slice(0, PRACTICE_COUNT), { title: 'Try again', kind: 'review' });
+  }
+
+  function clock() {
+    ctx.setTitle('Beat the clock', `${CLOCK_SECONDS} seconds`);
+    // Questions to read at a glance: a long one would only test reading speed.
+    const quick = (q) => !q.audio && !q.arabic && q.prompt.length <= 90;
+    const questions = selectQuestions(bank, { age: saved.age, count: 60, filter: quick });
+    const answers = [];
+    let left = CLOCK_SECONDS * 1000;
+    let from = 0;
+    let frame = 0;
+    let over = false;
+    let turn = 0;
+    const running = () => from > 0;
+    const pause = () => {
+      if (!running()) return;
+      left -= performance.now() - from;
+      from = 0;
+      cancelAnimationFrame(frame);
+    };
+    const resume = () => {
+      if (over || running() || document.hidden) return;
+      from = performance.now();
+      tick();
+    };
+    const tick = () => {
+      const now = Math.max(0, left - (performance.now() - from));
+      const bar = $('.qz-clock-bar i');
+      if (bar) {
+        bar.style.transform = `scaleX(${now / (CLOCK_SECONDS * 1000)})`;
+        $('.qz-clock-left').textContent = Math.ceil(now / 1000);
+        $('.qz-clock').classList.toggle('is-low', now < 10000);
+      }
+      if (now <= 0) return finish();
+      frame = requestAnimationFrame(tick);
+      return undefined;
+    };
+    const finish = () => {
+      over = true;
+      clearTimeout(turn);
+      const score = answers.filter((a) => a.right).length;
+      const key = `clock-${saved.age}`;
+      const before = saved.best[key] ?? 0;
+      if (score > before) saved.best[key] = score;
+      save(saved);
+      if (!answers.length) return empty('Beat the clock', 'clock');
+      return results(questions.slice(0, answers.length), answers, { title: 'Beat the clock', kind: 'clock', again: clock, note: score > before ? (before ? `A new best. It was ${before}.` : 'That is your first score to beat.') : `Your best is ${before}.` });
+    };
+    const ask = (at) => {
+      if (over) return;
+      if (at >= questions.length) {
+        pause();
+        finish();
+        return;
+      }
+      const question = questions[at];
+      const options = displayOptions(question, { most: saved.age === 'little' ? 3 : 4 });
+      $('.qz-stage').innerHTML = questionHtml(question, options);
+      const answer = (id) => {
+        if (over || answers[at] || !options.some((o) => o.id === id)) return;
+        const right = id === question.answer;
+        answers[at] = { id: question.id, pick: id, right };
+        remember(question, right);
+        markOptions(question, id);
+        $('.qz-clock-score').innerHTML = `${star(right ? 'is-lit' : '')}${answers.filter((a) => a.right).length}`;
+        // The clock waits while the right answer is shown, so a miss still teaches and costs no time.
+        pause();
+        turn = setTimeout(() => { ask(at + 1); resume(); }, right ? 450 : 1500);
+      };
+      screen.key = (key) => {
+        const n = '1234'.indexOf(key) + 1 || 'abcd'.indexOf(key.toLowerCase()) + 1;
+        if (n && options[n - 1]) answer(options[n - 1].id);
+      };
+      root.querySelectorAll('.qz-option').forEach((button) => button.addEventListener('click', () => answer(button.dataset.option)));
+      bindPicture(question, { onOpen: pause, onClose: () => { if (!answers[at]) resume(); } });
+    };
+    const visibility = () => {
+      if (document.hidden) pause();
+      else if (!answers[answers.length - 1] || $('.qz-option:not(:disabled)')) resume();
+    };
+    document.addEventListener('visibilitychange', visibility);
+    show(`<div class="qz-clock"><span class="qz-clock-left" role="timer" aria-label="Seconds left">${CLOCK_SECONDS}</span><span class="qz-clock-bar"><i></i></span><span class="qz-clock-score" aria-label="Right answers">${star()}0</span></div><div class="qz-stage"></div>`, {
+      stop: () => {
+        over = true;
+        clearTimeout(turn);
+        cancelAnimationFrame(frame);
+        document.removeEventListener('visibilitychange', visibility);
+      },
+    });
+    ask(0);
+    resume();
+  }
+
+  function match() {
+    ctx.setTitle('Match pairs', 'Surahs and what they mean');
+    const size = saved.age === 'little' ? 4 : 5;
+    const all = pairsFor(bank, saved.age, size * MATCH_ROUNDS);
+    const rounds = Math.floor(all.length / size);
+    let misses = 0;
+    const round = (at) => {
+      if (at >= rounds) {
+        const key = `match-${saved.age}`;
+        const before = saved.best[key];
+        if (before === undefined || misses < before) saved.best[key] = misses;
+        save(saved);
+        show(`<section class="qz-result"><div class="qz-score-stars" aria-hidden="true">${Array.from({ length: rounds }, (_, i) => `<span style="--i:${i * 3}">${star('is-lit')}</span>`).join('')}</div>
+          <p class="qz-score"><strong>${rounds * size}</strong> pairs</p><h2 tabindex="-1">${misses ? `Done, with ${plural(misses, 'miss', 'misses')}` : 'Done without a miss'}</h2>
+          <p>${before === undefined ? 'Play again and see if you can miss fewer.' : misses < before ? `Your best so far. It was ${before}.` : `Your best is ${plural(before, 'miss', 'misses')}.`}</p>
+          <div class="qz-result-actions"><button class="qz-next" type="button" data-act="again">Play again</button><button class="qz-quiet" type="button" data-act="home">Back to the quiz</button></div></section>`);
+        $('[data-act="again"]').addEventListener('click', match);
+        $('[data-act="home"]').addEventListener('click', () => ctx.navigate('', { replace: true }));
+        $('.qz-result h2').focus({ preventScroll: true });
+        return;
+      }
+      const pairs = all.slice(at * size, (at + 1) * size);
+      const column = (side) => shuffled(pairs).map((pair) => `<button class="qz-tile" type="button" data-side="${side}" data-id="${pair.id}" aria-pressed="false">${escapeHtml(pair[side])}<span class="qz-mark"></span></button>`).join('');
+      show(`<div class="qz-top"><div class="qz-trail" aria-hidden="true">${Array.from({ length: rounds }, (_, i) => star(i < at ? 'is-lit' : i === at ? 'is-now' : '')).join('')}</div><p class="qz-count">Round ${at + 1}<span> of ${rounds}</span></p></div>
+        <h2 class="qz-prompt" tabindex="-1">Tap a surah, then what its name means.</h2>
+        <div class="qz-match"><div>${column('left')}</div><div>${column('right')}</div></div><p class="qz-sr" role="status"></p>`);
+      let chosen = null;
+      let found = 0;
+      let timer = 0;
+      screen.stop = () => clearTimeout(timer);
+      root.querySelectorAll('.qz-tile').forEach((tile) => tile.addEventListener('click', () => {
+        if (!chosen || chosen.dataset.side === tile.dataset.side) {
+          chosen?.setAttribute('aria-pressed', 'false');
+          chosen = chosen === tile ? null : tile;
+          chosen?.setAttribute('aria-pressed', 'true');
+          return;
+        }
+        const pair = [chosen, tile];
+        chosen.setAttribute('aria-pressed', 'false');
+        chosen = null;
+        if (pair[0].dataset.id === pair[1].dataset.id) {
+          for (const one of pair) {
+            one.classList.add('is-found');
+            one.disabled = true;
+            one.querySelector('.qz-mark').innerHTML = ICONS.right;
+          }
+          found += 1;
+          $('[role="status"]').textContent = 'A pair';
+          if (found === size) timer = setTimeout(() => round(at + 1), 650);
+        } else {
+          misses += 1;
+          $('[role="status"]').textContent = 'Not a pair';
+          for (const one of pair) {
+            one.classList.remove('is-miss');
+            void one.offsetWidth;
+            one.classList.add('is-miss');
+          }
+        }
+      }));
+    };
+    round(0);
+  }
+
+  // ---- Wiring --------------------------------------------------------------------------------------
+  const connection = (online) => { const note = $('.qz-offline'); if (note) note.hidden = online; };
+  ctx.onConnection?.(connection);
+  listen(document, 'keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input, dialog')) return;
+    screen.key?.(event.key);
+  });
+
+  const SCREENS = { daily, clock, match, listen: listenRound, review };
+  const go = (parts = []) => {
+    if (parts[0] === 'topic') return practice(parts[1]);
+    return (SCREENS[parts[0]] ?? home)();
+  };
+  go(ctx.route.parts);
+  return {
+    onRoute: (route) => { if (!pictureTookBack()) go(route.parts); },
+    unmount: () => screen.stop?.(),
+  };
+}

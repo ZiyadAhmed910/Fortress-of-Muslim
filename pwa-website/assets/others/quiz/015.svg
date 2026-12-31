@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#4a5a8a"/><stop offset="0.55" stop-color="#e3a07a"/><stop offset="1" stop-color="#f6c98a"/>
+    </linearGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.48" r="0.75">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.34"/>
+    </radialGradient>
+    <pattern id="lattice" width="112" height="112" patternUnits="userSpaceOnUse" x="32" y="8">
+      <polygon points="56,10 67,34 91,23 80,47 104,56 80,65 91,89 67,78 56,102 45,78 21,89 32,65 8,56 32,47 21,23 45,34" fill="none" stroke="#e9fff6" stroke-opacity="0.07" stroke-width="1.2"/>
+    </pattern>
+    
+  
+  <radialGradient id="sun" cx="0.82" cy="0.3" r="0.6">
+    <stop offset="0" stop-color="#fff0c4" stop-opacity="0.8"/>
+    <stop offset="0.45" stop-color="#fff0c4" stop-opacity="0.24"/>
+    <stop offset="1" stop-color="#fff0c4" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9845e"/><stop offset="1" stop-color="#9c4e3a"/></linearGradient>
+  <linearGradient id="cut" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.2"/></linearGradient>
+  <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a774"/><stop offset="1" stop-color="#b07448"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  
+  
+  <rect width="512" height="512" fill="url(#sun)"/>
+  <circle cx="420" cy="150" r="30" fill="#ffe0a8"/>
+  <!-- the cliffs -->
+  <path d="M-20 512 V170 Q30 150 70 160 Q120 120 180 140 Q230 104 290 128 Q340 112 380 150 L380 512 Z" fill="url(#rock)"/>
+  <path d="M60 170 Q50 260 70 340 M150 150 Q140 230 160 300 M260 136 Q270 220 250 290 M340 140 Q350 220 340 300" stroke="#7a3a2c" stroke-opacity="0.45" stroke-width="3" fill="none"/>
+  <path d="M380 512 V220 Q430 200 470 230 Q500 210 532 226 V512 Z" fill="#8a4a38"/>
+  <g>
+  <rect x="76" y="240" width="96" height="140" fill="#b5654a"/>
+  <rect x="76" y="240" width="96" height="140" fill="url(#cut)"/>
+  <rect x="76" y="230" width="96" height="6" fill="#c97a58"/><rect x="88" y="224" width="72" height="6" fill="#c97a58"/><rect x="100" y="218" width="48" height="6" fill="#c97a58"/><rect x="112" y="212" width="24" height="6" fill="#c97a58"/>
+  <rect x="82" y="250" width="84" height="4" fill="#8e4636"/>
+  <rect x="106.72" y="293.2" width="34.56" height="86.8" fill="#3a1a16"/>
+  <rect x="100.96" y="284.8" width="46.08" height="5" fill="#d48a66"/>
+  <line x1="82" y1="258" x2="82" y2="380" stroke="#d48a66" stroke-width="3"/>
+  <line x1="166" y1="258" x2="166" y2="380" stroke="#d48a66" stroke-width="3"/>
+</g><g>
+  <rect x="229" y="248" width="78" height="112" fill="#b5654a"/>
+  <rect x="229" y="248" width="78" height="112" fill="url(#cut)"/>
+  <rect x="229" y="238" width="78" height="6" fill="#c97a58"/><rect x="238.75" y="232" width="58.5" height="6" fill="#c97a58"/><rect x="248.5" y="226" width="39" height="6" fill="#c97a58"/><rect x="258.25" y="220" width="19.5" height="6" fill="#c97a58"/>
+  <rect x="235" y="258" width="66" height="4" fill="#8e4636"/>
+  <rect x="253.96" y="290.56" width="28.08" height="69.44" fill="#3a1a16"/>
+  <rect x="249.28" y="283.84" width="37.44" height="5" fill="#d48a66"/>
+  <line x1="235" y1="266" x2="235" y2="360" stroke="#d48a66" stroke-width="3"/>
+  <line x1="301" y1="266" x2="301" y2="360" stroke="#d48a66" stroke-width="3"/>
+</g><g>
+  <rect x="400" y="330" width="60" height="80" fill="#b5654a"/>
+  <rect x="400" y="330" width="60" height="80" fill="url(#cut)"/>
+  <rect x="400" y="320" width="60" height="6" fill="#c97a58"/><rect x="407.5" y="314" width="45" height="6" fill="#c97a58"/><rect x="415" y="308" width="30" height="6" fill="#c97a58"/><rect x="422.5" y="302" width="15" height="6" fill="#c97a58"/>
+  <rect x="406" y="340" width="48" height="4" fill="#8e4636"/>
+  <rect x="419.2" y="360.4" width="21.59" height="49.6" fill="#3a1a16"/>
+  <rect x="415.6" y="355.6" width="28.79" height="5" fill="#d48a66"/>
+  <line x1="406" y1="348" x2="406" y2="410" stroke="#d48a66" stroke-width="3"/>
+  <line x1="454" y1="348" x2="454" y2="410" stroke="#d48a66" stroke-width="3"/>
+</g>
+  <!-- the sand in front, long shadows -->
+  <path d="M-20 400 Q256 384 532 404 V512 H-20 Z" fill="url(#sand)"/>
+  <path d="M-20 420 L380 404 L532 430 V440 L-20 440 Z" fill="#7a3a2c" fill-opacity="0.25"/>
+  <ellipse cx="60" cy="470" rx="14" ry="5" fill="#a76a48"/><ellipse cx="200" cy="486" rx="14" ry="5" fill="#a76a48"/><ellipse cx="340" cy="466" rx="14" ry="5" fill="#a76a48"/><ellipse cx="460" cy="490" rx="14" ry="5" fill="#a76a48"/>
+
+  <rect width="512" height="512" fill="url(#vig)"/>
+</svg>

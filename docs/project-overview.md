@@ -262,6 +262,10 @@ What it actually contains today:
   nothing of a feature is in the first load or the install precache (`test/others.test.js`).
 - **Arabic-only reading** — "Show translation" in Settings > Quran, on by default. Off, each ayah keeps
   its own row with only the Arabic and its buttons.
+- **Quiz** — `/others/quiz`: five questions a day, practice by topic, and quicker games, for four age
+  groups. Every question names a source and is built and checked by `pwa-website/tools/quiz`; none is
+  marked `checked` until a knowledgeable person has read it. Progress stays on the device. The quiz and
+  each topic is a page in the sitemap (`edge/others/quiz.js`), with sample questions and no answers.
 - **Install shortcuts** — the installed app's icon offers Prayer Times, Qibla, Tasbih and Quran
   (`manifest.json` `shortcuts`), each opening `./?screen=<name>`. Handled at boot by
   `shortcutScreen()` in `routes.js` against an allow-list, deliberately separate from the
