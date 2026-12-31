@@ -26,3 +26,6 @@ private-acquisition-do-not-commit/
 
 # cached upstream Quran downloads (see pwa-website/tools/build-quran-data.mjs)
 .quran-cache/
+
+# written at deploy by pwa-website/tools/stamp_version.py
+pwa-website/data/quran/versions.json

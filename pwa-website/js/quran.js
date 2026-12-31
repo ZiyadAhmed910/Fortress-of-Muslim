@@ -1,7 +1,6 @@
 import { pdfLink } from './pdf.js';
 import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
-import { searchVerses, versePrompt } from './quran-verse-search.js';
 import { state } from './state.js';
 import { escapeHtml, toast } from './utils.js';
 import { setFontScale } from './settings.js';
@@ -14,6 +13,7 @@ import {
   savedRecitation,
 } from './offline-library.js';
 import {
+  forgetWords,
   initQuranAudio,
   isWordMode,
   loadWords,
@@ -212,7 +212,9 @@ export function initQuran() {
     if (promptButton) {
       els.quranList.innerHTML = '';
       els.quranCount.textContent = '';
-      searchVerses(promptButton.dataset.verseSearch, els.quranVerseResults, loadSurahData);
+      import('./on-demand/quran-verse-search.js')
+        .then(({ searchVerses }) => searchVerses(promptButton.dataset.verseSearch, els.quranVerseResults, loadSurahData))
+        .catch(() => { els.quranVerseResults.innerHTML = '<div class="empty-state">Verse search needs a connection. Surah browsing works offline.</div>'; });
     }
     const verse = event.target.closest('.verse-result[data-surah]');
     if (verse) openSurah(Number(verse.dataset.surah), Number(verse.dataset.ayah));
@@ -347,6 +349,43 @@ function onReaderClick(event) {
 
 }
 
+// Draws the open surah again with the ayah being read still in the middle: the layouts are very different
+// heights, and the old scroll position would land somewhere else.
+function redrawSurah() {
+  const reading = nearestAyahToCentre();
+  renderSurah(loaded.get(state.quranSurah));
+  if (reading) document.getElementById(`ayah-${state.quranSurah}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
+/**
+ * Saved Quran files have just been replaced by corrected ones (correctSavedQuran in sw.js). What was read
+ * from the old ones is dropped, and a surah that is open is drawn again from the new.
+ */
+export async function useCorrectedFiles(files) {
+  const open = state.quranSurah;
+  const numbers = new Set(files.map((file) => Number(/(\d+)\.json$/.exec(file)?.[1])));
+  for (const number of numbers) {
+    forgetWords(number);
+    indopak?.forgetSurah(number);
+    if (number !== open) loaded.delete(number); // the open one stays until its replacement is here
+  }
+  if (!open || !numbers.has(open)) return;
+  let surah;
+  try {
+    surah = await fetchJson(surahUrl(open));
+    if (prefs.script === 'indopak') await loadIndopak(open);
+    if (isWordMode()) await loadWords(open);
+    loaded.set(open, surah);
+  } catch {
+    return; // not to hand right now: the next launch opens it from the corrected copy
+  }
+  if (state.quranSurah !== open) return;
+  // The same layout with a word or a colour put right, so the page stays exactly where it was.
+  const top = window.scrollY;
+  renderSurah(surah);
+  window.scrollTo({ top, behavior: 'instant' });
+}
+
 /**
  * Re-renders whatever surah is open. Turning word mode on needs the words file for that surah, so
  * this fetches it first -- otherwise the toggle would appear to do nothing until the next surah.
@@ -381,11 +420,7 @@ export function initQuranSettings() {
       if (state.contentMode === 'quran') showSurahList();
       return;
     }
-    // The two layouts are very different heights, so the page is put back at the ayah being read
-    // rather than wherever the old scroll position happens to land.
-    const reading = nearestAyahToCentre();
-    renderSurah(loaded.get(state.quranSurah));
-    if (reading) document.getElementById(`ayah-${state.quranSurah}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    redrawSurah();
   });
   els.quranScriptOptions.addEventListener('change', async (event) => {
     prefs.script = event.target.value === 'indopak' ? 'indopak' : 'uthmani';
@@ -397,9 +432,7 @@ export function initQuranSettings() {
       toast('The IndoPak style needs a connection the first time. Until then the Quran stays in the Uthmani style.');
     }
     if (!number || number !== state.quranSurah) return;
-    const reading = nearestAyahToCentre();
-    renderSurah(loaded.get(number));
-    if (reading) document.getElementById(`ayah-${number}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    redrawSurah();
   });
   els.quranReadingModeSelect.addEventListener('change', () => {
     prefs.paginated = els.quranReadingModeSelect.value === 'pages';
@@ -625,6 +658,17 @@ async function renderJuzList() {
         </div>
       `).join('')
     : '<div class="empty-state">No juz matched that search.</div>';
+}
+
+function versePrompt(query) {
+  const trimmed = query.trim();
+  if (trimmed.length < 3) return '';
+  return `
+    <button class="verse-search-prompt" type="button" data-verse-search="${escapeHtml(trimmed)}">
+      <span aria-hidden="true">&#9906;</span>
+      <span>Search all verses for <strong>${escapeHtml(trimmed)}</strong></span>
+    </button>
+  `;
 }
 
 function renderSurahList() {

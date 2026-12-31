@@ -304,6 +304,9 @@ export async function loadWords(surahNumber) {
   return payload;
 }
 
+/** Drops a surah's word data, so that it is read again. */
+export const forgetWords = (surahNumber) => wordCache.delete(surahNumber);
+
 export function renderAyahWords(surahNumber, ayahNumber) {
   const words = wordCache.get(surahNumber)?.ayahs?.[ayahNumber - 1];
   if (!words) return '';
