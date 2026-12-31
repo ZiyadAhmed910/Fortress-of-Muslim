@@ -260,6 +260,8 @@ What it actually contains today:
 - **Others** — a sixth tab holding a menu of extra features (`js/others-registry.js`), each fetched
   only when it is opened, plus shortcuts to the prayer tools. The rule that keeps the PWA light:
   nothing of a feature is in the first load or the install precache (`test/others.test.js`).
+  How to pray (`js/others/how-to-pray.js`) teaches wudu and the prayer step by step, from a data file
+  that names a source for every step.
 - **Arabic-only reading** — "Show translation" in Settings > Quran, on by default. Off, each ayah keeps
   its own row with only the Arabic and its buttons.
 - **Quiz** — `/others/quiz`: five questions a day, practice by topic, and quicker games, for four age

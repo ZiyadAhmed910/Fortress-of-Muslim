@@ -1853,6 +1853,18 @@ uploading to Bluehost.
 - `npm run pwa:release-check` no longer counts features in `js/others/` as part of the app shell, which
   they are not. Each has its own budget of 40 KB of compressed code instead. The shell's is unchanged.
 
+### Unreleased — How to pray
+
+- Others has a How to pray guide: wudu in nine steps and the prayer in seventeen. Each step has a
+  drawing, what to do, what to say with its meaning and recording, where the schools of law differ,
+  and its sources. Each of the five prayers is laid out rak'ah by rak'ah.
+- The words come from the app's own duas and Quran, so a correction there reaches the guide. The
+  takbir, Ameen and the salam have no recording in the app and so have no Listen button.
+- About 300 KB, nearly all pictures, fetched when the guide is first opened and kept for offline use.
+- Wudu, the prayer, each of the five prayers and "Before you pray" have their own search pages
+  (`edge/others/how-to-pray.js`). A step's picture opens to the whole screen and zooms.
+- `test/others-how-to-pray.test.js` checks that every step names a source and every dua exists.
+
 ### Unreleased — Read the Quran in Arabic only
 
 - Settings > Quran has "Show translation", on unless it is turned off. Turned off, each ayah keeps its
