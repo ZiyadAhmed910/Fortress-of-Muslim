@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "phrases": {
+    "takbir": { "arabic": "اللَّهُ أَكْبَرُ", "transliteration": "Allāhu akbar", "meaning": "Allah is the Greatest.", "source": "abudawud:730" },
+    "ameen": { "arabic": "آمِينَ", "transliteration": "Āmīn", "meaning": "O Allah, answer.", "source": "bukhari:780" },
+    "salam": { "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ", "transliteration": "As-salāmu ʿalaykum wa raḥmatullāh", "meaning": "Peace be upon you, and the mercy of Allah.", "source": "abudawud:996" }
+  },
+  "sources": {
+    "quran:5:6": ["Quran 5:6", "/quran/5/6"],
+    "quran:2:144": ["Quran 2:144", "/quran/2/144"],
+    "quran:4:103": ["Quran 4:103", "/quran/4/103"],
+    "bukhari:1": ["Bukhari 1", "/bukhari/book1/1"],
+    "bukhari:135": ["Bukhari 135", "/bukhari/book4/135"],
+    "bukhari:157": ["Bukhari 157", "/bukhari/book4/157"],
+    "bukhari:159": ["Bukhari 159", "/bukhari/book4/159"],
+    "bukhari:168": ["Bukhari 168", "/bukhari/book4/168"],
+    "bukhari:185": ["Bukhari 185", "/bukhari/book4/185"],
+    "bukhari:631": ["Bukhari 631", "/bukhari/book10/631"],
+    "bukhari:735": ["Bukhari 735", "/bukhari/book10/735"],
+    "bukhari:740": ["Bukhari 740", "/bukhari/book10/740"],
+    "bukhari:756": ["Bukhari 756", "/bukhari/book10/756"],
+    "bukhari:757": ["Bukhari 757", "/bukhari/book10/757"],
+    "bukhari:776": ["Bukhari 776", "/bukhari/book10/776"],
+    "bukhari:780": ["Bukhari 780", "/bukhari/book10/780"],
+    "bukhari:789": ["Bukhari 789", "/bukhari/book10/789"],
+    "bukhari:812": ["Bukhari 812", "/bukhari/book10/812"],
+    "bukhari:822": ["Bukhari 822", "/bukhari/book10/822"],
+    "bukhari:823": ["Bukhari 823", "/bukhari/book10/823"],
+    "bukhari:828": ["Bukhari 828", "/bukhari/book10/828"],
+    "bukhari:831": ["Bukhari 831", "/bukhari/book10/831"],
+    "bukhari:1117": ["Bukhari 1117", "/bukhari/book18/1117"],
+    "bukhari:3370": ["Bukhari 3370", "/bukhari/book60/3370"],
+    "muslim:226": ["Muslim 226", "/muslim/book2/226a"],
+    "muslim:234": ["Muslim 234", "/muslim/book2/234a"],
+    "muslim:401": ["Muslim 401", "/muslim/book4/401"],
+    "muslim:482": ["Muslim 482", "/muslim/book4/482"],
+    "muslim:498": ["Muslim 498", "/muslim/book4/498"],
+    "muslim:571": ["Muslim 571"],
+    "muslim:579": ["Muslim 579", "/muslim/book5/579"],
+    "muslim:580": ["Muslim 580"],
+    "muslim:582": ["Muslim 582", "/muslim/book5/582"],
+    "muslim:588": ["Muslim 588"],
+    "muslim:591": ["Muslim 591", "/muslim/book5/591"],
+    "muslim:728": ["Muslim 728"],
+    "muslim:772": ["Muslim 772", "/muslim/book6/772"],
+    "abudawud:135": ["Abu Dawud 135"],
+    "abudawud:148": ["Abu Dawud 148"],
+    "abudawud:730": ["Abu Dawud 730"],
+    "abudawud:775": ["Abu Dawud 775"],
+    "abudawud:838": ["Abu Dawud 838"],
+    "abudawud:840": ["Abu Dawud 840"],
+    "abudawud:850": ["Abu Dawud 850"],
+    "abudawud:874": ["Abu Dawud 874"],
+    "abudawud:996": ["Abu Dawud 996"],
+    "tirmidhi:3": ["Tirmidhi 3", "/tirmidhi/book1/3"],
+    "tirmidhi:149": ["Tirmidhi 149", "/tirmidhi/book2/149"],
+    "tirmidhi:257": ["Tirmidhi 257", "/tirmidhi/book2/257"],
+    "tirmidhi:304": ["Tirmidhi 304", "/tirmidhi/book2/304"],
+    "tirmidhi:415": ["Tirmidhi 415", "/tirmidhi/book2/415"],
+    "tirmidhi:788": ["Tirmidhi 788", "/tirmidhi/book8/788"],
+    "nasai:91": ["Nasa’i 91"],
+    "haramain": ["How to pray, Presidency of Religious Affairs, Makkah and Madinah", "https://services.prh.gov.sa/en/salat.php"],
+    "hanafi": ["The prayer in the Hanafi school, Darul Ifta Birmingham", "https://islamqa.org/?p=87501"],
+    "shafii": ["The prayer in the Shafi’i school, Darul Ifta Birmingham", "https://islamqa.org/?p=87355"],
+    "hanbali": ["The prayer in the Hanbali school, Darul Ifta Birmingham", "https://islamqa.org/?p=87351"],
+    "maliki": ["The prayer in the Maliki school, Darul Ifta Birmingham", "https://islamqa.org/?p=87353"],
+    "risala": ["The Risala of Ibn Abi Zayd (Maliki), chapter 10", "https://www.iium.edu.my/deed/lawbase/risalah_maliki/book10.html"],
+    "finger": ["Raising the finger in the four schools, SeekersGuidance", "https://seekersguidance.org/answers/shafii-fiqh/how-to-understand-the-concept-of-raising-the-finger-during-tashahhud/"],
+    "women-hanafi": ["Women’s prayer in the Hanafi school, SeekersGuidance", "https://seekersguidance.org/answers/hanafi-fiqh/what-are-the-differences-between-the-prayer-of-a-man-and-a-woman-in-the-hanafi-school/"],
+    "women-shafii": ["Women’s prayer in the Shafi’i school, SeekersGuidance", "https://seekersguidance.org/answers/shafii-fiqh/what-are-the-differences-between-men-and-women-in-prayer/"],
+    "women-same": ["The view that women pray as men do, IslamQA.info 9276", "https://islamqa.info/en/ref/9276"],
+    "imam-hanafi": ["Reciting behind the imam in the Hanafi school, SeekersGuidance", "https://seekersguidance.org/answers/hanafi-fiqh/reciting-the-fatiha-behind-the-imam-ruling-maintaining-concentration/"],
+    "imam-views": ["Reciting Al-Fatihah behind the imam, IslamQA.info 10995", "https://islamqa.info/en/answers/10995/should-we-recite-al-fatihah-behind-the-imam"],
+    "aloud": ["Which prayers are recited aloud, IslamQA.info 224152", "https://islamqa.info/en/answers/224152/which-prayers-are-prayed-loudly"],
+    "rakahs": ["Rak‘ahs of each prayer, Islamweb 82926", "https://www.islamweb.net/en/fatwa/82926/number-of-rakahs-for-each-prayer"],
+    "knees": ["Hands or knees first, IslamQA.info 2108", "https://islamqa.info/en/answers/2108"],
+    "taslim": ["The first and second salam, IslamQA.info 233313", "https://islamqa.info/en/answers/233313"],
+    "conditions": ["Conditions of the prayer, IslamQA.info 107701", "https://islamqa.info/en/answers/107701/conditions-of-prayer-being-valid"],
+    "conditions-shafii": ["Conditions of the prayer (Shafi’i), SeekersGuidance", "https://seekersguidance.org/answers/shafii-fiqh/what-are-the-conditions-for-the-validity-of-the-prayer/"],
+    "breaks": ["What invalidates the prayer, IslamQA.info 87749", "https://islamqa.info/en/answers/87749/what-invalidates-the-prayer"],
+    "wudu-how": ["How to make wudu, IslamQA.info 11497", "https://islamqa.info/en/answers/11497"],
+    "wudu-pillars": ["The pillars of wudu, IslamQA.info 226422", "https://islamqa.info/en/answers/226422/what-are-the-pillars-of-wudu"],
+    "wudu-hanafi": ["Mouth, nose and ears in the Hanafi school, SeekersGuidance", "https://seekersguidance.org/answers/hanafi-fiqh/do-i-need-to-wash-my-mouth-and-wipe-my-ears-for-a-valid-wudu/"],
+    "wudu-breaks": ["What ends wudu (Hanafi), SeekersGuidance", "https://seekersguidance.org/answers/hanafi-fiqh/could-you-please-list-all-the-nullifiers-of-ablution-according-to-the-hanafi-school/"],
+    "wudu-face": ["The limits of the face, IslamQA.info 129353", "https://islamqa.info/en/answers/129353"],
+    "wudu-head": ["How much of the head to wipe, Islamweb 449212", "https://islamweb.net/en/fatwa/449212/wiping-over-the-head-in-ablution"],
+    "witr": ["Is Witr obligatory, IslamQA.info 36793", "https://islamqa.info/en/answers/36793?topic-reference=55"],
+    "witr-hanafi": ["Witr and the Sunnah prayers (Hanafi), SeekersGuidance", "https://seekersguidance.org/answers/hanafi-fiqh/details-regarding-witr-confirmed-sunna-and-non-confirmed-sunna-prayers/"]
+  },
+  "wudu": [
+    {
+      "id": "hands", "title": "Wash your hands", "times": "3 times", "picture": "wudu-hands", "alt": "Both hands rubbed together under running water",
+      "do": ["Intend in your heart to make wudu for the prayer.", "Say Bismillah, then wash both hands up to the wrists."],
+      "say": [{ "dua": "dua-008", "part": 1 }],
+      "differ": [{ "topic": "Saying Bismillah", "text": "Most scholars call it a Sunnah. Imam Ahmad held that it is required." }],
+      "sources": ["bukhari:1", "bukhari:159", "wudu-pillars"]
+    },
+    {
+      "id": "mouth", "title": "Rinse your mouth", "times": "3 times", "picture": "wudu-mouth", "alt": "The right hand brings water to the mouth",
+      "do": ["Take water with your right hand, move it around your mouth and let it out."],
+      "differ": [{ "topic": "Is it required?", "text": "The Hanafi school calls rinsing the mouth and nose a strong Sunnah. Some other scholars count both as part of washing the face, so they must be done." }],
+      "sources": ["bukhari:159", "muslim:226", "bukhari:168", "wudu-hanafi", "wudu-how"]
+    },
+    {
+      "id": "nose", "title": "Rinse your nose", "times": "3 times", "picture": "wudu-nose", "alt": "The left hand at the nose, clearing the water out",
+      "do": ["Breathe a little water into your nose, then blow it out using your left hand.", "Be gentle if you are fasting, so no water goes down."],
+      "sources": ["bukhari:159", "nasai:91", "tirmidhi:788"]
+    },
+    {
+      "id": "face", "title": "Wash your face", "times": "3 times", "picture": "wudu-face", "alt": "Both hands wash the face",
+      "do": ["Wash the whole face: from the hairline down to the chin, and from ear to ear."],
+      "sources": ["quran:5:6", "bukhari:159", "wudu-face"]
+    },
+    {
+      "id": "arms", "title": "Wash your arms", "times": "3 times each", "picture": "wudu-arms", "alt": "The right arm held under water while the left hand washes it up to the elbow",
+      "do": ["Wash the right arm from the fingertips up to and including the elbow.", "Then wash the left arm the same way. Let water pass between your fingers."],
+      "sources": ["quran:5:6", "muslim:226", "bukhari:168", "tirmidhi:788"]
+    },
+    {
+      "id": "head", "title": "Wipe your head", "times": "Once", "picture": "wudu-head", "alt": "Both wet hands on top of the head",
+      "do": ["Wet your hands. Start at the front of your head, pass them back to the nape of the neck, then bring them forward again."],
+      "differ": [{ "topic": "How much of the head", "text": "The Maliki and Hanbali schools wipe all of it. The Hanafi school requires at least a quarter, and the Shafi’i school any part. Wiping all of it satisfies everyone." }],
+      "sources": ["quran:5:6", "bukhari:185", "wudu-head"]
+    },
+    {
+      "id": "ears", "title": "Wipe your ears", "times": "Once", "picture": "wudu-ears", "alt": "The index fingers inside the ears and the thumbs behind them",
+      "do": ["With your hands still wet, wipe the inside of your ears with your index fingers and the back of them with your thumbs."],
+      "differ": [{ "topic": "Is it required?", "text": "Most scholars call it a Sunnah. Imam Ahmad held that it is required." }],
+      "sources": ["abudawud:135", "wudu-pillars"]
+    },
+    {
+      "id": "feet", "title": "Wash your feet", "times": "3 times each", "picture": "wudu-feet", "alt": "Sitting on a stool, washing the right foot under running water",
+      "do": ["Wash the right foot up to and including the ankle, then the left.", "Rub between your toes with your little finger, and check that your heels are wet."],
+      "sources": ["quran:5:6", "muslim:226", "abudawud:148"]
+    },
+    {
+      "id": "after", "title": "Say the dua after wudu", "picture": "wudu-after", "alt": "Standing, with wudu complete",
+      "do": ["Your wudu is complete. Say the words below."],
+      "say": [{ "dua": "dua-009", "part": 1 }, { "dua": "dua-009", "part": 2, "label": "You can add" }],
+      "note": "Washing each part once is enough. The Prophet ﷺ did that too, and he also washed three times.",
+      "sources": ["muslim:234", "bukhari:157"]
+    }
+  ],
+  "prayer": [
+    {
+      "id": "intention", "title": "Stand and make your intention", "short": "Intention", "picture": "stand", "alt": "Standing upright on a prayer mat, arms at the sides, facing the qibla",
+      "do": ["Stand upright, facing the qibla.", "Know in your heart which prayer you are about to pray, such as Fajr."],
+      "differ": [{ "topic": "Saying it out loud", "text": "The intention is in the heart. Some scholars also recommend saying it, and others leave that out." }],
+      "sources": ["quran:2:144", "bukhari:1", "hanafi", "wudu-how"]
+    },
+    {
+      "id": "takbir", "title": "Raise your hands and say the takbir", "short": "Takbir", "picture": "takbir", "alt": "Standing with both hands raised beside the head, palms towards the qibla",
+      "do": ["Raise both hands with the palms towards the qibla, level with your shoulders or your ears.", "Say the takbir. The prayer has begun, so leave everything else until it ends."],
+      "say": [{ "phrase": "takbir" }],
+      "differ": [{ "topic": "How high", "text": "Both heights are reported from the Prophet ﷺ. The Hanafi school raises the hands to the ears, and the Maliki, Shafi’i and Hanbali schools to the shoulders." }],
+      "women": "In the Hanafi school women raise their hands to the shoulders, and in the Maliki school a little lower than men do.",
+      "sources": ["tirmidhi:3", "bukhari:735", "muslim:401", "hanafi", "risala", "shafii", "hanbali"]
+    },
+    {
+      "id": "opening", "title": "Fold your hands and say the opening dua", "short": "Opening dua", "picture": "qiyam", "alt": "Standing with the right hand over the left, eyes lowered",
+      "do": ["Place your right hand over your left, and look down to where your forehead will rest.", "Say an opening dua quietly. Either of these is from the Sunnah."],
+      "say": [{ "dua": "dua-016", "part": 2 }, { "dua": "dua-016", "part": 1, "label": "Or this one" }],
+      "differ": [
+        { "topic": "Where the hands rest", "text": "Below the navel in the Hanafi school, and just below the chest in the Shafi’i school. Imam Ahmad is reported to have allowed either. The Maliki school is known for arms at the sides, and folding them is reported from Imam Malik too." },
+        { "topic": "The opening dua", "text": "Maliki descriptions of the prayer go straight from the takbir to Al-Fatihah." }
+      ],
+      "women": "In the Hanafi school women place their hands on the chest.",
+      "sources": ["bukhari:740", "muslim:401", "abudawud:775", "hanafi", "shafii", "hanbali", "maliki"]
+    },
+    {
+      "id": "fatihah", "title": "Recite Al-Fatihah", "short": "Al-Fatihah", "picture": "qiyam", "alt": "Standing with the right hand over the left, eyes lowered",
+      "do": ["Seek refuge in Allah, then recite Al-Fatihah. It is part of every rak‘ah.", "Say Ameen when you finish."],
+      "say": [{ "dua": "dua-082", "part": 1 }, { "surah": 1 }, { "phrase": "ameen" }],
+      "note": "Recite aloud in Fajr and in the first two rak‘ahs of Maghrib and Isha. Recite quietly in the rest.",
+      "differ": [
+        { "topic": "Praying behind an imam", "text": "In the Hanafi school the follower listens and does not recite. In the Maliki and Hanbali schools the follower listens when the imam recites aloud. In the well-known Shafi’i view the follower recites Al-Fatihah as well." },
+        { "topic": "Bismillah", "text": "The Maliki school leaves it out in obligatory prayers. The others say it." },
+        { "topic": "Ameen", "text": "Said quietly in the Hanafi and Maliki schools. Said aloud in the Shafi’i and Hanbali schools when the recitation is aloud." }
+      ],
+      "sources": ["bukhari:756", "bukhari:780", "haramain", "aloud", "imam-hanafi", "imam-views", "risala", "shafii", "hanbali"]
+    },
+    {
+      "id": "surah", "title": "Recite another surah", "short": "A surah", "picture": "qiyam", "alt": "Standing with the right hand over the left, eyes lowered",
+      "do": ["In the first two rak‘ahs, recite some more of the Quran. A short surah is enough."],
+      "say": [{ "surahs": [112, 108, 103, 113, 114] }],
+      "sources": ["bukhari:776", "haramain"]
+    },
+    {
+      "id": "ruku", "title": "Bow in ruku", "short": "Ruku", "picture": "ruku", "alt": "Bowing with a level back, the head in line with it and the hands holding the knees",
+      "do": ["Say the takbir and bow. Hold your knees with your fingers spread.", "Keep your back straight and your head level with it. Be still, then say the words below."],
+      "say": [{ "phrase": "takbir" }, { "dua": "dua-017", "part": 1, "times": "3 times" }],
+      "note": "Once is enough, and three times is better.",
+      "differ": [{ "topic": "Raising the hands", "text": "The Shafi’i and Hanbali schools raise the hands again before bowing and when rising from it. The Hanafi and Maliki schools raise them only at the first takbir." }],
+      "women": "In the Hanafi school women bow only as far as their hands reach their knees. The Hanafi and Maliki schools have women keep their arms close to their sides.",
+      "sources": ["bukhari:757", "bukhari:828", "muslim:498", "muslim:772", "haramain", "bukhari:735", "tirmidhi:257", "maliki"]
+    },
+    {
+      "id": "rise", "title": "Stand up from ruku", "short": "Rise", "picture": "stand", "alt": "Standing fully upright again, arms at the sides",
+      "do": ["Say the first words as you rise, and the second once you are standing straight.", "Stand still for a moment before you go down."],
+      "say": [{ "dua": "dua-018", "part": 1 }, { "dua": "dua-018", "part": 2 }],
+      "sources": ["bukhari:789", "bukhari:757", "bukhari:828"]
+    },
+    {
+      "id": "sujud", "title": "Go down in sujud", "short": "Sujud", "picture": "sujud", "alt": "In prostration: forehead, hands, knees and toes on the mat, elbows raised and away from the sides",
+      "do": ["Say the takbir and go down. Seven parts rest on the ground: the forehead with the nose, both hands, both knees, and the toes of both feet.", "Keep your forearms off the ground and away from your sides. Point your fingers and toes towards the qibla.", "Be still, then say the words below."],
+      "say": [{ "phrase": "takbir" }, { "dua": "dua-019", "part": 1, "times": "3 times" }],
+      "note": "The Prophet ﷺ said that a servant is closest to Allah in sujud, so make plenty of dua here.",
+      "differ": [{ "topic": "Knees or hands first", "text": "The Hanafi and Shafi’i schools put the knees down first, and the Maliki school the hands. Scholars agree that the prayer is valid either way." }],
+      "women": "The Hanafi, Maliki and Shafi’i schools have women keep the body close together here, and in the Hanafi school the forearms rest on the ground. Other scholars hold that women prostrate just as men do.",
+      "sources": ["bukhari:812", "bukhari:822", "bukhari:828", "muslim:772", "muslim:482", "knees", "women-hanafi", "women-shafii", "risala", "women-same"]
+    },
+    {
+      "id": "between", "title": "Sit between the two sujuds", "short": "Sit", "picture": "sit", "alt": "Sitting on the left foot with the right foot upright, hands flat on the thighs",
+      "do": ["Say the takbir and sit up until you are settled.", "Sit on your left foot and keep the right foot upright, with its toes towards the qibla. Rest your hands on your thighs."],
+      "say": [{ "phrase": "takbir" }, { "dua": "dua-020", "part": 1 }, { "dua": "dua-020", "part": 2, "label": "Or this one" }],
+      "women": "In the Hanafi school women sit with both legs folded out to the right.",
+      "sources": ["bukhari:757", "muslim:498", "tirmidhi:304", "abudawud:874", "abudawud:850", "women-hanafi"]
+    },
+    {
+      "id": "sujud2", "title": "Go down in sujud again", "short": "Sujud", "picture": "sujud", "alt": "In prostration for the second time",
+      "do": ["Say the takbir and prostrate a second time, exactly as before.", "You have now completed one rak‘ah."],
+      "say": [{ "phrase": "takbir" }, { "dua": "dua-019", "part": 1, "times": "3 times" }],
+      "sources": ["bukhari:757", "bukhari:812", "tirmidhi:304"]
+    },
+    {
+      "id": "second", "title": "Stand for the second rak‘ah", "short": "Stand", "picture": "qiyam", "alt": "Standing again with the right hand over the left",
+      "do": ["Say the takbir and stand up.", "Pray this rak‘ah like the first, from Al-Fatihah to the second sujud. The opening dua is not repeated."],
+      "say": [{ "phrase": "takbir" }],
+      "differ": [{ "topic": "A short sit first", "text": "It is reported that the Prophet ﷺ sat for a moment before standing up from the first and third rak‘ahs. Some scholars do this, and others stand straight up." }],
+      "sources": ["bukhari:789", "bukhari:823", "hanafi", "haramain"]
+    },
+    {
+      "id": "tashahhud", "title": "Sit for the tashahhud", "short": "Tashahhud", "picture": "tashahhud", "alt": "Sitting on the left foot, the right index finger pointing towards the qibla",
+      "do": ["After every two rak‘ahs, sit and say the tashahhud.", "Rest your hands on your thighs and point with your right index finger."],
+      "say": [{ "dua": "dua-022", "part": 1 }],
+      "note": "Fajr has only two rak‘ahs, so this is its last sitting. Go on to the last sitting below.",
+      "differ": [
+        { "topic": "The finger", "text": "The Hanafi school raises it at “lā ilāha” and lowers it at “illallāh”. The Shafi’i school raises it at “illallāh” and keeps it still. The Hanbali school points at each mention of Allah. The Maliki school keeps moving it gently." },
+        { "topic": "The wording", "text": "This is the wording taught to Ibn Mas‘ud, used in the Hanafi and Hanbali schools. The Shafi’i and Maliki schools use other reported wordings that are very close to it." }
+      ],
+      "sources": ["bukhari:831", "muslim:498", "muslim:580", "muslim:579", "finger", "hanafi", "hanbali", "shafii", "maliki"]
+    },
+    {
+      "id": "third", "title": "Stand for the rest of the prayer", "short": "Stand", "picture": "qiyam", "alt": "Standing again with the right hand over the left",
+      "do": ["Say the takbir and stand. Maghrib has one more rak‘ah. Dhuhr, Asr and Isha have two more.", "Recite only Al-Fatihah, quietly, then bow and prostrate as before."],
+      "say": [{ "phrase": "takbir" }],
+      "sources": ["bukhari:776", "aloud", "rakahs"]
+    },
+    {
+      "id": "last", "title": "Sit for the last time", "short": "Last sitting", "picture": "last-sitting", "alt": "Sitting on the mat with the left foot out under the right shin and the right foot upright",
+      "do": ["After the last sujud, sit and say the tashahhud again.", "Then ask Allah to bless the Prophet ﷺ and his family."],
+      "say": [{ "dua": "dua-022", "part": 1 }, { "dua": "dua-023", "part": 1 }],
+      "differ": [{ "topic": "How to sit", "text": "The picture shows sitting on the ground with the left foot out to the right, as the Maliki, Shafi’i and Hanbali schools do in the last sitting. The Hanafi school sits on the left foot, as before." }],
+      "sources": ["bukhari:828", "bukhari:831", "bukhari:3370", "hanafi", "risala", "shafii", "hanbali"]
+    },
+    {
+      "id": "refuge", "title": "Make dua before you finish", "short": "Dua", "picture": "last-sitting", "alt": "Still sitting for the last time",
+      "do": ["Seek refuge from the four things below, then ask Allah for what you need."],
+      "say": [{ "dua": "dua-024", "part": 1 }, { "dua": "dua-024", "part": 3, "label": "You can add" }],
+      "sources": ["muslim:588"]
+    },
+    {
+      "id": "salam", "title": "End with the salam", "short": "Salam", "picture": "salam-right", "picture2": "salam-left", "alt": "Turning the face to the right", "alt2": "Turning the face to the left",
+      "do": ["Turn your face to the right and say the salam. Then turn to the left and say it again.", "Your prayer is complete."],
+      "say": [{ "phrase": "salam", "times": "Right, then left" }],
+      "differ": [{ "topic": "One salam or two", "text": "Most scholars hold that the first salam ends the prayer and the second is a Sunnah. Imam Ahmad held that both are required. In the Maliki school an imam, or someone praying alone, says it once." }],
+      "sources": ["muslim:582", "abudawud:996", "tirmidhi:3", "taslim", "risala", "maliki"]
+    },
+    {
+      "id": "after", "title": "Remember Allah after the prayer", "short": "After", "picture": "sit", "alt": "Still sitting after the prayer, hands on the thighs",
+      "do": ["Stay seated for a moment and say the words of remembrance."],
+      "say": [{ "dua": "dua-025", "part": 1 }, { "dua": "dua-025", "part": 4 }],
+      "link": { "text": "All the duas after salam", "href": "/hisn/chapter25" },
+      "sources": ["muslim:591"]
+    }
+  ],
+  "prayers": [
+    { "id": "fajr", "name": "Fajr", "time": "Dawn, before sunrise", "rakahs": 2, "aloud": 2, "before": 2, "after": 0 },
+    { "id": "dhuhr", "name": "Dhuhr", "time": "After midday", "rakahs": 4, "aloud": 0, "before": 4, "after": 2 },
+    { "id": "asr", "name": "Asr", "time": "Afternoon", "rakahs": 4, "aloud": 0, "before": 0, "after": 0 },
+    { "id": "maghrib", "name": "Maghrib", "time": "After sunset", "rakahs": 3, "aloud": 2, "before": 0, "after": 2 },
+    { "id": "isha", "name": "Isha", "time": "Night", "rakahs": 4, "aloud": 2, "before": 0, "after": 2 }
+  ],
+  "prayersNote": "Isha is followed by Witr, which ends the night’s prayers. The Hanafi school holds that Witr is required and prays it as three rak‘ahs. Most scholars call it a strong Sunnah.",
+  "prayersSources": ["rakahs", "aloud", "tirmidhi:415", "muslim:728", "tirmidhi:149", "witr", "witr-hanafi"],
+  "before": [
+    { "title": "Before you pray", "items": [
+      { "lead": "Time", "text": "The time for the prayer has begun.", "link": { "text": "Prayer times", "href": "/?screen=prayerTimes" } },
+      { "lead": "Wudu", "text": "You have wudu, and a bath (ghusl) if you need one." },
+      { "lead": "Clean", "text": "Your body, your clothes and the place where you pray are clean." },
+      { "lead": "Covered", "text": "Men cover at least from the navel to the knees. Women cover everything except the face and hands. Scholars differ about the feet." },
+      { "lead": "Qibla", "text": "You are facing the Kaaba.", "link": { "text": "Find the qibla", "href": "/?screen=qibla" } },
+      { "lead": "Intention", "text": "You know in your heart which prayer it is." }
+    ], "sources": ["quran:4:103", "bukhari:135", "quran:2:144", "conditions", "conditions-shafii"] },
+    { "title": "If you cannot stand", "items": [
+      { "text": "Pray sitting. If you cannot sit, pray lying on your side." }
+    ], "sources": ["bukhari:1117"] },
+    { "title": "What ends wudu", "items": [
+      { "text": "Using the toilet." }, { "text": "Passing wind." }, { "text": "Deep sleep." }, { "text": "Fainting or losing consciousness." }
+    ], "note": "Schools differ about other things, such as bleeding and touching. Ask a teacher you trust about yours.", "sources": ["bukhari:135", "wudu-breaks"] },
+    { "title": "What breaks the prayer", "items": [
+      { "text": "Losing your wudu." }, { "text": "Talking, eating or drinking on purpose." }, { "text": "Laughing out loud." }, { "text": "Turning your body away from the qibla." }, { "text": "Leaving out a pillar, such as ruku or sujud." }, { "text": "A lot of movement that has nothing to do with the prayer." }
+    ], "sources": ["breaks"] },
+    { "title": "If you lose count", "items": [
+      { "text": "Go by the number of rak‘ahs you are sure of and finish the prayer. Then make two extra sujuds before the salam." }
+    ], "note": "Schools differ on when the two sujuds are made.", "sources": ["muslim:571"] }
+  ],
+  "teacher": "The Prophet ﷺ said, “Pray as you have seen me praying.” This guide shows what the schools of law share and says where they differ. Learn the details from a teacher you trust."
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:01:02.487Z",
+  "generatedAt": "2026-12-31T18:03:43.989Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "pwa-website/edge/feature-pages.js",
-      "lines": 91,
+      "lines": 93,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1234,6 +1234,14 @@
     {
       "path": "pwa-website/edge/others/classroom.js",
       "lines": 22,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/edge/others/how-to-pray.js",
+      "lines": 100,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1432,6 +1440,22 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/others/how-to-pray-words.js",
+      "lines": 31,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/others/how-to-pray.js",
+      "lines": 420,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/others/quiz-bank.js",
       "lines": 130,
       "language": "js",
@@ -1457,7 +1481,7 @@
     },
     {
       "path": "pwa-website/js/others-registry.js",
-      "lines": 77,
+      "lines": 100,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1762,6 +1786,14 @@
     {
       "path": "pwa-website/test/others-99-names.test.js",
       "lines": 175,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/others-how-to-pray.test.js",
+      "lines": 144,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -5551,6 +5583,7 @@
         "pwa-website/edge/dua-search.js",
         "pwa-website/edge/feature-pages.js",
         "pwa-website/edge/others/99-names.js",
+        "pwa-website/edge/others/how-to-pray.js",
         "pwa-website/edge/others/quiz.js",
         "pwa-website/edge/pages.js",
         "pwa-website/edge/worker.js",
@@ -5565,6 +5598,8 @@
         "pwa-website/js/onboarding.js",
         "pwa-website/js/others.js",
         "pwa-website/js/others/99-names.js",
+        "pwa-website/js/others/how-to-pray-words.js",
+        "pwa-website/js/others/how-to-pray.js",
         "pwa-website/js/others/shared-picture-viewer.js",
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
@@ -5587,6 +5622,7 @@
         "pwa-website/test/hijri.test.js",
         "pwa-website/test/offline-library.test.js",
         "pwa-website/test/others-99-names.test.js",
+        "pwa-website/test/others-how-to-pray.test.js",
         "pwa-website/test/others.test.js",
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",

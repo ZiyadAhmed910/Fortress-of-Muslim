@@ -1,0 +1,166 @@
+/* How to pray (js/others/how-to-pray.js). Loaded when the guide opens. */
+.pray-home, .pray-plan, .pray-before { display: grid; gap: 1.25rem; padding-bottom: 2rem; }
+.others-feature[data-feature="how-to-pray"] h2 { margin: 0 0 0.6rem; font-size: 1.1rem; line-height: 1.3; }
+.others-feature[data-feature="how-to-pray"] h3 { margin: 1.1rem 0 0.6rem; font-size: 0.95rem; color: var(--muted); }
+.others-feature[data-feature="how-to-pray"] :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.others-feature[data-feature="how-to-pray"] :is(button, a, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* The panel behind every drawing. The drawings are cut out, so one file serves both themes. */
+.pray-stage {
+  --stage-top: #e9f0ea;
+  --stage-bottom: #cbdcd1;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background: linear-gradient(180deg, var(--stage-top), var(--stage-bottom));
+}
+:root.dark .pray-stage { --stage-top: #1d3b36; --stage-bottom: #0f2421; }
+.pray-stage img { display: block; width: 100%; height: auto; }
+
+/* ---- The guide's front page ---- */
+.pray-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.pray-door {
+  display: grid;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  color: var(--ink);
+  background: var(--paper-strong);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.pray-door .pray-stage { border-radius: 0; }
+.pray-door-text { display: grid; gap: 0.1rem; padding: 0.75rem 0.9rem 0.85rem; }
+.pray-door strong { font-size: 1.08rem; }
+.pray-door small, .pray-row small { color: var(--muted); font-size: 0.84rem; line-height: 1.35; }
+
+.pray-list { overflow: hidden; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--paper-strong); }
+.pray-list li + li { border-top: 1px solid var(--line); }
+.pray-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.6rem 0.7rem 0.6rem 0.95rem;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  text-align: left;
+}
+.pray-row-text { display: grid; flex: 1; gap: 0.1rem; min-width: 0; }
+.pray-row-count { min-width: 4.6rem; font-size: 0.88rem; font-weight: 650; text-align: right; }
+.pray-row svg, .pray-bar svg { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pray-row svg { color: var(--muted); }
+.pray-dots { display: inline-flex; gap: 0.28rem; }
+.pray-dots i { width: 0.62rem; height: 0.62rem; border: 1.5px solid var(--accent-strong); border-radius: 50%; }
+.pray-dots .is-aloud { background: var(--accent-strong); }
+.pray-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.7rem 0 0; color: var(--muted); font-size: 0.82rem; }
+.pray-legend .pray-dots:not(:first-child) { margin-left: 0.7rem; }
+.pray-small { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+.pray-link { color: var(--accent-strong); font-weight: 700; text-underline-offset: 0.15em; }
+
+@media (hover: hover) {
+  .pray-row:hover, .pray-thumb:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+}
+
+/* ---- One step ---- */
+.pray-step { padding-bottom: 5.5rem; }
+.pray-step-body { display: grid; gap: 1rem; margin-top: 0.9rem; }
+.pray-figure { display: grid; gap: 0.6rem; margin: 0; touch-action: pan-y; }
+.pray-figure.is-pair { grid-template-columns: 1fr 1fr; }
+.pray-text h2 { font-size: 1.35rem; outline: 0; text-wrap: balance; }
+.pray-times {
+  display: inline-block;
+  margin: 0 0 0.7rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+.pray-do { margin: 0 0 0.6rem; font-size: calc(1.02rem * var(--font-scale)); line-height: 1.55; }
+.pray-words { display: grid; gap: 0.5rem; margin-bottom: 0.7rem; }
+.pray-words p { margin: 0; }
+.pray-words-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.pray-words-head b { margin-left: auto; color: var(--accent-strong); }
+.pray-words .o-arabic { text-align: right; }
+.pray-translit { color: var(--ink); font-size: calc(0.98rem * var(--font-scale)); font-style: italic; line-height: 1.5; }
+.pray-meaning { color: var(--muted); font-size: calc(0.94rem * var(--font-scale)); line-height: 1.5; }
+.pray-listen { justify-self: start; min-height: 2.75rem; margin-top: 0.25rem; }
+.pray-surahs, .pray-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem; }
+.pray-tabs { margin: 0; }
+.pray-ayahs { display: grid; gap: 0.35rem; }
+.pray-ayahs li { margin: 0 -0.5rem; padding: 0.35rem 0.5rem; border-radius: 0.7rem; transition: background 200ms ease; }
+.pray-ayahs .is-bismillah .o-arabic { text-align: center; }
+.pray-ayahs .is-heard { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+
+.pray-differ, .pray-sources { margin-top: 0.7rem; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--paper-strong); }
+.pray-differ summary, .pray-sources summary { min-height: 2.9rem; padding: 0.75rem 0.95rem; cursor: pointer; font-size: 0.95rem; font-weight: 700; }
+.pray-sources summary { color: var(--muted); }
+.pray-differ dl { display: grid; gap: 0.8rem; margin: 0; padding: 0 0.95rem 0.95rem; }
+.pray-differ dt { margin-bottom: 0.15rem; font-size: 0.92rem; font-weight: 700; }
+.pray-differ dd { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.55; }
+.pray-sources ul { display: grid; gap: 0.1rem; padding: 0 0.95rem 0.7rem !important; }
+.pray-sources li { display: flex; align-items: center; min-height: 2.75rem; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+.pray-sources a { padding: 0.7rem 0; color: var(--accent-strong); text-underline-offset: 0.15em; }
+.o-card > .pray-sources { margin-inline: -0.25rem; }
+
+/* Pictures of every step, to jump to one. */
+.pray-steps ol, .pray-rakah ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.4rem; }
+.pray-thumb { display: grid; align-content: start; gap: 0.35rem; width: 100%; height: 100%; padding: 0.3rem 0.3rem 0.45rem; border: 1.5px solid transparent; border-radius: 0.8rem; color: var(--ink); background: none; font-size: 0.78rem; line-height: 1.25; text-align: center; }
+.pray-thumb .pray-stage { border-radius: 0.6rem; }
+.pray-thumb b { color: var(--muted); }
+.pray-thumb.is-active { border-color: var(--accent-strong); }
+
+.pray-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.6rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0.65rem 0.85rem max(0.65rem, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+.pray-bar .o-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 3rem; }
+
+/* ---- One of the five prayers ---- */
+.pray-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 0; }
+.pray-facts div { padding: 0.7rem 0.75rem; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--paper-strong); }
+.pray-facts dt { color: var(--muted); font-size: 0.78rem; }
+.pray-facts dd { margin: 0.15rem 0 0; font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+
+/* ---- Before you pray ---- */
+.pray-before li { display: grid; grid-template-columns: 5.4rem 1fr; gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.pray-before li:first-child { border-top: 0; }
+.pray-before li > span:only-child { grid-column: 1 / -1; }
+
+@media (min-width: 720px) {
+  .pray-doors { gap: 1rem; }
+  .pray-steps ol, .pray-rakah ol { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+  .pray-before { grid-template-columns: 1fr 1fr; align-items: start; }
+  .pray-before section:first-child { grid-row: span 3; }
+}
+
+@media (min-width: 860px) {
+  .pray-step-body { grid-template-columns: 1.1fr 1fr; gap: 1.5rem; align-items: start; }
+  .pray-figure { position: sticky; top: 5rem; }
+  .pray-figure.is-pair { grid-template-columns: 1fr; }
+  .pray-figure.is-pair .pray-stage img { max-height: 38vh; object-fit: contain; }
+}
+
+@media (prefers-reduced-motion: reduce) { .pray-ayahs li { transition: none; } }
+
+/* A step's picture is a button that opens it to the whole screen. */
+button.pray-stage { width: 100%; padding: 0; border: 0; cursor: zoom-in; }
+/* Whole screen (js/others/shared-picture-viewer.js) keeps the panel, or dark hair is lost on black. */
+.pv-picture[src*="how-to-pray"] { background: linear-gradient(180deg, #e9f0ea, #cbdcd1); }
+:root.dark .pv-picture[src*="how-to-pray"] { background: linear-gradient(180deg, #1d3b36, #0f2421); }
