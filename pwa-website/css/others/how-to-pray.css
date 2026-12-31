@@ -97,17 +97,6 @@
 .pray-ayahs .is-bismillah .o-arabic { text-align: center; }
 .pray-ayahs .is-heard { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 
-.pray-differ, .pray-sources { margin-top: 0.7rem; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--paper-strong); }
-.pray-differ summary, .pray-sources summary { min-height: 2.9rem; padding: 0.75rem 0.95rem; cursor: pointer; font-size: 0.95rem; font-weight: 700; }
-.pray-sources summary { color: var(--muted); }
-.pray-differ dl { display: grid; gap: 0.8rem; margin: 0; padding: 0 0.95rem 0.95rem; }
-.pray-differ dt { margin-bottom: 0.15rem; font-size: 0.92rem; font-weight: 700; }
-.pray-differ dd { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.55; }
-.pray-sources ul { display: grid; gap: 0.1rem; padding: 0 0.95rem 0.7rem !important; }
-.pray-sources li { display: flex; align-items: center; min-height: 2.75rem; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
-.pray-sources a { padding: 0.7rem 0; color: var(--accent-strong); text-underline-offset: 0.15em; }
-.o-card > .pray-sources { margin-inline: -0.25rem; }
-
 /* Pictures of every step, to jump to one. */
 .pray-steps ol, .pray-rakah ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.4rem; }
 .pray-thumb { display: grid; align-content: start; gap: 0.35rem; width: 100%; height: 100%; padding: 0.3rem 0.3rem 0.45rem; border: 1.5px solid transparent; border-radius: 0.8rem; color: var(--ink); background: none; font-size: 0.78rem; line-height: 1.25; text-align: center; }

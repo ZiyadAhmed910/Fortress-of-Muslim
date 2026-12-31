@@ -1,0 +1,271 @@
+{
+  "about": "Where each step of the How to pray guide comes from, and what the schools of law say differently. For whoever checks or changes the guide: no page loads this file. test/others-how-to-pray.test.js holds every step to a source here.",
+  "sources": {
+    "quran:5:6": ["Quran 5:6", "/quran/5/6"],
+    "quran:2:144": ["Quran 2:144", "/quran/2/144"],
+    "quran:4:103": ["Quran 4:103", "/quran/4/103"],
+    "bukhari:1": ["Bukhari 1", "/bukhari/book1/1"],
+    "bukhari:135": ["Bukhari 135", "/bukhari/book4/135"],
+    "bukhari:157": ["Bukhari 157", "/bukhari/book4/157"],
+    "bukhari:159": ["Bukhari 159", "/bukhari/book4/159"],
+    "bukhari:168": ["Bukhari 168", "/bukhari/book4/168"],
+    "bukhari:185": ["Bukhari 185", "/bukhari/book4/185"],
+    "bukhari:631": ["Bukhari 631", "/bukhari/book10/631"],
+    "bukhari:735": ["Bukhari 735", "/bukhari/book10/735"],
+    "bukhari:740": ["Bukhari 740", "/bukhari/book10/740"],
+    "bukhari:756": ["Bukhari 756", "/bukhari/book10/756"],
+    "bukhari:757": ["Bukhari 757", "/bukhari/book10/757"],
+    "bukhari:776": ["Bukhari 776", "/bukhari/book10/776"],
+    "bukhari:780": ["Bukhari 780", "/bukhari/book10/780"],
+    "bukhari:789": ["Bukhari 789", "/bukhari/book10/789"],
+    "bukhari:812": ["Bukhari 812", "/bukhari/book10/812"],
+    "bukhari:822": ["Bukhari 822", "/bukhari/book10/822"],
+    "bukhari:823": ["Bukhari 823", "/bukhari/book10/823"],
+    "bukhari:828": ["Bukhari 828", "/bukhari/book10/828"],
+    "bukhari:831": ["Bukhari 831", "/bukhari/book10/831"],
+    "bukhari:1117": ["Bukhari 1117", "/bukhari/book18/1117"],
+    "bukhari:3370": ["Bukhari 3370", "/bukhari/book60/3370"],
+    "muslim:226": ["Muslim 226", "/muslim/book2/226a"],
+    "muslim:234": ["Muslim 234", "/muslim/book2/234a"],
+    "muslim:401": ["Muslim 401", "/muslim/book4/401"],
+    "muslim:482": ["Muslim 482", "/muslim/book4/482"],
+    "muslim:498": ["Muslim 498", "/muslim/book4/498"],
+    "muslim:571": ["Muslim 571"],
+    "muslim:579": ["Muslim 579", "/muslim/book5/579"],
+    "muslim:580": ["Muslim 580"],
+    "muslim:582": ["Muslim 582", "/muslim/book5/582"],
+    "muslim:588": ["Muslim 588"],
+    "muslim:591": ["Muslim 591", "/muslim/book5/591"],
+    "muslim:728": ["Muslim 728"],
+    "muslim:772": ["Muslim 772", "/muslim/book6/772"],
+    "abudawud:135": ["Abu Dawud 135"],
+    "abudawud:148": ["Abu Dawud 148"],
+    "abudawud:730": ["Abu Dawud 730"],
+    "abudawud:775": ["Abu Dawud 775"],
+    "abudawud:838": ["Abu Dawud 838"],
+    "abudawud:840": ["Abu Dawud 840"],
+    "abudawud:850": ["Abu Dawud 850"],
+    "abudawud:874": ["Abu Dawud 874"],
+    "abudawud:996": ["Abu Dawud 996"],
+    "tirmidhi:3": ["Tirmidhi 3", "/tirmidhi/book1/3"],
+    "tirmidhi:149": ["Tirmidhi 149", "/tirmidhi/book2/149"],
+    "tirmidhi:257": ["Tirmidhi 257", "/tirmidhi/book2/257"],
+    "tirmidhi:304": ["Tirmidhi 304", "/tirmidhi/book2/304"],
+    "tirmidhi:415": ["Tirmidhi 415", "/tirmidhi/book2/415"],
+    "tirmidhi:788": ["Tirmidhi 788", "/tirmidhi/book8/788"],
+    "nasai:91": ["Nasa’i 91"],
+    "haramain": ["How to pray, Presidency of Religious Affairs, Makkah and Madinah", "https://services.prh.gov.sa/en/salat.php"],
+    "hanafi": ["The prayer in the Hanafi school, Darul Ifta Birmingham", "https://islamqa.org/?p=87501"],
+    "shafii": ["The prayer in the Shafi’i school, Darul Ifta Birmingham", "https://islamqa.org/?p=87355"],
+    "hanbali": ["The prayer in the Hanbali school, Darul Ifta Birmingham", "https://islamqa.org/?p=87351"],
+    "maliki": ["The prayer in the Maliki school, Darul Ifta Birmingham", "https://islamqa.org/?p=87353"],
+    "risala": ["The Risala of Ibn Abi Zayd (Maliki), chapter 10", "https://www.iium.edu.my/deed/lawbase/risalah_maliki/book10.html"],
+    "finger": [
+      "Raising the finger in the four schools, SeekersGuidance",
+      "https://seekersguidance.org/answers/shafii-fiqh/how-to-understand-the-concept-of-raising-the-finger-during-tashahhud/"
+    ],
+    "women-hanafi": [
+      "Women’s prayer in the Hanafi school, SeekersGuidance",
+      "https://seekersguidance.org/answers/hanafi-fiqh/what-are-the-differences-between-the-prayer-of-a-man-and-a-woman-in-the-hanafi-school/"
+    ],
+    "women-shafii": [
+      "Women’s prayer in the Shafi’i school, SeekersGuidance",
+      "https://seekersguidance.org/answers/shafii-fiqh/what-are-the-differences-between-men-and-women-in-prayer/"
+    ],
+    "women-same": ["The view that women pray as men do, IslamQA.info 9276", "https://islamqa.info/en/ref/9276"],
+    "imam-hanafi": [
+      "Reciting behind the imam in the Hanafi school, SeekersGuidance",
+      "https://seekersguidance.org/answers/hanafi-fiqh/reciting-the-fatiha-behind-the-imam-ruling-maintaining-concentration/"
+    ],
+    "imam-views": ["Reciting Al-Fatihah behind the imam, IslamQA.info 10995", "https://islamqa.info/en/answers/10995/should-we-recite-al-fatihah-behind-the-imam"],
+    "aloud": ["Which prayers are recited aloud, IslamQA.info 224152", "https://islamqa.info/en/answers/224152/which-prayers-are-prayed-loudly"],
+    "rakahs": ["Rak‘ahs of each prayer, Islamweb 82926", "https://www.islamweb.net/en/fatwa/82926/number-of-rakahs-for-each-prayer"],
+    "knees": ["Hands or knees first, IslamQA.info 2108", "https://islamqa.info/en/answers/2108"],
+    "taslim": ["The first and second salam, IslamQA.info 233313", "https://islamqa.info/en/answers/233313"],
+    "conditions": ["Conditions of the prayer, IslamQA.info 107701", "https://islamqa.info/en/answers/107701/conditions-of-prayer-being-valid"],
+    "conditions-shafii": [
+      "Conditions of the prayer (Shafi’i), SeekersGuidance",
+      "https://seekersguidance.org/answers/shafii-fiqh/what-are-the-conditions-for-the-validity-of-the-prayer/"
+    ],
+    "breaks": ["What invalidates the prayer, IslamQA.info 87749", "https://islamqa.info/en/answers/87749/what-invalidates-the-prayer"],
+    "wudu-how": ["How to make wudu, IslamQA.info 11497", "https://islamqa.info/en/answers/11497"],
+    "wudu-pillars": ["The pillars of wudu, IslamQA.info 226422", "https://islamqa.info/en/answers/226422/what-are-the-pillars-of-wudu"],
+    "wudu-hanafi": [
+      "Mouth, nose and ears in the Hanafi school, SeekersGuidance",
+      "https://seekersguidance.org/answers/hanafi-fiqh/do-i-need-to-wash-my-mouth-and-wipe-my-ears-for-a-valid-wudu/"
+    ],
+    "wudu-breaks": [
+      "What ends wudu (Hanafi), SeekersGuidance",
+      "https://seekersguidance.org/answers/hanafi-fiqh/could-you-please-list-all-the-nullifiers-of-ablution-according-to-the-hanafi-school/"
+    ],
+    "wudu-face": ["The limits of the face, IslamQA.info 129353", "https://islamqa.info/en/answers/129353"],
+    "wudu-head": ["How much of the head to wipe, Islamweb 449212", "https://islamweb.net/en/fatwa/449212/wiping-over-the-head-in-ablution"],
+    "witr": ["Is Witr obligatory, IslamQA.info 36793", "https://islamqa.info/en/answers/36793?topic-reference=55"],
+    "witr-hanafi": [
+      "Witr and the Sunnah prayers (Hanafi), SeekersGuidance",
+      "https://seekersguidance.org/answers/hanafi-fiqh/details-regarding-witr-confirmed-sunna-and-non-confirmed-sunna-prayers/"
+    ]
+  },
+  "phrases": {"takbir": "abudawud:730", "ameen": "bukhari:780", "salam": "abudawud:996"},
+  "wudu": {
+    "hands": {
+      "sources": ["bukhari:1", "bukhari:159", "wudu-pillars"],
+      "differ": [{"topic": "Saying Bismillah", "text": "Most scholars call it a Sunnah. Imam Ahmad held that it is required."}]
+    },
+    "mouth": {
+      "sources": ["bukhari:159", "muslim:226", "bukhari:168", "wudu-hanafi", "wudu-how"],
+      "differ": [
+        {
+          "topic": "Is it required?",
+          "text": "The Hanafi school calls rinsing the mouth and nose a strong Sunnah. Some other scholars count both as part of washing the face, so they must be done."
+        }
+      ]
+    },
+    "nose": {"sources": ["bukhari:159", "nasai:91", "tirmidhi:788"]},
+    "face": {"sources": ["quran:5:6", "bukhari:159", "wudu-face"]},
+    "arms": {"sources": ["quran:5:6", "muslim:226", "bukhari:168", "tirmidhi:788"]},
+    "head": {
+      "sources": ["quran:5:6", "bukhari:185", "wudu-head"],
+      "differ": [
+        {
+          "topic": "How much of the head",
+          "text": "The Maliki and Hanbali schools wipe all of it. The Hanafi school requires at least a quarter, and the Shafi’i school any part. Wiping all of it satisfies everyone."
+        }
+      ]
+    },
+    "ears": {
+      "sources": ["abudawud:135", "wudu-pillars"],
+      "differ": [{"topic": "Is it required?", "text": "Most scholars call it a Sunnah. Imam Ahmad held that it is required."}]
+    },
+    "feet": {"sources": ["quran:5:6", "muslim:226", "abudawud:148"]},
+    "after": {"sources": ["muslim:234", "bukhari:157"]}
+  },
+  "prayer": {
+    "intention": {
+      "sources": ["quran:2:144", "bukhari:1", "hanafi", "wudu-how"],
+      "differ": [{"topic": "Saying it out loud", "text": "The intention is in the heart. Some scholars also recommend saying it, and others leave that out."}]
+    },
+    "takbir": {
+      "sources": ["tirmidhi:3", "bukhari:735", "muslim:401", "hanafi", "risala", "shafii", "hanbali"],
+      "differ": [
+        {
+          "topic": "How high",
+          "text": "Both heights are reported from the Prophet ﷺ. The Hanafi school raises the hands to the ears, and the Maliki, Shafi’i and Hanbali schools to the shoulders."
+        }
+      ],
+      "women": "In the Hanafi school women raise their hands to the shoulders, and in the Maliki school a little lower than men do."
+    },
+    "opening": {
+      "sources": ["bukhari:740", "muslim:401", "abudawud:775", "hanafi", "shafii", "hanbali", "maliki"],
+      "differ": [
+        {
+          "topic": "Where the hands rest",
+          "text": "Below the navel in the Hanafi school, and just below the chest in the Shafi’i school. Imam Ahmad is reported to have allowed either. The Maliki school is known for arms at the sides, and folding them is reported from Imam Malik too."
+        },
+        {"topic": "The opening dua", "text": "Maliki descriptions of the prayer go straight from the takbir to Al-Fatihah."}
+      ],
+      "women": "In the Hanafi school women place their hands on the chest."
+    },
+    "fatihah": {
+      "sources": ["bukhari:756", "bukhari:780", "haramain", "aloud", "imam-hanafi", "imam-views", "risala", "shafii", "hanbali"],
+      "differ": [
+        {
+          "topic": "Praying behind an imam",
+          "text": "In the Hanafi school the follower listens and does not recite. In the Maliki and Hanbali schools the follower listens when the imam recites aloud. In the well-known Shafi’i view the follower recites Al-Fatihah as well."
+        },
+        {"topic": "Bismillah", "text": "The Maliki school leaves it out in obligatory prayers. The others say it."},
+        {
+          "topic": "Ameen",
+          "text": "Said quietly in the Hanafi and Maliki schools. Said aloud in the Shafi’i and Hanbali schools when the recitation is aloud."
+        }
+      ]
+    },
+    "surah": {"sources": ["bukhari:776", "haramain"]},
+    "ruku": {
+      "sources": ["bukhari:757", "bukhari:828", "muslim:498", "muslim:772", "haramain", "bukhari:735", "tirmidhi:257", "maliki"],
+      "differ": [
+        {
+          "topic": "Raising the hands",
+          "text": "The Shafi’i and Hanbali schools raise the hands again before bowing and when rising from it. The Hanafi and Maliki schools raise them only at the first takbir."
+        }
+      ],
+      "women": "In the Hanafi school women bow only as far as their hands reach their knees. The Hanafi and Maliki schools have women keep their arms close to their sides."
+    },
+    "rise": {"sources": ["bukhari:789", "bukhari:757", "bukhari:828"]},
+    "sujud": {
+      "sources": ["bukhari:812", "bukhari:822", "bukhari:828", "muslim:772", "muslim:482", "knees", "women-hanafi", "women-shafii", "risala", "women-same"],
+      "differ": [
+        {
+          "topic": "Knees or hands first",
+          "text": "The Hanafi and Shafi’i schools put the knees down first, and the Maliki school the hands. Scholars agree that the prayer is valid either way."
+        }
+      ],
+      "women": "The Hanafi, Maliki and Shafi’i schools have women keep the body close together here, and in the Hanafi school the forearms rest on the ground. Other scholars hold that women prostrate just as men do."
+    },
+    "between": {
+      "sources": ["bukhari:757", "muslim:498", "tirmidhi:304", "abudawud:874", "abudawud:850", "women-hanafi"],
+      "women": "In the Hanafi school women sit with both legs folded out to the right."
+    },
+    "sujud2": {"sources": ["bukhari:757", "bukhari:812", "tirmidhi:304"]},
+    "second": {
+      "sources": ["bukhari:789", "bukhari:823", "hanafi", "haramain"],
+      "differ": [
+        {
+          "topic": "A short sit first",
+          "text": "It is reported that the Prophet ﷺ sat for a moment before standing up from the first and third rak‘ahs. Some scholars do this, and others stand straight up."
+        }
+      ]
+    },
+    "tashahhud": {
+      "sources": ["bukhari:831", "muslim:498", "muslim:580", "muslim:579", "finger", "hanafi", "hanbali", "shafii", "maliki"],
+      "differ": [
+        {
+          "topic": "The finger",
+          "text": "The Hanafi school raises it at “lā ilāha” and lowers it at “illallāh”. The Shafi’i school raises it at “illallāh” and keeps it still. The Hanbali school points at each mention of Allah. The Maliki school keeps moving it gently."
+        },
+        {
+          "topic": "The wording",
+          "text": "This is the wording taught to Ibn Mas‘ud, used in the Hanafi and Hanbali schools. The Shafi’i and Maliki schools use other reported wordings that are very close to it."
+        }
+      ]
+    },
+    "third": {"sources": ["bukhari:776", "aloud", "rakahs"]},
+    "last": {
+      "sources": ["bukhari:828", "bukhari:831", "bukhari:3370", "hanafi", "risala", "shafii", "hanbali"],
+      "differ": [
+        {
+          "topic": "How to sit",
+          "text": "The picture shows sitting on the ground with the left foot out to the right, as the Maliki, Shafi’i and Hanbali schools do in the last sitting. The Hanafi school sits on the left foot, as before."
+        }
+      ]
+    },
+    "refuge": {"sources": ["muslim:588"]},
+    "salam": {
+      "sources": ["muslim:582", "abudawud:996", "tirmidhi:3", "taslim", "risala", "maliki"],
+      "differ": [
+        {
+          "topic": "One salam or two",
+          "text": "Most scholars hold that the first salam ends the prayer and the second is a Sunnah. Imam Ahmad held that both are required. In the Maliki school an imam, or someone praying alone, says it once."
+        }
+      ]
+    },
+    "after": {"sources": ["muslim:591"]}
+  },
+  "prayers": {
+    "sources": ["rakahs", "aloud", "tirmidhi:415", "muslim:728", "tirmidhi:149", "witr", "witr-hanafi"],
+    "differ": [{"topic": "Witr", "text": "The Hanafi school holds that Witr is required and prays it as three rak‘ahs. Most scholars call it a strong Sunnah."}]
+  },
+  "before": {
+    "Before you pray": {
+      "sources": ["quran:4:103", "bukhari:135", "quran:2:144", "conditions", "conditions-shafii"],
+      "differ": [{"topic": "Women’s feet", "text": "Scholars differ about whether the feet are covered."}]
+    },
+    "If you cannot stand": {"sources": ["bukhari:1117"]},
+    "What ends wudu": {
+      "sources": ["bukhari:135", "wudu-breaks"],
+      "differ": [{"topic": "Other things", "text": "Schools differ about other things, such as bleeding and touching."}]
+    },
+    "What breaks the prayer": {"sources": ["breaks"]},
+    "If you lose count": {"sources": ["muslim:571"], "differ": [{"topic": "When", "text": "Schools differ on when the two sujuds are made."}]}
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:49:50.425Z",
+  "generatedAt": "2026-12-31T18:53:58.323Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1387,7 +1387,7 @@
     },
     {
       "path": "pwa-website/edge/others/how-to-pray.js",
-      "lines": 100,
+      "lines": 98,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1587,7 +1587,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/quran-indopak.js",
-      "lines": 96,
+      "lines": 102,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1596,6 +1596,14 @@
     {
       "path": "pwa-website/js/on-demand/quran-offline.js",
       "lines": 133,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/on-demand/quran-verse-search.js",
+      "lines": 77,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1643,7 +1651,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray.js",
-      "lines": 420,
+      "lines": 397,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1651,7 +1659,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-books.js",
-      "lines": 36,
+      "lines": 34,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1755,7 +1763,7 @@
     },
     {
       "path": "pwa-website/js/pwa.js",
-      "lines": 146,
+      "lines": 160,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1763,7 +1771,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 1128,
+      "lines": 1131,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1778,16 +1786,8 @@
       "routeCount": 0
     },
     {
-      "path": "pwa-website/js/quran-verse-search.js",
-      "lines": 91,
-      "language": "js",
-      "exports": [],
-      "imports": [],
-      "routeCount": 0
-    },
-    {
       "path": "pwa-website/js/quran.js",
-      "lines": 1196,
+      "lines": 1240,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1891,7 +1891,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 357,
+      "lines": 391,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2043,7 +2043,15 @@
     },
     {
       "path": "pwa-website/test/others-how-to-pray.test.js",
-      "lines": 145,
+      "lines": 156,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/others-pdf-books.test.js",
+      "lines": 27,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2123,7 +2131,7 @@
     },
     {
       "path": "pwa-website/test/quran-arabic-only.test.js",
-      "lines": 83,
+      "lines": 111,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2267,7 +2275,7 @@
     },
     {
       "path": "pwa-website/test/stamp.test.js",
-      "lines": 58,
+      "lines": 70,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2290,6 +2298,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/sw-quran-corrections.test.js",
+      "lines": 118,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/sw-recitation-range.test.js",
       "lines": 63,
       "language": "js",
@@ -2299,7 +2315,7 @@
     },
     {
       "path": "pwa-website/test/tajweed-corrections.test.js",
-      "lines": 92,
+      "lines": 37,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4841,7 +4857,8 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "apps/api/test/ask-policy.test.ts"
+        "apps/api/test/ask-policy.test.ts",
+        "pwa-website/sw.js"
       ]
     },
     {
@@ -4872,7 +4889,8 @@
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/quran-audio-host.test.js",
-        "pwa-website/test/quran-bismillah.test.js"
+        "pwa-website/test/quran-bismillah.test.js",
+        "pwa-website/test/sw-quran-corrections.test.js"
       ]
     },
     {
@@ -5978,6 +5996,7 @@
         "pwa-website/js/hijri.js",
         "pwa-website/js/offline-library.js",
         "pwa-website/js/on-demand/quran-offline.js",
+        "pwa-website/js/on-demand/quran-verse-search.js",
         "pwa-website/js/onboarding.js",
         "pwa-website/js/others.js",
         "pwa-website/js/others/99-names.js",
@@ -5989,7 +6008,6 @@
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
-        "pwa-website/js/quran-verse-search.js",
         "pwa-website/js/quran.js",
         "pwa-website/js/seo.js",
         "pwa-website/js/sky.js",
@@ -6011,6 +6029,7 @@
         "pwa-website/test/others.test.js",
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",
+        "pwa-website/test/quran-arabic-only.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-background-playback.test.js",
         "pwa-website/test/quran-indopak-tajweed.test.js",
@@ -6064,7 +6083,7 @@
         "apps/classroom/public/static/try.js",
         "apps/status/public/app.js",
         "pwa-website/js/calendar.js",
-        "pwa-website/js/quran-verse-search.js",
+        "pwa-website/js/on-demand/quran-verse-search.js",
         "pwa-website/js/quran.js",
         "pwa-website/js/settings.js",
         "pwa-website/sw.js",

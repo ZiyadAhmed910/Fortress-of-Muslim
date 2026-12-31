@@ -26,8 +26,6 @@ const stepHtml = (data) => (step, index) => [
   ...step.do.map(para),
   ...(step.say ?? []).map((item) => said(item, data)),
   step.note ? para(step.note) : '',
-  ...(step.differ ?? []).map(({ topic, text }) => para(`${topic} ${/[?.]$/.test(topic) ? '' : '- '}${text}`)),
-  step.women ? para(`For women: ${step.women}`) : '',
 ].join('');
 
 function prayerPage(prayer, guide) {
@@ -38,7 +36,7 @@ function prayerPage(prayer, guide) {
   return {
     path: `times/${prayer.id}`,
     title: `How to pray ${prayer.name}: ${prayer.rakahs} rakahs step by step`,
-    description: summary(`${facts} Each rak‘ah in order, with drawings, words and sources.`),
+    description: summary(`${facts} Each rak‘ah in order, with drawings and what to say.`),
     heading: prayer.name,
     html: [
       para(`${prayer.time}. ${facts}`),
@@ -56,7 +54,7 @@ export async function pages(load) {
     {
       path: '',
       title: 'How to pray in Islam, step by step with pictures',
-      description: 'Learn wudu and the prayer (salah) one step at a time: a drawing for each step, the Arabic with its meaning, and where the schools of law differ.',
+      description: 'Learn wudu and the prayer (salah) one step at a time: a drawing for each step, what to do, and what to say in Arabic with how to read it and its meaning.',
       html: [
         para(guide.teacher),
         links([
