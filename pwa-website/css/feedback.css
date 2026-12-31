@@ -165,18 +165,17 @@ body:has(#onboarding:not([hidden])) #installBanner {
   background: var(--accent-strong);
 }
 
+/* Stays in view when the card has to scroll: large text, or a phone held sideways. */
 .onboarding-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
-  padding-bottom: 1.15rem;
-  background: var(--paper-strong);
   align-items: center;
   gap: 0.45rem;
-}
-
-/* A phone held sideways is too short for a whole step, so the buttons stay in view while it scrolls. */
-@media (orientation: landscape) {
-  .onboarding-actions { position: sticky; bottom: 0; z-index: 2; }
+  padding-bottom: 1.15rem;
+  background: inherit;
 }
 
 .onboarding-spacer { flex: 1 1 auto; }

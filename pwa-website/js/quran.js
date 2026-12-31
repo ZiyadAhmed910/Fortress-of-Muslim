@@ -122,18 +122,18 @@ export function writeQuranStorage(raw) {
   if (!raw || typeof raw !== 'object') return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
   prefs = loadPrefs();
+  if (!els.app) return;
+  syncQuranSettingsControls();
+  syncBrowseModeControls();
+  if (state.quranSurah) rerenderOpenSurah();
+  else if (state.contentMode === 'quran') showSurahList();
 }
-
-// One word in the source, in 32:3, had lost its opening tag and showed a bare ">" in the ayah. The data
-// file is corrected, but a surah someone has already saved keeps the copy it was saved with, so the
-// same correction is made here to what they see.
-const mended = (markup) => markup.replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>');
 
 // Strips tajweed spans and the ornate ayah-end numeral so copy/share yields clean Arabic, in either
 // writing style: the IndoPak text holds characters only its own font can show. Mirrors
 // stripTajweed() in tools/build-quran-data.mjs -- both must agree on what "plain" means.
 function stripTajweed(markup) {
-  return mended(markup)
+  return markup
     .replace(/<span class=end>.*?<\/span>/g, '')
     .replace(/<\/?tajweed[^>]*>/g, '')
     .replace(/\s+/g, ' ')
@@ -143,7 +143,7 @@ function stripTajweed(markup) {
 // The tajweed text is upstream markup, not user input, but it still goes through innerHTML -- so
 // only the exact tag shapes we expect are allowed through and everything else is escaped.
 function tajweedHtml(markup) {
-  return escapeHtml(mended(markup))
+  return escapeHtml(markup)
     .replace(/&lt;tajweed class=([a-z_]+)&gt;/g, '<span class="tj tj-$1">')
     .replace(/&lt;\/tajweed&gt;/g, '</span>')
     .replace(/&lt;span class=end&gt;(.*?)&lt;\/span&gt;/g, '<span class="ayah-end">$1</span>');
@@ -195,6 +195,12 @@ export function initQuran() {
     if (juzRow) return openJuz(Number(juzRow.dataset.juz));
     const row = event.target.closest('[data-surah]');
     if (row) openSurah(Number(row.dataset.surah));
+  });
+  // The rows are divs that hold buttons of their own, so they need a button's keys.
+  els.quranBrowse.addEventListener('keydown', (event) => {
+    if (!['Enter', ' '].includes(event.key) || !event.target.matches('[role="button"]')) return;
+    event.preventDefault();
+    event.target.click();
   });
   els.quranBrowse.addEventListener('click', (event) => {
     const resume = event.target.closest('[data-resume]');
@@ -393,6 +399,7 @@ export async function useCorrectedFiles(files) {
 export async function rerenderOpenSurah() {
   const surah = loaded.get(state.quranSurah);
   if (!surah) return;
+  if (prefs.script === 'indopak') await loadIndopak(surah.number);
   if (isWordMode()) {
     try {
       await loadWords(surah.number);
@@ -489,9 +496,9 @@ function ayahPlainText(key) {
   return [stripTajweed(ayah.tj), ...(prefs.translation ? [ayah.en] : []), `— ${surah.nameSimple} ${key}`].join('\n\n');
 }
 
-async function copyAyah(key) {
+async function copyAyah(key, text = ayahPlainText(key)) {
   try {
-    await navigator.clipboard.writeText(ayahPlainText(key));
+    await navigator.clipboard.writeText(text);
     toast('Ayah copied.');
   } catch {
     toast('Could not copy this ayah.');
@@ -511,12 +518,12 @@ ${location.origin}/quran/${number}/1`;
 }
 
 async function shareAyah(key) {
-  const text = ayahPlainText(key);
+  const text = `${ayahPlainText(key)}\n${location.origin}/quran/${key.replace(':', '/')}`;
   if (navigator.share) {
     try { await navigator.share({ text }); } catch { /* user dismissed the sheet */ }
     return;
   }
-  copyAyah(key);
+  copyAyah(key, text);
 }
 
 export async function activateQuran() {
@@ -718,7 +725,7 @@ function renderSavedAyahs() {
     return `
       <button class="saved-ayah" type="button" data-open-ayah="${entry.k}">
         <span class="saved-ayah-ref">${escapeHtml(meta ? meta.nameSimple : '')} ${escapeHtml(entry.k)}</span>
-        ${entry.p ? `<span class="saved-ayah-text">${escapeHtml(entry.p)}</span>` : ''}
+        ${entry.p && prefs.translation ? `<span class="saved-ayah-text">${escapeHtml(entry.p)}</span>` : ''}
       </button>
     `;
   }).join('');
@@ -755,6 +762,9 @@ export async function openSurah(number, scrollToAyah = null) {
   // The index is normally loaded by opening the Quran tab, but a citation can arrive here without
   // that having happened -- and returning silently made "Open in the Quran" do nothing at all.
   if (!index) {
+    // Named before it is here, so that Back can leave it and the address keeps it if this fails.
+    state.quranSurah = number;
+    state.quranAyah = scrollToAyah || 1;
     try {
       index = await fetchJson(INDEX_URL);
     } catch {
@@ -764,7 +774,10 @@ export async function openSurah(number, scrollToAyah = null) {
     if (visit !== mine) return;
   }
   const meta = index?.surahs.find((surah) => surah.number === number);
-  if (!meta) return;
+  if (!meta) {
+    state.quranSurah = null;
+    return;
+  }
   state.quranSurah = number;
   state.quranAyah = scrollToAyah || 1;
   scrolledByHand = false;

@@ -79,7 +79,7 @@ describe('first-run guide, against the app it describes', () => {
       expect(html).toContain(`name="quranScript" value="${style}"`);
       expect(bodies).toContain(words);
     }
-    for (const [file, what] of [['js/quran.js', 'surah'], ['js/hadith.js', 'hadith']]) {
+    for (const [file, what] of [['js/quran.js', 'surah'], ['js/on-demand/hadith-library.js', 'hadith']]) {
       expect(read(file), what).toMatch(new RegExp(`pdfIcon\\(.*'${what}'\\)`));
     }
     expect(html).toContain('data-pdf="dua"');

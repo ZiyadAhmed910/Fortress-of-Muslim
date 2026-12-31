@@ -48,7 +48,7 @@ describe('the PDF button', () => {
 
   it('is an icon at the top of a surah, a hadith and a dua, that says what it is', () => {
     expect(pdf.pdfIcon('/quran/93', 'surah')).toMatch(/^<a class="star-button pdf-button" href="\/quran\/93\.pdf" target="_blank" rel="noopener" data-pdf="surah" aria-label="PDF of this surah"/);
-    const [quran, hadith, html] = ['js/quran.js', 'js/hadith.js', 'index.html'].map((file) => readFileSync(file, 'utf8'));
+    const [quran, hadith, html] = ['js/quran.js', 'js/on-demand/hadith-library.js', 'index.html'].map((file) => readFileSync(file, 'utf8'));
     expect(quran.slice(quran.indexOf('<header class="surah-header">'), quran.indexOf('<ol class="ayah-list'))).toContain('pdfIcon(');
     expect(hadith.slice(hadith.indexOf('<header>'), hadith.indexOf('<dl class="hadith-metadata">'))).toContain('pdfIcon(');
     expect(html).toMatch(/id="readerFavouriteButton"[^\n]*\n\s*<a class="star-button pdf-button" id="readerPdfButton"[^>]*aria-label="PDF of this dua"/);

@@ -124,7 +124,8 @@ export function canonicalRedirect(url) {
   const target = new URL(url);
   if (target.protocol === 'http:') target.protocol = 'https:';
   if (target.hostname.startsWith('www.')) target.hostname = target.hostname.slice(4);
-  if (target.pathname.length > 1 && target.pathname.endsWith('/') && isAppRoute(target.pathname)) {
+  if (target.pathname.length > 1 && target.pathname.endsWith('/')
+    && (isAppRoute(target.pathname) || /^\/class\/+(about\/+)?$/.test(target.pathname))) {
     target.pathname = target.pathname.replace(/\/+$/, '');
   }
   return target.href === url.href ? null : target.href;
@@ -195,6 +196,8 @@ export default {
     if (!isClassroom && request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
+    // A broken % code, as in /bukhari/book1/%, names nothing and cannot be read further on.
+    try { decodeURIComponent(url.pathname); } catch { return notFound(); }
     const canonical = canonicalRedirect(url);
     if (canonical) return Response.redirect(canonical, 301);
     if (isClassroom) return env.CLASSROOM.fetch(request);

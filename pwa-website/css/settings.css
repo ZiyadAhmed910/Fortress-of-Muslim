@@ -201,7 +201,7 @@
   bottom: max(0.7rem, env(safe-area-inset-bottom));
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(6, 2.65rem);
+  grid-template-columns: repeat(6, minmax(0, 2.65rem));
   gap: 0.42rem;
   justify-content: center;
   width: min(100% - 1rem, 28rem);
@@ -522,9 +522,12 @@
 .quran-controls {
   /* Play and download joined the strip, so it carries eight buttons rather than six. They are
      narrower to keep the bar inside a 360px screen without wrapping. */
-  grid-template-columns: repeat(8, 2.1rem);
-  gap: 0.3rem;
+  grid-template-columns: repeat(8, minmax(0, 2.2rem));
+  gap: min(0.3rem, 1vw);
 }
+
+/* With large text the buttons share the width there is. */
+.reader-controls .tool-button { width: 100%; }
 
 .quran-controls .tool-button.active {
   color: #d0a215;

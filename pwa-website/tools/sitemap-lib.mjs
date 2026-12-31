@@ -6,6 +6,7 @@ import { sitemapPages } from '../edge/feature-pages.js';
 
 export const SITE = 'https://fortressofmuslim.org';
 export const FEATURE_SITEMAP = 'sitemap-features.xml';
+export const PAGE_SITEMAP = 'sitemap-pages.xml';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The date (YYYY-MM-DD) of the last commit that touched any of these files, or undefined if git cannot say. */
@@ -25,6 +26,20 @@ export function urlset(urls) {
     '</urlset>',
     '',
   ].join('\n');
+}
+
+/** The home page, the 114 surahs and the 132 duas, each dated by its own data. */
+export function appPages() {
+  const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+  const duasDate = committed('data/duas.json');
+  return [
+    { loc: `${SITE}/`, lastmod: committed('index.html') },
+    ...read('data/quran/index.json').surahs.map(({ number }) => ({
+      loc: `${SITE}/quran/${number}/1`, lastmod: committed(`data/quran/surah-${number}.json`),
+    })),
+    ...read('data/duas.json').entries.map((entry) => Number(entry.sequence)).filter(Number.isInteger)
+      .map((sequence) => ({ loc: `${SITE}/hisn/chapter${sequence}`, lastmod: duasDate })),
+  ];
 }
 
 /**

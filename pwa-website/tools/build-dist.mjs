@@ -10,7 +10,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeBooks } from '../../apps/pdf/tools/make-books.mjs';
 import { BOOKS } from '../edge/feature-pages.js';
-import { FEATURE_SITEMAP, featureSitemap } from './sitemap-lib.mjs';
+import { FEATURE_SITEMAP, PAGE_SITEMAP, appPages, featureSitemap, urlset } from './sitemap-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist');
@@ -54,6 +54,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   await rm(OUT, { recursive: true, force: true });
   const { files, bytes } = await copyTree(ROOT);
   await writeFile(join(OUT, FEATURE_SITEMAP), await featureSitemap());
+  // Dated again, so that a corrected surah or dua says so without anyone rebuilding the committed copy.
+  await writeFile(join(OUT, PAGE_SITEMAP), urlset(appPages()));
   // Made from the data that was just copied, on every build, so a book is never older than the site.
   await makeBooks(join(OUT, 'books'));
   for (const { path } of BOOKS) await stat(join(OUT, path));

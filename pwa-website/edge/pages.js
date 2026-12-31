@@ -159,7 +159,7 @@ export function applyPage(html, page) {
   // The page has one main heading, and it should name the page: the app header's <h1> said "Fortress
   // of Muslim" on every URL, so it carries the page's name here (the app sets the same on start)
   // and the text below uses <h2>.
-  out = replaceTag(out, /<h1 id="screenTitle">[^<]*<\/h1>/, `<h1 id="screenTitle">${escapeHtml(page.heading ?? page.title)}</h1>`);
+  out = replaceTag(out, /<h1 id="screenTitle" tabindex="-1">[^<]*<\/h1>/, `<h1 id="screenTitle" tabindex="-1">${escapeHtml(page.heading ?? page.title)}</h1>`);
   out = replaceTag(out, /<main>/, `<main>\n        <article id="prerender" class="prerender">${page.body}</article>`);
   return out;
 }

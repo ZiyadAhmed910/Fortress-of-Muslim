@@ -84,11 +84,13 @@ for (const { id } of OTHERS) {
   }
 }
 
-const ON_DEMAND_BUDGET_BYTES = 10_000;
-let onDemandBytes = 0;
-for (const name of await readdir(join(root, 'js', 'on-demand'))) onDemandBytes += gzipSync(await readFile(join(root, 'js', 'on-demand', name))).length;
-if (onDemandBytes > ON_DEMAND_BUDGET_BYTES) {
-  throw new Error(`js/on-demand is ${onDemandBytes} bytes of compressed code; it may be ${ON_DEMAND_BUDGET_BYTES / 1000} KB.`);
+// Each of these is fetched on its own, so each is held to what its first use costs.
+const ON_DEMAND_BUDGET_BYTES = 5_000;
+for (const name of await readdir(join(root, 'js', 'on-demand'))) {
+  const bytes = gzipSync(await readFile(join(root, 'js', 'on-demand', name))).length;
+  if (bytes > ON_DEMAND_BUDGET_BYTES) {
+    throw new Error(`js/on-demand/${name} is ${bytes} bytes compressed; it may be ${ON_DEMAND_BUDGET_BYTES / 1000} KB.`);
+  }
 }
 if (assets.some((asset) => asset.includes('/on-demand/')) || /js\/on-demand\//.test(html)) {
   throw new Error('js/on-demand must be in neither the install nor the first load.');

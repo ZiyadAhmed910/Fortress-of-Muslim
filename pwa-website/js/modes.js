@@ -31,7 +31,8 @@ export function setContentMode(requestedMode) {
   els.app.classList.remove('is-reader', 'mode-quran', 'mode-hadith', 'mode-ask', 'mode-prayerTimes', 'mode-qibla', 'mode-tasbih', 'mode-calendar', 'mode-others');
   if (!showingDuas) els.app.classList.add(`mode-${mode}`);
   els.advancedHome.hidden = !showingDuas;
-  els.simpleHome.hidden = !showingDuas;  els.quranHome.hidden = mode !== 'quran';
+  els.simpleHome.hidden = !showingDuas;
+  els.quranHome.hidden = mode !== 'quran';
   els.hadithHome.hidden = mode !== 'hadith';
   els.assistantHome.hidden = mode !== 'ask';
   // Measured once it is on screen: the chat column sizes itself to what is left below the header,
@@ -42,7 +43,7 @@ export function setContentMode(requestedMode) {
   els.tasbihHome.hidden = mode !== 'tasbih';
   els.calendarHome.hidden = mode !== 'calendar';
   els.othersHome.hidden = mode !== 'others';
-  els.contentModeButtons.forEach((button) => button.classList.toggle('active', button.dataset.contentMode === mode));
+  els.contentModeButtons.forEach((button) => markCurrent(button, button.dataset.contentMode === mode));
   applyWorshipNav(mode);
   if (previousMode === 'prayerTimes' && mode !== 'prayerTimes') deactivatePrayerTimes();
   if (previousMode === 'qibla' && mode !== 'qibla') deactivateQibla();
@@ -77,15 +78,21 @@ export function setContentMode(requestedMode) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+// Said as well as coloured: a screen reader names the open tab.
+function markCurrent(button, current) {
+  button.classList.toggle('active', current);
+  button.setAttribute('aria-current', current ? 'page' : 'false');
+}
+
 // The sub-bar belongs to the worship modes and is shown only inside them.
 function applyWorshipNav(mode) {
   const inWorship = WORSHIP_TABS.includes(mode);
   if (inWorship) state.lastWorshipMode = mode;
   els.worshipSubnav.hidden = !inWorship;
   els.worshipSubnav.querySelectorAll('[data-content-mode]').forEach((button) => {
-    button.classList.toggle('active', button.dataset.contentMode === mode);
+    markCurrent(button, button.dataset.contentMode === mode);
   });
   els.contentGroupButtons.forEach((button) => {
-    if (button.dataset.contentGroup === 'worship') button.classList.toggle('active', inWorship);
+    if (button.dataset.contentGroup === 'worship') markCurrent(button, inWorship);
   });
 }
