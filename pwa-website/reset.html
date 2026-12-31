@@ -27,19 +27,28 @@
       <p>Clearing the old local PWA cache and reopening the app.</p>
     </main>
     <script>
-      Promise.all([
-        'serviceWorker' in navigator
-          ? navigator.serviceWorker.getRegistrations().then(function (items) {
-              return Promise.all(items.map(function (item) { return item.unregister(); }));
-            })
-          : Promise.resolve(),
-        'caches' in window
-          ? caches.keys().then(function (keys) {
-              return Promise.all(keys.map(function (key) { return caches.delete(key); }));
-            })
-          : Promise.resolve()
-      ]).finally(function () {
-        location.replace('index.html?v=4');
+      // As the Reload app button in index.html does: nothing is taken away until the app can be reached, and
+      // then only its own files, never the Quran and recitations saved on this device.
+      fetch('sw.js?reset=' + Date.now(), { cache: 'no-store' }).then(function (response) {
+        return response.ok ? response.text() : '';
+      }).then(function (text) {
+        if (text.indexOf('APP_VERSION') < 0) throw new Error('not the app');
+        return Promise.all([
+          'serviceWorker' in navigator
+            ? navigator.serviceWorker.getRegistrations().then(function (items) {
+                return Promise.all(items.map(function (item) { return item.unregister(); }));
+              })
+            : Promise.resolve(),
+          'caches' in window
+            ? caches.keys().then(function (keys) {
+                return Promise.all(keys.filter(function (key) { return key.indexOf('fortress-of-muslim-') === 0; })
+                  .map(function (key) { return caches.delete(key); }));
+              })
+            : Promise.resolve()
+        ]).catch(function () {}).then(function () { location.replace('index.html?v=4'); });
+      }).catch(function () {
+        document.querySelector('h1').textContent = 'Nothing was changed';
+        document.querySelector('p').textContent = 'The app could not be reached. Check the connection, then open this page again.';
       });
     </script>
   </body>
