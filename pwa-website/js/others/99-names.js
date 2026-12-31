@@ -1,16 +1,18 @@
 // The 99 Names of Allah: a wall of names to browse, and a page for each one with its meaning, where
 // it is found, a dua from the Quran or the Sunnah, and a suggestion in our own words.
 //
-// Three data files, so that opening the feature stays light:
+// The data is in parts, so that opening the feature stays light:
 //   names.json        what the wall needs
 //   calligraphy.json  the names as drawn outlines (see drawName), so no web font is downloaded and
 //                     every device shows the same letters
-//   details.json      what a name's own page needs, fetched right after the wall is up
+//   details-N.json    what ten names' own pages need, fetched when one of them is opened
+//   about.json        the page about the list
 // They are generated, and test/others-99-names.test.js holds every Quran quote to data/quran.
 import { escapeHtml, toast } from '../utils.js';
 
 const DATA = 'data/others/99-names';
 const TOTAL = 99;
+const PER_FILE = 10; // tools/split-99-names.mjs
 
 const EVIDENCE = {
   q: { chip: 'In the Quran', label: 'Named in the Quran' },
@@ -46,24 +48,44 @@ const ICONS = {
 };
 const icon = (name) => `<svg class="n99-icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
-/** What a search compares: no accents, no Arabic vowel marks, no hyphens, one kind of alif. */
+/** What a search compares: no accents, no Arabic vowel marks, no hyphens, no ʿ or ʾ, one kind of alif. */
 export function foldForSearch(text) {
   return String(text).normalize('NFD')
     .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
     .toLowerCase()
-    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
-    .replace(/[^\p{L}\p{N} ]/gu, '')
+    .replace(/ٱ/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^\p{L}\p{N} ]|\p{Lm}/gu, '')
     .replace(/\s+/g, ' ').trim();
 }
 
+// People write a name many ways: Ar-Rahman or Al-Rahman, Raheem or Rahim, Noor or Nur, رحمان or الرحمن.
+// Both the name and the search are brought down to what those share. "Yā" and the article go, long vowels
+// and doubled letters become single, and in Arabic the alifs and hamzas, which are written or left out by
+// habit, go too.
+const ARTICLE = /^(?:ya\s+)?(?:a(?:l|r|s|sh|t|th|d|dh|z|n|dz)[\s-]+)?(?=.{2})/;
+function sound(text) {
+  const plain = String(text).normalize('NFD').replace(/[\u0300-\u036f]|\p{Lm}/gu, '').toLowerCase().trim();
+  if (/[\u0600-\u06ff]/.test(plain)) {
+    return foldForSearch(plain.replace(/^يا\s+/, '').replace(/^[اٱ]ل/, '')).replace(/[اء ]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  return foldForSearch(plain.replace(ARTICLE, '')).replace(/ /g, '')
+    .replace(/ee/g, 'i').replace(/oo|ou/g, 'u').replace(/(.)\1+/g, '$1');
+}
+
+const TOPICS = Object.fromEntries(FILTERS.slice(1, 9).map(([key, label]) => [key, label.toLowerCase()]));
+
 export function matches(name, query) {
   const wanted = foldForSearch(query);
-  if (!wanted) return true;
+  if (!wanted || wanted === 'ya' || wanted === 'يا') return true; // the start of "Ya Rahman"
   if (/^\d+$/.test(wanted)) return String(name.n) === wanted;
   const joined = wanted.replace(/ /g, '');
+  const heard = sound(query);
   return foldForSearch(name.k).replace(/ /g, '').includes(joined)
     || foldForSearch(name.ar).replace(/ /g, '').includes(joined)
-    || foldForSearch(name.m).includes(wanted);
+    || (heard.length > 1 && (sound(name.k).includes(heard) || sound(name.ar).includes(heard)))
+    || foldForSearch(name.m).includes(wanted)
+    // "forgive" finds every name under Forgiveness, not only the one whose meaning has the word.
+    || (wanted.length > 3 && name.g.some((topic) => TOPICS[topic]?.startsWith(wanted)));
 }
 
 export const inFilter = (name, filter) => filter === 'all' || name.ev === filter || name.g.includes(filter);
@@ -80,13 +102,16 @@ export async function mount(root, ctx) {
     ctx.asset(`${DATA}/names.json`),
     ctx.asset(`${DATA}/calligraphy.json`),
   ]);
-  let detailsRequest = null;
-  const loadDetails = () => {
-    detailsRequest ??= ctx.asset(`${DATA}/details.json`).catch((error) => {
-      detailsRequest = null;
-      throw error;
-    });
-    return detailsRequest;
+  // A file that did not arrive is asked for again the next time.
+  const requests = new Map();
+  const load = (file) => {
+    if (!requests.has(file)) {
+      requests.set(file, ctx.asset(`${DATA}/${file}.json`).catch((error) => {
+        requests.delete(file);
+        throw error;
+      }));
+    }
+    return requests.get(file);
   };
 
   // A name is a handful of glyph outlines, each moved into place. 500 units are one em.
@@ -166,7 +191,7 @@ export async function mount(root, ctx) {
   const source = (ref) => {
     const label = `${escapeHtml(ref.label)}${ref.grade ? `, graded ${escapeHtml(ref.grade)}` : ''}`;
     const link = ref.href ? `<a href="${escapeHtml(ref.href)}">${label}</a>` : label;
-    return ref.hisn && !/hisn/i.test(ref.label) ? `${link}. Also in Hisn al-Muslim, chapter ${Number(ref.hisn)}` : link;
+    return ref.hisn ? `${link}. Also in <a href="/hisn/chapter${Number(ref.hisn)}">Hisn al-Muslim, chapter ${Number(ref.hisn)}</a>` : link;
   };
 
   const nameLink = (n) => {
@@ -175,13 +200,8 @@ export async function mount(root, ctx) {
       <span class="n99-related-art">${drawName(n)}</span><span>${escapeHtml(name.t)}<small>${escapeHtml(name.m)}</small></span></button>`;
   };
 
-  function namePage(name, details) {
-    const info = details.names[name.n];
-    const dua = details.duas[info.dua];
-    const quranHref = info.verse && `/quran/${info.verse.ref.replace(':', '/')}`;
-    const related = [...(info.pair ? [info.pair] : []), ...(info.also ?? [])];
-    return `
-      <article class="n99-detail">
+  // The top of the page is known from the wall's own data, so it is there at once, with or without the rest.
+  const stage = (name) => `
         <header class="n99-stage">
           ${ROSETTE}
           <span class="n99-stage-count">${name.n} of ${TOTAL}</span>
@@ -190,7 +210,15 @@ export async function mount(root, ctx) {
           <h2 tabindex="-1">${escapeHtml(name.t)}</h2>
           <p>${escapeHtml(name.m)}</p>
           <span class="n99-evidence" data-ev="${name.ev}">${EVIDENCE[name.ev].label}</span>
-        </header>
+        </header>`;
+  const LOADING = '<div class="n99-body"><div class="others-loading" role="status"><span class="visually-hidden">Loading</span></div></div>';
+
+  function nameBody(name, details) {
+    const info = details.names[name.n];
+    const dua = details.duas[info.dua];
+    const quranHref = info.verse && `/quran/${info.verse.ref.replace(':', '/')}`;
+    const related = [...(info.pair ? [info.pair] : []), ...(info.also ?? [])];
+    return `
         <div class="n99-body">
           <section>
             <h3>What it means</h3>
@@ -234,8 +262,7 @@ export async function mount(root, ctx) {
             ${step(name.n - 1, 'previous')}
             ${step(name.n + 1, 'next')}
           </nav>
-        </div>
-      </article>`;
+        </div>`;
   }
 
   function step(n, direction) {
@@ -248,7 +275,7 @@ export async function mount(root, ctx) {
   const aboutPage = (details) => `
     <article class="n99-body n99-about-page">
       ${details.about.map((part) => `
-      <section><h2>${escapeHtml(part.title)}</h2>${part.text.map((text) => `<p>${escapeHtml(text)}</p>`).join('')}</section>`).join('')}
+      <section><h2 tabindex="-1">${escapeHtml(part.title)}</h2>${part.text.map((text) => `<p>${escapeHtml(text)}</p>`).join('')}</section>`).join('')}
     </article>`;
 
   async function show(route) {
@@ -267,8 +294,9 @@ export async function mount(root, ctx) {
     if (!target) {
       ctx.setTitle('99 Names', 'Their meanings and a dua for each');
       page.innerHTML = '';
+      recallWall();
+      if (previous || wallScroll) window.scrollTo({ top: wallScroll, behavior: 'instant' });
       if (previous) {
-        window.scrollTo({ top: wallScroll, behavior: 'instant' });
         const from = previous === 'about' ? root.querySelector('[data-n99-about]') : tiles[previous - 1].querySelector('button');
         from.focus({ preventScroll: true });
       }
@@ -277,22 +305,45 @@ export async function mount(root, ctx) {
 
     if (name) ctx.setTitle(name.t, name.m);
     else ctx.setTitle('About this list', '99 Names');
+    page.innerHTML = name ? `<article class="n99-detail">${stage(name)}${LOADING}</article>` : LOADING;
+    const focusHeading = () => page.querySelector('h2')?.focus({ preventScroll: true });
+    if (name) focusHeading();
     try {
-      const details = await loadDetails();
+      const details = await load(name ? `details-${Math.ceil(name.n / PER_FILE)}` : 'about');
       if (open !== target) return;
-      page.innerHTML = name ? namePage(name, details) : aboutPage(details);
-      page.querySelector('.n99-detail h2')?.focus({ preventScroll: true });
+      if (name) page.querySelector('.n99-body').outerHTML = nameBody(name, details);
+      else {
+        page.innerHTML = aboutPage(details);
+        focusHeading();
+      }
     } catch (error) {
       if (open !== target || ctx.signal.aborted) return;
       console.error(error);
-      page.innerHTML = `<div class="others-problem" role="status"><h2>This page is not saved yet</h2>
+      page.querySelector('.n99-body').innerHTML = `<div class="others-problem" role="status"><h2>This page is not saved yet</h2>
         <p>Open it once with a connection. After that it works offline.</p>
         <button class="o-button" type="button" data-n99-retry>Try again</button></div>`;
     }
   }
 
+  // The topic, the search and the place on the wall belong to this step in the browser's history. A link out
+  // of the feature, such as a verse, closes it, and Back then opens it as it was left.
+  function rememberWall() {
+    if (open) return;
+    wallScroll = window.scrollY;
+    history.replaceState({ ...history.state, n99: { filter, query: search.value, top: wallScroll } }, '');
+  }
+
+  function recallWall() {
+    const left = history.state?.n99;
+    if (!left) return;
+    filter = FILTERS.some(([key]) => key === left.filter) ? left.filter : 'all';
+    search.value = left.query ?? '';
+    wallScroll = left.top ?? 0;
+    applyFilter();
+  }
+
   const openName = (n, replace = false) => {
-    if (!open) wallScroll = window.scrollY;
+    rememberWall();
     ctx.navigate(names[n - 1]?.s ?? n, { replace });
   };
 
@@ -312,6 +363,7 @@ export async function mount(root, ctx) {
   }
 
   root.addEventListener('click', (event) => {
+    if (event.target.closest('a')) rememberWall();
     const button = event.target.closest('button');
     if (!button) return;
     const { dataset } = button;
@@ -322,6 +374,7 @@ export async function mount(root, ctx) {
     else if (dataset.n99Filter) {
       filter = dataset.n99Filter;
       applyFilter();
+      rememberWall();
     }
   }, { signal: ctx.signal });
   search.addEventListener('input', applyFilter, { signal: ctx.signal });
@@ -351,6 +404,5 @@ export async function mount(root, ctx) {
 
   applyFilter();
   show(ctx.route);
-  loadDetails().catch(() => {}); // tried again when a name is opened
   return { onRoute: show, unmount() {} };
 }
