@@ -28,7 +28,7 @@ export interface Bank {
 
 const BANK = bankFile as unknown as Bank;
 
-function shuffle<T>(list: T[], random: () => number): T[] {
+export function shuffle<T>(list: T[], random: () => number): T[] {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1));
@@ -58,10 +58,10 @@ export function catalogue(bank: Bank = BANK) {
 
 /**
  * Picks the questions for one game. Ones this class has already had are kept for last, so playing
- * again brings new questions until the topic runs out.
+ * again brings new questions until the topic runs out. `only` names the questions instead.
  */
-export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used: string[], random: () => number = Math.random, bank: Bank = BANK): Question[] {
-  const pool = shuffle(usable(bank).filter((q) => matches(q, settings.topics, settings.age)), random);
+export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used: string[], random: () => number = Math.random, bank: Bank = BANK, only?: string[]): Question[] {
+  const pool = shuffle(usable(bank).filter((q) => (only ? only.includes(q.id) : matches(q, settings.topics, settings.age))), random);
   const seen = new Set(used);
   // Topics take turns, so a mix is a mix though some topics have far more questions. And questions
   // worded the same ("Which surah is this ayah from?") fill at most a quarter of a quiz while there
@@ -93,6 +93,18 @@ export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used:
       ...(q.sources[0] ? { source: q.sources[0].label } : {}),
     };
   });
+}
+
+/** A ready question the way a teacher's own quiz holds it (own.ts), or null if there is none by that id. */
+export function ownOf(id: string, bank: Bank = BANK) {
+  const q = usable(bank).find((one) => one.id === id);
+  if (!q) return null;
+  const wrong = q.options.filter((o) => o.id !== q.answer).map((o) => o.text);
+  return {
+    kind: 'choice' as const, ask: q.prompt, ar: q.arabic?.text ?? '', ref: q.arabic?.ref ?? '',
+    right: q.options.find((o) => o.id === q.answer)?.text ?? '', wrong: [...wrong, '', '', ''].slice(0, 3),
+    unsure: null, note: q.explain, from: q.id,
+  };
 }
 
 /** A teacher's choices, held to what the game offers. */

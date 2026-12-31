@@ -2,7 +2,7 @@
 // putting the server's answer together with what was typed meanwhile. OWN-QUIZZES.md says how saving works.
 import { ask, askMine, keep, who } from './own-store.js';
 
-export const MAX = { title: 60, by: 40, ask: 150, answer: 60, note: 250, ar: 400, ayah: 400, questions: 50, quizzes: 100 };
+export const MAX = { title: 60, by: 40, ask: 150, answer: 60, note: 250, ar: 400, ayah: 600, questions: 50, quizzes: 100 };
 const LETTERS = 'abcdefghijkmnpqrstuvwxyz23456789';
 const some = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => LETTERS[b % 32]).join('');
 export const copyOf = (value) => JSON.parse(JSON.stringify(value));
