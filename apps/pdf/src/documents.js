@@ -10,7 +10,7 @@
 import { qrCells } from '../../classroom/public/static/qr.js';
 import { linkPath, orderedPieces } from '../../../pwa-website/js/dua-layout.js';
 import { drawLogo, drawPattern, drawStar } from './art.js';
-import { drawLine, paragraph } from './layout.js';
+import { drawLine, easeApart, paragraph } from './layout.js';
 import { PdfDocument } from './writer.js';
 
 export const SITE = 'https://fortressofmuslim.org';
@@ -106,18 +106,19 @@ export class Book {
   /** A size, line height or gap of the body, at this document's density. */
   d(value) { return value * this.density; }
 
-  /** Flows a paragraph down the page and on to the next, with at least `least` lines on either. */
-  flow(spans, { gap = 0, x = MARGIN, width = INNER, role = 'P', baseline = 0.72, keep = false, least = 2, ...options }) {
+  /** Flows a paragraph down the page and on to the next, with at least `least` lines on either. `after` is the room its
+   *  last lines need under them, for something that must not stand alone on the next page. */
+  flow(spans, { gap = 0, x = MARGIN, width = INNER, role = 'P', baseline = 0.72, keep = false, least = 2, after = 0, ...options }) {
     const block = paragraph(spans, { width, ...options });
     const { lineHeight, lines } = block;
     let element = { role, lang: options.rtl ? 'ar' : undefined, kids: [] };
     this.pdf.structure.push(element);
     let index = 0;
-    if (keep && block.height > this.room() && block.height < BOTTOM - 56) this.newPage();
+    if (keep && block.height + after > this.room() + 0.01 && block.height < BOTTOM - 56) this.newPage();
     while (index < lines.length) {
       let fit = Math.floor((this.room() + lineHeight * 0.15) / lineHeight);
       const left = lines.length - index;
-      if (fit < left) {
+      if (fit < left || left * lineHeight + after > this.room() + lineHeight * 0.15) {
         if (left - fit < least) fit = left - least;
         if (fit < least) {
           this.newPage();
@@ -125,8 +126,9 @@ export class Book {
         }
       }
       const batch = lines.slice(index, index + fit);
+      const moved = easeApart(batch, lineHeight, 1);
       this.pdf.mark(role, { element }, () => {
-        batch.forEach((line, i) => drawLine(this.pdf, line, x, this.y + (i + baseline) * lineHeight));
+        batch.forEach((line, i) => drawLine(this.pdf, line, x, this.y + (i + baseline) * lineHeight + moved[i]));
       });
       this.y += batch.length * lineHeight;
       index += batch.length;
@@ -134,6 +136,12 @@ export class Book {
     }
     this.y += gap;
     return element;
+  }
+
+  /** The room a paragraph needs to begin on a page: the whole of a short one, `least` lines of others. */
+  toBegin(spans, options, least = 2) {
+    const { lines, lineHeight } = paragraph(spans, { width: INNER, ...options });
+    return (lines.length < least * 2 ? lines.length : least) * lineHeight;
   }
 
   measure(spans, options) { return paragraph(spans, { width: INNER, ...options }).height; }
@@ -260,9 +268,10 @@ function piece(book, segment, words) {
     options: { rtl: true, align: align(value, 'justify'), lastLine: 'center', lineHeight: size * 1.83, baseline: 0.66, gap },
   });
   const plain = (style, lineHeight, gap, extra) => ({ spans: { text, style }, options: { lineHeight, align: align(text), gap, ...extra } });
-  // Where the English is a few words, the Arabic that says the same stands beside it.
+  // Where the English is a few words, the Arabic that says the same stands beside it, isolated so that
+  // its own full stop or colon stays at its end.
   const beside = (style, gap) => ({
-    spans: [{ text: arabic ? `${text}   ` : text, style }, { text: arabic ?? '', style: book.style('arabic', d(13), style.fill) }],
+    spans: [{ text: arabic ? `${text}   ` : text, style }, { text: arabic ? `\u2067${arabic}\u2069` : '', style: book.style('arabic', d(13), style.fill) }],
     options: { lineHeight: d(20), align: 'center', gap },
   });
   const narration = arabic ? [said(arabic, d(13), SOFT, d(8))] : [];
@@ -284,23 +293,29 @@ function piece(book, segment, words) {
   }
 }
 
+/** The paragraphs of one reading, and the room it needs to begin on a page. */
+function reading(book, entry, index) {
+  const role = entry.partRoles?.[index] ?? 'supplication';
+  const words = role !== 'instruction' && role !== 'virtue';
+  const blocks = orderedPieces(entry.parts[index], role).flatMap((segment) => piece(book, segment, words));
+  blocks.at(-1).options.gap = book.d(index === entry.parts.length - 1 ? 8 : 18);
+  // Its first words, whole when they are a few lines, and whatever stands before them.
+  const first = Math.max(0, blocks.findIndex(({ options }) => options.rtl));
+  const needs = blocks.slice(0, first + 1).reduce((sum, { spans, options }, at) => {
+    const own = book.measure(spans, options);
+    return sum + (at === first && own > options.lineHeight * KEEP ? options.lineHeight * 4 : own + (at < first ? options.gap : 0));
+  }, entry.parts.length > 1 ? book.d(22) : 0);
+  return { blocks, needs };
+}
+readings.needs = (book, entry) => reading(book, entry, 0).needs;
+
 /** The readings of a chapter, numbered when there are several. */
 export function readings(book, entry) {
   const d = (value) => book.d(value);
   const many = entry.parts.length > 1;
-  entry.parts.forEach((part, index) => {
-    const role = entry.partRoles?.[index] ?? 'supplication';
-    const words = role !== 'instruction' && role !== 'virtue';
-    const blocks = orderedPieces(part, role).flatMap((segment) => piece(book, segment, words));
-    blocks.at(-1).options.gap = d(index === entry.parts.length - 1 ? 8 : 18);
-    // A reading starts wherever there is room for its first words, whole when they are a few lines, and
-    // for whatever stands before them.
-    const first = Math.max(0, blocks.findIndex(({ options }) => options.rtl));
-    const height = blocks.slice(0, first + 1).reduce((sum, { spans, options }, at) => {
-      const own = book.measure(spans, options);
-      return sum + (at === first && own > options.lineHeight * KEEP ? options.lineHeight * 4 : own + (at < first ? options.gap : 0));
-    }, many ? d(22) : 0);
-    if (index && height > book.room()) book.newPage();
+  entry.parts.forEach((_part, index) => {
+    const { blocks, needs } = reading(book, entry, index);
+    if (index && needs > book.room()) book.newPage();
     if (many) {
       const cy = book.y + d(4);
       if (index && book.y > 60) {
@@ -317,6 +332,11 @@ export function readings(book, entry) {
       const own = book.measure(spans, options);
       if (next && own < d(24) && book.room() < own + Math.min(book.measure(next.spans, next.options), next.options.lineHeight * 2) + options.gap) book.newPage();
       const { url, label, ...rest } = options;
+      // The source at the end does not stand alone on a new page.
+      if (next && at === blocks.length - 2) {
+        const source = book.measure(next.spans, next.options);
+        if (source <= 48) rest.after = options.gap + source;
+      }
       if (url && book.room() < own) book.newPage();
       if (url) book.pdf.link(MARGIN, book.y - 2, INNER, own + 4, url, label);
       book.flow(spans, rest.rtl ? { ...rest, keep: own <= rest.lineHeight * KEEP + 0.01, least: 3 } : rest);
@@ -435,16 +455,23 @@ function surahBook(surah, { harfbuzz, fonts, date, ayahs, bismillah, picture, cr
   return book;
 }
 
+/** An ayah with its English under it, and the room it needs to begin on a page. */
+function ayahWithMeaning(book, ayah, marker, d) {
+  const spans = [{ text: `${ayah.text} `, style: book.style('quran', d(19), INK) }, { text: marker(ayah.n), style: book.style('quran', d(19), GOLD) }];
+  const options = { rtl: true, align: 'justify', lastLine: 'start', lineHeight: d(39), baseline: 0.62 };
+  const english = { text: ayah.translation, style: book.style('serif', d(11.5), SOFT) };
+  const englishOptions = { lineHeight: d(16) };
+  const height = book.measure(spans, options) + book.measure(english, { ...englishOptions, width: INNER - 24 });
+  // An ayah and its meaning stay together unless they would not fit on any page.
+  return { spans, options, english, englishOptions, needs: height < BOTTOM - 70 ? height + 12 : 160 };
+}
+withMeaning.needs = (book, ayahs, marker, d) => ayahWithMeaning(book, ayahs[0], marker, d).needs;
+
 /** Each ayah with its English under it. */
 export function withMeaning(book, ayahs, marker, d, onBlock) {
   for (const ayah of ayahs) {
-    const spans = [{ text: `${ayah.text} `, style: book.style('quran', d(19), INK) }, { text: marker(ayah.n), style: book.style('quran', d(19), GOLD) }];
-    const options = { rtl: true, align: 'justify', lastLine: 'start', lineHeight: d(39), baseline: 0.62 };
-    const english = { text: ayah.translation, style: book.style('serif', d(11.5), SOFT) };
-    const englishOptions = { lineHeight: d(16) };
-    const height = book.measure(spans, options) + book.measure(english, { ...englishOptions, width: INNER - 24 });
-    // An ayah and its meaning stay together unless they would not fit on any page.
-    if (height + 12 > book.room() && (height < BOTTOM - 70 || book.room() < 160)) book.newPage();
+    const { spans, options, english, englishOptions, needs } = ayahWithMeaning(book, ayah, marker, d);
+    if (needs > book.room()) book.newPage();
     onBlock?.([ayah]);
     book.flow(spans, { ...options, gap: d(2) });
     if (book.room() < Math.min(book.measure(english, { ...englishOptions, width: INNER - 24 }), d(32)) - 2) book.newPage();
@@ -453,15 +480,18 @@ export function withMeaning(book, ayahs, marker, d, onBlock) {
   }
 }
 
+const mushafOptions = (d) => ({ rtl: true, align: 'justify', lastLine: 'center', lineHeight: d(44), baseline: 0.62 });
+const mushafSpans = (book, list, marker, d) => list.flatMap((ayah, i) => [
+  { text: `${ayah.text} `, style: book.style('quran', d(21), INK) },
+  { text: `${marker(ayah.n)}${i < list.length - 1 ? ' ' : ''}`, style: book.style('quran', d(21), GOLD) },
+]);
+mushaf.needs = (book, ayahs, marker, d) => book.toBegin(mushafSpans(book, ayahs.slice(0, 1), marker, d), mushafOptions(d));
+
 /** Running Arabic, page by page: a page ends where an ayah does whenever one ends near its foot. */
 export function mushaf(book, ayahs, marker, d, onBlock) {
-  const lineHeight = d(44);
-  const options = { rtl: true, align: 'justify', lastLine: 'center', lineHeight, baseline: 0.62 };
-  const text = book.style('quran', d(21), INK);
-  const gold = book.style('quran', d(21), GOLD);
-  const spansOf = (list) => list.flatMap((ayah, i) => [
-    { text: `${ayah.text} `, style: text }, { text: `${marker(ayah.n)}${i < list.length - 1 ? ' ' : ''}`, style: gold },
-  ]);
+  const options = mushafOptions(d);
+  const { lineHeight } = options;
+  const spansOf = (list) => mushafSpans(book, list, marker, d);
   let start = 0;
   while (start < ayahs.length) {
     const fit = Math.floor((book.room() + lineHeight * 0.15) / lineHeight);
@@ -469,7 +499,8 @@ export function mushaf(book, ayahs, marker, d, onBlock) {
     while (end < ayahs.length && book.measure(spansOf(ayahs.slice(start, end + 1)), options) <= fit * lineHeight + 0.01) end += 1;
     const lines = end > start ? Math.round(book.measure(spansOf(ayahs.slice(start, end)), options) / lineHeight) : 0;
     // A long ayah that would leave a third of the page empty is let run over the page instead.
-    if (end < ayahs.length && lines < fit * 0.66) end += 1;
+    // Not when that would carry what does fit here to the next page with it, away from the surah's heading.
+    if (end < ayahs.length && lines < fit * 0.66 && (!lines || book.toBegin(spansOf(ayahs.slice(start, end + 1)), options) <= book.room() + lineHeight * 0.15)) end += 1;
     onBlock?.(ayahs.slice(start, end));
     book.flow(spansOf(ayahs.slice(start, end)), options);
     start = end;

@@ -1,5 +1,7 @@
-.others-feature[data-feature="pdf-books"] { display: grid; gap: 1rem; max-width: 36rem; margin: 0 auto; }
-.others-feature[data-feature="pdf-books"] .pdf-book { display: grid; grid-template-columns: 7rem 1fr; gap: 1.1rem; align-items: center; padding: 1.1rem; }
+.others-feature[data-feature="pdf-books"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 36rem; margin: 0 auto; }
+.others-feature[data-feature="pdf-books"] .pdf-book { display: flex; flex-wrap: wrap; gap: 1.1rem; align-items: center; padding: 1.1rem; }
+/* Beside the cover, and under it when the text is large. */
+.others-feature[data-feature="pdf-books"] .pdf-book > :last-child { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
 .others-feature[data-feature="pdf-books"] h2 { margin: 0; font-size: 1.2rem; }
 .others-feature[data-feature="pdf-books"] p { margin: 0.35rem 0 0.9rem; color: var(--muted); line-height: 1.5; }
 .others-feature[data-feature="pdf-books"] .o-button { display: inline-flex; align-items: center; text-decoration: none; }
@@ -7,6 +9,7 @@
 /* The cover of the book itself, whatever the theme. */
 .others-feature[data-feature="pdf-books"] .pdf-book-cover {
   display: grid;
+  flex: 0 0 7rem;
   align-content: center;
   gap: 0.5rem;
   aspect-ratio: 148 / 210;

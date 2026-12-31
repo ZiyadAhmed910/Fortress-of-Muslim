@@ -3,6 +3,7 @@
 // so a paragraph comes out even rather than with one word stranded at the end.
 
 import bidiFactory from 'bidi-js';
+import { openOutlines } from './outlines.js';
 
 const bidi = bidiFactory();
 
@@ -110,9 +111,7 @@ function toWords(spans, rtl) {
       if (run.visible) {
         const shaped = shapeRun(run.face, run.visible, run.level % 2 === 1);
         run.scale = (run.style.size * (run.face.scale ?? 1)) / run.face.font.upem;
-        // The font sets a pause sign high enough to look like part of the line above. Brought down to sit
-        // just over its own.
-        run.glyphs = run.face.mushaf ? shaped.glyphs.map((glyph) => (/^[\u06d6-\u06db]$/.test(glyph.text) ? { ...glyph, dy: glyph.dy - 210 } : glyph)) : shaped.glyphs;
+        run.glyphs = shaped.glyphs;
         run.width = shaped.units * run.scale;
       }
     }
@@ -232,8 +231,80 @@ export function paragraph(spans, { width, rtl = false, align = 'start', lineHeig
   return { lines, width, lineHeight, height: lines.length * lineHeight, rtl };
 }
 
+const PAUSE = /^[\u06d6-\u06dc]$/;
+
+/** Where each glyph of a line has ink, in points from the line's start and its baseline. */
+export function inkOf(line) {
+  const out = [];
+  for (const piece of line.pieces) {
+    const { font } = piece.face;
+    font.outline ??= openOutlines(font.bytes);
+    font.boxes ??= new Map();
+    let pen = 0;
+    piece.glyphs.forEach((glyph, index) => {
+      if (!font.boxes.has(glyph.glyph)) font.boxes.set(glyph.glyph, font.outline(glyph.glyph).box);
+      const [left, bottom, right, top] = font.boxes.get(glyph.glyph);
+      const at = (value) => piece.x + (pen + glyph.dx + value) * piece.scale;
+      if (right > left) out.push({ piece, index, left: at(left), right: at(right), bottom: (glyph.dy + bottom) * piece.scale, top: (glyph.dy + top) * piece.scale });
+      pen += glyph.advance;
+    });
+  }
+  return out;
+}
+
+/**
+ * The Quran font sets every pause sign at one height, above the tallest letter, where it runs into the
+ * line above. Each is brought down to just over whatever stands under it.
+ */
+function settlePauses(line) {
+  if (line.settled || !line.pieces.some(({ face, text }) => face.mushaf && /[\u06d6-\u06dc]/.test(text))) return;
+  line.settled = true;
+  const ink = inkOf(line);
+  for (const sign of ink) {
+    const { piece, index } = sign;
+    const { size } = piece.style;
+    if (!piece.face.mushaf || !PAUSE.test(piece.glyphs[index].text)) continue;
+    const under = ink.filter((other) => other !== sign && other.right > sign.left - size * 0.04 && other.left < sign.right + size * 0.04);
+    const floor = Math.max(size * 0.5, ...under.map((other) => other.top)) + size * 0.07;
+    if (floor >= sign.bottom) continue;
+    piece.glyphs = piece.glyphs.map((glyph, i) => (i === index ? { ...glyph, dy: glyph.dy - Math.round((sign.bottom - floor) / piece.scale) } : glyph));
+  }
+}
+
+/**
+ * How far each line of a block moves, up or down, so that none of its marks touch the line above. The
+ * lines round it take up what they can, a point and a half each, so no one gap stands out.
+ */
+export function easeApart(lines, lineHeight, air) {
+  const moved = lines.map(() => 0);
+  if (lines.length < 2 || !lines[0].pieces.some(({ face }) => face.mushaf)) return moved;
+  lines.forEach(settlePauses);
+  const inks = lines.map(inkOf);
+  const needs = inks.slice(1).map((below, i) => {
+    let need = lineHeight - 1.5;
+    for (const low of below) {
+      if (!low.piece.face.mushaf || low.top < low.piece.style.size * 0.8) continue;
+      for (const high of inks[i]) {
+        if (high.bottom < 0 && high.right > low.left - 0.5 && high.left < low.right + 0.5) need = Math.max(need, low.top - high.bottom + air);
+      }
+    }
+    return need;
+  });
+  for (let round = 0; round < 80; round += 1) {
+    needs.forEach((need, i) => {
+      const short = need - (lineHeight + moved[i + 1] - moved[i]);
+      if (short > 0) {
+        moved[i] -= short / 2;
+        moved[i + 1] += short / 2;
+      }
+    });
+  }
+  return moved;
+}
+
 /** Puts a line on the page with its baseline at y. */
 export function drawLine(pdf, line, x, y) {
+  settlePauses(line);
   // Arabic is drawn as outlines with its letters laid underneath; writer.js says why.
   if (line.pieces.some((piece) => ARABIC.test(piece.text)) && line.rtl) {
     const size = Math.max(...line.pieces.map((piece) => piece.style.size));

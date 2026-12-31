@@ -59,6 +59,25 @@ describe('the PDF button', () => {
     expect(shared).toEqual([]);
   });
 
+  it('opens once for a double press, and in a tab where files cannot be shared', async () => {
+    const event = { detail: 2, target: { closest: () => link() }, preventDefault: vi.fn() };
+    await click(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    standalone = true;
+    navigator.canShare = () => false;
+    expect((await press(link())).preventDefault).not.toHaveBeenCalled();
+    expect(asked).toBe(0);
+  });
+
+  it('says it is working on a file that takes a while', async () => {
+    standalone = true;
+    const quick = answer;
+    answer = () => new Promise((resolve) => { setTimeout(() => resolve(quick()), 1400); });
+    await press(link());
+    expect(await toasts()).toEqual(['Getting the PDF ready…']);
+    expect(shared).toHaveLength(1);
+  });
+
   it('goes to the share sheet in the installed app on an iPhone, under its own name', async () => {
     standalone = true;
     const target = link();

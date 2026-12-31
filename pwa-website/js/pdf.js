@@ -17,9 +17,11 @@ export function bindPdfLinks() {
   document.addEventListener('click', (event) => {
     const link = event.target.closest?.('[data-pdf]');
     if (!link) return undefined;
+    // The second press of a double press would open a second tab.
+    if (event.detail > 1) return event.preventDefault();
     const android = /Android/.test(navigator.userAgent);
     const installed = navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches;
-    if (navigator.onLine && !(navigator.canShare && (android || installed))) return undefined;
+    if (navigator.onLine && !((android || installed) && navigator.canShare?.({ files: [new File([''], 'a.pdf', { type: 'application/pdf' })] }))) return undefined;
     event.preventDefault();
     if (!navigator.onLine) return toast('PDFs need an internet connection.');
     return import(/* @vite-ignore */ `./others/pdf-share.js?v=${BUILD_VERSION}`)
