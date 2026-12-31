@@ -107,7 +107,7 @@ production is populated -- so after the first provisioning, production is itself
 
 ## PWA Gate
 
-The static release check validates the manifest, install icons, service-worker precache paths, update protocol, accessible markup basics, and a 300 KB JavaScript/CSS shell budget.
+The static release check validates the manifest, install icons, service-worker precache paths, update protocol, accessible markup basics, and a 500 KB JavaScript/CSS shell budget.
 
 The browser check covers:
 
@@ -119,7 +119,9 @@ The browser check covers:
 - a 500 KB decoded JavaScript/CSS shell budget, raised from 300 KB in 0.28.0 when thematic Quran
   search crossed it by 592 bytes -- which was the escalation agreed the last time it was reached
   (250 KB to 300 KB in 0.24.0). The step after this one is a deploy-time minification pass, not a
-  further raise. The budget counts raw bytes of `js/`, `css/` and `styles.css` only: it does not
+  further raise. The budget counts raw bytes of `js/`, `css/` and `styles.css`, without the features
+  in their `others/` folders, which are downloaded only when opened and have a budget of 40 KB of
+  compressed code each: it does not
   see `data/duas.json`, precached on install and costing about as much again, and it taxes the
   explanatory comments this repo deliberately writes, which compress harder than code does
 

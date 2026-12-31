@@ -1821,6 +1821,20 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — The 99 Names of Allah
+
+- Others > 99 Names: every name drawn in Arabic calligraphy, with its meaning, where it is found, a
+  dua from the Quran or the Sunnah with its source, and a suggestion in our own words that is marked
+  as not narrated. Names can be searched or narrowed by topic. `/others/99-names/<number>` opens one.
+- Each name says how it is established: 66 are named in the Quran, 5 in authentic hadith, and 28 come
+  from the list in Jami at-Tirmidhi 3507, whose listing hadith scholars discuss. "About this list"
+  explains this. The text still needs a review by a knowledgeable person before it goes to production.
+- `test/others-99-names.test.js` holds every Quran quote to `data/quran`, letter for letter.
+- The calligraphy is outlines from the Amiri typeface (SIL Open Font License), 18 KB compressed, so
+  there is no web font. About 30 KB is downloaded to open the section, and 35 KB more behind it.
+- `npm run pwa:release-check` no longer counts features in `js/others/` as part of the app shell, which
+  they are not. Each has its own budget of 40 KB of compressed code instead. The shell's is unchanged.
+
 ### Unreleased — Read the Quran in Arabic only
 
 - Settings > Quran has "Show translation", on unless it is turned off. Turned off, a surah is set as
