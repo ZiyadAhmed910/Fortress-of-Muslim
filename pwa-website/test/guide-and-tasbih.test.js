@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { findOther, readyOthers } from '../js/others-registry.js';
 
 // Two things a reader can see but a unit test usually cannot: the first-run guide pointing at a
 // control that does not look like the real one, and a confirmation dialog standing between someone
 // and a counter they reset constantly. Both were reported from the phone, so both get held here.
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const html = read('index.html');
-const onboarding = read('js/onboarding.js');
+const onboarding = read('js/on-demand/walkthrough.js');
 const tasbih = read('js/tasbih.js');
 
 describe('first-run guide', () => {
@@ -56,6 +57,33 @@ describe('first-run guide, against the app it describes', () => {
     expect(bodies).toMatch(/offline listening/);
   });
 
+  it('says only what is true about working without a connection', () => {
+    const first = steps.match(/body: '([^']*)'/)[1];
+    // A surah is saved when it is opened, not with the app, so the whole Quran is not there from the start.
+    expect(read('sw.js')).not.toContain("'./data/quran/surah-");
+    expect(first).toMatch(/Each surah is kept once you open it/);
+    expect(first).toMatch(/Hadith, Ask, PDFs and anything marked Online need the internet/);
+  });
+
+  it('shows the Others menu from its own list, so nothing unfinished appears', () => {
+    expect(onboarding).toContain('readyOthers().map(');
+    expect(steps).toMatch(/visual: othersTiles,[\s\S]*?mode: 'others'/);
+    // What the step says in words has to be ready as well.
+    for (const id of ['99-names', 'how-to-pray', 'quiz', 'classroom', 'pdf-books']) expect(findOther(id), id).toBeTruthy();
+  });
+
+  it('names the Quran and PDF choices the app really has', () => {
+    expect(bodies).toMatch(/turn the translation off/);
+    expect(html).toContain('id="quranTranslationToggle"');
+    for (const [style, words] of [['uthmani', 'Uthmani'], ['indopak', 'IndoPak']]) {
+      expect(html).toContain(`name="quranScript" value="${style}"`);
+      expect(bodies).toContain(words);
+    }
+    for (const [file, what] of [['js/reader.js', 'dua'], ['js/quran.js', 'surah'], ['js/hadith.js', 'hadith']]) {
+      expect(read(file), what).toMatch(new RegExp(`pdfLink\\(.*'${what}'\\)`));
+    }
+  });
+
   it('promises shortcuts only where they exist', () => {
     expect(read('manifest.json')).toContain('"shortcuts"');
     expect(bodies).toMatch(/On Android, press and hold/);
@@ -63,8 +91,61 @@ describe('first-run guide, against the app it describes', () => {
 
   it('is not forced again on people who have already seen a tour', () => {
     // The owner's decision for the 0.50.2 rewrite: new installs see it; anyone else can replay it.
-    expect(Number(onboarding.match(/const VERSION = (\d+);/)[1])).toBe(2);
+    expect(Number(read('js/onboarding.js').match(/const VERSION = (\d+);/)[1])).toBe(2);
     expect(read('index.html')).toContain('id="replayOnboardingButton"');
+  });
+});
+
+describe('first-run guide, when it is shown', () => {
+  const SEEN = 'fortress_onboarding_seen';
+  const at = (id) => document.getElementById(id);
+  const settle = () => vi.waitFor(() => expect(at('onboarding').hidden).toBe(false));
+  let goTo;
+  let guide;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    localStorage.clear();
+    document.documentElement.innerHTML = html.slice(html.indexOf('<head'), html.indexOf('</html>')).replace(/<script[\s\S]*?<\/script>/g, '');
+    goTo = vi.fn();
+    guide = await import('../js/onboarding.js');
+    guide.initOnboarding({ goTo });
+  });
+
+  it('is fetched only when it is shown, and is not part of the app every visitor downloads', () => {
+    expect(read('js/onboarding.js')).not.toMatch(/^import .*on-demand/m);
+    expect(html).not.toContain('walkthrough.js');
+    expect(read('sw.js')).not.toContain('walkthrough.js');
+  });
+
+  it('opens on a first run and counts as seen once it is closed', async () => {
+    guide.maybeShowOnboarding();
+    await settle();
+    expect(localStorage.getItem(SEEN)).toBeNull();
+    document.querySelector('[data-onboarding-skip]').click();
+    expect(at('onboarding').hidden).toBe(true);
+    expect(localStorage.getItem(SEEN)).toBe('2');
+  });
+
+  it('stays closed for someone who has seen it, until they ask for it', async () => {
+    localStorage.setItem(SEEN, '2');
+    guide.maybeShowOnboarding();
+    await new Promise((done) => setTimeout(done, 20));
+    expect(at('onboarding').hidden).toBe(true);
+    guide.replayOnboarding();
+    await settle();
+  });
+
+  it('shows every ready Others tile, says their names, and opens the menu', async () => {
+    guide.replayOnboarding();
+    await settle();
+    while (at('onboardingAction').textContent !== 'Open Others') at('onboardingNext').click();
+    const names = [...document.querySelectorAll('.onboarding-tiles li')].map((tile) => tile.textContent.trim());
+    expect(names).toEqual(readyOthers().map((entry) => entry.name));
+    expect(at('onboardingVisual').getAttribute('aria-hidden')).toBe('false');
+    at('onboardingAction').click();
+    expect(goTo).toHaveBeenCalledWith('others');
+    expect(at('onboarding').hidden).toBe(true);
   });
 });
 

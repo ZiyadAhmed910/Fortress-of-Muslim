@@ -114,9 +114,14 @@ body:has(#onboarding:not([hidden])) #installBanner {
 
 .onboarding-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   width: min(100%, 22rem);
-  padding: 1.5rem 1.35rem 1.15rem;
+  /* With large text a step can be taller than the phone, and its buttons still have to be reachable. */
+  max-height: calc(100vh - 2.5rem);
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  padding: 1.5rem min(1.35rem, 6vw) 0;
   border: 1px solid var(--line);
   border-radius: 1.1rem;
   background: var(--paper-strong);
@@ -139,6 +144,7 @@ body:has(#onboarding:not([hidden])) #installBanner {
 
 .onboarding-progress {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
   justify-content: center;
   margin: 0.15rem 0 0.35rem;
@@ -161,14 +167,22 @@ body:has(#onboarding:not([hidden])) #installBanner {
 
 .onboarding-actions {
   display: flex;
+  flex-wrap: wrap;
+  padding-bottom: 1.15rem;
+  background: var(--paper-strong);
   align-items: center;
   gap: 0.45rem;
+}
+
+/* A phone held sideways is too short for a whole step, so the buttons stay in view while it scrolls. */
+@media (orientation: landscape) {
+  .onboarding-actions { position: sticky; bottom: 0; z-index: 2; }
 }
 
 .onboarding-spacer { flex: 1 1 auto; }
 
 .onboarding-actions button {
-  padding: 0.55rem 0.95rem;
+  padding: 0.55rem min(0.95rem, 3.4vw);
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   background: var(--paper);
@@ -197,6 +211,7 @@ body:has(#onboarding:not([hidden])) #installBanner {
 
 .onboarding-visual {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 4.6rem;
   margin-bottom: 0.15rem;
@@ -219,8 +234,8 @@ body:has(#onboarding:not([hidden])) #installBanner {
 }
 
 .onboarding-glyph.is-large {
-  width: 3rem;
-  height: 3rem;
+  width: min(3rem, 17vw);
+  height: min(3rem, 17vw);
   color: var(--accent-strong);
   stroke-width: 1.4;
 }
@@ -261,10 +276,13 @@ body:has(#onboarding:not([hidden])) #installBanner {
   padding: 0.25rem 0.1rem;
   border-radius: 0.45rem;
   color: var(--muted);
+  min-width: 0;
 }
 
+.onboarding-tab .onboarding-glyph { width: min(1.5rem, 6vw); height: min(1.5rem, 6vw); }
+
 .onboarding-tab small {
-  font-size: 0.58rem;
+  font-size: min(0.58rem, 2.6vw);
   letter-spacing: 0.01em;
 }
 
@@ -272,6 +290,46 @@ body:has(#onboarding:not([hidden])) #installBanner {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--accent-strong);
   font-weight: 700;
+}
+
+/* The Others menu in small: its tiles (css/others.css), three across. Shown, not pressed. */
+.onboarding-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.45rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-tiles .others-tile {
+  grid-template-rows: auto auto;
+  gap: 0.35rem;
+  align-content: center;
+  justify-items: center;
+  min-height: 4.6rem;
+  padding: 0.55rem 0.3rem;
+  border-radius: 0.7rem;
+  box-shadow: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.onboarding-tiles .others-tile::before,
+.onboarding-tiles .others-tile::after { width: 4rem; height: 4rem; }
+
+.onboarding-tiles svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The offer to jump straight to the feature. Prominent enough to be the obvious thing to do, but
