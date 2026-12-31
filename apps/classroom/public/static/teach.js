@@ -290,6 +290,11 @@ function drawDock(s) {
   const main = s.phase === 'lobby' ? [s.players.length ? `Start with ${count(s.players.length)}` : 'Waiting for students', 'next', !s.players.length]
     : s.phase === 'final' ? ['Play again', 'again'] : [NEXT[s.phase](s), 'next'];
   const side = s.phase === 'final' ? '<button data-do="results">Results</button>' : '';
+  // The buttons themselves stay put while names and answers pour in: one replaced between a finger
+  // going down and coming up would lose the press.
+  const same = `${main[1]} ${main[2]} ${side}`;
+  if (dock.dataset.same === same) { $('.main', dock).textContent = main[0]; return; }
+  dock.dataset.same = same;
   dock.innerHTML = `<button data-do="more" aria-label="More">${ICON.more}<span class="word">More</span></button>
     <button class="main" data-do="${main[1]}"${main[2] ? ' disabled' : ''}>${main[0]}</button>${side}
     ${document.fullscreenEnabled ? `<button data-do="full" aria-label="Full screen">${ICON.full}</button>` : ''}`;

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:08:05.138Z",
+  "generatedAt": "2026-12-31T19:11:01.063Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 468,
+      "lines": 473,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2139,7 +2139,7 @@
     },
     {
       "path": "pwa-website/test/quran-arabic-only.test.js",
-      "lines": 111,
+      "lines": 120,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2179,7 +2179,7 @@
     },
     {
       "path": "pwa-website/test/quran-indopak-tajweed.test.js",
-      "lines": 124,
+      "lines": 135,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4906,6 +4906,7 @@
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-bismillah.test.js",
+        "pwa-website/test/quran-indopak-tajweed.test.js",
         "pwa-website/test/sw-quran-corrections.test.js"
       ]
     },
