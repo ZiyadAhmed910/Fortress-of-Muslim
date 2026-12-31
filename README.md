@@ -1857,7 +1857,11 @@ uploading to Bluehost.
   opened, and "Offline Quran" saves the whole of it (about 1.7 MB more).
 - `test/quran-writing-style.test.js` holds the text to its makers' file, character for character, and its consonants
   to the Uthmani text in all 6,236 ayahs.
-- Tajweed colours, word by word, search, copying and sharing stay in the Uthmani style.
+- The same tajweed colours, in 57,489 of the 59,878 places the Uthmani text has them: a colour is kept only where the
+  site's own marking and DigitalKhatt's rules, read off the IndoPak text, agree on the letter. The rest are mostly
+  lengthenings that IndoPak writes with a full alif, or rules that its own pause sign ends. `tools/indopak-tajweed/`
+  makes them and `test/quran-indopak-tajweed.test.js` checks each one against the letters it stands on.
+- Word by word, search, copying and sharing stay in the Uthmani style.
 
 ### Unreleased — New features are found by search engines as they arrive
 

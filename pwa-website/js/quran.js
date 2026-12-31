@@ -1091,9 +1091,9 @@ function renderAyah(surah, ayah) {
   // its markup spans word boundaries and would have to be cut mid-rule. Settings says so plainly
   // rather than letting the colouring vanish unexplained.
   const words = isWordMode() ? renderAyahWords(surah.number, ayah.n) : '';
-  const inIndopak = indopakSurah(surah.number)?.ayahs[ayah.n - 1];
+  const inIndopak = Boolean(indopakSurah(surah.number));
   const uthmani = () => (prefs.tajweed ? tajweedHtml(ayah.tj) : escapeHtml(stripTajweed(ayah.tj)));
-  const arabic = inIndopak ? indopak.ayahHtml(inIndopak) : uthmani();
+  const arabic = inIndopak ? indopak.ayahHtml(surah.number, ayah.n, prefs) : uthmani();
   return `
     <li class="ayah${ayah.sajdah ? ' has-sajdah' : ''}${faved ? ' is-favourite' : ''}" id="ayah-${surah.number}-${ayah.n}">
       <div class="ayah-head">

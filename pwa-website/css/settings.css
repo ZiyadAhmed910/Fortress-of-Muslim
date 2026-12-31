@@ -556,8 +556,6 @@
 .storage-surah button { flex: none; }
 
 /* Writing style: two samples side by side, the chosen one ringed. */
-.quran-script { min-width: 0; margin: 0; border: 0; }
-.quran-script legend { padding: 0; }
 .quran-script-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; }
 .quran-script-choice {
   display: grid;
