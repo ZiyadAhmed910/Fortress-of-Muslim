@@ -63,18 +63,17 @@ export function catalogue(bank: Bank = BANK) {
 export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used: string[], random: () => number = Math.random, bank: Bank = BANK): Question[] {
   const pool = shuffle(usable(bank).filter((q) => matches(q, settings.topics, settings.age)), random);
   const seen = new Set(used);
-  // The nth of its kind goes behind every (n - 1)th, first among questions worded the same ("Which
-  // surah is this ayah from?"), then by topic. So one topic is not one question over and over, and a
-  // mix is a mix though some topics have far more questions.
-  const inTurn = (list: BankQuestion[], kind: (q: BankQuestion) => string) => {
+  // Topics take turns, so a mix is a mix though some topics have far more questions. And questions
+  // worded the same ("Which surah is this ayah from?") fill at most a quarter of a quiz while there
+  // are others to ask.
+  const most = Math.ceil(settings.count / 4);
+  const varied = (list: BankQuestion[]) => {
     const met = new Map<string, number>();
-    return list.map((q) => {
-      const turn = (met.get(kind(q)) ?? 0) + 1;
-      met.set(kind(q), turn);
-      return { q, turn };
-    }).sort((x, y) => x.turn - y.turn).map(({ q }) => q);
+    const nth = (kind: string) => { met.set(kind, (met.get(kind) ?? 0) + 1); return met.get(kind)!; };
+    const [some, extra] = [[] as BankQuestion[], [] as BankQuestion[]];
+    for (const q of list) (nth(`asks ${q.prompt}`) <= most ? some : extra).push(q);
+    return [...some, ...extra].map((q) => ({ q, turn: nth(`topic ${q.topic}`) })).sort((x, y) => x.turn - y.turn).map(({ q }) => q);
   };
-  const varied = (list: BankQuestion[]) => inTurn(inTurn(list, (q) => q.prompt), (q) => q.topic);
   const chosen = [...varied(pool.filter((q) => !seen.has(q.id))), ...varied(pool.filter((q) => seen.has(q.id)))].slice(0, settings.count);
   return shuffle(chosen, random).map((q) => {
     // True/false keeps its order; anything else is shuffled, the same for the whole class so that
