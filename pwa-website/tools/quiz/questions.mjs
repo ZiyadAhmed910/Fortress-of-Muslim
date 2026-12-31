@@ -1,5 +1,5 @@
 // The written questions of the Islamic quiz. tools/quiz/build-quiz.mjs checks these, adds the ones
-// it can generate from the Quran data, and writes data/others/quiz/questions.json.
+// it can generate from the Quran data, and writes data/others/quiz.
 //
 // Each row: [number, ages, prompt, [right answer, wrong, wrong, wrong], explanation, sources, extras]
 //   number   stable within its topic and never reused, even after a question is deleted
@@ -98,7 +98,7 @@ export const QUESTIONS = {
     [11, 'TA', 'Which surah is called “the seven repeated verses”?', ['Al-Fatihah', 'Al-Mulk', 'Al-Ma’un', 'Ya-Sin'], 'Al-Fatihah has seven ayahs. The Prophet ﷺ called it the greatest surah in the Quran.', ['B 4474']],
     [12, 'TA', 'Who asked Zayd ibn Thabit to gather the Quran into one collection?', ['Abu Bakr', 'Khalid ibn al-Walid', 'Bilal', 'Abu Hurayrah'], 'Abu Bakr asked him, on ‘Umar’s advice, after many who knew the Quran by heart were killed at Yamamah.', ['B 4986']],
     [13, 'A', 'After Abu Bakr and ‘Umar, who kept the collected pages of the Quran?', ['Hafsah', 'Fatimah', 'Asma', 'Umm Salamah'], 'They stayed with Hafsah, the daughter of ‘Umar.', ['B 4986']],
-    [14, 'L', 'What is the name of the book sent to Prophet Muhammad ﷺ?', ['The Quran', 'The Injil', 'The Zabur', 'The Tawrah'], 'Allah revealed the Quran to Prophet Muhammad ﷺ.', ['Q 42:7 | revealed to you an Arabic Qur\'an']],
+    [14, 'J', 'What is the name of the book sent to Prophet Muhammad ﷺ?', ['The Quran', 'The Injil', 'The Zabur', 'The Tawrah'], 'Allah revealed the Quran to Prophet Muhammad ﷺ.', ['Q 42:7 | revealed to you an Arabic Qur\'an']],
     [15, 'JTA', 'Before reciting the Quran, whom do we ask Allah to protect us from?', ['Satan', 'The dark', 'The heat', 'The cold'], 'We say “A‘udhu billahi min ash-shaytan ir-rajim” first.', ['Q 16:98 | seek refuge in Allah from Satan']],
     [16, 'LJTA', 'Who promises to guard the Quran?', ['Allah', 'The angels', 'The scholars', 'The kings'], 'Allah sent it down, and He guards it.', ['Q 15:9 | We who sent down the Qur\'an; We will be its guardian']],
     [17, 'JTA', 'How does Surah Al-Muzzammil say the Quran should be recited?', ['Slowly and with care', 'As fast as you can', 'Only in a whisper', 'Only at noon'], 'Recite it with measured recitation, without rushing.', ['Q 73:4 | measured recitation']],
@@ -117,7 +117,7 @@ export const QUESTIONS = {
     [6, 'TA', 'Which surah has Bismillah inside one of its ayahs, in a letter from Sulayman?', ['An-Naml', 'Saba', 'Sad', 'Al-Qasas'], 'Sulayman’s letter to the Queen of Saba opens with it, in An-Naml, ayah 30.', ['Q 27:30 | from Solomon; In the name of Allah']],
     [7, 'LJT', 'Which surah says that Allah is One, and that He was not born and has no child?', ['Al-Ikhlas', 'Al-Fil', 'Quraysh', 'Al-‘Asr'], 'Al-Ikhlas says it in four short ayahs.', ['Q 112:3 | neither begets nor is born']],
     [8, 'LJ', 'Which surah has the name of the mother of Prophet ‘Isa?', ['Maryam', 'Yusuf', 'Luqman', 'Nuh'], 'Surah Maryam is number 19. It tells the story of Maryam and her son ‘Isa.', ['INDEX', 'Q 19:16 | Mary']],
-    [9, 'JTA', 'Which two surahs both begin “Say, I seek refuge in the Lord of…”?', ['Al-Falaq and An-Nas', 'Ad-Duha and Ash-Sharh', 'Al-Fil and Quraysh', 'Al-Kafirun and An-Nasr'], 'Al-Falaq asks the Lord of daybreak for protection, and An-Nas asks the Lord of mankind.', ['Q 113:1 | I seek refuge in the Lord', 'Q 114:1 | I seek refuge in the Lord']],
+    [9, 'JTA', 'Which two surahs both begin “Say, I seek refuge in the Lord of…”?', ['Al-Falaq and An-Nas', 'Ad-Duhaa and Ash-Sharh', 'Al-Fil and Quraysh', 'Al-Kafirun and An-Nasr'], 'Al-Falaq asks the Lord of daybreak for protection, and An-Nas asks the Lord of mankind.', ['Q 113:1 | I seek refuge in the Lord', 'Q 114:1 | I seek refuge in the Lord']],
   ],
   creation: [
     [1, 'LJT', 'Which big animal came with the army that Allah stopped near the Kaaba?', ['Elephant', 'Lion', 'Camel', 'Horse'], 'They are called the companions of the elephant. Allah sent birds against them.', ['Q 105:1 | elephant'], { img: 105 }],
@@ -138,7 +138,7 @@ export const QUESTIONS = {
     [16, 'JTA', 'What does the Quran say the sun and the moon are each doing?', ['Swimming in an orbit', 'Standing still', 'Racing the stars', 'Resting at night'], 'Each one moves in its own orbit.', ['Q 21:33 | sun and the moon; orbit']],
     [17, 'TA', 'Which metal did Allah send down, with great might and benefits for people?', ['Iron', 'Gold', 'Silver', 'Copper'], 'Surah Al-Hadid, The Iron, is named after it.', ['Q 57:25 | iron; benefits for the people'], { img: 57 }],
     [18, 'TA', 'The lamp in the Verse of Light is lit from the oil of which tree?', ['An olive tree', 'A date palm', 'A fig tree', 'A lote tree'], 'It is a blessed olive tree, neither of the east nor of the west.', ['Q 24:35 | blessed olive tree'], { img: 24 }],
-    [19, 'LJT', 'What does the Quran say the night is like?', ['Clothing that covers us', 'A loud drum', 'A long road', 'A tall tree'], 'Allah made the night as clothing, and sleep for rest.', ['Q 78:10 | night as clothing', 'Q 78:9 | sleep'], { img: 92 }],
+    [19, 'JT', 'What does the Quran say the night is like?', ['Clothing that covers us', 'A loud drum', 'A long road', 'A tall tree'], 'Allah made the night as clothing, and sleep for rest.', ['Q 78:10 | night as clothing', 'Q 78:9 | sleep'], { img: 92 }],
     [20, 'JTA', 'Where fresh water and salty water meet, what does the Quran say is between them?', ['A barrier', 'A mountain', 'A wall of ice', 'An island'], 'Allah placed a barrier between the two seas.', ['Q 25:53 | one fresh and sweet and one salty and bitter; a barrier'], { img: 25 }],
     [21, 'TA', 'What comes out of the two seas in Surah Ar-Rahman?', ['Pearl and coral', 'Gold and silver', 'Salt and sand', 'Iron and copper'], 'It is one of the favours that Surah Ar-Rahman counts.', ['Q 55:22 | emerge pearl and coral']],
     [22, 'JTA', 'How did Allah raise the heavens?', ['Without pillars that we can see', 'On four tall mountains', 'On top of the clouds', 'With strong ropes'], 'It is one of the signs at the start of Surah Ar-Ra‘d.', ['Q 13:2 | erected the heavens without pillars']],
@@ -229,7 +229,7 @@ export const QUESTIONS = {
     [4, 'LJTA', 'What is the name of the well that sprang up for Hajar and her baby Isma‘il?', ['Zamzam', 'Badr', 'Madyan', 'Ar-Rayyan'], 'Hajar ran between Safa and Marwah seven times looking for help, then water appeared.', ['B 3364'], { img: 14 }],
     [5, 'TA', 'How many times do pilgrims walk around the Kaaba in one tawaf?', ['Seven', 'Three', 'Five', 'Ten'], 'The Prophet ﷺ went around it seven times.', ['M 1218a']],
     [6, 'TA', 'Where did the Prophet ﷺ spend the night after leaving ‘Arafat?', ['Muzdalifah', 'Madinah', 'Ta’if', 'Badr'], 'He prayed Maghrib and ‘Isha together there.', ['M 1218a', 'Q 2:198 | \'Arafat']],
-    [7, 'JTA', 'What do pilgrims say as they set out: “Labbayk…”?', ['“Here I am, O Allah, here I am”', '“Peace be upon you”', '“There is no harm”', '“All praise is for You”'], 'This is the talbiyah.', ['B 1549', 'H 115 | I am here at Your service']],
+    [7, 'JTA', 'Pilgrims say “Labbayk Allahumma labbayk” as they set out. What does it mean?', ['“Here I am, O Allah, here I am”', '“Peace be upon you”', '“There is no harm”', '“All praise is for You”'], 'These words are the start of the talbiyah, which pilgrims say on Hajj and ‘Umrah.', ['B 1549', 'H 115 | I am here at Your service']],
     [8, 'TA', 'The Prophet ﷺ said that someone who does Hajj properly returns…', ['free of sins, like a newborn', 'as a rich person', 'as a scholar', 'with a new name'], 'As long as they avoid bad speech and sins during it.', ['B 1521']],
     [9, 'TA', 'Who kissed the Black Stone and said, “I know that you are a stone and can neither benefit nor harm”?', ['‘Umar ibn al-Khattab', 'Bilal', 'Khalid ibn al-Walid', 'Anas ibn Malik'], 'He said he kissed it only because he had seen the Prophet ﷺ do so.', ['B 1597']],
     [10, 'LJT', 'How many months are in the Islamic year?', ['12', '10', '7', '30'], 'The number of months with Allah is twelve.', ['Q 9:36 | twelve']],
@@ -287,7 +287,7 @@ export const QUESTIONS = {
   ],
   seerah: [
     [1, 'JTA', 'How old was the Prophet ﷺ when revelation first came to him?', ['40', '25', '30', '63'], 'He was forty years old.', ['B 3902']],
-    [2, 'TA', 'How many years did he call people to Islam in Makkah before moving to Madinah?', ['13', '3', '10', '23'], 'He stayed in Makkah for thirteen years, then lived in Madinah for ten.', ['B 3902']],
+    [2, 'TA', 'How many years did the Prophet ﷺ call people to Islam in Makkah before moving to Madinah?', ['13', '3', '10', '23'], 'He stayed in Makkah for thirteen years, then lived in Madinah for ten.', ['B 3902']],
     [3, 'TA', 'How many years did the Prophet ﷺ live in Madinah?', ['10', '3', '13', '40'], 'He lived there for ten years, until he passed away.', ['B 3902']],
     [4, 'JTA', 'How old was the Prophet ﷺ when he passed away?', ['63', '40', '53', '80'], 'He was sixty-three.', ['B 3902']],
     [5, 'LJT', 'To which city did the Prophet ﷺ move from Makkah?', ['Madinah', 'Jerusalem', 'Cairo', 'Damascus'], 'This move is called the Hijrah.', ['B 3902', 'B 1871'], { img: 47 }],
@@ -306,7 +306,7 @@ export const QUESTIONS = {
     [18, 'LJT', 'Which animal was the Prophet ﷺ riding when he came to Madinah?', ['A camel', 'A horse', 'A donkey', 'An elephant'], 'His mosque was built at the place where the camel knelt down.', ['B 3906']],
     [19, 'LJT', 'The angel came to the Prophet ﷺ in a cave. What did he tell him to do?', ['Read', 'Sleep', 'Run', 'Eat'], 'The first words sent down were “Recite in the name of your Lord who created”.', ['B 3', 'Q 96:1 | Recite in the name of your Lord who created'], { img: 96 }],
     [20, 'LJTA', 'What did the Prophet ﷺ do when he was at home?', ['Helped his family', 'Counted his money', 'Slept all day', 'Sat on a throne'], 'When it was time for prayer, he went out to pray.', ['B 676']],
-    [21, 'JTA', 'How does Surah Ad-Duha say Allah found the Prophet ﷺ, before He sheltered him?', ['An orphan', 'A king', 'A soldier', 'A poet'], 'So the surah tells us never to be harsh with an orphan.', ['Q 93:6 | an orphan', 'Q 93:9 | orphan, do not oppress'], { img: 93 }],
+    [21, 'JTA', 'How does Surah Ad-Duhaa say Allah found the Prophet ﷺ, before He sheltered him?', ['An orphan', 'A king', 'A soldier', 'A poet'], 'So the surah tells us never to be harsh with an orphan.', ['Q 93:6 | an orphan', 'Q 93:9 | orphan, do not oppress'], { img: 93 }],
     [22, 'JTA', 'What does Surah Al-Qalam say is great about the Prophet ﷺ?', ['His character', 'His wealth', 'His army', 'His house'], 'He is of a great moral character.', ['Q 68:4 | great moral character']],
     [23, 'JTA', 'What did Allah give the Prophet ﷺ that a surah is named after?', ['Al-Kawthar', 'Al-Buraq', 'Zamzam', 'Ar-Rayyan'], 'Surah Al-Kawthar is only three ayahs long.', ['Q 108:1 | granted you; al-Kawthar', 'INDEX'], { img: 108 }],
     [24, 'LJTA', 'What do we ask Allah to send upon the Prophet ﷺ?', ['Blessings and peace', 'Gifts of gold', 'Letters', 'Flowers'], 'We say “sallallahu ‘alayhi wa sallam” when we hear his name.', ['Q 33:56 | confer] blessing upon him; peace']],
@@ -341,7 +341,7 @@ export const QUESTIONS = {
     [3, 'JTA', 'Someone sneezes and says “Alhamdulillah”. What do you say?', ['Yarhamukallah', 'Bismillah', 'Assalamu ‘alaykum', 'Allahu Akbar'], 'It means “May Allah have mercy on you”.', ['B 6224']],
     [4, 'LJT', 'Which hand did the Prophet ﷺ tell a boy to eat with?', ['The right hand', 'The left hand', 'Both hands', 'Either hand'], 'He also told him to say Bismillah and to eat from what was near him.', ['B 5376']],
     [5, 'LJTA', 'What did the Prophet ﷺ say your smile to your brother is?', ['A charity', 'A secret', 'A gift of gold', 'A kind of prayer'], 'Even a smile is counted as charity.', ['T 1956']],
-    [6, 'LJTA', 'Who deserves your best company most? The Prophet ﷺ gave this answer three times.', ['Your mother', 'Your friend', 'Your neighbour', 'Your teacher'], 'He said “your mother” three times, and then “your father”.', ['B 5971']],
+    [6, 'JTA', 'Who deserves your best company most? The Prophet ﷺ gave this answer three times.', ['Your mother', 'Your friend', 'Your neighbour', 'Your teacher'], 'He said “your mother” three times, and then “your father”.', ['B 5971']],
     [7, 'JTA', 'A man kept asking the Prophet ﷺ for advice. What did he tell him each time?', ['Do not get angry', 'Do not travel', 'Do not sleep', 'Do not trade'], 'He repeated the same advice every time.', ['B 6116']],
     [8, 'JTA', 'Whoever believes in Allah and the Last Day should speak good or…', ['keep quiet', 'speak loudly', 'speak quickly', 'walk away'], 'The same hadith tells us not to harm our neighbour and to be generous to our guest.', ['B 6018']],
     [9, 'JTA', 'What did the Prophet ﷺ tell us to spread so that we love one another?', ['The greeting of salam', 'Stories of kings', 'News of others', 'Gifts of gold'], 'Say “Assalamu ‘alaykum” to one another.', ['M 54a', 'H 108 | greeting']],
@@ -349,7 +349,7 @@ export const QUESTIONS = {
     [11, 'JTA', 'None of you truly believes until he wants for his brother…', ['what he wants for himself', 'a big house', 'to be like him', 'to be left alone'], 'Wanting good for others is part of faith.', ['B 13']],
     [12, 'LJT', 'You see something harmful on the path. What good deed can you do?', ['Move it out of the way', 'Step over it', 'Leave it for others', 'Take a picture'], 'Removing something harmful from the road is a charity.', ['M 1009', 'T 1956']],
     [13, 'JTA', 'When someone greets you, how does the Quran tell you to reply?', ['With a better greeting, or the same', 'With a nod only', 'With silence', 'With a question'], 'So “Wa ‘alaykum as-salam wa rahmatullah” is a lovely reply.', ['Q 4:86 | greet; better than it']],
-    [14, 'LJT', 'When do we say, “Praise is to Allah Who gives us life after He has caused us to die”?', ['When we wake up', 'Before we eat', 'When it rains', 'When we travel'], 'It is the dua for waking from sleep.', ['H 1 | gives us life; waking']],
+    [14, 'JT', 'When do we say, “Praise is to Allah Who gives us life after He has caused us to die”?', ['When we wake up', 'Before we eat', 'When it rains', 'When we travel'], 'It is the dua for waking from sleep.', ['H 1 | gives us life; waking']],
     [15, 'JTA', '“In the Name of Allah, I have placed my trust in Allah…” When do we say this?', ['When leaving home', 'When breaking the fast', 'When someone sneezes', 'When putting on clothes'], 'We trust Allah to look after us on our way.', ['H 10 | placed my trust in Allah; leaving the home']],
     [16, 'LJTA', 'Someone does you a favour. Which words ask Allah to reward them?', ['Jazakallahu khayran', 'Yarhamukallah', 'Allahu Akbar', 'Innalillah'], 'It means “May Allah reward you with good”.', ['H 87 | reward you with good']],
     [17, 'JTA', 'What do we ask Allah for when it rains?', ['That the rain is beneficial', 'That it stops at once', 'That it turns to snow', 'That it falls at night only'], 'The dua is short: “O Allah, bring beneficial rain clouds.”', ['H 64 | beneficial rain']],
@@ -365,7 +365,7 @@ export const QUESTIONS = {
     [27, 'JTA', 'How do the servants of the Most Merciful walk on the earth?', ['Gently', 'Proudly', 'Loudly', 'In a hurry'], 'And when people speak to them harshly, they answer with words of peace.', ['Q 25:63 | walk upon the earth easily; peace'], { img: 31 }],
     [28, 'JTA', 'Someone you cannot trust brings you news. What does the Quran say to do?', ['Check it first', 'Share it quickly', 'Believe it', 'Add to it'], 'Otherwise we could harm people without knowing.', ['Q 49:6 | information, investigate']],
     [29, 'LJT', 'What do we say when we finish eating?', ['Alhamdulillah', 'Yarhamukallah', 'Assalamu ‘alaykum', 'Astaghfirullah'], 'We praise Allah, Who gave us the food.', ['H 70 | Praise is to Allah Who has given me this food']],
-    [30, 'LJT', 'When we visit someone who is ill, what do we ask Allah to do?', ['Make them well', 'Make them rich', 'Send them on a trip', 'Give them a new house'], 'The Prophet ﷺ taught a short dua to say seven times.', ['H 49 | to make you well; seven times']],
+    [30, 'LJT', 'When we visit someone who is ill, what do we ask Allah to do?', ['Make them well', 'Make them rich', 'Send them on a trip', 'Give them a new house'], 'The Prophet ﷺ taught a short dua to say seven times.', ['H 49 | to make you well; Say it 7 times']],
     [31, 'LJTA', 'Two of your friends are quarrelling. What does the Quran tell believers to do?', ['Make peace between them', 'Take one side', 'Laugh at them', 'Walk away'], 'The believers are brothers, so make peace between your brothers.', ['Q 49:10 | believers are but brothers; make settlement between your brothers']],
     [32, 'LJTA', 'In Surah Al-Isra, what do we ask Allah to give our parents?', ['Mercy', 'Gold', 'A palace', 'Fame'], '“My Lord, have mercy upon them as they brought me up when I was small.”', ['Q 17:24 | My Lord, have mercy upon them; small']],
   ],
