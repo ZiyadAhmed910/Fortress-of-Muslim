@@ -58,6 +58,7 @@ const ASSETS = [
   `./js/constants.js?v=${APP_VERSION}`,
   `./js/data.js?v=${APP_VERSION}`,
   `./js/dom.js?v=${APP_VERSION}`,
+  `./js/dua-layout.js?v=${APP_VERSION}`,
   `./js/dua-audio.js?v=${APP_VERSION}`,
   `./js/offline-library.js?v=${APP_VERSION}`,
   `./js/filters.js?v=${APP_VERSION}`,

@@ -143,20 +143,13 @@
 .hadith-metadata dd { margin: 0.18rem 0 0; font-size: 0.85rem; }
 .hadith-text { padding: 0.45rem 0; }
 .source-link { display: inline-flex; margin-top: 0.5rem; color: var(--accent-strong); font-weight: 800; }
-/* Ask reads bottom-up like every other chat: the conversation above, the composer pinned beneath
-   it. The old layout put a four-row textarea and its filters above the answer, which pushed the
-   answer 150px below the fold on a phone -- and with the keyboard open it was off-screen entirely.
-   People asked a question, saw nothing happen, and concluded it was broken. It was not; it was
-   just below where they could see. */
+/* Ask reads bottom-up like every other chat, the composer pinned beneath the conversation. With it
+   above, the answer was off-screen on a phone and Ask looked broken. */
 /* The thread scrolls, not the page, and the composer never leaves the screen. Anchoring the whole
    column to the viewport is what stops the answer being pushed below the fold: on a phone the old
    layout put the answer 519px down and 151px past the bottom, which read as "nothing happened". */
-/* Pinned to the viewport rather than sized inside the page. Sizing it in flow meant competing with
-   the shell's 100vh floor, its padding and the view's own height, and every correction left either
-   a strip of dead space under the composer or a page that could still scroll it out of reach.
-   Fixed, the composer is on the bottom edge by construction and the thread takes what is left.
-   --ask-top is measured (see fitAssistantHeight) because the header and tabs above are not a
-   constant between phone and desktop. */
+/* Pinned to the viewport: in flow it fought the shell's 100vh floor and left dead space or scrolled
+   out of reach. --ask-top is measured (fitAssistantHeight), as the header differs by device. */
 .mode-ask .assistant-home {
   position: fixed;
   left: 0; right: 0;
@@ -168,11 +161,8 @@
   flex-direction: column;
   padding: 0 0.75rem env(safe-area-inset-bottom);
 }
-/* No scroll-behavior: smooth here. The only thing that scrolls this element from script is the
-   pin to the newest turn, and smooth turned that one assignment into an animation -- which the
-   next word of the answer interrupted, and which reported its own intermediate positions back as
-   if the reader had scrolled up. The thread ended up at the top of a long conversation instead of
-   at the answer. See pinToLatest() in assistant.js. */
+/* No scroll-behavior: smooth. pinToLatest() in assistant.js sets the position, and an animation is
+   interrupted by the next word and reads as the reader scrolling up. */
 .assistant-result { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 0.15rem; }
 /* No gap under the composer: it sits on the bottom edge of the column, which is the bottom of the
    screen. A margin there reads as the bar floating above a strip of nothing. */
@@ -342,7 +332,7 @@
   background: var(--paper-strong);
 }
 .prayer-location-form label { display: grid; gap: 0.3rem; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
-.prayer-location-form input { min-height: 2.6rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font: inherit; }
+.prayer-location-form input, .tasbih-preset-field input { min-height: 2.6rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font: inherit; }
 .prayer-location-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; grid-column: 1 / -1; }
 
 .prayer-times-list { display: grid; gap: 0.4rem; }
@@ -399,7 +389,6 @@
 .tasbih-home { display: grid; gap: 1rem; }
 
 .tasbih-preset-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.1rem 0; scrollbar-width: none; }
-.tasbih-preset-tabs::-webkit-scrollbar { display: none; }
 .tasbih-preset-tab {
   flex: 0 0 auto;
   border: 1px solid var(--line);
@@ -456,11 +445,9 @@
 .tasbih-label { margin: 0; font-size: 1.15rem; font-weight: 800; }
 .tasbih-hint { color: var(--muted); }
 
-.tasbih-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; }
 .tasbih-lifetime { margin: 0; color: var(--muted); font-size: 0.8rem; text-align: center; }
 
 .tasbih-preset-field { display: grid; gap: 0.3rem; margin-bottom: 0.9rem; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-.tasbih-preset-field input { min-height: 2.6rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font: inherit; }
 .tasbih-preset-form-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
 .tasbih-confirm-dialog p { margin: 0 0 1rem; }
 
@@ -470,16 +457,6 @@
 }
 
 /* --- Quran --- */
-.quran-search input {
-  width: 100%;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  color: var(--ink);
-  background: var(--paper-strong);
-  font-size: 1rem;
-}
-
 .chip-toggle {
   flex: none;
   padding: 0.5rem 0.85rem;
@@ -589,14 +566,6 @@
 }
 
 .surah-header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.86rem; }
-
-.surah-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  justify-content: center;
-  margin-top: 0.75rem;
-}
 
 .surah-bismillah {
   display: grid;

@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { orderedPieces, partHtml, partText } from '../js/dua-layout.js';
 
 // Hisn al-Muslim holds four kinds of reading. Before these were modelled, everything that was not a
 // plain supplication was forced into the supplication's shape: 57 of 266 readings had "--" or English
 // prose where a transliteration belongs, and two translations stopped mid-sentence. These hold the
-// restructure in place. See tools/apply-reading-roles.mjs for how each reading was judged.
+// restructure in place. See tools/apply-reading-roles.mjs for how each reading was judged, and
+// js/dua-layout.js for the pieces a reading is made of.
 const data = JSON.parse(readFileSync(resolve(process.cwd(), 'data/duas.json'), 'utf8'));
 const ROLES = ['supplication', 'framed', 'instruction', 'virtue'];
 const MACRON = /[āīūḥṣḍṭẓĀĪŪḤṢ`]/;
@@ -55,14 +57,79 @@ describe('reading roles', () => {
     }
   });
 
-  it('keeps context lines to framed readings', () => {
-    for (const r of readings.filter((x) => x.part.some((s) => s.kind === 'context'))) {
-      expect(r.role, r.key).toBe('framed');
+  it('shows the pieces of every reading in one order: how to say it, the words, then the source', () => {
+    const KINDS = ['context', 'heading', 'arabic', 'count', 'transliteration', 'translation', 'note', 'virtue', 'link', 'reference'];
+    for (const r of readings) {
+      const kinds = r.part.map((s) => s.kind);
+      for (const kind of kinds) expect(KINDS, r.key).toContain(kind);
+      expect(kinds.filter((kind) => kind === 'reference'), r.key).toHaveLength(1);
+      expect(kinds.at(-1), r.key).toBe('reference');
+      // The words come before their count, pronunciation and meaning, in every block of the reading.
+      kinds.forEach((kind, i) => {
+        if (kind === 'count') expect(kinds[i - 1], r.key).toBe('arabic');
+        if (kind === 'transliteration') expect(['arabic', 'count'], r.key).toContain(kinds[i - 1]);
+        if (kind === 'translation') expect(['arabic', 'count', 'transliteration'], r.key).toContain(kinds[i - 1]);
+        if (kind === 'virtue' || kind === 'link') expect(kinds.slice(i), r.key).not.toContain('arabic');
+      });
+    }
+  });
+
+  it('gives every piece the words that say it, and every count its number', () => {
+    for (const r of readings) {
+      for (const s of r.part) {
+        expect(s.text.trim(), `${r.key} ${s.kind}`).not.toBe('');
+        if (s.kind === 'count') expect(s.times, r.key).toBeGreaterThan(1);
+        if (s.kind === 'link') expect(Boolean(s.dua) !== Boolean(s.surah), r.key).toBe(true);
+      }
+    }
+  });
+
+  it('never leaves how or how often to say a dua inside its words or their meaning', () => {
+    for (const r of readings.filter((x) => x.role === 'supplication' || x.role === 'framed')) {
+      // 18:3 praises Allah with "the truest thing a slave has said", which is part of the dua, and
+      // 26:1 gives its second wording in brackets, as the book does.
+      expect(r.text('arabic').replace('ما قالَ العَبْـد', '').replaceAll('(أو قال', ''), r.key).not.toMatch(/قال|مرات|مرَّات|مَرّات|يقول|فليقل/);
+      expect(r.text('translation'), r.key).not.toMatch(/[([](recite|say|repeat|three times|to be said)/i);
+      expect(r.text('transliteration').replace(/\[[^\]]*\]/g, ''), r.key).not.toMatch(/\b(recite|times|then|say|when)\b/i);
+    }
+  });
+
+  it('leaves no footnote number of the printed book in the text', () => {
+    for (const r of readings) expect(r.text('translation'), r.key).not.toMatch(/[a-z][.,]?\d(\s|$)|\.\d\s/i);
+  });
+
+  it('translates every block that is to be recited', () => {
+    for (const r of readings.filter((x) => x.role === 'supplication' || x.role === 'framed')) {
+      const count = (kind) => r.part.filter((s) => s.kind === kind).length;
+      expect(count('translation'), r.key).toBe(count('arabic'));
+      expect(count('transliteration'), r.key).toBe(count('arabic'));
     }
   });
 
   it('still has Arabic for every reading', () => {
     for (const r of readings) expect(r.text('arabic').trim(), r.key).not.toBe('');
+  });
+});
+
+describe('the reader and Share', () => {
+  const chapter = (id) => data.entries.find((entry) => entry.id === id);
+
+  it('marks which words are recited and which only explain them', () => {
+    const html = partHtml(chapter(26).parts[0], chapter(26).partRoles[0]);
+    expect(html).toMatch(/^<div class="segment context">.*two Rak&#39;ahs/);
+    expect(html.match(/class="segment arabic"/g)).toHaveLength(1);
+    expect(html).toContain('href="/quran/3/159"');
+  });
+
+  it('puts the meaning first where there is nothing to recite', () => {
+    const [, , , , part] = chapter(15).parts;
+    expect(orderedPieces(part, 'instruction').map((s) => s.kind)).toEqual(['translation', 'arabic', 'reference']);
+    expect(partHtml(part, 'instruction')).toContain('segment arabic quiet');
+  });
+
+  it('says how many times in what is shared', () => {
+    expect(partText(chapter(27).parts[8])).toContain('(Say it 3 times)');
+    expect(partText(chapter(27).parts[4])).toMatch(/Morning[\s\S]+Evening/);
   });
 });
 
@@ -91,9 +158,8 @@ describe('specific repairs', () => {
     expect(find('51:2').text('context')).toMatch(/dipped his hands in water/);
   });
 
-  it('leaves the transliterations with bracketed notes alone', () => {
-    // A pattern-based first attempt would have deleted these; they are correct.
-    expect(find('27:5').text('transliteration')).toMatch(/^Allāhumma bika aṣbaḥnā/);
+  it('keeps every transliteration, the evening one of 27:5 included', () => {
+    expect(find('27:5').text('transliteration')).toMatch(/^Allāhumma bika aṣbaḥnā[\s\S]+Allāhumma bika amsaynā/);
     expect(find('33:1').text('transliteration')).toMatch(/Subḥāna/);
     expect(find('56:1').text('transliteration')).toMatch(/a`idh’hu/);
   });
