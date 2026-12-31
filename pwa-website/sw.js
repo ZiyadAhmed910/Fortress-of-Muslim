@@ -80,7 +80,6 @@ const ASSETS = [
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
   `./js/player-artwork.js?v=${APP_VERSION}`,
-  `./js/quran-verse-search.js?v=${APP_VERSION}`,
   `./js/onboarding.js?v=${APP_VERSION}`,
   `./js/prayer-times.js?v=${APP_VERSION}`,
   `./js/pwa.js?v=${APP_VERSION}`,

@@ -1,7 +1,6 @@
 import { pdfLink } from './pdf.js';
 import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
-import { searchVerses, versePrompt } from './quran-verse-search.js';
 import { state } from './state.js';
 import { escapeHtml, toast } from './utils.js';
 import { setFontScale } from './settings.js';
@@ -213,7 +212,9 @@ export function initQuran() {
     if (promptButton) {
       els.quranList.innerHTML = '';
       els.quranCount.textContent = '';
-      searchVerses(promptButton.dataset.verseSearch, els.quranVerseResults, loadSurahData);
+      import('./on-demand/quran-verse-search.js')
+        .then(({ searchVerses }) => searchVerses(promptButton.dataset.verseSearch, els.quranVerseResults, loadSurahData))
+        .catch(() => { els.quranVerseResults.innerHTML = '<div class="empty-state">Verse search needs a connection. Surah browsing works offline.</div>'; });
     }
     const verse = event.target.closest('.verse-result[data-surah]');
     if (verse) openSurah(Number(verse.dataset.surah), Number(verse.dataset.ayah));
@@ -657,6 +658,17 @@ async function renderJuzList() {
         </div>
       `).join('')
     : '<div class="empty-state">No juz matched that search.</div>';
+}
+
+function versePrompt(query) {
+  const trimmed = query.trim();
+  if (trimmed.length < 3) return '';
+  return `
+    <button class="verse-search-prompt" type="button" data-verse-search="${escapeHtml(trimmed)}">
+      <span aria-hidden="true">&#9906;</span>
+      <span>Search all verses for <strong>${escapeHtml(trimmed)}</strong></span>
+    </button>
+  `;
 }
 
 function renderSurahList() {
