@@ -1,11 +1,11 @@
 // The questions. They live in this Worker, not in anything a student's phone downloads.
 //
-// The file is in the shared quiz format (pwa-website/data/quiz/questions.json is the bank the
-// personal quiz uses). Questions whose clue is a recitation are left out: a classroom has one
+// It is the personal quiz's own bank, built by pwa-website/tools/quiz/build-quiz.mjs, so a question
+// corrected there is corrected here with the next deploy. Questions whose clue is a recitation are left out: a classroom has one
 // speaker and thirty phones.
 
 import type { Question, Settings } from './game';
-import bankFile from './questions.json';
+import bankFile from '../../../pwa-website/data/others/quiz/questions.json';
 
 interface BankQuestion {
   id: string;
