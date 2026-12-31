@@ -28,6 +28,9 @@ export const state = {
   // Where the browser's Back goes from the Others menu.
   modeBeforeOthers: 'duas',
   quranSurah: null,
+  // For the address bar (js/seo.js): the ayah being read, and the open hadith's path.
+  quranAyah: null,
+  hadithPath: null,
   // The juz being read, once one has been opened from the Juz list. Null while browsing by surah,
   // which is what keeps the reader's juz strip out of the way of anyone who never asked for it.
   quranJuz: null,

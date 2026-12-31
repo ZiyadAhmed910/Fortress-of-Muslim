@@ -1,5 +1,6 @@
 import { els } from './dom.js';
-import { setScreen } from './seo.js';
+import { leaveRecord, setScreen, syncAddress } from './seo.js';
+import { state } from './state.js';
 import { apiRequest } from './online.js';
 import { escapeHtml } from './utils.js';
 
@@ -17,7 +18,7 @@ export function initHadith() {
     if (button) openHadith(button.dataset.hadithId);
   });
   els.hadithDetail.addEventListener('click', (event) => {
-    if (event.target.closest('[data-close-hadith]')) showBrowse();
+    if (event.target.closest('[data-close-hadith]')) leaveRecord(closeHadith);
   });
 }
 
@@ -84,22 +85,23 @@ async function loadHadith(reset) {
   }
 }
 
-export async function openHadith(id, updateHistory = true) {
+export async function openHadith(id) {
+  state.hadithPath = null;
   els.hadithBrowse.hidden = true;
   els.hadithDetail.hidden = false;
   els.hadithDetail.innerHTML = loadingRows(3);
   window.scrollTo({ top: 0, behavior: 'instant' });
   try {
     const body = await apiRequest(`/v1/hadith/${encodeURIComponent(id)}`);
-    const hadith = body.data;
-    renderHadith(hadith);
-    if (updateHistory) history.pushState({ canonicalRecord: hadith.id }, '', new URL(hadith.canonicalUrl).pathname);
+    if (els.hadithDetail.hidden) return; // closed while it loaded
+    renderHadith(body.data);
   } catch (error) {
     els.hadithDetail.innerHTML = `<button class="inline-back" data-close-hadith type="button">Results</button><div class="empty-state">${escapeHtml(error.message)}</div>`;
   }
 }
 
 export async function openCanonicalHadith(collection, book, number) {
+  state.hadithPath = null;
   els.hadithBrowse.hidden = true;
   els.hadithDetail.hidden = false;
   els.hadithDetail.innerHTML = loadingRows(3);
@@ -107,6 +109,7 @@ export async function openCanonicalHadith(collection, book, number) {
   try {
     const params = new URLSearchParams({ collection, book, number });
     const body = await apiRequest(`/v1/hadith/resolve?${params}`);
+    if (els.hadithDetail.hidden) return;
     renderHadith(body.data);
   } catch (error) {
     els.hadithDetail.innerHTML = `<button class="inline-back" data-close-hadith type="button">Results</button><div class="empty-state">${escapeHtml(error.message)}</div>`;
@@ -114,6 +117,7 @@ export async function openCanonicalHadith(collection, book, number) {
 }
 
 function renderHadith(hadith) {
+  state.hadithPath = new URL(hadith.canonicalUrl).pathname;
   // Named here rather than left as "Hadith Library": each hadith has its own URL, and a URL whose
   // title is the name of the section it lives in is indistinguishable from every other one.
   setScreen(
@@ -135,12 +139,16 @@ function renderHadith(hadith) {
       <div class="hadith-text">${segments}</div>
       <a class="source-link" href="${escapeHtml(hadith.canonicalUrl)}">Open canonical record</a>
     `;
+  syncAddress();
 }
 
-function showBrowse(updateHistory = true) {
+export const isHadithOpen = () => !els.hadithDetail.hidden;
+
+export function closeHadith() {
+  state.hadithPath = null;
   els.hadithDetail.hidden = true;
   els.hadithBrowse.hidden = false;
-  if (updateHistory && location.pathname !== '/') history.pushState({}, '', '/');
+  setScreen('Hadith Library', 'Bukhari, Muslim, and Tirmidhi - online');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 

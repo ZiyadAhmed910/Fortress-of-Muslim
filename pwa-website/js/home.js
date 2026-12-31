@@ -52,7 +52,8 @@ export function renderAdvancedCardCounts() {
 export function renderList() {
   renderFilterControls();
   const label = shouldUseFavouriteFilter() ? 'favourite' : 'dua';
-  const visibleEntries = state.filtered.slice(0, state.visibleCount);
+  const listed = state.filtered;
+  const visibleEntries = listed.slice(0, state.visibleCount);
   els.resultCount.textContent = `${state.filtered.length} ${label}${state.filtered.length === 1 ? '' : 's'}`;
   els.favouritesButton.classList.toggle('active', shouldUseFavouriteFilter());
   els.favouritesButton.querySelector('span:last-child').textContent = shouldUseFavouriteFilter() ? 'All duas' : 'Favourites';
@@ -79,7 +80,11 @@ export function renderList() {
   els.loadMoreButton.textContent = `Load more (${state.filtered.length - visibleEntries.length})`;
 
   els.duaList.querySelectorAll('[data-open]').forEach((button) => {
-    button.addEventListener('click', () => openEntryHandler(Number(button.dataset.open)));
+    button.addEventListener('click', () => {
+      // Opening a dua by its address swaps state.filtered for all of them under this list.
+      state.filtered = listed;
+      openEntryHandler(Number(button.dataset.open));
+    });
   });
   els.duaList.querySelectorAll('[data-fav]').forEach((button) => {
     button.addEventListener('click', () => toggleFavourite(button.dataset.fav));
@@ -125,6 +130,7 @@ export function setMoodFilter(mood) {
 
 export function showMoreResults() {
   state.visibleCount += 36;
+  applyFilters();
   renderList();
 }
 

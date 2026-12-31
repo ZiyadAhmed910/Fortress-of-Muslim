@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:36:55.201Z",
+  "generatedAt": "2026-12-31T17:45:04.508Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -794,7 +794,7 @@
     },
     {
       "path": "apps/classroom/src/bank.ts",
-      "lines": 97,
+      "lines": 101,
       "language": "ts",
       "exports": [
         "interface Bank",
@@ -867,7 +867,7 @@
     },
     {
       "path": "apps/classroom/src/http.ts",
-      "lines": 33,
+      "lines": 34,
       "language": "ts",
       "exports": [
         "function whoIs",
@@ -968,7 +968,7 @@
     },
     {
       "path": "apps/classroom/test/parts.test.ts",
-      "lines": 122,
+      "lines": 130,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1198,8 +1198,16 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/edge/dua-search.js",
+      "lines": 189,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/edge/pages.js",
-      "lines": 176,
+      "lines": 183,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1223,7 +1231,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 239,
+      "lines": 252,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1303,7 +1311,7 @@
     },
     {
       "path": "pwa-website/js/hadith.js",
-      "lines": 160,
+      "lines": 168,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1319,7 +1327,7 @@
     },
     {
       "path": "pwa-website/js/home.js",
-      "lines": 218,
+      "lines": 224,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1335,7 +1343,7 @@
     },
     {
       "path": "pwa-website/js/modes.js",
-      "lines": 91,
+      "lines": 92,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1455,7 +1463,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1277,
+      "lines": 1247,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1463,7 +1471,7 @@
     },
     {
       "path": "pwa-website/js/reader.js",
-      "lines": 148,
+      "lines": 149,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1479,7 +1487,7 @@
     },
     {
       "path": "pwa-website/js/routes.js",
-      "lines": 72,
+      "lines": 71,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1487,7 +1495,7 @@
     },
     {
       "path": "pwa-website/js/seo.js",
-      "lines": 70,
+      "lines": 158,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1519,7 +1527,7 @@
     },
     {
       "path": "pwa-website/js/state.js",
-      "lines": 50,
+      "lines": 53,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1564,6 +1572,14 @@
       "exports": [],
       "imports": [],
       "routeCount": 2
+    },
+    {
+      "path": "pwa-website/test/address-bar.test.js",
+      "lines": 251,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
     },
     {
       "path": "pwa-website/test/ask-scroll.test.js",
@@ -1623,7 +1639,7 @@
     },
     {
       "path": "pwa-website/test/edge-pages.test.js",
-      "lines": 174,
+      "lines": 213,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1727,7 +1743,7 @@
     },
     {
       "path": "pwa-website/test/quran-arabic-only.test.js",
-      "lines": 103,
+      "lines": 83,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3286,6 +3302,7 @@
         "pwa-website/js/sky.js",
         "pwa-website/js/userData.js",
         "pwa-website/sw.js",
+        "pwa-website/test/address-bar.test.js",
         "pwa-website/test/deep-links.test.js",
         "pwa-website/test/offline-library.test.js",
         "pwa-website/test/sky.test.js"
@@ -3316,6 +3333,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/src/rag.ts"
+      ]
+    },
+    {
+      "name": "Allah",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/edge/dua-search.js"
       ]
     },
     {
@@ -4119,6 +4144,7 @@
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/test/admin-mfa-gate.test.ts",
+        "pwa-website/edge/dua-search.js",
         "pwa-website/js/hadith.js",
         "pwa-website/js/onboarding.js"
       ]
@@ -4145,7 +4171,8 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/test/ask-policy.test.ts",
-        "apps/api/test/search-aliases.test.ts"
+        "apps/api/test/search-aliases.test.ts",
+        "pwa-website/edge/dua-search.js"
       ]
     },
     {
@@ -4265,7 +4292,8 @@
       "referencedBy": [
         "apps/classroom/public/static/teach.js",
         "apps/classroom/public/static/try.js",
-        "pwa-website/js/prayer-times.js"
+        "pwa-website/js/prayer-times.js",
+        "pwa-website/test/quran-arabic-only.test.js"
       ]
     },
     {
@@ -4277,10 +4305,19 @@
       ]
     },
     {
+      "name": "him",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/edge/dua-search.js"
+      ]
+    },
+    {
       "name": "Hisn",
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "pwa-website/edge/dua-search.js",
         "pwa-website/edge/pages.js"
       ]
     },
@@ -4291,6 +4328,14 @@
       "referencedBy": [
         "pwa-website/test/boot-theme.test.js",
         "pwa-website/test/quran-repeat-range.test.js"
+      ]
+    },
+    {
+      "name": "inside",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/seo.js"
       ]
     },
     {
@@ -4339,8 +4384,9 @@
         "pwa-website/js/assistant.js",
         "pwa-website/js/player-artwork.js",
         "pwa-website/js/quran-audio.js",
-        "pwa-website/js/quran.js",
+        "pwa-website/js/seo.js",
         "pwa-website/sw.js",
+        "pwa-website/test/address-bar.test.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-bismillah.test.js"
@@ -4673,14 +4719,6 @@
         "apps/api/test/ask-quran-sources.test.ts",
         "pwa-website/js/pwa.js",
         "pwa-website/js/quran-audio.js"
-      ]
-    },
-    {
-      "name": "openCanonicalRoute",
-      "kind": "unknown",
-      "definedIn": [],
-      "referencedBy": [
-        "pwa-website/js/routes.js"
       ]
     },
     {
@@ -5099,11 +5137,27 @@
       ]
     },
     {
+      "name": "ruku",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/edge/dua-search.js"
+      ]
+    },
+    {
       "name": "Ruqyah",
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
         "pwa-website/test/categories.test.js"
+      ]
+    },
+    {
+      "name": "Satan",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/edge/dua-search.js"
       ]
     },
     {
@@ -5241,14 +5295,6 @@
       ]
     },
     {
-      "name": "starting",
-      "kind": "unknown",
-      "definedIn": [],
-      "referencedBy": [
-        "pwa-website/js/quran.js"
-      ]
-    },
-    {
       "name": "starts",
       "kind": "unknown",
       "definedIn": [],
@@ -5322,6 +5368,7 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/js/prayer-times.js",
+        "pwa-website/test/address-bar.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/sw-navigation.test.js",
         "pwa-website/test/worship-nav.test.js"
@@ -5355,6 +5402,7 @@
         "apps/classroom/src/keys.ts",
         "apps/developers/public/console.js",
         "apps/status/public/app.js",
+        "pwa-website/edge/dua-search.js",
         "pwa-website/edge/pages.js",
         "pwa-website/edge/worker.js",
         "pwa-website/js/app-config.js",
@@ -5379,6 +5427,7 @@
         "pwa-website/js/state.js",
         "pwa-website/js/storage.js",
         "pwa-website/sw.js",
+        "pwa-website/test/address-bar.test.js",
         "pwa-website/test/boot-theme.test.js",
         "pwa-website/test/calendar.test.js",
         "pwa-website/test/categories.test.js",
@@ -5408,6 +5457,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "pwa-website/edge/dua-search.js",
         "pwa-website/js/quran.js"
       ]
     },
@@ -5459,7 +5509,8 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/test/ask-follow-up.test.ts",
-        "apps/api/test/fuzzy-title.test.ts"
+        "apps/api/test/fuzzy-title.test.ts",
+        "pwa-website/edge/dua-search.js"
       ]
     },
     {

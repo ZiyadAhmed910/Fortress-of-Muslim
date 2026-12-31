@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { setScreen } from './seo.js';
+import { setScreen, syncAddress } from './seo.js';
 import { els } from './dom.js';
 import { escapeHtml, toast } from './utils.js';
 import { applyAdvancedTitle, filterList, showAdvancedDashboard } from './home.js';
@@ -52,6 +52,7 @@ export function renderReader() {
     ? `<p class="reading-role reading-role-${role}"><span class="reading-role-label">${note.label}</span>${note.detail ? `<span class="reading-role-detail">${note.detail}</span>` : ''}</p>`
     : '')
     + part.map((segment) => `<p class="segment ${segmentClass(segment)}">${escapeHtml(segment.text)}</p>`).join('');
+  syncAddress();
 }
 
 /**
