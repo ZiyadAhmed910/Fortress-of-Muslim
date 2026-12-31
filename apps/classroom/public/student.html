@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3139">
+<title>Join a class quiz - Fortress of Muslim</title>
+<meta name="description" content="Enter the code on your classroom's screen to join a live Islamic quiz.">
+<link rel="icon" href="/icons/favicon.svg">
+<!-- One file, nothing else to download: this opens on school phones and slow connections. -->
+<style nonce="__NONCE__">
+:root{--night:#0b3139;--deep:#072730;--teal:#1b5257;--gold:#e7c581;--glow:#fff0c5;--cream:#fbf4e3;--ink:#12292e;--soft:#a9c9c5;--line:rgba(231,197,129,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{height:100%}
+body{margin:0;min-height:100%;min-height:100dvh;display:flex;flex-direction:column;color:var(--cream);background:radial-gradient(120vmax 80vmax at 50% -10%,var(--teal),var(--night) 55%,var(--deep));background-color:var(--night);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:34rem;margin:0 auto;padding:1rem 1.1rem 1.4rem}
+main.mid{justify-content:center;text-align:center;align-items:center}
+h1,p{margin:0}
+h1{font-size:1.65rem;line-height:1.2;letter-spacing:-.01em;color:var(--glow)}
+.sub{color:var(--soft);margin-top:.5rem;max-width:26rem}
+.mark{width:84px;height:84px;margin:0 auto 1rem;display:block}
+form{width:100%;max-width:21rem;margin:1.6rem auto 0}
+input{width:100%;border:2px solid var(--line);border-radius:1rem;padding:.85rem 1rem;color:var(--ink);background:var(--cream);font:inherit;font-size:1.25rem;text-align:center;outline:0}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(231,197,129,.3)}
+#code{font-size:2.1rem;font-weight:700;letter-spacing:.22em;text-indent:.22em;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+.go{width:100%;min-height:3.4rem;margin-top:.8rem;border:0;border-radius:1rem;color:#1d2a20;background:linear-gradient(180deg,#f6dfa9,var(--gold));font-size:1.15rem;font-weight:700}
+.go:disabled{opacity:.55}
+.quiet{min-height:2.9rem;margin-top:.7rem;padding:0 1rem;border:0;background:none;color:var(--gold);font-weight:600}
+.err{min-height:1.5em;margin-top:.8rem;color:#ffd0b8;font-weight:600}
+header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:2.2rem;color:var(--soft);font-size:.95rem;font-weight:600}
+header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ellipsis}
+.bar{height:.5rem;margin:.6rem 0 1rem;border-radius:1rem;background:rgba(255,255,255,.13);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:1rem;background:var(--gold);transform-origin:0 50%}
+.ask{font-size:1.3rem;font-weight:650;line-height:1.3;color:#fff}
+.ask.big{font-size:1.75rem}
+.ar{margin-top:.6rem;color:var(--glow);font:1.7rem/1.9 "Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif}
+.opts{flex:1;display:grid;grid-auto-rows:1fr;gap:.7rem;margin-top:1.1rem;max-height:30rem}
+.opt{display:flex;align-items:center;gap:.9rem;width:100%;min-height:4.3rem;padding:.6rem .9rem;border:0;border-radius:1.15rem;color:var(--ink);background:var(--cream);font-size:1.2rem;font-weight:650;line-height:1.2;text-align:left;box-shadow:0 4px 0 rgba(3,22,27,.55);transition:transform .12s,opacity .25s,background .2s;touch-action:manipulation}
+.opt:active{transform:translateY(3px)}
+.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt svg{flex:none;width:2.9rem;height:2.9rem}
+.opt.mine{background:linear-gradient(180deg,#fbe7b6,var(--gold));box-shadow:0 0 0 3px var(--glow),0 0 34px rgba(231,197,129,.5)}
+.opt.off{opacity:.38;box-shadow:none}
+.opt.right{background:#d9f0dd;box-shadow:0 0 0 3px #7fd0a0;opacity:1}
+.opt.wrong{background:#f3d3c9;opacity:1;box-shadow:none}
+.note{margin-top:1rem;min-height:1.5em;text-align:center;color:var(--soft);font-weight:600}
+.pts{font-size:3.6rem;font-weight:800;line-height:1;color:var(--glow);font-variant-numeric:tabular-nums}
+.card{width:100%;margin-top:1.3rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:1.1rem;background:rgba(7,39,48,.55);text-align:left}
+.card small{display:block;color:var(--gold);font-weight:700;font-size:.85rem}
+.card p+small{margin-top:.8rem}
+.stats{display:flex;gap:.7rem;width:100%;max-width:22rem;margin:1.4rem auto 0}
+.stats div{flex:1;padding:.8rem .4rem;border-radius:1rem;background:rgba(255,255,255,.08);font-size:.9rem;color:var(--soft)}
+.stats b{display:block;color:var(--cream);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.lamp{width:120px;height:150px;margin:0 auto .8rem;display:block;overflow:visible}
+.lamp .fl{animation:fl 2.6s ease-in-out infinite;transform-origin:60px 96px}
+@keyframes fl{50%{transform:scale(1.08,.94);opacity:.85}}
+#net{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);padding:.55rem 1rem;border-radius:2rem;color:var(--ink);background:var(--cream);font-weight:650;font-size:.95rem;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+@media (min-width:640px){.opts{grid-template-columns:1fr 1fr;flex:none;grid-auto-rows:minmax(6rem,auto)}main{max-width:46rem}}
+@media (max-height:560px){.opts{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(3.6rem,auto)}.mark,.lamp{width:56px;height:56px}main{max-width:46rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="mid" aria-live="polite"></main>
+<div id="net" hidden role="status">Reconnecting...</div>
+<noscript><p>This page needs JavaScript to join the quiz.</p></noscript>
+<script nonce="__NONCE__">
+(function () {
+  'use strict';
+  var app = document.getElementById('app'), net = document.getElementById('net');
+  var KEY = 'halaqa', me = null, ws = null, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '';
+  try { me = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { me = null; }
+  function keep() { try { me ? sessionStorage.setItem(KEY, JSON.stringify(me)) : sessionStorage.removeItem(KEY); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function $(q) { return app.querySelector(q); }
+
+  var MARK = '<svg class="mark" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="g" x1=".15" y1="0" x2=".75" y2="1"><stop stop-color="#fff0c5"/><stop offset=".45" stop-color="#e7c581"/><stop offset="1" stop-color="#bd8c4e"/></linearGradient></defs><g fill="url(#g)"><path d="M64.26 17.06A45 45 0 1 0 106.94 59.74A40 40 0 1 1 64.26 17.06Z"/><path d="M94 24L97 31 104 34 97 37 94 44 91 37 84 34 91 31Z"/><path d="M65 74V63C65 53 74 50 78 44C82 50 91 53 91 63V74H84V63C84 59 80 57 78 55C76 57 72 59 72 63V74Z"/></g></svg>';
+  var LAMP = '<svg class="lamp" viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="l"><stop stop-color="#fff0c5" stop-opacity=".75"/><stop offset="1" stop-color="#e7c581" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="86" r="66" fill="url(#l)"/><g fill="none" stroke="#e7c581" stroke-width="3" stroke-linejoin="round"><path d="M60 2V18"/><circle cx="60" cy="23" r="5"/><path d="M42 44C44 34 56 34 60 28C64 34 76 34 78 44Z" fill="#bd8c4e"/><path d="M42 44H78L88 62V104L78 122H42L32 104V62Z" fill="rgba(255,240,197,.22)"/><path d="M46 122H74L70 132H50Z" fill="#bd8c4e"/><path d="M60 44V56M48 62V104M72 62V104" opacity=".6"/></g><path class="fl" d="M60 66C70 80 74 88 70 98C67 106 53 106 50 98C46 88 56 82 60 66Z" fill="#fff0c5"/></svg>';
+  // Each answer has a letter, a shape and a colour, so none of them has to be told apart by one alone.
+  var SHAPES = [
+    ['#1c6b68', '<path d="M50 3L61.5 22.2 83.2 16.8 77.8 38.5 97 50 77.8 61.5 83.2 83.2 61.5 77.8 50 97 38.5 77.8 16.8 83.2 22.2 61.5 3 50 22.2 38.5 16.8 16.8 38.5 22.2Z"/>'],
+    ['#93482a', '<path d="M10 97V48C10 24 38 22 50 3C62 22 90 24 90 48V97Z"/>'],
+    ['#5a4889', '<circle cx="50" cy="50" r="46"/>'],
+    ['#7d6015', '<path d="M50 3L92 26V74L50 97 8 74V26Z"/>']];
+  function badge(i) {
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + SHAPES[i][0] + '">' + SHAPES[i][1] + '</g><text x="50" y="' + (i === 1 ? 74 : 66) + '" text-anchor="middle" font-size="' + (i ? 46 : 42) + '" font-weight="800" fill="#fff">' + 'ABCD'[i] + '</text></svg>';
+  }
+  function show(html, mid) {
+    app.className = mid ? 'mid' : '';
+    app.innerHTML = html;
+  }
+  function run(bar, left, span) {
+    if (!bar || !span) return;
+    bar.style.transition = 'none';
+    bar.style.transform = 'scaleX(' + Math.max(0, left / span) + ')';
+    bar.getBoundingClientRect();
+    bar.style.transition = 'transform ' + left + 'ms linear';
+    bar.style.transform = 'scaleX(0)';
+  }
+
+  // ---- joining
+  var WHY = {
+    unknown: 'No class is using that code. Check the big screen and try again.',
+    slow: 'Too many tries from here. Wait a few minutes, then try again.',
+    closed: 'That quiz has finished. Ask your teacher for the new code.',
+    finished: 'That quiz has just finished. Wait for the next one.',
+    locked: 'Your teacher has closed the door to new players.',
+    full: 'This class is full.',
+    name: 'Type a name with at least one letter.',
+    taken: 'Somebody has that name already. Try another.',
+    removed: 'Your teacher asked for a different name. Please choose another.',
+    offline: 'No connection. Check your internet and try again.'
+  };
+  function askCode(why, code) {
+    quit = true; if (ws) ws.close(); ws = null; me = null; keep(); net.hidden = true; drawn = '';
+    show(MARK + '<h1>Join your class</h1><p class="sub">Type the six numbers on the big screen.</p>'
+      + '<form id="f"><input id="code" inputmode="numeric" autocomplete="off" pattern="[0-9 ]*" maxlength="7" aria-label="Class code" placeholder="000000" value="' + esc(code || '') + '">'
+      + '<button class="go">Join</button></form><p class="err" role="alert">' + esc(WHY[why] || '') + '</p>', true);
+    var input = $('#code');
+    input.oninput = function () { input.value = input.value.replace(/\D/g, '').slice(0, 6); };
+    $('#f').onsubmit = function (e) { e.preventDefault(); find(input.value.replace(/\D/g, '')); };
+    if (!code) input.focus();
+  }
+  function find(code) {
+    if (code.length !== 6) return askCode('unknown', code);
+    var b = $('.go'); if (b) { b.disabled = true; b.textContent = 'Looking...'; }
+    fetch('/class/api/code/' + code).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.room) return askCode(d.error, code);
+      me = { code: code, room: d.room }; keep(); connect();
+    }).catch(function () { askCode('offline', code); });
+  }
+  function askName(why) {
+    drawn = 'name';
+    show(MARK + '<h1>What should we call you?</h1><p class="sub">Everyone in class can see it, so a first name or a nickname is best. It is deleted after the quiz.</p>'
+      + '<form id="f"><input id="name" autocomplete="off" autocapitalize="words" maxlength="16" aria-label="Your name" placeholder="Nickname"><button class="go">I\'m ready</button>'
+      + '<button type="button" class="quiet" id="pick">Pick one for me</button></form><p class="err" role="alert">' + esc(WHY[why] || '') + '</p>', true);
+    $('#f').onsubmit = function (e) { e.preventDefault(); var n = $('#name').value.trim(); n ? say({ t: 'join', code: me.code, name: n }) : askName('name'); };
+    $('#pick').onclick = function () { say({ t: 'join', code: me.code, pick: true }); };
+    if (!why) $('#name').focus();
+  }
+  function say(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+
+  function connect() {
+    quit = false;
+    var s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/class/live/' + me.room);
+    s.onopen = function () {
+      if (s !== ws) return;
+      tries = 0; pingAt = 0; net.hidden = true;
+      if (me.token) say({ t: 'join', code: me.code, id: me.id, token: me.token });
+      else if (drawn !== 'name') say({ t: 'join', code: me.code, knock: true });
+    };
+    s.onmessage = function (e) {
+      if (s !== ws) return;
+      if (e.data === 'pong') { pingAt = 0; return; }
+      hear(JSON.parse(e.data));
+    };
+    s.onclose = function (e) {
+      if (s !== ws || quit) return;
+      ws = null;
+      if (e.code === 4001) return over('You opened this quiz somewhere else.', 'This page has stopped so that you play in one place.');
+      net.hidden = false;
+      setTimeout(function () { if (!quit && !ws && me) connect(); }, Math.min(5000, 400 * Math.pow(1.7, tries++)) * (.7 + Math.random() * .6));
+    };
+  }
+  // A phone that slept can hold a dead connection that never says so.
+  setInterval(function () {
+    if (!ws || ws.readyState !== 1) return;
+    if (pingAt && Date.now() - pingAt > 8000) { pingAt = 0; return ws.close(); }
+    if (!pingAt) { pingAt = Date.now(); ws.send('ping'); }
+  }, 20000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && ws && ws.readyState === 1) { pingAt = Date.now(); ws.send('ping'); setTimeout(function () { if (pingAt && ws) { pingAt = 0; ws.close(); } }, 3000); }
+  });
+
+  function hear(m) {
+    if (m.t === 'in') { me.id = m.id; me.token = m.token; keep(); }
+    else if (m.t === 'no') {
+      if (m.why === 'removed' && me) { delete me.id; delete me.token; keep(); return askName('removed'); }
+      if (m.why === 'ask') return askName();
+      if (m.why === 'name' || m.why === 'taken') return askName(m.why);
+      askCode(m.why, '');
+    }
+    else if (m.t === 'over') over('The class has ended.', 'Everything from this quiz has been deleted. See you next time, in sha Allah.');
+    else if (m.t === 'got') { if (view && view.n === m.n) { view.choice = m.choice; paint(); } }
+    else if (m.t === 'you') { view = m; view.at = Date.now(); draw(); }
+  }
+  function over(title, text) {
+    quit = true; me = null; keep(); net.hidden = true; drawn = 'over';
+    show(MARK + '<h1>' + esc(title) + '</h1><p class="sub">' + esc(text) + '</p><form id="f"><button class="go">Join another class</button></form>', true);
+    $('#f').onsubmit = function (e) { e.preventDefault(); askCode(); };
+  }
+
+  // ---- playing
+  function head(v) { return '<header><b>' + esc(v.name) + '</b><span>Question ' + v.n + ' of ' + v.total + '</span></header>'; }
+  function arabic(q) { return q.arabic ? '<p class="ar" dir="rtl" lang="ar">' + esc(q.arabic) + '</p>' : ''; }
+  function draw() {
+    var v = view, was = drawn;
+    drawn = v.phase + v.n;
+    if (v.phase === 'lobby') {
+      return show(LAMP + '<h1>You\'re in, ' + esc(v.name) + '</h1><p class="sub">Look at the big screen. The quiz starts when your teacher is ready.</p>', true);
+    }
+    if (v.phase === 'ready') {
+      show(head(v) + '<div class="bar"><i></i></div><p class="ask big" dir="auto">' + esc(v.q.prompt) + '</p>' + arabic(v.q) + '<p class="note">Read it well. The answers are coming.</p>');
+      return run($('.bar i'), v.left, v.span);
+    }
+    if (v.phase === 'open') {
+      if (was !== drawn) {
+        sent = 0;
+        show(head(v) + '<div class="bar"><i></i></div><p class="ask" dir="auto">' + esc(v.q.prompt) + '</p>' + arabic(v.q) + '<div class="opts">' + v.q.options.map(function (o, i) {
+          return '<button class="opt" data-i="' + i + '">' + badge(i) + '<span dir="auto">' + esc(o) + '</span></button>';
+        }).join('') + '</div><p class="note"></p>');
+        Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (b) { b.onclick = function () { tap(+b.dataset.i); }; });
+      }
+      if (v.choice == null) sent = 0; // a tap lost with the connection can be made again
+      run($('.bar i'), v.left, v.span);
+      return paint();
+    }
+    if (v.phase === 'closed') {
+      var right = v.choice === v.q.answer, none = v.choice == null;
+      return show('<h1>' + (right ? 'Correct' : none ? 'Time is up' : 'Not this time') + '</h1>'
+        + (right ? '<p class="pts">+' + v.points + '</p>' : '')
+        + '<div class="card"><small>The answer</small><p><b dir="auto">' + esc(v.q.options[v.q.answer]) + '</b></p>'
+        + (!right && !none ? '<small>You chose</small><p dir="auto">' + esc(v.q.options[v.choice]) + '</p>' : '')
+        + '<small>Good to know</small><p dir="auto">' + esc(v.q.explain) + '</p></div>' + place(v), true);
+    }
+    if (v.phase === 'board') return show(LAMP + '<h1>' + v.score + ' points</h1>' + place(v) + '<p class="note">Next question soon.</p>', true);
+    show(MARK + '<h1>Well done, ' + esc(v.name) + '</h1>'
+      + '<div class="stats"><div><b>' + v.score + '</b>points</div><div><b>' + v.correct + '/' + v.total + '</b>correct</div>' + (near(v) ? '<div><b>' + nth(v.rank) + '</b>of ' + v.players + '</div>' : '') + '</div>'
+      + '<p class="sub">May Allah increase us in knowledge. Stay on this page if your class is playing again.</p>', true);
+  }
+  // A place is only mentioned when it is good news.
+  function near(v) { return v.score > 0 && v.rank <= Math.max(3, Math.ceil(v.players / 2)); }
+  function nth(n) { var t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
+  function place(v) {
+    return '<p class="sub">' + (near(v) ? 'You\'re ' + nth(v.rank) + ' of ' + v.players + ', with ' + v.score + ' points.' : v.correct ? v.correct + ' correct so far. Keep going.' : 'Every question is a new chance.') + '</p>';
+  }
+  function tap(i) {
+    if (!view || view.phase !== 'open' || view.choice != null || sent) return;
+    if (!ws || ws.readyState !== 1) return;
+    sent = i + 1; say({ t: 'answer', n: view.n, choice: i });
+    if (navigator.vibrate) navigator.vibrate(18);
+    paint();
+  }
+  function paint() {
+    if (!view || view.phase !== 'open') return;
+    var mine = view.choice != null ? view.choice : sent - 1;
+    Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (b, i) {
+      b.classList.toggle('mine', i === mine);
+      b.classList.toggle('off', mine >= 0 && i !== mine);
+      b.disabled = mine >= 0;
+    });
+    var n = $('.note');
+    if (n) n.textContent = view.choice != null ? 'Your lantern is lit. Waiting for the others.' : sent ? 'Sending...' : '';
+  }
+
+  var typed = (location.pathname.match(/\/class\/(\d{6})/) || [])[1];
+  if (typed) history.replaceState(null, '', '/class');
+  if (me && me.room && (!typed || typed === me.code)) connect();
+  else if (typed) { me = null; show(MARK + '<h1>Finding your class</h1>', true); find(typed); }
+  else askCode();
+})();
+</script>
+</body>
+</html>
