@@ -24,10 +24,20 @@
 import { duaSearchText } from './dua-search.js';
 import { featurePage } from './feature-pages.js';
 import { arabic, escapeHtml, summary } from './html.js';
+import { linkPath, orderedPieces } from '../js/dua-layout.js';
 import { parseOthersPath } from '../js/others-registry.js';
 
 const SITE = 'Fortress of Muslim';
 const ORIGIN = 'https://fortressofmuslim.org';
+
+/** One piece of a reading (js/dua-layout.js), as plain HTML. */
+function duaPiece(segment) {
+  if (segment.kind === 'heading') return `<h3>${escapeHtml(segment.text)}</h3>`;
+  if (segment.kind === 'link') return `<p><a href="${linkPath(segment)}">${escapeHtml(segment.text)}</a></p>`;
+  if (segment.kind === 'arabic') return arabic(segment.text);
+  const label = segment.label ? `${escapeHtml(segment.label)}: ` : '';
+  return `<p>${label}${escapeHtml(segment.text)}</p>${segment.arabic ? arabic(segment.arabic) : ''}`;
+}
 
 async function duaPage(sequence, load) {
   const data = await load('/data/duas.json');
@@ -35,9 +45,9 @@ async function duaPage(sequence, load) {
   if (!entry) return null;
   const segments = entry.parts.flat();
   const translation = segments.find((segment) => segment.kind === 'translation')?.text;
-  const body = entry.parts.map((part) => `<section>${part.map((segment) => (
-    /[؀-ۿ]/.test(segment.text) ? arabic(segment.text) : `<p>${escapeHtml(segment.text)}</p>`
-  )).join('')}</section>`).join('');
+  const body = entry.parts.map((part, index) => (
+    `<section>${orderedPieces(part, entry.partRoles?.[index]).map(duaPiece).join('')}</section>`
+  )).join('');
   // What a search result says, and what the page itself is headed: the app's own name for the chapter.
   const heading = `${entry.id}. ${entry.title}`;
   const search = duaSearchText(entry) ?? {

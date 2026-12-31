@@ -342,7 +342,7 @@
   background: var(--paper-strong);
 }
 .prayer-location-form label { display: grid; gap: 0.3rem; font-size: 0.78rem; color: var(--muted); font-weight: 700; }
-.prayer-location-form input { min-height: 2.6rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font: inherit; }
+.prayer-location-form input, .tasbih-preset-field input { min-height: 2.6rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font: inherit; }
 .prayer-location-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; grid-column: 1 / -1; }
 
 .prayer-times-list { display: grid; gap: 0.4rem; }
@@ -399,7 +399,6 @@
 .tasbih-home { display: grid; gap: 1rem; }
 
 .tasbih-preset-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.1rem 0; scrollbar-width: none; }
-.tasbih-preset-tabs::-webkit-scrollbar { display: none; }
 .tasbih-preset-tab {
   flex: 0 0 auto;
   border: 1px solid var(--line);
@@ -456,11 +455,9 @@
 .tasbih-label { margin: 0; font-size: 1.15rem; font-weight: 800; }
 .tasbih-hint { color: var(--muted); }
 
-.tasbih-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; }
 .tasbih-lifetime { margin: 0; color: var(--muted); font-size: 0.8rem; text-align: center; }
 
 .tasbih-preset-field { display: grid; gap: 0.3rem; margin-bottom: 0.9rem; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-.tasbih-preset-field input { min-height: 2.6rem; padding: 0 0.7rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font: inherit; }
 .tasbih-preset-form-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
 .tasbih-confirm-dialog p { margin: 0 0 1rem; }
 
@@ -470,16 +467,6 @@
 }
 
 /* --- Quran --- */
-.quran-search input {
-  width: 100%;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
-  color: var(--ink);
-  background: var(--paper-strong);
-  font-size: 1rem;
-}
-
 .chip-toggle {
   flex: none;
   padding: 0.5rem 0.85rem;

@@ -1821,6 +1821,20 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Every dua reads in one clear order
+
+- All 268 readings were read again beside their source. Each now shows, in this order: when and how to
+  say it and who narrated it, the words to recite, how many times, the pronunciation, the meaning,
+  notes, the reward, a link to the surah or chapter it mentions, and the source. Instructions and
+  narrations no longer sit inside the words to recite, and rewards no longer hide in the source line.
+- 64 readings had lost words when the text was first imported, because only the first block of a page
+  with several was kept: hadiths that stopped at "The Prophet (ﷺ) said:", evening duas with no
+  pronunciation, surahs with no translation. All of it is back.
+- 258 spelling corrections in the Arabic, the pronunciation and the source lines, each checked against
+  the app's own Quran text, the project's own Word copy of the book, or the hadith itself.
+- Chapter and part numbers, addresses, favourites and recordings are unchanged. The format is in
+  `docs/dua-data.md`; `test/reading-roles.test.js` holds it in place.
+
 ### Unreleased — New features are found by search engines as they arrive
 
 - Each feature in Others is listed once, in `pwa-website/edge/feature-pages.js`, and gets from that its

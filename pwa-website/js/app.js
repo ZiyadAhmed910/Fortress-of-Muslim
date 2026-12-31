@@ -4,6 +4,7 @@ import { loadDuas } from './data.js';
 import { applySettings, initSettingsNav, refreshStorage, setFontScale, showSettingsCategoryList } from './settings.js';
 import { filterList, openAdvancedFilter, setOpenEntryHandler, showAdvancedDashboard, showMoreResults, toggleFavourite } from './home.js';
 import {
+  bindDuaLinks,
   bindSwipe,
   copyCurrentEntry,
   currentEntry,
@@ -241,6 +242,7 @@ function bindEvents() {
   els.zoomOutButton.addEventListener('click', () => setFontScale(state.fontScale - 0.12));
 
   bindSwipe();
+  bindDuaLinks(openCanonicalRoute);
 
   document.addEventListener('keydown', (event) => {
     if (!els.app.classList.contains('is-reader')) return;

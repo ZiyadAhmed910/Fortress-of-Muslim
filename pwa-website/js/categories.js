@@ -1,3 +1,4 @@
+import { partWords } from './dua-layout.js';
 // Categories and moods are curated per dua in data/duas.json and are NOT inferred from the text.
 //
 // They used to be derived by testing whether a keyword appeared anywhere in the dua, body text
@@ -124,10 +125,7 @@ export function normalizeSearch(value) {
 }
 
 function buildSearchText(entry) {
-  const body = entry.parts
-    .flat()
-    .map((segment) => segment.text)
-    .join(' ');
+  const body = entry.parts.map(partWords).join(' ');
   const metadata = [
     entry.title,
     entry.id,

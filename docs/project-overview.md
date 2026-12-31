@@ -182,10 +182,11 @@ What it actually contains today:
   clothes was filed as healing recitation because its translation contains "protection"); that
   inference is gone and `test/categories.test.js` asserts no category is ever assigned that a
   curator did not set. Each reading also has a role (`entry.partRoles`, parallel to `parts`):
-  supplication (205), framed (36 — a narration containing the words), instruction (14 — what to
-  do, no fixed words) or virtue (13 — a merit, nothing to recite). The reader labels Guidance and
-  Virtue readings instead of showing them as duas with a `--` transliteration; the roles and every
-  data change behind them are recorded in `tools/apply-reading-roles.mjs`.
+  supplication (200), framed (35 — a narration around the words), instruction (17 — what to
+  do, no fixed words) or virtue (16 — a merit, nothing to recite), and is made of labelled pieces
+  always shown in one order: when and how to say it, the words, how many times, pronunciation,
+  meaning, notes, reward, a link to the surah or chapter it names, source. The pieces are described in
+  `docs/dua-data.md` and laid out by `js/dua-layout.js`.
 - **Quran** — all 114 surahs, Saheeh International translation, tajweed colouring, sajdah marks,
   page or continuous reading, per-ayah and per-surah favourites, continue-reading, and a
   download-everything option. Surah bodies are fetched per surah into `fortress-quran-v1`, a cache

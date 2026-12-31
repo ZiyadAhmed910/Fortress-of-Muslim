@@ -1,7 +1,8 @@
 import { state } from './state.js';
 import { setScreen, syncAddress } from './seo.js';
 import { els } from './dom.js';
-import { escapeHtml, toast } from './utils.js';
+import { partHtml, partText } from './dua-layout.js';
+import { toast } from './utils.js';
 import { applyAdvancedTitle, filterList, showAdvancedDashboard } from './home.js';
 import { renderDuaAudio, stopDuaAudio } from './dua-audio.js';
 
@@ -49,22 +50,15 @@ export function renderReader() {
   renderDuaAudio(entry, state.currentPart);
   els.duaContent.dataset.role = role;
   els.duaContent.innerHTML = (note
-    ? `<p class="reading-role reading-role-${role}"><span class="reading-role-label">${note.label}</span>${note.detail ? `<span class="reading-role-detail">${note.detail}</span>` : ''}</p>`
+    ? `<div class="segment ${role === 'virtue' ? 'virtue' : 'context'}"><span class="segment-label">${note.label}</span><p>${note.detail}</p></div>`
     : '')
-    + part.map((segment) => `<p class="segment ${segmentClass(segment)}">${escapeHtml(segment.text)}</p>`).join('');
+    + partHtml(part, role);
   syncAddress();
 }
 
-/**
- * Hisn al-Muslim holds four kinds of reading, and each is read differently. Most are supplications
- * and get no label at all. The others say what they are before they are read: an instruction or a
- * virtue narration has no words to recite -- and so no transliteration line, which without this note
- * would look like missing data -- and a framed reading carries its narration in the Arabic, so the
- * reader knows not every word of it is the dua itself.
- */
+/** The two kinds of reading with no words to recite say so first (js/dua-layout.js lays out the rest). */
 const ROLE_NOTES = {
-  framed: { label: 'In context', detail: 'The narration around the words, as the book gives them.' },
-  instruction: { label: 'Guidance', detail: 'What to do here -- there are no set words to recite.' },
+  instruction: { label: 'Guidance', detail: 'What to do here. There are no set words to recite.' },
   virtue: { label: 'Virtue', detail: 'The reward of a deed, not words to recite.' },
 };
 
@@ -95,7 +89,7 @@ export function nextPart() {
 
 export function entryText(entry) {
   const body = entry.parts.map((part, index) => {
-    const lines = part.map((segment) => segment.text).join('\n');
+    const lines = partText(part, entry.partRoles?.[index]);
     return entry.parts.length > 1 ? `Part ${index + 1}/${entry.parts.length}\n${lines}` : lines;
   }).join('\n\n');
   return `${entry.id}. ${entry.title}\n\n${body}`;
@@ -121,12 +115,14 @@ export async function copyCurrentEntry() {
   toast('Copied full dua.');
 }
 
-export function segmentClass(segment) {
-  if (segment.kind === 'context') return 'context';
-  const text = segment.text.trim();
-  if (/[\u0600-\u06FF]/.test(text)) return 'arabic';
-  if (/^[‘“]/.test(text)) return 'translation';
-  return segment.kind;
+/** A reading may name a surah or another chapter. Opening it is the same as following its address. */
+export function bindDuaLinks(openPath) {
+  els.duaContent.addEventListener('click', (event) => {
+    const link = event.target.closest('a.link');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    openPath(link.pathname);
+  });
 }
 
 export function bindSwipe() {

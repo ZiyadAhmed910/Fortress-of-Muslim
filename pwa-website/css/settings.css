@@ -60,9 +60,13 @@
   margin: 0;
 }
 
+.segment.arabic,
+.segment-arabic {
+  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+}
+
 .segment.arabic {
   direction: rtl;
-  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
   font-size: calc(1.55rem * var(--font-scale) * var(--arabic-scale));
   line-height: 1.9;
   text-align: right;
@@ -82,57 +86,112 @@
 
 .segment.translation {
   color: color-mix(in srgb, var(--ink) 88%, var(--muted));
+  white-space: pre-line;
 }
 
-/* A framed reading's narration lead-in: read first, but quieter than the words it introduces. */
-.segment.context {
+/* The pieces of a dua (js/dua-layout.js). Only the words to recite are large. */
+.segment-label {
+  display: block;
+  margin-bottom: 0.2rem;
   color: var(--muted);
-  font-size: calc(0.95rem * var(--font-scale));
-  font-style: italic;
-  line-height: 1.5;
-}
-
-/* What kind of reading this is, shown only when it is not a plain supplication. Guidance and virtue
-   readings have no transliteration line, so the note is what stops that looking like missing data. */
-.reading-role {
-  display: grid;
-  gap: 0.18rem;
-  margin: 0;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.6rem;
-  border-left: 3px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-}
-
-.reading-role-label {
-  color: var(--accent-strong);
-  font-size: 0.72rem;
+  font-size: calc(0.72rem * var(--font-scale));
   font-weight: 750;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-.reading-role-detail {
-  color: var(--muted);
+.segment.context,
+.segment.note,
+.segment.virtue {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--tone, var(--accent)) 10%, transparent);
+  font-size: calc(0.98rem * var(--font-scale));
+}
+
+.segment.note {
+  --tone: var(--muted);
+}
+
+.segment.virtue {
+  --tone: #d4a23a;
+}
+
+.segment p {
+  margin: 0;
+}
+
+.segment-narration summary {
+  width: fit-content;
+  padding-top: 0.4rem;
+  color: var(--accent-strong);
   font-size: calc(0.84rem * var(--font-scale));
-  line-height: 1.4;
+  cursor: pointer;
 }
 
-.reading-role-virtue {
-  border-left-color: #b8892a;
-  background: color-mix(in srgb, #d4a23a 11%, transparent);
+.segment-arabic {
+  font-size: 1.2em;
+  font-weight: 400;
 }
 
-.reading-role-virtue .reading-role-label {
-  color: #9a6f17;
+.segment-narration .segment-arabic {
+  display: block;
+  line-height: 1.8;
 }
 
-:root.dark .reading-role-virtue .reading-role-label {
-  color: #e7c178;
+.segment.lead-in,
+.segment.heading,
+.segment.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  color: var(--accent-strong);
+  font-size: calc(1rem * var(--font-scale));
+  font-weight: 700;
 }
 
-/* Guidance and virtue readings carry their meaning in the translation, so it leads rather than
-   trailing the Arabic in a muted tone. */
+.segment.lead-in {
+  color: var(--muted);
+}
+
+.segment.heading:not(:first-child) {
+  margin-top: 0.4rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.1rem;
+}
+
+.segment.count {
+  justify-self: start;
+  border-radius: 999px;
+  padding: 0.25rem 0.85rem;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-strong);
+  font-size: calc(0.98rem * var(--font-scale));
+  font-weight: 700;
+}
+
+.segment.count .segment-arabic {
+  margin-left: 0.5rem;
+}
+
+/* A hadith about what to do, or what a deed is worth: Arabic to read, not to recite. */
+.segment.arabic.quiet {
+  color: var(--muted);
+  font-size: calc(1.2rem * var(--font-scale) * var(--arabic-scale));
+}
+
+.segment.link {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  text-decoration: none;
+}
+
+.segment.link::after {
+  content: "\203A";
+}
+
 [data-role="instruction"] .segment.translation,
 [data-role="virtue"] .segment.translation {
   color: var(--ink);
@@ -219,30 +278,8 @@
 
 /* Settings reads as grouped cards rather than hairline-separated text rows. The previous version
    drew only a 1px top border on transparent rows inside a rounded dialog, which left dangling lines
-   with no surface behind them and no press feedback -- the "weird border" look. */
-.settings-section-heading {
-  margin: 1.25rem 0 0.45rem;
-  padding: 0 0.2rem;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.settings-section-heading:first-of-type {
-  margin-top: 0;
-}
-
-.settings-section-note {
-  margin: -0.15rem 0 0.7rem;
-  padding: 0 0.2rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-/* One rounded surface per group; children are separated by inset hairlines that stop short of the
+   with no surface behind them and no press feedback -- the "weird border" look.
+   One rounded surface per group; children are separated by inset hairlines that stop short of the
    rounded corners instead of running edge to edge. */
 .settings-category-list {
   display: grid;
@@ -452,10 +489,7 @@
   box-shadow: inset 0 1px 0 var(--line);
 }
 
-.settings-panel > .settings-section-note {
-  margin: 0;
-  padding: 0.8rem 1rem 0.2rem;
-}.settings-panel > .settings-version {
+.settings-panel > .settings-version {
   padding: 1rem;
 }
 
