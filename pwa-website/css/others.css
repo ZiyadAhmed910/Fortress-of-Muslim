@@ -31,8 +31,9 @@
   list-style: none;
 }
 
-.others-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
-.others-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+/* Two and four across, or fewer at large text. */
+.others-grid { grid-template-columns: repeat(auto-fit, minmax(max(7.3rem, (100% - 0.8rem) / 2), 1fr)); gap: 0.8rem; }
+.others-tools { grid-template-columns: repeat(auto-fit, minmax(max(3.55rem, (100% - 1.2rem) / 4), 1fr)); gap: 0.4rem; }
 .others-grid li,
 .others-tools li { display: grid; }
 
@@ -106,7 +107,7 @@
   stroke-linejoin: round;
 }
 
-.others-tile-text { position: relative; z-index: 1; display: grid; gap: 0.22rem; }
+.others-tile-text { position: relative; z-index: 1; display: grid; gap: 0.22rem; min-width: 0; overflow-wrap: anywhere; }
 .others-tile-text strong { font-size: 1.08rem; line-height: 1.2; }
 .others-tile-text small { color: rgb(255 255 255 / 0.84); font-size: 0.79rem; line-height: 1.35; }
 

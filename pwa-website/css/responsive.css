@@ -20,7 +20,7 @@
   /* The dua reader's six. A surah's strip has eight, narrower, and this used to fold it into two rows
      that covered the text on the phones with the least room for it. */
   .reader-controls:not(.quran-controls) {
-    grid-template-columns: repeat(6, 2.35rem);
+    grid-template-columns: repeat(6, minmax(0, 2.35rem));
     gap: 0.26rem;
   }
 

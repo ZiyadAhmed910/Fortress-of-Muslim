@@ -57,8 +57,8 @@ Required for test deployment:
 
 Only the contents of `pwa-website/` are deployed. `tools/stamp_version.py` stamps the build first;
 `tools/build-dist.mjs` then copies what the site publishes into `pwa-website/dist` for Cloudflare.
-It also writes `sitemap-features.xml` there, from the list of pages in `edge/feature-pages.js`; the other
-sitemaps are committed, and rebuilt by `tools/build-sitemap.mjs`.
+It also writes `sitemap-features.xml` there, from the list of pages in `edge/feature-pages.js`, and
+`sitemap-pages.xml` with the date each surah and dua last changed; the hadith sitemaps are committed, and rebuilt by `tools/build-sitemap.mjs`.
 The Bluehost FTP upload excludes the same files by pattern.
 
 Excluded from deploy:

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import worker, { cacheControlFor, isAppRoute } from '../edge/worker.js';
+import worker, { cacheControlFor, canonicalRedirect, isAppRoute } from '../edge/worker.js';
 import { isPublished } from '../tools/build-dist.mjs';
 import { isTestHost } from '../js/utils.js';
 
@@ -63,6 +63,8 @@ describe('app routes', () => {
     // A soft 404 -- 200 and a page for every guessed URL -- gets indexed as empty copies of the site.
     expect((await get('/wp-login.php')).status).toBe(404);
     expect((await get('/some/random/page/here')).status).toBe(404);
+    // A broken % code used to be a 500.
+    for (const path of ['/bukhari/book1/%', '/bukhari/book%zz/1', '/%']) expect((await get(path)).status, path).toBe(404);
   });
 
   it('serve real pages as themselves, reset.html above all', async () => {
@@ -137,6 +139,15 @@ describe('cache headers', () => {
 
   it('keep unstamped images for a day', () => {
     expect(header('/assets/cards/living/morning.svg')).toBe('public, max-age=86400');
+  });
+});
+
+describe('the class quiz pages', () => {
+  it('have one address each, and its other addresses are left alone', () => {
+    const to = (path) => canonicalRedirect(new URL(`https://fortressofmuslim.org${path}`));
+    expect(to('/class/')).toBe('https://fortressofmuslim.org/class');
+    expect(to('/class/about/')).toBe('https://fortressofmuslim.org/class/about');
+    for (const path of ['/class', '/class/about', '/class/api/rooms/']) expect(to(path), path).toBe(null);
   });
 });
 

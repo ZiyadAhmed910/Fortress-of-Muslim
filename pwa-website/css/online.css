@@ -595,6 +595,9 @@
 
 .ayah {
   display: grid;
+  /* With very large text one long Arabic word can be wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
   gap: 0.5rem;
   padding: 1.1rem 0.2rem;
   border-bottom: 1px solid var(--line);
@@ -658,7 +661,7 @@
   line-height: 1.6;
 }
 
-.ayah-actions { display: flex; gap: 0.4rem; }
+.ayah-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .ayah-action {
   padding: 0.3rem 0.65rem;
@@ -796,7 +799,7 @@
 
 .surah-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
   margin-top: 1.4rem;
   padding-top: 1rem;

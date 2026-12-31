@@ -89,6 +89,7 @@ function renderMenu() {
 
 /** Shows the menu. Called by setContentMode, so the tab, an address and a closing feature all land here. */
 export function activateOthers() {
+  const left = current?.entry.id;
   closeCurrent();
   // Only when arriving from another tab: on Back, or on a link to /others, the address is already right.
   if (!parseOthersPath(location.pathname)) history.pushState({ others: true }, '', '/others');
@@ -97,6 +98,13 @@ export function activateOthers() {
   els.othersFeature.hidden = true;
   setScreen('Others', 'More to learn, and quick tools');
   setCanonical('/others');
+  if (left) keepFocus(els.othersMenu.querySelector(`[data-other="${left}"]`));
+}
+
+// Opening, leaving and trying again take away the button that was pressed, and focus with it.
+function keepFocus(target) {
+  const at = document.activeElement;
+  if (!at || at === document.body || at === els.backButton || els.othersHome.contains(at)) target?.focus({ preventScroll: true });
 }
 
 /** Leaves the tab for another one: the feature stops, and the address stops naming it. */
@@ -137,6 +145,7 @@ export async function openOther(id, { parts = [], query = new URLSearchParams(lo
   }
   const route = { parts, query };
   if (current?.entry === entry && current.instance) {
+    setCanonical();
     current.ctx.route = route;
     current.instance.onRoute?.(route);
     return;
@@ -149,8 +158,9 @@ export async function openOther(id, { parts = [], query = new URLSearchParams(lo
   els.othersMenu.hidden = true;
   els.othersFeature.hidden = false;
   setScreen(entry.name, entry.summary);
-  setCanonical(`/others/${entry.id}`);
+  setCanonical();
   window.scrollTo({ top: 0, behavior: 'instant' });
+  keepFocus(els.screenTitle);
 
   if (entry.online && !isOnline()) return showOffline(mine);
 
@@ -234,6 +244,7 @@ function createContext(mine) {
       const address = `/others/${entry.id}${path ? `/${String(path).replace(/^\/+/, '')}` : ''}`;
       const url = new URL(address, location.origin);
       history[replace ? 'replaceState' : 'pushState'](replace ? history.state : { others: true }, '', url.pathname + url.search);
+      setCanonical();
       const parsed = parseOthersPath(url.pathname);
       window.scrollTo({ top: 0, behavior: 'instant' });
       mine.ctx.route = { parts: parsed?.parts ?? [], query: url.searchParams };

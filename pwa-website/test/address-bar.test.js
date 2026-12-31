@@ -213,6 +213,39 @@ describe('a dua', () => {
   });
 });
 
+describe('a link inside a dua', () => {
+  it('leads back to the part it was on, from the phone\'s Back and from the app\'s own', async () => {
+    await boot('/hisn/chapter28');
+    const part = () => document.getElementById('partCount').textContent;
+    // Past the first part, to a later one that has a link.
+    do {
+      document.getElementById('nextButton').click();
+      await settle();
+    } while (!document.querySelector('#duaContent a.link[href^="/quran/"]') && !part().startsWith('13/'));
+    const left = part();
+    expect(left).not.toMatch(/^1\//);
+    for (const back of [() => history.back(), () => document.getElementById('backButton').click()]) {
+      document.querySelector('#duaContent a.link[href^="/quran/"]').click();
+      await settle();
+      expect(path()).toMatch(/^\/quran\//);
+      back();
+      await settle();
+      expect([path(), part()]).toEqual(['/hisn/chapter28', left]);
+    }
+  });
+
+  it('starts a dua opened from the list at its first part', async () => {
+    await boot('/hisn/chapter28');
+    document.getElementById('nextButton').click();
+    await settle();
+    document.getElementById('backButton').click();
+    await settle();
+    document.querySelector('[data-open="27"]').click();
+    await settle();
+    expect(document.getElementById('partCount').textContent).toMatch(/^1\//);
+  });
+});
+
 describe('a hadith', () => {
   it('opens and closes the same way', async () => {
     await boot();
@@ -297,6 +330,119 @@ describe('the star in the dua reader', () => {
     expect(title()).toMatch(/^27\. /);
     await click('#backButton');
     expect(document.querySelectorAll('#duaList [data-open]')).toHaveLength(0);
+  });
+});
+
+describe('Back', () => {
+  it('leaves a surah that is still loading', async () => {
+    let arrive;
+    vi.stubGlobal('fetch', vi.fn(async (input) => {
+      if (String(input).includes('surah-2.json')) await new Promise((done) => { arrive = done; });
+      return answer(input);
+    }));
+    await boot('/quran/2/255');
+    history.back = () => {};
+    history.replaceState(null, '', '/');
+    window.dispatchEvent(Object.assign(new Event('popstate'), { state: null }));
+    await settle();
+    arrive();
+    await settle();
+    expect(path()).toBe('/');
+    expect(document.getElementById('quranReader').hidden).toBe(true);
+  });
+
+  it('works at once on something opened straight after going back', async () => {
+    await boot();
+    await tab('quran');
+    await click('[data-surah="112"]');
+    await click('#backButton');
+    await click('[data-surah="113"]');
+    await click('#backButton');
+    expect(path()).toBe('/');
+    expect(document.getElementById('quranBrowse').hidden).toBe(false);
+  });
+});
+
+describe('the keyboard', () => {
+  const press = async (target, key) => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    await settle();
+  };
+
+  it('opens a surah with Enter or Space, and leaves the star in the row to itself', async () => {
+    await boot();
+    await tab('quran');
+    await press(document.querySelector('[data-fav-surah="112"]'), 'Enter');
+    expect(path()).toBe('/');
+    await press(document.querySelector('.surah-row[data-surah="112"]'), 'Enter');
+    expect(path()).toBe('/quran/112/1');
+    await click('#backButton');
+    await press(document.querySelector('.surah-row[data-surah="113"]'), ' ');
+    expect(path()).toBe('/quran/113/1');
+  });
+
+  it('closes Settings with Escape and not the dua behind it', async () => {
+    await boot('/hisn/chapter27');
+    const settings = document.getElementById('settingsDialog');
+    settings.setAttribute('open', '');
+    await press(document.body, 'Escape');
+    expect(path()).toBe('/hisn/chapter27');
+    settings.removeAttribute('open');
+    await press(document.body, 'Escape');
+    expect(path()).toBe('/');
+  });
+
+  it('goes on from the feature that opened, and from its tile on the way back', async () => {
+    await boot();
+    await tab('others');
+    document.querySelector('[data-other="99-names"]').focus();
+    await click('[data-other="99-names"]');
+    expect(document.activeElement.id).toBe('screenTitle');
+    document.getElementById('backButton').focus();
+    await stack.travel(-1);
+    expect(document.activeElement.dataset.other).toBe('99-names');
+  });
+
+  it('is told which tab is open', async () => {
+    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (found, refused) => refused() } });
+    await boot();
+    await tab('quran');
+    const current = () => [...document.querySelectorAll('.content-mode-switch [aria-current="page"]')].map((button) => button.textContent.trim());
+    expect(current()).toEqual(['Quran']);
+    await click('[data-content-group="worship"]');
+    expect(current()).toEqual(['Prayer']);
+    expect(document.querySelector('#worshipSubnav [aria-current="page"]').textContent.trim()).toBe('Times');
+    await settle();
+    delete navigator.geolocation;
+  });
+});
+
+describe('sharing', () => {
+  it('sends the link with the words of a dua and of an ayah', async () => {
+    const sent = [];
+    navigator.share = async (data) => { sent.push(data.text); };
+    await boot('/hisn/chapter27');
+    await click('#shareButton');
+    expect(sent.pop()).toMatch(/\nhttps:\/\/fortressofmuslim\.org\/hisn\/chapter27$/);
+    await tab('quran');
+    await click('[data-surah="112"]');
+    await click('[data-share-ayah="112:2"]');
+    expect(sent.pop()).toMatch(/Al-Ikhlas 112:2\nhttps:\/\/fortressofmuslim\.org\/quran\/112\/2$/);
+    delete navigator.share;
+  });
+});
+
+describe('an imported backup', () => {
+  it('shows its translation choice at once, and saved ayahs keep to it', async () => {
+    await boot();
+    await tab('quran');
+    const { writeQuranStorage } = await import('../js/quran.js');
+    writeQuranStorage({ translation: false, favouriteAyahs: [{ k: '112:1', p: 'Say, He is Allah, One' }] });
+    expect(document.getElementById('quranTranslationToggle').checked).toBe(false);
+    expect(document.getElementById('screenSubtitle').textContent).toContain('Arabic only');
+    await click('#quranFavFilter');
+    expect(document.querySelector('.saved-ayah').textContent).toContain('112:1');
+    expect(document.querySelector('.saved-ayah-text')).toBeNull();
   });
 });
 
