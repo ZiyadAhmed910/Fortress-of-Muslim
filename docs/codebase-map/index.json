@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:28:01.541Z",
+  "generatedAt": "2026-12-31T18:33:37.116Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1081,7 +1081,7 @@
     },
     {
       "path": "apps/classroom/public/static/board.js",
-      "lines": 109,
+      "lines": 111,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1224,6 +1224,78 @@
       "routeCount": 0
     },
     {
+      "path": "apps/pdf/src/art.js",
+      "lines": 50,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/documents.js",
+      "lines": 454,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/fonts.js",
+      "lines": 26,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/hb.js",
+      "lines": 123,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/index.js",
+      "lines": 46,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/layout.js",
+      "lines": 262,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/outlines.js",
+      "lines": 122,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/src/writer.js",
+      "lines": 426,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/pdf/test/text.test.js",
+      "lines": 101,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "apps/status/public/app.js",
       "lines": 131,
       "language": "js",
@@ -1312,8 +1384,16 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/edge/pdf.js",
+      "lines": 84,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 1
+    },
+    {
       "path": "pwa-website/edge/worker.js",
-      "lines": 186,
+      "lines": 229,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1329,7 +1409,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 254,
+      "lines": 256,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1417,7 +1497,7 @@
     },
     {
       "path": "pwa-website/js/hadith.js",
-      "lines": 168,
+      "lines": 170,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1425,7 +1505,7 @@
     },
     {
       "path": "pwa-website/js/hijri.js",
-      "lines": 266,
+      "lines": 253,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1441,7 +1521,7 @@
     },
     {
       "path": "pwa-website/js/layout.js",
-      "lines": 15,
+      "lines": 8,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1512,6 +1592,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/others/pdf-share.js",
+      "lines": 21,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/others/quiz-bank.js",
       "lines": 130,
       "language": "js",
@@ -1562,6 +1650,14 @@
     {
       "path": "pwa-website/js/others.js",
       "lines": 343,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/pdf.js",
+      "lines": 24,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1625,7 +1721,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1247,
+      "lines": 1249,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1633,7 +1729,7 @@
     },
     {
       "path": "pwa-website/js/reader.js",
-      "lines": 145,
+      "lines": 147,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1681,7 +1777,7 @@
     },
     {
       "path": "pwa-website/js/splash.js",
-      "lines": 197,
+      "lines": 190,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1697,7 +1793,7 @@
     },
     {
       "path": "pwa-website/js/storage.js",
-      "lines": 140,
+      "lines": 135,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1729,7 +1825,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 335,
+      "lines": 338,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1802,6 +1898,14 @@
     {
       "path": "pwa-website/test/edge-pages.test.js",
       "lines": 215,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/edge-pdf.test.js",
+      "lines": 80,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1890,6 +1994,14 @@
     {
       "path": "pwa-website/test/others.test.js",
       "lines": 138,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/pdf-link.test.js",
+      "lines": 82,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3414,6 +3526,14 @@
     {
       "style": "manual",
       "method": "(any)",
+      "path": "pattern",
+      "matchKind": "pattern",
+      "file": "pwa-website/edge/pdf.js",
+      "line": 68
+    },
+    {
+      "style": "manual",
+      "method": "(any)",
       "path": "/duas/",
       "matchKind": "prefix",
       "file": "pwa-website/sw.js",
@@ -3478,11 +3598,12 @@
         "apps/auth/src/index.ts",
         "apps/media/src/index.ts",
         "apps/media/test/media.test.ts",
+        "apps/pdf/src/hb.js",
         "pwa-website/edge/others/classroom.js",
         "pwa-website/js/dua-audio.js",
-        "pwa-website/js/layout.js",
         "pwa-website/js/others/99-names.js",
         "pwa-website/js/others/shared-picture-viewer.js",
+        "pwa-website/js/pdf.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/reminders.js",
@@ -3973,6 +4094,14 @@
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/test/editorial-pilot.test.ts"
+      ]
+    },
+    {
+      "name": "Chrome",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/pdf/src/writer.js"
       ]
     },
     {
@@ -4559,6 +4688,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/pdf/src/documents.js",
         "pwa-website/edge/dua-search.js",
         "pwa-website/edge/pages.js"
       ]
@@ -4578,14 +4708,6 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/js/seo.js"
-      ]
-    },
-    {
-      "name": "Intl",
-      "kind": "unknown",
-      "definedIn": [],
-      "referencedBy": [
-        "pwa-website/js/hijri.js"
       ]
     },
     {
@@ -4692,6 +4814,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/public/static/screen-view.js"
+      ]
+    },
+    {
+      "name": "lines",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/pdf/src/layout.js"
       ]
     },
     {
@@ -5033,6 +5163,14 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/test/stamp-version.test.js"
+      ]
+    },
+    {
+      "name": "page",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/pdf/test/text.test.js"
       ]
     },
     {
@@ -5651,6 +5789,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/pdf/src/writer.js",
         "pwa-website/js/prayer-times.js",
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
@@ -5685,6 +5824,9 @@
         "apps/classroom/public/static/teach.js",
         "apps/classroom/src/keys.ts",
         "apps/developers/public/console.js",
+        "apps/pdf/src/documents.js",
+        "apps/pdf/src/layout.js",
+        "apps/pdf/src/writer.js",
         "apps/status/public/app.js",
         "pwa-website/edge/dua-search.js",
         "pwa-website/edge/feature-pages.js",
@@ -5693,6 +5835,7 @@
         "pwa-website/edge/others/quiz.js",
         "pwa-website/edge/others/tajweed.js",
         "pwa-website/edge/pages.js",
+        "pwa-website/edge/pdf.js",
         "pwa-website/edge/worker.js",
         "pwa-website/js/app-config.js",
         "pwa-website/js/app.js",
@@ -5719,7 +5862,6 @@
         "pwa-website/js/sky.js",
         "pwa-website/js/splash.js",
         "pwa-website/js/state.js",
-        "pwa-website/js/storage.js",
         "pwa-website/sw.js",
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/boot-theme.test.js",
@@ -5727,6 +5869,7 @@
         "pwa-website/test/categories.test.js",
         "pwa-website/test/dua-audio.test.js",
         "pwa-website/test/edge-pages.test.js",
+        "pwa-website/test/edge-pdf.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/hijri.test.js",
         "pwa-website/test/offline-library.test.js",
@@ -5944,6 +6087,7 @@
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/test/editorial-pilot.test.ts",
+        "apps/pdf/src/layout.js",
         "pwa-website/js/quran.js",
         "pwa-website/test/quran-offline-text.test.js"
       ]
@@ -5988,6 +6132,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/src/index.ts"
+      ]
+    },
+    {
+      "name": "words",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/pdf/src/layout.js"
       ]
     },
     {
