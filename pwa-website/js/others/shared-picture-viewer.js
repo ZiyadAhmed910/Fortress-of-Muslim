@@ -58,6 +58,9 @@ export function keepInside(offset, size, screen) {
   return size <= screen ? (screen - size) / 2 : clamp(offset, screen - size, 0);
 }
 
+// Without the scrollbar of the page underneath, which innerWidth would count.
+const screenWidth = () => document.documentElement.clientWidth || innerWidth;
+
 export function openPicture({ from = null, src = from?.currentSrc || from?.src, full = '', alt = from?.alt ?? '', caption = '' } = {}) {
   if (openNow) return openNow;
   openNow = new Promise((resolve) => {
@@ -77,7 +80,7 @@ export function openPicture({ from = null, src = from?.currentSrc || from?.src, 
     document.body.append(dialog);
 
     const ratio = (from?.naturalWidth || 1) / (from?.naturalHeight || 1);
-    let rest = fitRect(innerWidth, innerHeight, ratio);
+    let rest = fitRect(screenWidth(), innerHeight, ratio);
     let view = { x: rest.left, y: rest.top, scale: 1 };
     let closing = false;
     opened += 1;
@@ -94,7 +97,7 @@ export function openPicture({ from = null, src = from?.currentSrc || from?.src, 
     const settle = () => {
       dialog.classList.add('is-moving');
       view.scale = clamp(view.scale, 1, MOST_ZOOM);
-      view.x = keepInside(view.x, rest.width * view.scale, innerWidth);
+      view.x = keepInside(view.x, rest.width * view.scale, screenWidth());
       view.y = keepInside(view.y, rest.height * view.scale, innerHeight);
       shade.style.opacity = '';
       draw();
@@ -153,7 +156,7 @@ export function openPicture({ from = null, src = from?.currentSrc || from?.src, 
       if (!closing) close({ byBack: true });
     };
     const onResize = () => {
-      rest = fitRect(innerWidth, innerHeight, ratio);
+      rest = fitRect(screenWidth(), innerHeight, ratio);
       view = { x: rest.left, y: rest.top, scale: 1 };
       layout();
       draw();
@@ -239,7 +242,7 @@ export function openPicture({ from = null, src = from?.currentSrc || from?.src, 
       dialog.classList.remove('is-moving');
       zoomAt(event.clientX, event.clientY, view.scale * Math.exp(-event.deltaY * 0.0022));
       view.scale = Math.max(1, view.scale);
-      view.x = keepInside(view.x, rest.width * view.scale, innerWidth);
+      view.x = keepInside(view.x, rest.width * view.scale, screenWidth());
       view.y = keepInside(view.y, rest.height * view.scale, innerHeight);
       draw();
     }, { passive: false });
@@ -248,7 +251,7 @@ export function openPicture({ from = null, src = from?.currentSrc || from?.src, 
       // Kept from the page underneath, whose own keys answer questions.
       event.stopPropagation();
       if (!step) return;
-      zoomAt(innerWidth / 2, innerHeight / 2, view.scale * step);
+      zoomAt(screenWidth() / 2, innerHeight / 2, view.scale * step);
       settle();
     });
     dialog.addEventListener('cancel', (event) => {
