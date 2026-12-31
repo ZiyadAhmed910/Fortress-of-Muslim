@@ -5,7 +5,7 @@ export function pages() {
     path: '',
     title: 'Live Islamic quiz for the classroom, joined with a code',
     description: 'Run a live Islamic quiz for a whole class. Students join on their phones with a six-number code, with no accounts and nothing to install.',
-    heading: 'Classroom',
+    heading: 'Class quiz',
     html: [
       para('A live quiz for a whole class. The teacher opens a room and puts the questions on a big screen or beside a PowerPoint, and everyone answers on their own phone.'),
       heading('How it works'),

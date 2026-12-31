@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:05:45.671Z",
+  "generatedAt": "2026-12-31T19:08:05.138Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1259,7 +1259,7 @@
     },
     {
       "path": "apps/pdf/src/documents.js",
-      "lines": 463,
+      "lines": 481,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1323,7 +1323,7 @@
     },
     {
       "path": "apps/pdf/test/text.test.js",
-      "lines": 77,
+      "lines": 88,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1675,7 +1675,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-share.js",
-      "lines": 21,
+      "lines": 29,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1739,7 +1739,7 @@
     },
     {
       "path": "pwa-website/js/pdf.js",
-      "lines": 24,
+      "lines": 31,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2091,7 +2091,7 @@
     },
     {
       "path": "pwa-website/test/pdf-link.test.js",
-      "lines": 82,
+      "lines": 116,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -6036,6 +6036,7 @@
         "pwa-website/test/others-99-names.test.js",
         "pwa-website/test/others-how-to-pray.test.js",
         "pwa-website/test/others.test.js",
+        "pwa-website/test/pdf-link.test.js",
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",
         "pwa-website/test/quran-arabic-only.test.js",

@@ -88,7 +88,7 @@ export const OTHERS = [
   },
   {
     id: 'classroom',
-    name: 'Classroom',
+    name: 'Class quiz',
     summary: 'A live quiz that a whole class joins with a code',
     ready: true,
     online: true,
