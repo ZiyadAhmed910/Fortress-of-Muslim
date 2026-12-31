@@ -25,10 +25,12 @@ let questions = [];
 let step = 0; // two for each question: asking, then answered
 let picked = null;
 
-// A page reloaded in the middle of a lesson goes back to the question it was on.
+// A page reloaded in the middle of a lesson goes back to the question it was on. Opened again from
+// the set up page, it starts a new quiz.
 const PLACE = 'classPlace';
 const keep = () => { try { sessionStorage.setItem(PLACE, JSON.stringify({ for: location.search, questions, step })); } catch { /* private browsing */ } };
 function resume() {
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') return false;
   try {
     const place = JSON.parse(sessionStorage.getItem(PLACE) ?? 'null');
     if (place?.for !== location.search || !place.questions.length || place.step >= place.questions.length * 2) return false;

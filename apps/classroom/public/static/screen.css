@@ -183,7 +183,7 @@ h1,h2,p{margin:0}
   .rows .rk{font-size:2rem}
   .arches{flex:none;gap:.8rem;margin-top:3rem}
   .arch{width:13.4rem;padding:0 .5rem 1.4rem}
-  .arch b{font-size:1.9rem}.arch i{font-size:1.6rem}
+  .arch b{font-size:1.7rem}.arch i{font-size:1.6rem}
   .arch .lantern{width:5.6rem;height:7.4rem}.arch.a2 .lantern,.arch.a3 .lantern{width:4.4rem;height:5.8rem}
   .end .share{font-size:2.1rem;text-wrap:balance}
   .ask-code{padding:2rem}
