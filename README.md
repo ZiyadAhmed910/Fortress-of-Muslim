@@ -1823,11 +1823,8 @@ uploading to Bluehost.
 
 ### Unreleased — Read the Quran in Arabic only
 
-- Settings > Quran has "Show translation", on unless it is turned off. Turned off, a surah is set as
-  running Arabic text like a page of the mushaf, each ayah closed by its numbered medallion. Tapping
-  an ayah opens its Play, Save, Copy and Share. Tajweed colouring, the player's highlight, the
-  reading position, pages and text size all work there; word by word keeps its own layout.
-- `test/quran-arabic-only.test.js` checks that this layout holds the text of all 6,236 ayahs exactly.
+- Settings > Quran has "Show translation", on unless it is turned off. Turned off, each ayah keeps its
+  own row with only the Arabic, and its buttons sit beside its number, so more fits on the screen.
 - As-Sajdah 32:3 showed a stray ">" inside a word: the source had lost one tajweed tag. No letter of
   the text was wrong. The data is corrected, and so is what an already saved copy shows.
 - The surah control strip stays on one row on phones 390px wide and narrower.

@@ -262,10 +262,6 @@ function bindSurahSwipe() {
 
 function onReaderClick(event) {
   if (event.target.closest('[data-close-surah]')) return showSurahList();
-  if (event.target.closest('[data-close-ayah-bar]')) return closeAyahBar();
-  const mushafAyah = event.target.closest('.mushaf-ayah');
-  // A long press selects text to copy it; the tap that ends one is not a request for the buttons.
-  if (mushafAyah) return window.getSelection()?.toString() ? undefined : openAyahBar(mushafAyah);
 
   const pageBtn = event.target.closest('[data-page]');
   if (pageBtn) {
@@ -306,7 +302,6 @@ function onReaderClick(event) {
   if (playButton) {
     const [surahNumber, ayahNumber] = playButton.dataset.playAyah.split(':').map(Number);
     const surah = loaded.get(surahNumber);
-    closeAyahBar(); // it sits where the player is about to appear
     // An ayah's own button plays that ayah, not the Bismillah before it: the Bismillah line above
     // the surah has its own button for that.
     return playAyah(surahNumber, ayahNumber, { total: surah?.ayahCount, bismillah: false });
@@ -632,7 +627,7 @@ function renderSavedAyahs() {
     return `
       <button class="saved-ayah" type="button" data-open-ayah="${entry.k}">
         <span class="saved-ayah-ref">${escapeHtml(meta ? meta.nameSimple : '')} ${escapeHtml(entry.k)}</span>
-        ${entry.p && prefs.translation ? `<span class="saved-ayah-text">${escapeHtml(entry.p)}</span>` : ''}
+        ${entry.p ? `<span class="saved-ayah-text">${escapeHtml(entry.p)}</span>` : ''}
       </button>
     `;
   }).join('');
@@ -900,10 +895,9 @@ function renderSurah(surah) {
         <p class="surah-bismillah-text" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
         <button class="ayah-action" type="button" data-play-bismillah="${surah.number}" aria-label="Play the Bismillah, then the surah">▶ Play</button>
       </div>` : ''}
-    ${readsAsPage() ? renderMushafPage(surah, visible) : `
-    <ol class="ayah-list">
+    <ol class="ayah-list${prefs.translation ? '' : ' is-arabic-only'}">
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
-    </ol>`}
+    </ol>
     ${prefs.paginated ? renderPager(page, totalPages) : ''}
     ${renderSurahNav(surah.number)}
     ${renderUtilityBar(surah, faved)}
@@ -1049,54 +1043,6 @@ function renderAyah(surah, ayah) {
       </div>
     </li>
   `;
-}
-
-// ---- Arabic only ----
-//
-// With the translation switched off there is nothing to put between the ayahs, so the text runs on
-// the way it does in a printed mushaf, each ayah closed by its numbered medallion. What the buttons
-// under each ayah did is one tap away: tapping an ayah opens them for it. Word by word keeps its own
-// layout, since its whole purpose is the space around each word.
-const readsAsPage = () => !prefs.translation && !isWordMode();
-
-export function renderMushafPage(surah, ayahs) {
-  const text = ayahs.map((ayah) => {
-    const key = `${surah.number}:${ayah.n}`;
-    const number = /<span class=end>(.*?)<\/span>/.exec(ayah.tj)?.[1] ?? ayah.n;
-    const arabic = prefs.tajweed
-      ? tajweedHtml(ayah.tj.replace(/\s*<span class=end>.*?<\/span>/g, ''))
-      : escapeHtml(stripTajweed(ayah.tj));
-    // The no-break space keeps a medallion from starting a line on its own, away from its ayah.
-    return `<span class="ayah mushaf-ayah${isAyahFavourite(key) ? ' is-favourite' : ''}" id="ayah-${surah.number}-${ayah.n}" data-ayah="${key}">${arabic}&nbsp;<button class="ayah-end" type="button" aria-label="Ayah ${ayah.n}${ayah.sajdah ? ', verse of prostration' : ''}. Play, save, copy or share">${escapeHtml(number)}</button></span>`;
-  }).join(' ');
-  return `<div class="mushaf-page" dir="rtl" lang="ar">${text}</div>`;
-}
-
-function closeAyahBar() {
-  els.quranReader.querySelector('.ayah-bar')?.remove();
-  els.quranReader.querySelector('.mushaf-ayah.is-selected')?.classList.remove('is-selected');
-}
-
-function openAyahBar(element) {
-  const wasOpen = element.classList.contains('is-selected');
-  closeAyahBar();
-  if (wasOpen) return;
-  const key = element.dataset.ayah;
-  const { surah, ayah } = findAyah(key);
-  if (!ayah) return;
-  const faved = isAyahFavourite(key);
-  element.classList.add('is-selected');
-  els.quranReader.insertAdjacentHTML('beforeend', `
-    <div class="ayah-bar" role="group" aria-label="Ayah ${key}">
-      <span class="ayah-bar-name"><strong>${escapeHtml(surah.nameSimple)} ${key}</strong>${ayah.sajdah ? '<span class="sajdah-mark">۩ Sajdah</span>' : ''}</span>
-      <button class="ayah-bar-close" type="button" data-close-ayah-bar aria-label="Close">×</button>
-      <div class="ayah-bar-actions">
-        <button class="ayah-action" type="button" data-play-ayah="${key}">▶ Play</button>
-        <button class="ayah-action${faved ? ' active' : ''}" type="button" data-fav-ayah="${key}">${faved ? '★ Saved' : '☆ Save'}</button>
-        <button class="ayah-action" type="button" data-copy-ayah="${key}">Copy</button>
-        <button class="ayah-action" type="button" data-share-ayah="${key}">Share</button>
-      </div>
-    </div>`);
 }
 
 // Mirrors the dua reader's fixed control strip so the two readers are operated the same way, and so
