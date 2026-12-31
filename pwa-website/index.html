@@ -743,10 +743,17 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="quran" aria-expanded="false" aria-controls="settings-panel-quran">
-                <span><strong>Quran</strong><small>Tajweed, reading mode, offline download</small></span>
+                <span><strong>Quran</strong><small>Translation, tajweed, reading mode, offline download</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-quran" data-settings-panel="quran" hidden>
+            <label class="setting-row">
+              <span>
+                <strong>Show translation</strong>
+                <small>English under each ayah. Turn off to read only the Arabic, set like a page of the mushaf. Tap an ayah there to play, save, copy or share it.</small>
+              </span>
+              <input id="quranTranslationToggle" type="checkbox">
+            </label>
             <label class="setting-row">
               <span>
                 <strong>Tajweed colouring</strong>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:14:45.106Z",
+  "generatedAt": "2026-12-31T17:21:56.682Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1017,7 +1017,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 188,
+      "lines": 189,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1177,7 +1177,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1205,
+      "lines": 1277,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1434,6 +1434,14 @@
     {
       "path": "pwa-website/test/qibla-compass.test.js",
       "lines": 209,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quran-arabic-only.test.js",
+      "lines": 103,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3993,6 +4001,7 @@
         "pwa-website/js/assistant.js",
         "pwa-website/js/player-artwork.js",
         "pwa-website/js/quran-audio.js",
+        "pwa-website/js/quran.js",
         "pwa-website/sw.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/quran-audio-host.test.js",
@@ -4837,6 +4846,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/test/reading-roles-migration.test.ts"
+      ]
+    },
+    {
+      "name": "starting",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/quran.js"
       ]
     },
     {
