@@ -1,0 +1,4 @@
+offline: console Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+offline: console Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+first load: 106 files, 2017KB raw, quiz files []
+quiz files after opening: /css/others.css?v=build-dev 8059, /js/others-registry.js?v=build-dev 3129, /js/others.js?v=build-dev 12955, /js/others.js 12955, /js/others-registry.js 3129, /css/others.css?v=build-dev 8059, /js/others-registry.js?v=build-dev 3129, /js/others.js?v=build-dev 12955, /js/others.js 12955, /js/others-registry.js 3129, /css/others/quiz.css?v=build-dev 16924, /js/others/quiz.js?v=build-dev 29998, /js/others/quiz-bank.js 5228, /js/others/shared-picture-viewer.js 13786, /data/others/quiz/questions.json?v=build-dev 144155 0
