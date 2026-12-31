@@ -1821,6 +1821,26 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — Read the Quran in Arabic only
+
+- Settings > Quran has "Show translation", on unless it is turned off. Turned off, a surah is set as
+  running Arabic text like a page of the mushaf, each ayah closed by its numbered medallion. Tapping
+  an ayah opens its Play, Save, Copy and Share. Tajweed colouring, the player's highlight, the
+  reading position, pages and text size all work there; word by word keeps its own layout.
+- `test/quran-arabic-only.test.js` checks that this layout holds the text of all 6,236 ayahs exactly.
+- As-Sajdah 32:3 showed a stray ">" inside a word: the source had lost one tajweed tag. No letter of
+  the text was wrong. The data is corrected, and so is what an already saved copy shows.
+- The surah control strip stays on one row on phones 390px wide and narrower.
+
+### Unreleased — An Others tab for extra features
+
+- A sixth tab, Others, opens a menu of icons: features to learn from as they are finished, and quick
+  ways to Prayer times, Qibla, Tasbih and the calendar. `/others` and `/others/<feature>` are
+  addresses of their own, so Back works and a feature can be linked to.
+- A feature is one entry in `js/others-registry.js` plus its own files, downloaded the first time it
+  is opened and kept for offline use after that. `test/others.test.js` fails the build if any of them
+  gets into the first load or the service worker's install list.
+
 ### Unreleased — A play button on the Bismillah
 
 - The Bismillah line at the top of a surah has its own play button. It plays the Bismillah, lit

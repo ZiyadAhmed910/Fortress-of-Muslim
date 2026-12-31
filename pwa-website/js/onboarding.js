@@ -65,7 +65,7 @@ const settingsControl = () => `
 const STEPS = [
   {
     title: 'Works without a connection',
-    body: 'Duas and their recitation, the whole Quran, prayer times, qibla, the tasbih counter and the Islamic calendar all run on your device. Only Hadith and Ask need the internet.',
+    body: 'Duas and their recitation, the whole Quran, prayer times, qibla, the tasbih counter and the Islamic calendar all run on your device. Only Hadith, Ask and anything marked Online need the internet.',
     visual: () => `<div class="onboarding-hero">${icon('offline', 'is-large')}</div>`,
   },
   {

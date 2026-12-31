@@ -101,6 +101,7 @@ export const els = {
   quranList: document.getElementById('quranList'),
   quranCount: document.getElementById('quranCount'),
   quranDownloadButton: document.getElementById('quranDownloadButton'),
+  quranTranslationToggle: document.getElementById('quranTranslationToggle'),
   quranTajweedToggle: document.getElementById('quranTajweedToggle'),
   quranReadingModeSelect: document.getElementById('quranReadingModeSelect'),
   quranReciterSelect: document.getElementById('quranReciterSelect'),
