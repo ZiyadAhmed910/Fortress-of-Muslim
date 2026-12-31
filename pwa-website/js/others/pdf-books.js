@@ -25,11 +25,9 @@ export async function mount(root, ctx) {
         </div>
       </section>`).join('')}
     <p class="pdf-book-note">Only want one? Every dua, surah and hadith has its own PDF button under the text.</p>`;
-  for (const { file } of BOOKS) {
-    fetch(`/books/${file}.pdf`, { method: 'HEAD', signal: ctx.signal }).then((response) => {
-      const bytes = Number(response.headers.get('content-length'));
-      if (response.ok && bytes) root.querySelector(`[data-size="${file}"]`).textContent = `${(bytes / 1048576).toFixed(1)} MB`;
-    }).catch(() => {}); // The size is a courtesy; the button works without it.
-  }
+  // The size is a courtesy; the buttons work without it.
+  fetch('/books/sizes.json', { signal: ctx.signal }).then((response) => response.json()).then((sizes) => {
+    for (const { file } of BOOKS) root.querySelector(`[data-size="${file}"]`).textContent = `${(sizes[`${file}.pdf`] / 1048576).toFixed(1)} MB`;
+  }).catch(() => {});
   return { onRoute() {}, unmount() {} };
 }

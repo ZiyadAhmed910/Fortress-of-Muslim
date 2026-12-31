@@ -42,9 +42,11 @@ export async function makeBooks(folder) {
     const bytes = await make();
     if (bytes.length > LIMIT) throw new Error(`${name} is ${bytes.length} bytes; it may be ${LIMIT}.`);
     await writeFile(join(folder, name), bytes);
-    made[name] = { bytes: bytes.length };
+    made[name] = bytes.length;
     console.log(`${name}: ${(bytes.length / 1048576).toFixed(1)} MB in ${((performance.now() - started) / 1000).toFixed(0)} s`);
   }
+  // The PDF books page reads this to say how big each file is before anyone opens it.
+  await writeFile(join(folder, 'sizes.json'), JSON.stringify(made));
   return made;
 }
 
