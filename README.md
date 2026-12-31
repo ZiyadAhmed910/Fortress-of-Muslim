@@ -1872,6 +1872,10 @@ uploading to Bluehost.
   pronunciation, surahs with no translation. All of it is back.
 - 258 spelling corrections in the Arabic, the pronunciation and the source lines, each checked against
   the app's own Quran text, the project's own Word copy of the book, or the hadith itself.
+- Every reading was then compared with the printed Arabic book (Safir, Riyadh), two published English
+  editions and the hadith collections. The 61 points where all of them agree are corrected: 15 in the
+  Arabic (chapter 11 was missing the word Allah, 28 "and Lord of the earth"), 18 in the English, the rest
+  source numbers, titles and short notes the book prints.
 - Chapter and part numbers, addresses, favourites and recordings are unchanged. The format is in
   `docs/dua-data.md`; `test/reading-roles.test.js` holds it in place.
 
