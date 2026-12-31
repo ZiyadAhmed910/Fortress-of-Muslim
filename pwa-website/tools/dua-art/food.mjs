@@ -1,0 +1,26 @@
+import { archPath, frame, glow, grad, rng, shadow, turned, S } from './parts.mjs';
+// Eating, breaking a fast, being a guest, the season's first fruit: a laid cloth as the sun goes down.
+const r = rng(69);
+const date = (x, y, a, i) => `<ellipse transform="rotate(${a} ${x} ${y})" cx="${x}" cy="${y}" rx="12" ry="7" fill="${['#7a3c20', '#96502b', '#6a3119'][i % 3]}"/><path transform="rotate(${a} ${x} ${y})" d="M${x - 7} ${y - 3} h10" stroke="#e6a878" stroke-opacity="0.75" stroke-width="1.800" stroke-linecap="round"/>`;
+const steam = (x, y) => `<path d="M${x} ${y} q-9 -12 0 -24 t0 -24" stroke="#fff" stroke-opacity="0.5" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+export default () => frame(`
+  <rect width="${S}" height="${S}" fill="url(#wall)"/>
+  <clipPath id="w"><path d="${archPath(140, 372, 266, 142, 30)}"/></clipPath><g clip-path="url(#w)"><rect x="130" y="20" width="252" height="250" fill="url(#eve)"/><circle cx="256" cy="226" r="140" fill="url(#sunglow)"/><circle cx="256" cy="226" r="30" fill="#fff0c0"/><path d="M130 228 Q190 206 256 222 Q320 204 382 224 V280 H130 Z" fill="#9a6a78"/><path d="M130 246 Q240 230 382 244 V280 H130 Z" fill="#6e4d64"/><g fill="#5a3f58"><rect x="196" y="170" width="11" height="80"/><path d="M194 170 q7 -20 15 0 Z"/><path d="M214 246 q0 -28 25 -34 q25 6 25 34 Z"/></g></g>
+  <path d="${archPath(140, 372, 266, 142, 30)}" fill="none" stroke="#f6e3bd" stroke-width="13"/><path d="${archPath(131, 381, 266, 142, 18)}" fill="none" stroke="#a8764a" stroke-width="2"/><rect x="118" y="264" width="276" height="13" rx="2" fill="#f6e3bd"/><rect x="118" y="274" width="276" height="4" fill="#a8764a"/>
+  <!-- the table and its cloth -->
+  <path d="M-20 316 H532 V540 H-20 Z" fill="#f8efdd"/><path d="M-20 316 H532 V326 H-20 Z" fill="#e2d2b2"/>
+  <path d="M-20 470 H532 V478 H-20 Z M-20 484 H532 V487 H-20 Z" fill="#b4483f"/>${Array.from({ length: 15 }, (_, i) => `<path d="M${-4 + i * 37} 499 l9 8 l-9 8 l-9 -8 Z" fill="#b4483f" fill-opacity="0.85"/>`).join('')}
+  <!-- water: a tall clay jug and a glass -->
+  ${shadow(82, 392, 52, 8, 0.2)}<path d="M112 296 Q148 300 140 342 Q134 362 114 364" stroke="#8d4f2c" stroke-width="9" fill="none"/>${turned(82, [[256, 21], [268, 18], [288, 20], [322, 42], [354, 45], [382, 30], [392, 28]], 'url(#clay)')}<ellipse cx="82" cy="257" rx="21" ry="4.500" fill="#6d3a20"/><path d="M46 322 Q82 332 118 322 M42 346 Q82 358 122 346" stroke="#f0cf9c" stroke-width="2.400" fill="none"/>
+  ${shadow(176, 404, 27, 5, 0.18)}<path d="M152 334 H200 L195 398 Q194 404 188 404 H164 Q158 404 157 398 Z" fill="#eef8f8" fill-opacity="0.8"/><path d="M154 352 H198 L195 398 Q194 404 188 404 H164 Q158 404 157 398 Z" fill="#8fcbdc" fill-opacity="0.75"/><ellipse cx="176" cy="352" rx="22" ry="4" fill="#c6eaf2"/><ellipse cx="176" cy="334" rx="24" ry="4.500" fill="none" stroke="#fff" stroke-width="2"/><path d="M161 346 L164 394" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <!-- soup -->
+  ${steam(394, 336)}${steam(420, 330)}${steam(446, 336)}${shadow(420, 408, 78, 9, 0.2)}<path d="M350 354 Q354 404 396 408 H444 Q486 404 490 354 Z" fill="url(#bowl)"/><ellipse cx="420" cy="354" rx="70" ry="14" fill="#f6ecd8"/><ellipse cx="420" cy="355" rx="61" ry="10.500" fill="#d98a3a"/>${[[396, 353], [424, 358], [446, 352], [410, 350]].map(([x, y]) => `<path d="M${x} ${y} q5 -5 10 0 q-5 4 -10 0 Z" fill="#5f8f45"/>`).join('')}<path d="M360 374 Q420 392 480 374" stroke="#f0cf82" stroke-width="2.400" fill="none"/>
+  <!-- flat breads -->
+  <ellipse cx="330" cy="442" rx="84" ry="16" fill="#000" fill-opacity="0.16"/>${[[330, 436, 0], [326, 426, -3], [332, 416, 3]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y + 4}" rx="78" ry="15" fill="#b57a3a"/><ellipse cx="${x}" cy="${y}" rx="78" ry="15" fill="#eac586"/></g>`).join('')}${Array.from({ length: 13 }, () => { const a = r() * 6.300; const k = Math.sqrt(r()) * 0.8; return `<ellipse cx="${(332 + Math.cos(a) * 74 * k).toFixed(0)}" cy="${(416 + Math.sin(a) * 13 * k).toFixed(0)}" rx="${(4 + r() * 6).toFixed(1)}" ry="${(1.600 + r() * 1.600).toFixed(1)}" fill="#b9783a" fill-opacity="0.7"/>`; }).join('')}
+  <!-- the dates, in front -->
+  ${shadow(150, 462, 88, 10, 0.2)}
+  ${[[92, 424, 20], [116, 420, -12], [142, 422, 24], [168, 420, -18], [194, 422, 12], [212, 427, -24], [104, 409, -28], [130, 406, 14], [156, 406, -20], [182, 408, 26], [142, 392, -8], [166, 393, 20]].map(([x, y, a], i) => date(x, y, a, i)).join('')}
+  <path d="M66 426 H234 Q226 458 180 464 H120 Q74 458 66 426 Z" fill="url(#bowl)"/><path d="M74 438 Q150 454 226 438" stroke="#f0cf82" stroke-width="2.400" fill="none"/>${Array.from({ length: 7 }, (_, i) => `<circle cx="${96 + i * 18}" cy="${(449 + Math.sin(i * Math.PI / 6) * 4).toFixed(1)}" r="2.600" fill="#f0cf82"/>`).join('')}
+`, { sky: ['#d9a878', '#d9a878', '#d9a878'], lattice: false, defs: `
+  ${glow('sunglow', 0.5, 0.5, 0.5, '#ffe09a', 0.95)}
+  ${grad('wall', [[0, '#c68c5e'], [1, '#e2b483']])}${grad('eve', [[0, '#8a80b0'], [0.55, '#f0a583'], [1, '#ffd696']])}${grad('clay', [[0, '#a45c34'], [0.4, '#d98f5c'], [1, '#8d4a28']], [1, 0])}${grad('bowl', [[0, '#1f5f6c'], [0.4, '#4a9ba4'], [1, '#1d5560']], [1, 0])}` });
