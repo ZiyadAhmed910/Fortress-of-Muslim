@@ -1,6 +1,7 @@
 // The test site only: shows pages at phone sizes, side by side.
 // /class/sizes?at=/class/teach&w=360,390,412&h=780   one page at three widths
 // /class/sizes?at=teacher&at=student&w=360&h=780     a pretend class, seen by both
+// ...&speed=0                                         the same, with speed not counting
 import { pretendClass } from './pretend.js';
 
 const query = new URLSearchParams(location.search);
@@ -36,5 +37,5 @@ function show(where) {
 }
 
 if (pages.some((at) => !at.startsWith('/'))) {
-  pretendClass((room) => show({ teacher: `/class/teach#try=${room.key}`, student: `/class/${room.code}`, board: `/class/screen/${room.view}` }), () => {});
+  pretendClass((room) => show({ teacher: `/class/teach#try=${room.key}`, student: `/class/${room.code}`, board: `/class/screen/${room.view}` }), () => {}, { count: 5, secs: 20, speed: query.get('speed') !== '0' });
 } else show({});

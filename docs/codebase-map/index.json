@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:00:53.728Z",
+  "generatedAt": "2026-12-31T19:05:45.671Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -975,7 +975,7 @@
     },
     {
       "path": "apps/classroom/test/game.test.ts",
-      "lines": 84,
+      "lines": 97,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1163,7 +1163,7 @@
     },
     {
       "path": "apps/classroom/public/static/sizes.js",
-      "lines": 41,
+      "lines": 42,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 467,
+      "lines": 468,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1610,8 +1610,16 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/on-demand/walkthrough.js",
+      "lines": 193,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/onboarding.js",
-      "lines": 203,
+      "lines": 41,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2003,7 +2011,7 @@
     },
     {
       "path": "pwa-website/test/guide-and-tasbih.test.js",
-      "lines": 103,
+      "lines": 184,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4376,6 +4384,14 @@
       "referencedBy": []
     },
     {
+      "name": "coordinates",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/on-demand/walkthrough.js"
+      ]
+    },
+    {
       "name": "correction_history",
       "kind": "table",
       "definedIn": [
@@ -4624,7 +4640,6 @@
         "apps/auth/test/admin-mfa-gate.test.ts",
         "pwa-website/edge/dua-search.js",
         "pwa-website/js/hadith.js",
-        "pwa-website/js/onboarding.js",
         "pwa-website/test/others-tajweed.test.js"
       ]
     },
@@ -4888,6 +4903,7 @@
         "pwa-website/sw.js",
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/categories.test.js",
+        "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-bismillah.test.js",
         "pwa-website/test/sw-quran-corrections.test.js"
@@ -5271,14 +5287,6 @@
       ],
       "referencedBy": [
         "apps/auth/src/admin-plane.ts"
-      ]
-    },
-    {
-      "name": "or",
-      "kind": "unknown",
-      "definedIn": [],
-      "referencedBy": [
-        "pwa-website/js/onboarding.js"
       ]
     },
     {
@@ -5766,6 +5774,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "pwa-website/js/on-demand/walkthrough.js",
         "pwa-website/js/onboarding.js",
         "pwa-website/js/quran.js",
         "pwa-website/test/stamp-version.test.js"
@@ -5997,7 +6006,7 @@
         "pwa-website/js/offline-library.js",
         "pwa-website/js/on-demand/quran-offline.js",
         "pwa-website/js/on-demand/quran-verse-search.js",
-        "pwa-website/js/onboarding.js",
+        "pwa-website/js/on-demand/walkthrough.js",
         "pwa-website/js/others.js",
         "pwa-website/js/others/99-names.js",
         "pwa-website/js/others/how-to-pray-words.js",
@@ -6322,7 +6331,7 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/js/calendar.js",
-        "pwa-website/js/onboarding.js",
+        "pwa-website/js/on-demand/walkthrough.js",
         "pwa-website/js/others/classroom.js",
         "pwa-website/test/calendar.test.js"
       ]
