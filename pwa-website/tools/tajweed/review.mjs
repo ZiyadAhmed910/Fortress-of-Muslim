@@ -2,6 +2,7 @@
 // Written as Markdown and as a page to print.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CORRECTIONS, RULES } from './corrections.mjs';
 
 // What the sources leave open, or say differently. A teacher's word settles these.
 const QUESTIONS = [
@@ -15,16 +16,11 @@ const QUESTIONS = [
   ['Letters the site leaves uncoloured', 'The guide tells people that the natural madd on full letters, the last alif of ana, and the ل in the name of Allah have no colour on the site.'],
 ];
 
-// Found by comparing the site's colouring with rules.mjs over the whole Quran, then read one by one.
-const SLIPS = [
-  ['3:13, 3:155, 3:166, 8:41, 8:44', 'The ل in iltaqata, iltaqa and iltaqaytum is grey, as if it were silent. It is said: it belongs to the verb and has a sukun.'],
-  ['75:27', 'The noon of “man” is blue, as if it merged into the ر. There is a short pause without a breath there, so it is not merged.'],
-  ['5:27, 34:16', 'A ya with a sukun after a fatha, before a hamza in the next word, is red, as if it were a long sound of 4 or 5 counts.'],
-  ['47:31', 'The silent alif at the end of nabluwa is red before a hamza, as if it were a long sound.'],
-  ['17:7', 'The long u before the hamza in liyasu’u is orange (2 counts). The hamza is in the same word, so it should be red (4 or 5 counts).'],
-  ['18:63, 18:82, 20:124, 36:28, 36:75, 38:11, 44:24, 55:39, 55:56, 55:74, 67:20', 'A noon that hides (ikhfa) inside a word has no colour: ansanihu, kanz, dank, jund and ins.'],
-  ['2:275, 2:276, 4:161, 4:176, 38:67, 43:13, 44:33', 'A silent alif at the end of a word is not grey, as in ar-riba and imru’un.'],
-];
+// Found by comparing the site's colouring with rules.mjs over the whole Quran, then looked up one by one.
+const corrected = Object.entries(RULES).map(([id, rule]) => {
+  const list = CORRECTIONS.filter((entry) => entry.rule === id);
+  return [list.map(({ at, word }) => `${at} ${word}`).join(', '), `Was ${rule.was}. Now ${rule.now}. ${rule.why}`];
+});
 
 export function writeReview(guide, folder) {
   mkdirSync(folder, { recursive: true });
@@ -47,9 +43,9 @@ export function writeReview(guide, folder) {
   p(`${guide.lessons.length} rules, ${guide.ex.length} examples. The letters a rule falls on are marked. The Arabic is copied from the site’s own Quran text, and every example was found by two separate checks, but no person has checked it yet.`);
   h(2, 'Questions for you');
   QUESTIONS.forEach(([label, value]) => check(label, value));
-  h(2, 'Places where the site’s own colouring looks wrong');
-  p('These are in the Quran reader, not in the guide, and come with the coloured text the site uses. Nothing has been changed. Please say which of them you agree with.');
-  SLIPS.forEach(([label, value]) => check(label, value));
+  h(2, 'Colours corrected in the Quran reader');
+  p('These are in the Quran reader, not in the guide. The coloured text the site uses had a colour here that teaches a wrong sound. Each was checked against a second coloured mushaf and a tajweed text. Only colours changed, never a letter or a sign. Please say if you disagree with any.');
+  corrected.forEach(([label, value]) => check(label, value));
 
   guide.colours.forEach((colour) => {
     h(2, `${colour.name}: ${colour.does.toLowerCase()}`);
