@@ -249,13 +249,19 @@ export function drawLine(pdf, line, x, y) {
     pdf.hiddenLine(visible, size, x + line.left, y);
     return;
   }
+  // Neighbours in the same font go together. Only where they stand in the order they are read.
+  let group;
+  const draw = () => { if (group) pdf.words({ fontName: group.face.name, font: group.face.font, words: group.words, size: group.style.size * (group.face.scale ?? 1), fill: group.style.fill, y }); };
   for (const piece of line.pieces) {
     const { face, style } = piece;
-    let { glyphs, text } = piece;
-    if (piece.spaceAfter && piece.level % 2 === 0) {
-      text += ' ';
-      glyphs = [...glyphs, ...shapeRun(face, ' ', false).glyphs];
+    let { glyphs } = piece;
+    if (piece.spaceAfter && piece.level % 2 === 0) glyphs = [...glyphs, ...shapeRun(face, ' ', false).glyphs];
+    if (!group || group.face !== face || group.style !== style || piece.level % 2 || piece.x < group.at) {
+      draw();
+      group = { face, style, words: [] };
     }
-    pdf.word({ fontName: face.name, font: face.font, glyphs, text, size: style.size * (face.scale ?? 1), fill: style.fill, x: x + piece.x, y });
+    group.words.push({ x: x + piece.x, glyphs });
+    group.at = piece.level % 2 ? Infinity : piece.x;
   }
+  draw();
 }

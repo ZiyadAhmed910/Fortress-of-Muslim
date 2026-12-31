@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { BOOKS as LISTED } from '../../../pwa-website/edge/feature-pages.js';
-import { BOOKS, makeHisn, makeQuran } from '../tools/make-books.mjs';
+import { BOOKS, makeHisn, makeQuran, makeQuranEnglish } from '../tools/make-books.mjs';
 import { readJson, surahWords } from '../tools/node.mjs';
 import { arabicOf, checkQuran, clean } from '../tools/read.mjs';
 
@@ -39,6 +39,12 @@ describe('the whole Quran', () => {
     expect(names.slice(0, 3)).toEqual(['Contents', '1. Al-Fatihah (The Opener)', '2. Al-Baqarah (The Cow)']);
     expect(source.match(/\/Subtype\/Link[^\n]*\/Dest\[/g)).toHaveLength(114);
   });
+});
+
+it('makes the Quran with its English, named and in order', async () => {
+  const source = Buffer.from(await makeQuranEnglish(date)).toString('latin1'); // its ayahs are checked as it is made
+  expect(source).toMatch(/<dc:title>.*The Quran in Arabic and English: Saheeh International/);
+  expect(titles(source).filter((name) => /^\d+\. /.test(name))).toHaveLength(114);
 });
 
 describe('the whole of Hisn al-Muslim', () => {

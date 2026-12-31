@@ -29,14 +29,18 @@ describe('a page as a PDF', () => {
     expect(made[0].options.hasAudio).toBe(true);
   });
 
-  it('is a surah in Arabic, with no translation handed over', async () => {
+  it('is a surah with its English under each ayah, or in Arabic only', async () => {
+    const source = JSON.parse(readFileSync(resolve(ROOT, 'data/quran/surah-93.json'), 'utf8'));
     const response = await get('/quran/93.pdf');
     expect(response.headers.get('link')).toBe('<https://fortressofmuslim.org/quran/93/1>; rel="canonical"');
-    const [{ record, options }] = made;
-    expect(record.nameSimple).toBe('Ad-Duhaa');
-    expect(options.ayahs).toHaveLength(11);
-    expect(options.ayahs.some((ayah) => ayah.translation)).toBe(false);
-    expect(JSON.stringify(made)).not.toContain('morning brightness');
+    expect(made[0].record.nameSimple).toBe('Ad-Duhaa');
+    expect(made[0].options.ayahs.map((ayah) => ayah.translation)).toEqual(source.ayahs.map((ayah) => ayah.en));
+    expect(made[0].options.credits).toContain('Saheeh International');
+    const arabic = await get('/quran/93-arabic.pdf');
+    expect(arabic.headers.get('content-disposition')).toContain('Ad-Duhaa (Arabic).pdf');
+    expect(arabic.headers.get('link')).toBe('<https://fortressofmuslim.org/quran/93/1>; rel="canonical"');
+    expect(made[1].options.ayahs).toHaveLength(11);
+    expect(made[1].options.ayahs.some((ayah) => ayah.translation)).toBe(false);
   });
 
   it('is a hadith from the API', async () => {

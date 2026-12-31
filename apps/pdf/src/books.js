@@ -5,7 +5,7 @@
 import { drawLogo, drawPattern, drawStar } from './art.js';
 import {
   BOTTOM, Book, CREAM, GOLD, GOLD_LIGHT, HEIGHT, INK, INNER, LINE, MARGIN, MUTED, SITE, SOFT, TEAL, TEAL_LINE, WHITE, WIDTH,
-  arabicNumber, mushaf, readings,
+  arabicNumber, mushaf, readings, withMeaning,
 } from './documents.js';
 import { paragraph } from './layout.js';
 
@@ -118,20 +118,24 @@ function closing(book, { about, ...invitation }) {
   book.invitation(invitation);
 }
 
-/** `surahs` is [{ ...facts, ayahs: [{ n, text }] }] in order, `juz` the thirty of data/quran/juz.json. */
+/**
+ * `surahs` is [{ ...facts, ayahs: [{ n, text, translation? }] }] in order, `juz` the thirty of
+ * data/quran/juz.json. With translations each ayah has its English under it.
+ */
 export async function quranPdf({ surahs, juz, bismillah }, { harfbuzz, fonts, date }) {
+  const english = Boolean(surahs[0].ayahs[0].translation);
   const book = new Book({
     harfbuzz, fonts, date,
-    title: 'The Quran in Arabic: all 114 surahs in the Uthmani script',
-    subject: 'The complete Quran in Arabic, all 114 surahs and 6,236 ayahs, with a list of contents to press. Free from Fortress of Muslim.',
-    keywords: 'Quran, Quran PDF, Quran in Arabic, Uthmani script, mushaf, القرآن الكريم',
+    title: english ? 'The Quran in Arabic and English: Saheeh International' : 'The Quran in Arabic: all 114 surahs in the Uthmani script',
+    subject: `The complete Quran in Arabic${english ? ' with the Saheeh International English translation' : ''}, all 114 surahs and 6,236 ayahs, with a list of contents to press. Free from Fortress of Muslim.`,
+    keywords: `Quran, Quran PDF, Quran in Arabic${english ? ' and English, Saheeh International' : ''}, Uthmani script, mushaf, القرآن الكريم`,
   });
   book.whole = true;
   const { pdf } = book;
-  cover(book, { arabicTitle: 'القرآن الكريم', title: 'The Quran', lines: ['All 114 surahs in Arabic', 'Uthmani script'] });
+  cover(book, { arabicTitle: 'القرآن الكريم', title: 'The Quran', lines: english ? ['All 114 surahs in Arabic and English', 'Translation: Saheeh International'] : ['All 114 surahs in Arabic', 'Uthmani script'] });
   const fill = contents(book, surahs.length);
   const rows = [];
-  const d = (value) => value * 0.84;
+  const d = (value) => value * (english ? 0.78 : 0.84);
   const marker = (n) => `\u06dd${arabicNumber(n)}`;
   const juzOf = (surah, ayah) => juz.findLast(({ start }) => start.surah < surah || (start.surah === surah && start.ayah <= ayah)).number;
   // What stands at the top of each page. A page that opens in the middle of an ayah belongs to that ayah.
@@ -155,7 +159,7 @@ export async function quranPdf({ surahs, juz, bismillah }, { harfbuzz, fonts, da
     const place = opening(book, surah, opens);
     rows.push({ number: surah.number, title: surah.nameSimple, note: surah.nameEnglish, arabic: surah.nameArabic, ...place });
     pdf.bookmark(`${surah.number}. ${surah.nameSimple} (${surah.nameEnglish})`, place.page, place.top);
-    mushaf(book, surah.ayahs, marker, d, (ayahs) => {
+    (english ? withMeaning : mushaf)(book, surah.ayahs, marker, d, (ayahs) => {
       label(fresh || book.y <= 60 ? { surah, juz: juzOf(surah.number, ayahs[0].n) } : undefined);
       fresh = false;
       last = { surah, juz: juzOf(surah.number, ayahs.at(-1).n) };
@@ -172,7 +176,7 @@ export async function quranPdf({ surahs, juz, bismillah }, { harfbuzz, fonts, da
   closing(book, {
     about: [
       'This is the complete Quran, 114 surahs and 6,236 ayahs, in the Uthmani script and the reading of Hafs from Asim.',
-      'Arabic text via Quran.com. Every ayah in this file was compared, letter for letter, with the text on fortressofmuslim.org when it was made.',
+      `Arabic text via Quran.com.${english ? ' English translation by Saheeh International: it gives the meaning of the Quran and is not the Quran itself.' : ''} Every ayah in this file was compared, letter for letter, with the text on fortressofmuslim.org when it was made.`,
       'If you find anything that looks wrong, please write to support@fortressofmuslim.org so it can be put right.',
       'Press the name of a surah in the list of contents to go to it, or the band at the start of a surah to hear it on the site.',
     ],
