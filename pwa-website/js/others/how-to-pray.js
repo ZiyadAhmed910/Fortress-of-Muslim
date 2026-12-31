@@ -8,7 +8,8 @@ import { openPicture, pictureTookBack } from './shared-picture-viewer.js';
 
 // How to pray: wudu, then the prayer one step at a time, then what each of the five prayers is made of.
 //
-// The steps, their sources and where the schools of law differ are data/others/how-to-pray/guide.json.
+// The steps are data/others/how-to-pray/guide.json. Where each comes from, and what the schools of law
+// say differently, is kept for whoever checks it in docs/how-to-pray-sources.json, not on the page.
 // The words themselves are not in there: a step names a dua (uid and part) or a surah, and the text
 // comes from the same files the rest of the app shows. A correction made there reaches this guide too.
 // Only three phrases the app has nowhere else (the takbir, Ameen and the salam) are written in the guide.
@@ -58,18 +59,6 @@ export async function mount(root, ctx) {
   // ---- Pieces ----
 
   const image = (name, alt, extra = '') => `<img src="${ctx.url(picture(name))}" alt="${escapeHtml(alt)}" width="840" height="630" decoding="async" ${extra}>`;
-
-  const sources = (keys) => `
-    <details class="pray-sources">
-      <summary>Sources</summary>
-      <ul>${keys.map((key) => {
-        const [label, href] = guide.sources[key];
-        // Collections the app doesn't carry are named without a link.
-        if (!href) return `<li>${escapeHtml(label)}</li>`;
-        const outside = href.startsWith('https:');
-        return `<li><a href="${escapeHtml(href)}"${outside ? ' target="_blank" rel="noopener"' : ''}>${escapeHtml(label)}</a></li>`;
-      }).join('')}</ul>
-    </details>`;
 
   const listen = (key, { seconds, by } = {}) => `
     <button class="dua-audio-button pray-listen" type="button" data-sound="${key}" aria-pressed="false">
@@ -155,7 +144,6 @@ export async function mount(root, ctx) {
           </ul>
           <p class="pray-legend"><span class="pray-dots" aria-hidden="true"><i class="is-aloud"></i></span> Recited aloud <span class="pray-dots" aria-hidden="true"><i></i></span> Recited quietly</p>
           <p class="pray-small">${escapeHtml(guide.prayersNote)}</p>
-          ${sources(guide.prayersSources)}
         </section>
         <section>
           <h2>Good to know</h2>
@@ -201,15 +189,6 @@ export async function mount(root, ctx) {
             ${item.say ? `<h3>What to say</h3>${item.say.map(sayCard).join('')}` : ''}
             ${item.note ? `<p class="o-note">${escapeHtml(item.note)}</p>` : ''}
             ${item.link ? `<p><a class="pray-link" href="${item.link.href}">${escapeHtml(item.link.text)}</a></p>` : ''}
-            ${item.differ || item.women ? `
-            <details class="pray-differ">
-              <summary>Where the schools differ</summary>
-              <dl>
-                ${(item.differ ?? []).map((entry) => `<div><dt>${escapeHtml(entry.topic)}</dt><dd>${escapeHtml(entry.text)}</dd></div>`).join('')}
-                ${item.women ? `<div><dt>For women</dt><dd>${escapeHtml(item.women)}</dd></div>` : ''}
-              </dl>
-            </details>` : ''}
-            ${sources(item.sources)}
           </div>
         </div>
         <nav class="pray-steps" aria-label="All steps">
@@ -254,7 +233,6 @@ export async function mount(root, ctx) {
           <ol>${steps.map((stepId) => thumb('prayer', byId.get(stepId))).join('')}</ol>
         </section>`).join('')}
         <p class="pray-small">Tap a picture to open that step.</p>
-        ${sources(guide.prayersSources)}
       </div>`;
   }
 
@@ -269,7 +247,6 @@ export async function mount(root, ctx) {
             <li>${item.lead ? `<strong>${escapeHtml(item.lead)}</strong>` : ''}<span>${escapeHtml(item.text)}${item.link ? ` <a class="pray-link" href="${item.link.href}">${escapeHtml(item.link.text)}</a>` : ''}</span></li>`).join('')}
           </ul>
           ${section.note ? `<p class="pray-small">${escapeHtml(section.note)}</p>` : ''}
-          ${sources(section.sources)}
         </section>`).join('')}
       </div>`;
   }

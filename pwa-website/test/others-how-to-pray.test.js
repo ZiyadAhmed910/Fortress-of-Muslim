@@ -15,12 +15,23 @@ const picture = (name) => `data/others/how-to-pray/pictures/${name}.webp`;
 
 describe('the guide', () => {
   it('gives every step a source that has a name and an address', () => {
-    const used = new Set([...steps, ...guide.before].flatMap((step) => step.sources).concat(guide.prayersSources, Object.values(guide.phrases).map((phrase) => phrase.source)));
-    for (const step of [...steps, ...guide.before]) expect(step.sources?.length, step.id ?? step.title).toBeGreaterThan(0);
-    for (const key of used) {
-      expect(guide.sources[key]?.[0], key).toBeTruthy();
-      expect(guide.sources[key][1] ?? '/quran/', key).toMatch(/^(https:\/\/|\/quran\/|\/(bukhari|muslim|tirmidhi)\/book\d+\/\d+a?$)/);
+    const record = read('../docs/how-to-pray-sources.json');
+    const keys = [
+      ...guide.wudu.map((step) => record.wudu[step.id]?.sources),
+      ...guide.prayer.map((step) => record.prayer[step.id]?.sources),
+      ...guide.before.map((section) => record.before[section.title]?.sources),
+      ...Object.keys(guide.phrases).map((name) => [record.phrases[name]]),
+      record.prayers.sources,
+    ];
+    for (const list of keys) expect(list?.length).toBeGreaterThan(0);
+    for (const key of keys.flat()) {
+      expect(record.sources[key]?.[0], key).toBeTruthy();
+      expect(record.sources[key][1] ?? '/quran/', key).toMatch(/^(https:\/\/|\/quran\/|\/(bukhari|muslim|tirmidhi)\/book\d+\/\d+a?$)/);
     }
+  });
+
+  it('says one way to do each step, and leaves the schools and the sources to the record', () => {
+    expect(JSON.stringify(guide)).not.toMatch(/school|scholar|hanafi|maliki|shafi|hanbali|"(sources?|differ|women)"/i);
   });
 
   it('takes its duas from the app, with the words, the reading and the meaning of each', () => {
