@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { gzipSync } from 'node:zlib';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DAILY_COUNT, dailyQuestions, dayKey, dayNumber, displayOptions, kindOf, pairsFor, selectQuestions, shuffled, streakOf,
 } from '../js/others/quiz-bank.js';
@@ -51,6 +52,41 @@ describe('the question bank', () => {
   });
 });
 
+describe('what the app opens', () => {
+  const play = JSON.parse(read('data/others/quiz/play.json'));
+
+  it('is the same bank in two parts', () => {
+    const whole = play.questions.map((q) => {
+      const { explain, sources } = JSON.parse(read(`data/others/quiz/answers/${q.topic}.json`))[q.id];
+      return { ...q, explain, sources, checked: bank.questions.find((x) => x.id === q.id).checked };
+    });
+    expect(whole).toEqual(bank.questions);
+    expect(play.topics).toEqual(bank.topics);
+    expect(play.checked).toBe(bank.questions.every((q) => q.checked));
+  });
+
+  it('opens within the 40 KB a feature may weigh', () => {
+    const files = ['js/others/quiz.js', 'js/others/quiz-bank.js', 'css/others/quiz.css', 'data/others/quiz/play.json'];
+    expect(files.reduce((sum, file) => sum + gzipSync(read(file), { level: 9 }).length, 0)).toBeLessThan(40_000);
+  });
+});
+
+describe('the words', () => {
+  it('never name a source twice, or explain a name with itself', () => {
+    for (const q of bank.questions) {
+      expect(new Set(q.sources.map((s) => s.label)).size, q.id).toBe(q.sources.length);
+      const [, name, meaning] = q.explain.match(/^(.+?) means (.+?)\./) ?? [];
+      if (name) expect(name.replace(/\W/g, ''), q.id).not.toBe(meaning.replace(/\W/g, ''));
+    }
+  });
+
+  it('spell Quran and Ad-Duhaa one way', () => {
+    const words = JSON.stringify(bank);
+    expect(words).not.toMatch(/Qur['’]an/);
+    expect(words).not.toMatch(/Ad-Duha\b/);
+  });
+});
+
 describe('choosing questions', () => {
   it('gives the same set for the same seed', () => {
     const ids = (seed) => selectQuestions(bank, { age: 'teen', seed }).map((q) => q.id);
@@ -97,8 +133,17 @@ describe('today’s five', () => {
     }
   });
 
+  it('come from five different topics, every day', () => {
+    for (const age of AGE_IDS) {
+      for (let day = 1; day <= 365; day += 1) {
+        const key = dayKey(new Date(2027, 0, day));
+        expect(new Set(dailyQuestions(bank, age, key).map((q) => q.topic)).size, `${age} ${key}`).toBe(DAILY_COUNT);
+      }
+    }
+  });
+
   it('do not repeat a question within two weeks', () => {
-    for (const age of AGE_IDS.filter((id) => id !== 'little')) {
+    for (const age of AGE_IDS) {
       const seen = new Set();
       for (let day = 1; day <= 14; day += 1) {
         for (const q of dailyQuestions(bank, age, `2027-02-${String(day).padStart(2, '0')}`)) {
@@ -154,12 +199,23 @@ describe('playing', () => {
   const makeContext = () => ({
     route: { parts: [] },
     signal: new AbortController().signal,
-    asset: async () => bank,
+    asset: async (path) => JSON.parse(read(path)),
     online: () => true,
     onConnection: () => {},
     setTitle: () => {},
     navigate: vi.fn((path) => { route = path; instance.onRoute({ parts: path ? path.split('/') : [] }); }),
   });
+  const stored = () => JSON.parse(localStorage.getItem('fortress_quiz_v1'));
+  const open = async () => {
+    const { mount } = await import('../js/others/quiz.js');
+    instance = await mount(root, makeContext());
+  };
+  const go = async (...parts) => {
+    instance.onRoute({ parts });
+    // Long enough for the explanations to arrive.
+    await new Promise((done) => { setTimeout(done, 0); });
+  };
+  const next = () => root.querySelector('.qz-next').click();
   // Several questions share their words ("Which surah is this ayah from?"), so by the
   // ayah and all the choices too.
   const right = () => {
@@ -177,9 +233,9 @@ describe('playing', () => {
     globalThis.matchMedia ??= () => ({ matches: false });
     document.body.innerHTML = '<div id="root"></div>';
     root = document.getElementById('root');
-    const { mount } = await import('../js/others/quiz.js');
-    instance = await mount(root, makeContext());
+    await open();
   });
+  afterEach(() => { instance?.unmount(); vi.useRealTimers(); });
 
   it('shows today’s five, every topic and an age to choose', () => {
     expect(root.querySelectorAll('.qz-topic')).toHaveLength(bank.topics.length);
@@ -188,8 +244,8 @@ describe('playing', () => {
     expect(route).toBe('daily');
   });
 
-  it('plays the daily quiz to the end, keeps the score and does not let it be replayed', () => {
-    root.querySelector('[data-go="daily"]').click();
+  it('plays the daily quiz to the end, keeps the score and does not let it be replayed', async () => {
+    await go('daily');
     for (let i = 0; i < DAILY_COUNT; i += 1) {
       const question = right();
       const wrong = [...root.querySelectorAll('.qz-option')].find((b) => b.dataset.option !== question.answer).dataset.option;
@@ -199,8 +255,7 @@ describe('playing', () => {
       root.querySelector('.qz-next').click();
     }
     expect(root.querySelector('.qz-score').textContent).toContain('4 of 5');
-    const saved = JSON.parse(localStorage.getItem('fortress_quiz_v1'));
-    expect(saved.daily[dayKey()].score).toBe(4);
+    expect(stored().daily[dayKey()].adult.score).toBe(4);
     instance.onRoute({ parts: ['daily'] });
     expect(root.querySelector('.qz-score').textContent).toContain('4 of 5');
     // The one that was missed waits under Try again.
@@ -216,11 +271,153 @@ describe('playing', () => {
     expect(JSON.parse(localStorage.getItem('fortress_quiz_v1')).history[question.id]).toEqual({ right: 1, wrong: 0, last: 1 });
   });
 
+  const playToTheEnd = (pick = (q) => q.answer) => {
+    while (root.querySelector('.qz-prompt')) {
+      choose(pick(right()));
+      next();
+    }
+  };
+  const wrongOf = (question) => [...root.querySelectorAll('.qz-option')].find((b) => b.dataset.option !== question.answer).dataset.option;
+  const setAge = (age) => {
+    instance.onRoute({ parts: [] });
+    const input = root.querySelector(`[name="qz-age"][value="${age}"]`);
+    input.checked = true;
+    input.dispatchEvent(new Event('change'));
+  };
+
+  it('counts a five that runs past midnight for the day it was begun', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 5, 23, 58) });
+    await go('daily');
+    choose(right().answer);
+    next();
+    vi.setSystemTime(new Date(2027, 0, 6, 0, 3));
+    playToTheEnd();
+    expect(Object.keys(stored().daily)).toEqual(['2027-01-05']);
+    expect(streakOf(stored().daily, '2027-01-06')).toBe(1);
+    await go('daily');
+    expect(root.querySelector('.qz-count').textContent).toBe('1 of 5');
+  });
+
+  it('gives each age its own five', async () => {
+    await go('daily');
+    playToTheEnd();
+    setAge('little');
+    expect(root.querySelector('.qz-start').textContent).toBe('Start');
+    await go('daily');
+    expect(right().ages).toContain('little');
+    expect(right().id).toBe(dailyQuestions(bank, 'little')[0].id);
+    setAge('adult');
+    expect(root.querySelector('.qz-today').textContent).toContain('You got 5 of 5');
+  });
+
+  it('still knows a five from before each age had its own', async () => {
+    const ids = dailyQuestions(bank, 'teen').map((q) => q.id);
+    localStorage.setItem('fortress_quiz_v1', JSON.stringify({ age: 'teen', daily: { [dayKey()]: { score: 3, ids, picks: ['a', 'a', 'a', 'b', 'b'] } } }));
+    await open();
+    expect(root.querySelector('.qz-today').textContent).toContain('You got 3 of 5');
+  });
+
+  it('takes no notice of the second half of a double tap', async () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
+    await go('topic', 'places');
+    const tap = (button) => button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+    vi.advanceTimersByTime(600);
+    tap(root.querySelector('.qz-option'));
+    tap(root.querySelector('.qz-next'));
+    expect(root.querySelector('.qz-sheet').hidden).toBe(false);
+    expect(root.querySelector('.qz-count').textContent).toBe('1 of 10');
+    vi.advanceTimersByTime(600);
+    tap(root.querySelector('.qz-next'));
+    tap(root.querySelector('.qz-option'));
+    expect(root.querySelector('.qz-count').textContent).toBe('2 of 10');
+    expect(root.querySelector('.qz-sheet').hidden).toBe(true);
+    vi.advanceTimersByTime(600);
+    tap(root.querySelector('.qz-option'));
+    expect(root.querySelector('.qz-sheet').hidden).toBe(false);
+  });
+
+  it('goes on where a set was left, also after a reload', async () => {
+    await go('topic', 'places');
+    choose(wrongOf(right()));
+    next();
+    const second = right().id;
+    await go();
+    await open();
+    await go('topic', 'places');
+    expect(root.querySelector('.qz-count').textContent).toBe('2 of 10');
+    expect(right().id).toBe(second);
+    playToTheEnd();
+    expect(root.querySelector('.qz-score').textContent).toContain('9 of 10');
+    await go('topic', 'places');
+    expect(root.querySelector('.qz-count').textContent).toBe('1 of 10');
+  });
+
+  it('tells right from missed in words, and brings back the clue', async () => {
+    await go('listen');
+    choose(wrongOf(right()));
+    next();
+    playToTheEnd();
+    await vi.waitFor(() => expect(root.querySelectorAll('.qz-recap')).toHaveLength(6));
+    expect([...root.querySelectorAll('.qz-recap summary .qz-sr')].map((x) => x.textContent)).toEqual(['Missed:', ...Array(5).fill('Right:')]);
+    expect(root.querySelectorAll('.qz-recap .qz-play')).toHaveLength(6);
+  });
+
+  it('asks again only what was missed at this age', async () => {
+    const adultOnly = bank.questions.find((q) => !q.ages.includes('little')).id;
+    const forLittle = bank.questions.find((q) => q.ages.includes('little') && !q.audio).id;
+    localStorage.setItem('fortress_quiz_v1', JSON.stringify({ age: 'little', history: { [adultOnly]: { wrong: 1, last: 0 }, [forLittle]: { wrong: 1, last: 0 } } }));
+    await open();
+    expect(root.querySelector('[data-go="review"]').textContent).toContain('1 question');
+    await go('review');
+    expect(right().id).toBe(forLittle);
+    expect(root.querySelector('.qz-count').textContent).toBe('1 of 1');
+  });
+
+  it('does not tell someone to try the daily five again', async () => {
+    await go('daily');
+    playToTheEnd(wrongOf);
+    expect(root.querySelector('.qz-result').textContent).not.toContain('try once more');
+    expect(root.querySelector('.qz-result').textContent).toContain('tomorrow');
+  });
+
+  it('says how the clock is going, moves focus along, and has words for a round with no answers', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('requestAnimationFrame', (run) => setTimeout(run, 16));
+    vi.stubGlobal('cancelAnimationFrame', clearTimeout);
+    instance.onRoute({ parts: ['clock'] });
+    choose(right().answer);
+    expect(root.querySelector('.qz-clock-says').textContent).toBe('Right');
+    vi.advanceTimersByTime(500);
+    expect(document.activeElement).toBe(root.querySelector('.qz-prompt'));
+    vi.advanceTimersByTime(70_000);
+    expect(root.querySelector('.qz-score').textContent).toContain('1 of 1');
+    instance.onRoute({ parts: ['clock'] });
+    vi.advanceTimersByTime(70_000);
+    expect(root.querySelector('.qz-empty').textContent).toContain('Time’s up');
+    expect(root.querySelector('[data-act="again"]')).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps keyboard focus through match pairs', async () => {
+    instance.onRoute({ parts: ['match'] });
+    const pair = (id) => root.querySelectorAll(`.qz-tile[data-id="${id}"]`);
+    const [first] = [...root.querySelectorAll('.qz-tile[data-side="left"]')].map((tile) => tile.dataset.id);
+    pair(first).forEach((tile) => { tile.focus(); tile.click(); });
+    expect(document.activeElement.matches('.qz-tile[data-side="left"]:not(:disabled)')).toBe(true);
+  });
+
+  it('shows what a backup has just brought back', async () => {
+    localStorage.setItem('fortress_quiz_v1', JSON.stringify({ age: 'teen', best: { 'clock-teen': 12 } }));
+    window.dispatchEvent(new Event('fortress-data-restored'));
+    expect(root.textContent).toContain('Your best is 12');
+  });
+
   it('survives storage that holds nonsense', async () => {
-    localStorage.setItem('fortress_quiz_v1', '{oops');
-    const { mount } = await import('../js/others/quiz.js');
-    await mount(root, makeContext());
-    expect(root.querySelectorAll('.qz-topic').length).toBe(bank.topics.length);
+    for (const nonsense of ['{oops', '7', '{"age":4,"daily":[],"history":"x","open":{"daily":null}}']) {
+      localStorage.setItem('fortress_quiz_v1', nonsense);
+      await open();
+      expect(root.querySelectorAll('.qz-topic').length, nonsense).toBe(bank.topics.length);
+    }
   });
 });
 

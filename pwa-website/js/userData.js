@@ -11,6 +11,9 @@ import { readQuranAudioStorage, writeQuranAudioStorage } from './quran-audio.js'
 import { getArtMotionPreference, setArtMotionPreference } from './art-motion.js';
 
 const BACKUP_KIND = 'fortress-of-muslim-user-data';
+// Kept by js/others/quiz.js, which is not loaded unless the quiz is opened: its stars and answers go
+// into a backup, and come back out of it, as they are.
+const QUIZ_STORAGE_KEY = 'fortress_quiz_v1';
 
 export function exportUserData() {
   const payload = {
@@ -37,11 +40,12 @@ export function exportUserData() {
     // Tasbih keeps its own localStorage key (a structured {presets, activePresetId,
     // totalLifetimeCount} object, not a handful of independent primitives like the settings
     // above) -- read/written directly here rather than duplicating its shape into `settings`.
-    tasbih: readTasbihStorage(),
+    tasbih: readStored(TASBIH_STORAGE_KEY),
     // Favourite surahs and ayahs, reading position and reader preferences -- its own key/shape too.
     quran: readQuranStorage(),
     // Reciter, repeat mode, word mode and follow-along -- again its own key and shape.
     quranAudio: readQuranAudioStorage(),
+    quiz: readStored(QUIZ_STORAGE_KEY),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -114,6 +118,8 @@ function importUserData(payload) {
   // there is nothing left for it to configure, and every tab is present for everyone.
   if (payload.quran && typeof payload.quran === 'object') writeQuranStorage(payload.quran);
   if (payload.quranAudio && typeof payload.quranAudio === 'object') writeQuranAudioStorage(payload.quranAudio);
+  if (payload.quiz && typeof payload.quiz === 'object') localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(payload.quiz));
+  window.dispatchEvent(new Event('fortress-data-restored'));
 
   applySettings();
   filterList();
@@ -122,9 +128,9 @@ function importUserData(payload) {
   toast('Backup imported.');
 }
 
-function readTasbihStorage() {
+function readStored(key) {
   try {
-    return JSON.parse(localStorage.getItem(TASBIH_STORAGE_KEY));
+    return JSON.parse(localStorage.getItem(key));
   } catch {
     return null;
   }

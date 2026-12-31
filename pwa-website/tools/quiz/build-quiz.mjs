@@ -1,8 +1,12 @@
-// Builds data/others/quiz/questions.json from tools/quiz/questions.mjs plus questions generated from the
+// Builds data/others/quiz from tools/quiz/questions.mjs plus questions generated from the
 // Quran data, and refuses to write anything it cannot stand behind.
 //
-//   node pwa-website/tools/quiz/build-quiz.mjs                 writes data/others/quiz/questions.json
+//   node pwa-website/tools/quiz/build-quiz.mjs                 writes data/others/quiz/
 //   node pwa-website/tools/quiz/build-quiz.mjs --review FILE   also writes the checker's list
+//
+// The questions go out twice: whole, in questions.json, for the class quiz and the pages search engines
+// read; and in the parts the app opens, play.json (what is asked) and answers/<topic>.json (why, and
+// where from), so that opening the quiz stays light.
 //
 // For every ayah a question cites, the words the question relies on must be in the translation this
 // repository ships, so a mistyped reference fails the build instead of teaching something wrong.
@@ -99,7 +103,8 @@ function add(topic, number, ages, prompt, options, explain, sources, extras = {}
   question.options = options.map((text, i) => ({ id: 'abcd'[i], text }));
   question.answer = 'a';
   question.explain = explain;
-  question.sources = sources.map((s) => source(s, id)).filter(Boolean);
+  question.sources = sources.map((s) => source(s, id)).filter(Boolean)
+    .filter((s, i, all) => all.findIndex((other) => other.label === s.label) === i);
   question.checked = CHECKED.has(id);
 
   if (!question.ages.length) fail(id, 'no age group');
@@ -110,6 +115,8 @@ function add(topic, number, ages, prompt, options, explain, sources, extras = {}
   if (!question.sources.length) fail(id, 'no source');
   if (/[—–]/.test(prompt + options.join('') + explain)) fail(id, 'uses a dash');
   if (out.some((q) => q.id === id)) fail(id, 'id used twice');
+  const says = explain.match(/^(.+?) means (.+?)\./);
+  if (says && says[1].replace(/\W/g, '') === says[2].replace(/\W/g, '')) fail(id, 'explains a name with itself');
   out.push(question);
 }
 
@@ -165,7 +172,8 @@ const OPENINGS = [
 // An opening ayah often stops mid-sentence: say so, and close a quotation it leaves open.
 const meaningOf = (en) => {
   const text = en.replace(/\s*—\s*|\s+-\s*$/g, '').replace(/[—–]/g, '-').trim();
-  const cut = /[,;]$/.test(text) ? `${text.slice(0, -1)}…` : text;
+  // The quiz writes Quran without the mark the translation gives it.
+  const cut = (/[,;]$/.test(text) ? `${text.slice(0, -1)}…` : text).replace(/Qur'an/g, 'Quran');
   return (cut.split('"').length - 1) % 2 ? `${cut}"` : cut;
 };
 for (const [n, ages, wrong] of OPENINGS) {
@@ -186,11 +194,16 @@ const LISTENING = [
   [109, 'JTA', [112, 113, 114]], [110, 'JTA', [108, 99, 97]], [111, 'TA', [104, 102, 107]], [112, 'LJTA', [109, 108, 1]],
   [113, 'LJTA', [114, 112, 109]], [114, 'LJTA', [113, 112, 109]],
 ];
+// Two of these are named after a word the ayah itself opens with, which has no other meaning to give.
+const NAMED_AFTER = {
+  36: 'Ya-Sin is named after the two letters it opens with.',
+  106: 'Quraysh is named after the people its first ayah speaks of.',
+};
 for (const [n, ages, wrong] of LISTENING) {
   const verse = ayah(n, opening(n));
   if (texts.get(verse.ar).length !== 1) fail(`surahs-${700 + n}`, `this ayah is found at ${texts.get(verse.ar)}`);
   add('surahs', 700 + n, ages, 'Listen. Which surah is this ayah from?', [name(n), ...wrong.map(name)],
-    `${name(n)} means ${meaning(n)}. It is surah ${n}.`, [`Q ${n}:${opening(n)} | ${verse.en.slice(0, 6)}`],
+    `${NAMED_AFTER[n] ?? `${name(n)} means ${meaning(n)}.`} It is surah ${n}.`, [`Q ${n}:${opening(n)} | ${verse.en.slice(0, 6)}`],
     { audio: { surah: n, ayah: opening(n) } });
 }
 
@@ -225,8 +238,17 @@ const bank = {
   topics: TOPICS,
   questions: out,
 };
-mkdirSync(join(root, 'data', 'others', 'quiz'), { recursive: true });
-writeFileSync(join(root, 'data', 'others', 'quiz', 'questions.json'), `${JSON.stringify(bank)}\n`);
+const write = (file, value) => writeFileSync(join(root, 'data', 'others', 'quiz', file), `${JSON.stringify(value)}\n`);
+mkdirSync(join(root, 'data', 'others', 'quiz', 'answers'), { recursive: true });
+write('questions.json', bank);
+write('play.json', {
+  ...bank,
+  checked: out.every((q) => q.checked),
+  questions: out.map(({ explain, sources, checked, ...asked }) => asked),
+});
+for (const topic of TOPICS) {
+  write(`answers/${topic.id}.json`, Object.fromEntries(out.filter((q) => q.topic === topic.id).map(({ id, explain, sources }) => [id, { explain, sources }])));
+}
 
 // The full-view pictures: the drawings themselves, sharp at any zoom, for the pictures in use.
 mkdirSync(join(root, 'assets', 'others', 'quiz'), { recursive: true });
