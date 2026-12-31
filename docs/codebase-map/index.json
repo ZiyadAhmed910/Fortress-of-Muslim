@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:53:55.086Z",
+  "generatedAt": "2026-12-31T18:01:02.487Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1449,7 +1449,7 @@
     },
     {
       "path": "pwa-website/js/others/shared-picture-viewer.js",
-      "lines": 283,
+      "lines": 286,
       "language": "js",
       "exports": [],
       "imports": [],

@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T17:53:55.086Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T18:01:02.487Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -202,7 +202,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/others/classroom.js` | js | 30 |  |  |
 | `pwa-website/js/others/quiz-bank.js` | js | 130 |  |  |
 | `pwa-website/js/others/quiz.js` | js | 538 |  |  |
-| `pwa-website/js/others/shared-picture-viewer.js` | js | 283 |  |  |
+| `pwa-website/js/others/shared-picture-viewer.js` | js | 286 |  |  |
 | `pwa-website/js/player-artwork.js` | js | 200 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
 | `pwa-website/js/prayer.js` | js | 610 |  |  |
