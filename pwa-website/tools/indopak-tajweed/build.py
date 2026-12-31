@@ -94,7 +94,10 @@ def read_uthmani(markup):
             spans.append((rule, start, len(plain)))
         else:
             plain += part
-    return plain, letters_of(plain), spans
+    # The waw of as-salat carries the small alif itself, so the Uthmani text can only show the long a's colour on it.
+    # The IndoPak print writes that alif on the letter before, and the waw stands alone and silent.
+    spans += [('slnt', waw.start(), waw.start() + 1) for waw in re.finditer('و(?=\u0670)', plain)]
+    return plain, letters_of(plain), sorted(spans, key=lambda span: span[1])
 
 
 def read_indopak(text, words, colours):

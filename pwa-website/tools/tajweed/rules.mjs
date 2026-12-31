@@ -126,14 +126,14 @@ export function findRules(plain) {
     const before = all[i - 1];
     const smallLong = '\u06e5\u06e6';
     const long = (l.letter === 'ا' && !voweled(l) && !has(l, SUKUN) && before && has(before, '\u064e'))
-      || l.letter === '\u0672' || l.marks.includes(SMALL_ALEF)
+      || l.marks.includes(SMALL_ALEF)
       || (l.letter === 'و' && !voweled(l) && !has(l, SUKUN) && before && has(before, '\u064f'))
       || ('ىي\u06e7'.includes(l.letter) && !voweled(l) && !has(l, SUKUN) && before && has(before, '\u0650'))
       || smallLong.includes(l.letter) || has(l, smallLong) || has(l, '\u06e7');
     // His or its, -hu and -hi: the long sound is only there when reading on.
     const dropped = lastLetter && has(l, smallLong);
     if (long && !dropped && !unsaid(l, i, all)) {
-      const small = has(l, '\u06e7') || l.letter === '\u0672' || (l.marks.includes(SMALL_ALEF) && l.letter !== 'ى') || l.letter === '\u06e7' || smallLong.includes(l.letter) || has(l, smallLong);
+      const small = has(l, '\u06e7') || (l.marks.includes(SMALL_ALEF) && l.letter !== 'ى') || l.letter === '\u06e7' || smallLong.includes(l.letter) || has(l, smallLong);
       if (next && isHamza(next)) add(next.word === l.word ? 'madd-connected' : 'madd-separated', l, next, { small });
       else if (next && next.word === l.word && l.marks.includes(MADDAH) && (has(next, SHADDA) || has(next, SUKUN))) add('madd-necessary', l, next, { small });
       else if (next && next.word === l.word && isLast(all, i + 1) && !has(next, '\u064b')) add('madd-stopping', l, next, { small });
@@ -151,7 +151,6 @@ export function findRules(plain) {
     if (l.letter === 'ل' && before?.letter === 'ٱ' && !l.marks && next && has(next, SHADDA) && LETTERS.sun.includes(nameOf(next))) add(/^ٱللَّه/.test(plain.slice(before.at)) ? 'name-of-allah' : 'sun-lam', l, next);
     if (l.letter === 'ل' && before?.letter === 'ٱ' && has(l, SUKUN)) add('moon-lam', l, next);
     if (l.letter === 'ا' && has(l, SUKUN)) add('silent', l, null);
-    if (l.letter === 'و' && !l.marks && all[i + 1]?.letter === '\u0672') add('silent', l, null);
     if (l.letter === 'و' && has(l, SUKUN) && before?.letter === 'أ' && has(before, '\u064f')) add('silent', l, null);
 
     // Two different letters side by side, the first with no vowel at all marked on it.
