@@ -160,8 +160,15 @@ describe('playing', () => {
     setTitle: () => {},
     navigate: vi.fn((path) => { route = path; instance.onRoute({ parts: path ? path.split('/') : [] }); }),
   });
-  const right = () => bank.questions.find((q) => q.prompt === root.querySelector('.qz-prompt').textContent
-    && [...root.querySelectorAll('.qz-option-text')].some((o) => o.textContent === q.options.find((x) => x.id === q.answer).text));
+  // Several questions share their words ("Which surah is this ayah from?"), so by the
+  // ayah and all the choices too.
+  const right = () => {
+    const shown = [...root.querySelectorAll('.qz-option-text')].map((o) => o.textContent);
+    return bank.questions.find((q) => q.prompt === root.querySelector('.qz-prompt').textContent
+      && (q.arabic?.text ?? '') === (root.querySelector('.qz-arabic')?.textContent ?? '')
+      && shown.includes(q.options.find((x) => x.id === q.answer).text)
+      && shown.every((text) => q.options.some((o) => o.text === text)));
+  };
   const choose = (id) => root.querySelector(`[data-option="${id}"]`).click();
 
   beforeEach(async () => {
