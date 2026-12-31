@@ -114,5 +114,5 @@ jobs:
 
       # Forty students, a teacher and a big screen play a whole game over real connections.
       - name: Play a class quiz on the test site
-        if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' && steps.cloudflare.outputs.url != '' }}
-        run: node apps/classroom/tools/simulate-class.mjs "${{ steps.cloudflare.outputs.url }}" --students 40
+        if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
+        run: node apps/classroom/tools/simulate-class.mjs https://test.fortressofmuslim.org --students 40

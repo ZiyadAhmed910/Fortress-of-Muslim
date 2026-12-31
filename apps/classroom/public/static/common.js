@@ -1,4 +1,5 @@
 // Shared by the teacher's page and the big screen.
+import { openPipe } from './pipe.js';
 
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const spaced = (code) => `${String(code).slice(0, 3)} ${String(code).slice(3)}`;
@@ -33,57 +34,58 @@ export function runBar(bar, left, span) {
 /** The connection to a room: says hello, reconnects by itself, notices when a sleeping laptop wakes. */
 export class Line {
   constructor(room, hello, onMessage, onState) {
-    Object.assign(this, { room, hello, onMessage, onState, tries: 0, ended: false, waiting: 0 });
+    Object.assign(this, { room, hello, onMessage, onState, pipe: null, up: false, tries: 0, ended: false, waiting: 0 });
     this.beat = setInterval(() => this.check(), 20000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.check(); });
-    window.addEventListener('online', () => { if (!this.ws) this.open(); });
+    window.addEventListener('online', () => { this.open(); });
     this.open();
   }
 
   open() {
-    if (this.ended || this.ws) return;
-    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/class/live/${this.room}`);
-    this.ws = ws;
-    ws.onopen = () => {
-      this.tries = 0;
-      this.waiting = 0;
-      this.onState(true);
-      this.say(this.hello);
-    };
-    ws.onmessage = ({ data }) => {
-      if (this.ws !== ws) return;
-      if (data === 'pong') { this.waiting = 0; return; }
-      this.onMessage(JSON.parse(data));
-    };
-    ws.onclose = () => {
-      if (this.ws !== ws) return;
-      this.ws = null;
-      if (this.ended) return;
-      this.onState(false);
-      setTimeout(() => this.open(), Math.min(8000, 500 * 1.7 ** this.tries) * (0.7 + Math.random() * 0.6));
-      this.tries += 1;
-    };
+    if (this.ended || this.pipe) return;
+    const mine = openPipe(this.room, {
+      open: () => {
+        this.up = true;
+        this.tries = 0;
+        this.waiting = 0;
+        this.onState(true);
+        this.say(this.hello);
+      },
+      message: (text) => {
+        if (this.pipe !== mine) return;
+        if (text === 'pong') { this.waiting = 0; return; }
+        this.onMessage(JSON.parse(text));
+      },
+      close: () => {
+        if (this.pipe !== mine) return;
+        this.pipe = null;
+        this.up = false;
+        if (this.ended) return;
+        this.onState(false);
+        setTimeout(() => this.open(), Math.min(8000, 500 * 1.7 ** this.tries) * (0.7 + Math.random() * 0.6));
+        this.tries += 1;
+      },
+    });
+    this.pipe = mine;
   }
 
   say(message) {
-    if (this.ws?.readyState !== 1) return false;
-    this.ws.send(JSON.stringify(message));
+    if (!this.up) return false;
+    this.pipe.send(JSON.stringify(message));
     return true;
   }
 
   check() {
-    if (this.ws?.readyState !== 1) return;
-    if (this.waiting && Date.now() - this.waiting > 8000) { this.ws.close(); return; }
-    if (this.waiting) return;
+    if (!this.up || this.waiting) return;
     this.waiting = Date.now();
-    this.ws.send('ping');
-    setTimeout(() => { if (this.waiting) this.ws?.close(); }, 8500);
+    this.pipe.send('ping');
+    setTimeout(() => { if (this.waiting) this.pipe?.close(); }, 8500);
   }
 
   end() {
     this.ended = true;
     clearInterval(this.beat);
-    this.ws?.close();
+    this.pipe?.close();
   }
 }
 

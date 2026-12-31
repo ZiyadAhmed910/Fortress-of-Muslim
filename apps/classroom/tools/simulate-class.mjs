@@ -4,9 +4,12 @@
 //   node tools/simulate-class.mjs http://localhost:8788 --students 40
 //   node tools/simulate-class.mjs https://test.fortressofmuslim.org --students 40
 //
-// It plays a full game, then checks the things that must hold: everyone is counted, nobody is told
+// Every fourth student uses the fallback for networks that block sockets, through the very file the
+// pages load. It plays a full game, then checks the things that must hold: everyone is counted, nobody is told
 // the answer early, the order on the board is the order the answers arrived in, a dropped phone gets
 // its place back, a removed name goes, and nothing is left when the room closes.
+
+import { openPipe } from '../public/static/pipe.js';
 
 const base = process.argv[2] ?? 'http://localhost:8788';
 const flag = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? Number(process.argv[i + 1]) : fallback; };
@@ -16,16 +19,29 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 let failures = 0;
 const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) failures += 1; };
 
+// What pipe.js expects of a browser, with the memory that sockets do not work here already set.
+globalThis.location = new URL(origin);
+globalThis.sessionStorage = { getItem: () => 'ask', setItem() {} };
+const plainFetch = globalThis.fetch;
+globalThis.fetch = (url, options = {}) => plainFetch(new URL(url, origin), { ...options, headers: { origin, ...options.headers } });
+
 class Client {
-  constructor(room, hello) {
+  constructor(room, hello, asks = false) {
     this.all = [];
+    const hear = (data) => { this.last = JSON.parse(data); this.all.push({ at: performance.now(), raw: data, ...this.last }); };
+    if (asks) {
+      this.closed = new Promise((resolve) => {
+        this.ws = openPipe(room, { open: () => this.say(hello), message: hear, close: resolve });
+      });
+      return;
+    }
     this.ws = new WebSocket(`${origin.replace(/^http/, 'ws')}/class/live/${room}`, { headers: { origin } });
     this.closed = new Promise((resolve) => { this.ws.onclose = (e) => resolve(e.code); });
     this.opened = new Promise((resolve, reject) => {
       this.ws.onopen = () => { if (hello) this.say(hello); resolve(); };
       this.ws.onerror = () => reject(new Error('could not connect'));
     });
-    this.ws.onmessage = ({ data }) => { this.last = JSON.parse(data); this.all.push({ at: performance.now(), raw: data, ...this.last }); this.on?.(this.last); };
+    this.ws.onmessage = ({ data }) => hear(data);
   }
   say(message) { this.ws.send(JSON.stringify(message)); }
   async until(test, what, ms = 15000) {
@@ -55,9 +71,9 @@ const intruder = new Client(opened.room, { t: 'host', key: '0'.repeat(40) });
 check((await intruder.closed) === 4004, 'a made-up teacher key is turned away');
 
 let started = performance.now();
-const students = Array.from({ length: COUNT }, (_, i) => new Client(opened.room, { t: 'join', code: opened.code, name: `Student ${i + 1}` }));
+const students = Array.from({ length: COUNT }, (_, i) => new Client(opened.room, { t: 'join', code: opened.code, name: `Student ${i + 1}` }, i % 4 === 3));
 await Promise.all(students.map((s) => s.until((m) => m.t === 'you', 'a seat')));
-console.log(`     ${COUNT} students seated in ${Math.round(performance.now() - started)} ms`);
+console.log(`     ${COUNT} students seated, ${Math.floor(COUNT / 4)} of them without sockets, in ${Math.round(performance.now() - started)} ms`);
 await teacher.until((m) => m.players?.length === COUNT, 'the full list');
 check(teacher.last.players.every((p) => p.on), `the teacher sees all ${COUNT} connected`);
 const copycat = new Client(opened.room, { t: 'join', code: opened.code, name: 'student 1' });
@@ -133,11 +149,10 @@ teacher.say({ t: 'again', settings: { count: 5, secs: 10 } });
 const again = await students[0].until((m) => m.phase === 'lobby' && m.total === 5 && m.score === undefined && m.at > performance.now() - 5000, 'another round');
 check(again.name === 'Student 1', 'the same class can play again');
 students[1].say({ t: 'join', code: opened.code, name: 'Another' });
-await wait(300);
-check(students[1].last.why === 'locked', 'a closed door stays closed');
+check((await students[1].until((m) => m.t === 'no' && m.why !== 'removed', 'a refusal')).why === 'locked', 'a closed door stays closed');
 
 teacher.say({ t: 'finish' });
-check((await students[0].closed) === 4003, 'closing the room sends everyone out');
+check((await Promise.all([students[0].closed, students[3].closed])).every((code) => code === 4003), 'closing the room sends everyone out');
 await screen.until((m) => m.t === 'empty', 'an empty screen');
 check((await fetch(`${origin}/class/api/code/${opened.code}`)).status === 404, 'the code no longer works');
 const later = new Client(opened.room, { t: 'host', key: opened.key });
