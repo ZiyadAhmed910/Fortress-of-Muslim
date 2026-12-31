@@ -161,7 +161,11 @@ through the PWA Worker's `CLASSROOM` service binding; the app holds only a small
 - `/class/board` is the way that needs no student devices and no room: questions and answers for a
   smart board. `public/static/slides.js` writes the same quiz as a .pptx file in the browser.
 - `/class/sizes` (test site only) shows any class page at phone widths side by side.
-- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses.
+- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses. A right code
+  is answered with the room and a pass, and the room wants both, so it cannot be tried directly.
+- `src/rude.ts` refuses swear words as nicknames, in the languages these classes speak. Its test holds
+  the real names it must let in: add to that list before adding a word.
+- A round closes when everyone has answered, but waits 8 seconds for a phone that dropped out.
 - No accounts. `src/keys.ts` explains the three keys (teacher, big screen, room).
 - Children give a nickname and nothing else. A room deletes itself 30 minutes after a game ends, two
   hours after the teacher's last action, or when it is closed. Nothing is kept elsewhere.

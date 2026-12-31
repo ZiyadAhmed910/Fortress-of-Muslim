@@ -70,14 +70,15 @@ async function openRoom(request: Request, env: Env): Promise<Response> {
   const view = await viewKeyOf(key);
   const room = await roomIdOf(view);
   const directory = env.DIRECTORY.getByName('codes');
-  const code = await directory.reserve(room, whoIs(request));
-  if (!code) return json({ error: 'slow' }, 429);
-  const opened = await env.ROOMS.getByName(room).open(room, code, body?.settings);
+  const door = await directory.reserve(room, whoIs(request));
+  if (!door) return json({ error: 'slow' }, 429);
+  const { code, pass } = door;
+  const opened = await env.ROOMS.getByName(room).open(room, code, pass, body?.settings);
   if (!opened.ok) {
     await directory.release(code, room);
     return json({ error: 'no questions' }, 422);
   }
-  return json({ key, view, room, code });
+  return json({ key, view, room, code, pass });
 }
 
 // Questions with their answers, for a teacher who shows them to the room. Nothing is kept: the browser
