@@ -1,4 +1,3 @@
-import { pdfLink } from './pdf.js';
 import { state } from './state.js';
 import { setScreen, syncAddress } from './seo.js';
 import { els } from './dom.js';
@@ -44,6 +43,7 @@ export function renderReader() {
   els.partCount.textContent = `${state.currentPart + 1}/${entry.parts.length}`;
   els.readerFavouriteButton.textContent = state.favourites.has(entry.uid) ? '★' : '☆';
   els.readerFavouriteButton.classList.toggle('active', state.favourites.has(entry.uid));
+  els.readerPdfButton.href = `/hisn/chapter${Number(entry.sequence ?? entry.id)}.pdf`;
   els.previousButton.disabled = state.currentIndex === 0 && state.currentPart === 0;
   els.nextButton.disabled = state.currentIndex === state.filtered.length - 1 && state.currentPart === entry.parts.length - 1;
   const role = entry.partRoles?.[state.currentPart] || 'supplication';
@@ -53,8 +53,7 @@ export function renderReader() {
   els.duaContent.innerHTML = (note
     ? `<div class="segment ${role === 'virtue' ? 'virtue' : 'context'}"><span class="segment-label">${note.label}</span><p>${note.detail}</p></div>`
     : '')
-    + partHtml(part, role)
-    + pdfLink(`/hisn/chapter${Number(entry.sequence ?? entry.id)}`, 'dua');
+    + partHtml(part, role);
   syncAddress();
 }
 

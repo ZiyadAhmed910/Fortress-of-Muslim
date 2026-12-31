@@ -2,29 +2,27 @@ import { BUILD_VERSION } from './constants.js';
 import { toast } from './utils.js';
 
 // The link to a page's PDF: the page's own address with .pdf after it. The server makes the file when
-// it is asked for (edge/pdf.js), so nothing of it is in the app.
-//
-// On Android the share sheet has no way to save a file but to "print" it, which puts it on another paper
-// size, so there one button saves and another shares.
-const android = /Android/.test(navigator.userAgent) && Boolean(navigator.canShare);
-export const pdfLink = (path, what, label = `PDF of this ${what}`) => `<p class="pdf-links"><a class="pdf-link" href="${path}.pdf" data-pdf="${what}"${
-  android ? ' download>Save PDF</a><button class="pdf-link" type="button" data-share-pdf>Share PDF</button>' : ` target="_blank" rel="noopener">${label}</a>`}</p>`;
+// it is asked for (edge/pdf.js), so nothing of it is in the app. The icon stands at the top of a dua, a
+// surah or a hadith, beside the star where there is one; the reader's own is in index.html.
+export const pdfIcon = (path, what) => `<a class="star-button pdf-button" href="${path}.pdf" target="_blank" rel="noopener" data-pdf="${what}" aria-label="PDF of this ${what}" title="PDF of this ${what}">`
+  + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg></a>';
 
 /**
- * In a browser tab the link just opens. The installed app on an iPhone has no way back from a file, so
- * there it goes to the share sheet, which can save it. Sharing is a module fetched on the first press.
+ * In a browser the link opens the file. On Android it asks whether to save or share it, because the
+ * share sheet there can keep a file only by "printing" it onto another paper size. The installed app on
+ * an iPhone has no way back from a file, so there it goes to the share sheet, which can save it. Both
+ * are in a module fetched on the first press.
  */
 export function bindPdfLinks() {
   document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('[data-pdf],[data-share-pdf]');
+    const link = event.target.closest?.('[data-pdf]');
     if (!link) return undefined;
-    const share = 'sharePdf' in link.dataset || (!android && navigator.canShare
-      && (navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches));
-    if (navigator.onLine && !share) return android && toast('Saving to your Downloads folder.');
+    const android = /Android/.test(navigator.userAgent);
+    const installed = navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches;
+    if (navigator.onLine && !(navigator.canShare && (android || installed))) return undefined;
     event.preventDefault();
     if (!navigator.onLine) return toast('PDFs need an internet connection.');
-    const file = link.dataset.pdf ? link : link.previousElementSibling;
     return import(/* @vite-ignore */ `./others/pdf-share.js?v=${BUILD_VERSION}`)
-      .then(({ sharePdf }) => sharePdf(file, link, toast), () => window.open(file.href, '_blank', 'noopener'));
+      .then(({ choosePdf, sharePdf }) => (android ? choosePdf : sharePdf)(link, toast), () => window.open(link.href, '_blank', 'noopener'));
   });
 }

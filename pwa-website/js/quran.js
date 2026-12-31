@@ -1,4 +1,4 @@
-import { pdfLink } from './pdf.js';
+import { pdfIcon } from './pdf.js';
 import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
 import { state } from './state.js';
@@ -1011,7 +1011,7 @@ function renderSurah(surah) {
     <header class="surah-header">
       <h2>${escapeHtml(surah.nameSimple)} <span dir="rtl" lang="ar">${escapeHtml(surah.nameArabic)}</span></h2>
       <p>${escapeHtml(surah.nameEnglish)} &middot; ${surah.ayahCount} ayahs &middot; ${surah.revelationPlace === 'makkah' ? 'Meccan' : 'Medinan'}</p>
-
+      ${pdfIcon(`/quran/${surah.number}${prefs.translation ? '' : '-arabic'}`, 'surah')}
     </header>
     ${surah.bismillahPre ? `
       <div class="surah-bismillah" id="bismillah-${surah.number}">
@@ -1023,7 +1023,6 @@ function renderSurah(surah) {
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>
     ${prefs.paginated ? renderPager(page, totalPages) : ''}
-    ${pdfLink(`/quran/${surah.number}${prefs.translation ? '' : '-arabic'}`, 'surah')}
     ${renderSurahNav(surah.number)}
     ${renderUtilityBar(surah, faved)}
   `;

@@ -1848,9 +1848,9 @@ uploading to Bluehost.
 ### Unreleased — A PDF of every dua, surah and hadith
 
 - Each dua, surah and hadith has a designed PDF at the page's own address with `.pdf` after it, such as
-  `/hisn/chapter41.pdf`, `/quran/93.pdf` and `/bukhari/book1/1.pdf`, with a button to it under the text. Links
-  and a QR code back to the page, and Arabic that can be searched and copied. Android has one button that
-  saves the file and one that shares it; the installed app on an iPhone opens the share sheet.
+  `/hisn/chapter41.pdf`, `/quran/93.pdf` and `/bukhari/book1/1.pdf`, with a button to it at the top, beside the
+  star. Links and a QR code back to the page, and Arabic that can be searched and copied. Android asks whether
+  to save the file or share it; the installed app on an iPhone opens the share sheet.
 - The page has the proportions of Letter paper, so it fills a Letter sheet from edge to edge and the width
   of an A4 one, whatever the phone's print screen is set to.
 - Made when somebody asks, from the data the page itself uses, by a Worker of its own (`apps/pdf`), and kept
