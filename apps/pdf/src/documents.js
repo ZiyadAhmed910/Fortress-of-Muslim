@@ -1,5 +1,11 @@
-// The designs: a dua, a surah and a hadith as an A5 page. A5 because most of these are opened on a
-// phone, where an A4 page has to be zoomed, and because it is a real book size for anyone who prints.
+// The designs: a dua, a surah and a hadith as pages the size of a small book, because most of these are
+// opened on a phone, where an A4 page has to be zoomed.
+//
+// The page has the proportions of US Letter paper, the widest of the sizes people print on. A phone's
+// print screen makes a page as large as fits and puts it in the top left corner. A page with narrower
+// proportions (A5, which this was at first) left a white strip down the right side of a Letter sheet,
+// with the heading cut short and everything off centre. This one fills Letter, and on A4 it fills the
+// width and leaves its space at the foot, where a page has space anyway.
 
 import { qrCells } from '../../classroom/public/static/qr.js';
 import { linkPath, orderedPieces } from '../../../pwa-website/js/dua-layout.js';
@@ -8,8 +14,8 @@ import { drawLine, paragraph } from './layout.js';
 import { PdfDocument } from './writer.js';
 
 export const SITE = 'https://fortressofmuslim.org';
-export const WIDTH = 419.53;
-export const HEIGHT = 595.28;
+export const WIDTH = 440;
+export const HEIGHT = (WIDTH * 11) / 8.5;
 export const MARGIN = 36;
 export const INNER = WIDTH - MARGIN * 2;
 export const BOTTOM = HEIGHT - 44;
@@ -33,12 +39,17 @@ export const arabicNumber = (value) => String(value).replace(/\d/g, (digit) => A
  * Tries a document at its natural size, then a little tighter if that saves a page: a last page with
  * two lines on it, or only the way back to the site, is a page nobody wanted.
  */
-async function fitted(make) {
+async function fitted(make, { tighten = false } = {}) {
   let best;
   for (const [density, compact] of [[1, false], [0.95, false], [1, true], [0.93, true], [0.87, true], [0.82, true]]) {
     const book = make({ density, compact });
     if (!best || book.pdf.pages.length < best.pdf.pages.length) best = book;
     if (best.pdf.pages.length === 1 || (best.pdf.pages.length > 2 && best.fullness > 0.5)) break;
+  }
+  // Eight pages of duas read as well a touch smaller, on seven.
+  if (tighten && best.pdf.pages.length > 2) {
+    const book = make({ density: 0.93, compact: false });
+    if (book.pdf.pages.length < best.pdf.pages.length) best = book;
   }
   return best.finish();
 }
@@ -95,8 +106,8 @@ export class Book {
   /** A size, line height or gap of the body, at this document's density. */
   d(value) { return value * this.density; }
 
-  /** Flows a paragraph down the page and on to the next, never leaving one line alone on either. */
-  flow(spans, { gap = 0, x = MARGIN, width = INNER, role = 'P', baseline = 0.72, keep = false, ...options }) {
+  /** Flows a paragraph down the page and on to the next, with at least `least` lines on either. */
+  flow(spans, { gap = 0, x = MARGIN, width = INNER, role = 'P', baseline = 0.72, keep = false, least = 2, ...options }) {
     const block = paragraph(spans, { width, ...options });
     const { lineHeight, lines } = block;
     let element = { role, lang: options.rtl ? 'ar' : undefined, kids: [] };
@@ -107,8 +118,8 @@ export class Book {
       let fit = Math.floor((this.room() + lineHeight * 0.15) / lineHeight);
       const left = lines.length - index;
       if (fit < left) {
-        if (left - fit === 1) fit -= 1;
-        if (fit < 2) {
+        if (left - fit < least) fit = left - least;
+        if (fit < least) {
           this.newPage();
           continue;
         }
@@ -229,6 +240,9 @@ export class Book {
   }
 }
 
+// An Arabic text of up to this many lines is never parted by the end of a page.
+const KEEP = 5;
+
 const LABELS = { note: 'Note', virtue: 'The reward' };
 const isLeadIn = (piece) => piece.text.length <= 44 && piece.text.endsWith(':');
 
@@ -279,10 +293,14 @@ export function readings(book, entry) {
     const words = role !== 'instruction' && role !== 'virtue';
     const blocks = orderedPieces(part, role).flatMap((segment) => piece(book, segment, words));
     blocks.at(-1).options.gap = d(index === entry.parts.length - 1 ? 8 : 18);
-    // A reading stays on one page when a page can hold it. In a whole book that would leave too many
-    // pages half empty, so there it may start on a page with room for a good part of it.
-    const height = blocks.reduce((sum, { spans, options }) => sum + book.measure(spans, options) + options.gap, many ? d(22) : 0) - 8;
-    if (index && height > book.room() && ((height < BOTTOM - 56 && !(book.whole && book.room() > 240)) || book.room() < 150)) book.newPage();
+    // A reading starts wherever there is room for its first words, whole when they are a few lines, and
+    // for whatever stands before them.
+    const first = Math.max(0, blocks.findIndex(({ options }) => options.rtl));
+    const height = blocks.slice(0, first + 1).reduce((sum, { spans, options }, at) => {
+      const own = book.measure(spans, options);
+      return sum + (at === first && own > options.lineHeight * KEEP ? options.lineHeight * 4 : own + (at < first ? options.gap : 0));
+    }, many ? d(22) : 0);
+    if (index && height > book.room()) book.newPage();
     if (many) {
       const cy = book.y + d(4);
       if (index && book.y > 60) {
@@ -301,13 +319,13 @@ export function readings(book, entry) {
       const { url, label, ...rest } = options;
       if (url && book.room() < own) book.newPage();
       if (url) book.pdf.link(MARGIN, book.y - 2, INNER, own + 4, url, label);
-      book.flow(spans, rest);
+      book.flow(spans, rest.rtl ? { ...rest, keep: own <= rest.lineHeight * KEEP + 0.01, least: 3 } : rest);
     });
   });
 }
 
 /** A chapter of Hisn al-Muslim: `entry` as it is in pwa-website/data/duas.json. */
-export const duaPdf = (entry, options) => fitted((fit) => duaBook(entry, { ...options, fit }));
+export const duaPdf = (entry, options) => fitted((fit) => duaBook(entry, { ...options, fit }), { tighten: true });
 function duaBook(entry, { harfbuzz, fonts, date, hasAudio, title, fit }) {
   const url = `${SITE}/hisn/chapter${entry.sequence}`;
   const book = new Book({

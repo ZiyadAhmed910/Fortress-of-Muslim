@@ -1,8 +1,8 @@
 // The whole Quran and the whole of Hisn al-Muslim as PDF books. They are made with each version of the
 // site (apps/pdf/tools/make-books.mjs), so they always hold the text the app itself shows.
 //
-// The buttons are ordinary links with data-pdf, so js/pdf.js looks after them: a new tab in a browser,
-// the share sheet in the installed app.
+// The buttons are the same ones the pages have (js/pdf.js).
+import { pdfLink } from '../pdf.js';
 
 const BOOKS = [
   { file: 'quran-arabic', arabic: 'القرآن الكريم', title: 'The Quran', text: 'All 114 surahs in Arabic, in the Uthmani script, with a list of contents you can press.' },
@@ -15,13 +15,13 @@ export async function mount(root, ctx) {
   root.innerHTML = `
     ${BOOKS.map((book) => `
       <section class="pdf-book o-card">
-        <a class="pdf-book-cover" href="/books/${book.file}.pdf" target="_blank" rel="noopener" data-pdf="book" tabindex="-1" aria-hidden="true">
+        <div class="pdf-book-cover" aria-hidden="true">
           <span lang="ar" dir="rtl">${book.arabic}</span><small>${book.title}</small>
-        </a>
+        </div>
         <div>
           <h2>${book.title}</h2>
           <p>${book.text}</p>
-          <a class="o-button" href="/books/${book.file}.pdf" target="_blank" rel="noopener" data-pdf="book" aria-label="Open ${book.title} as a PDF">Open the PDF</a>
+          ${pdfLink(`/books/${book.file}`, 'book', 'Open the PDF')}
           <span class="pdf-book-size" data-size="${book.file}"></span>
         </div>
       </section>`).join('')}

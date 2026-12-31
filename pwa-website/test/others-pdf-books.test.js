@@ -12,7 +12,7 @@ describe('the PDF books page', () => {
     vi.stubGlobal('fetch', async () => Response.json({ 'quran-arabic.pdf': 6669851, 'quran-arabic-english.pdf': 9437184, 'hisn-al-muslim.pdf': 1981496 }));
     await mount(root, ctx);
     await settle();
-    expect([...root.querySelectorAll('a.o-button[data-pdf]')].map((link) => link.getAttribute('href'))).toEqual(BOOKS.map(({ path }) => path));
+    expect([...root.querySelectorAll('a.pdf-link[data-pdf]')].map((link) => link.getAttribute('href'))).toEqual(BOOKS.map(({ path }) => path));
     expect([...root.querySelectorAll('.pdf-book-size')].map((size) => size.textContent)).toEqual(['6.4 MB', '9.0 MB', '1.9 MB']);
   });
 
@@ -21,6 +21,6 @@ describe('the PDF books page', () => {
     vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
     await mount(root, ctx);
     await settle();
-    expect(root.querySelectorAll('a.o-button')).toHaveLength(BOOKS.length);
+    expect(root.querySelectorAll('a.pdf-link')).toHaveLength(BOOKS.length);
   });
 });

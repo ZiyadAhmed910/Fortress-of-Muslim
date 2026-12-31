@@ -1837,8 +1837,8 @@ uploading to Bluehost.
 
 ### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
 
-- Others > PDF books: the Quran in Arabic (717 A5 pages, 6.4 MB), the Quran with the
-  Saheeh International English (1,184 pages, 10.7 MB) and all of Hisn al-Muslim (197 pages, 1.7 MB),
+- Others > PDF books: the Quran in Arabic (723 pages, 6.4 MB), the Quran with the
+  Saheeh International English (1,206 pages, 10.8 MB) and all of Hisn al-Muslim (193 pages, 1.7 MB),
   each with a cover, a list of contents to press, and bookmarks. The Quran's pages name their surah and juz.
 - `apps/pdf/tools/make-books.mjs` makes them on every deploy from the data being deployed, and nothing is
   kept in the repository, so a correction to a dua or an ayah cannot miss them. The build reads the finished
@@ -1848,9 +1848,11 @@ uploading to Bluehost.
 ### Unreleased — A PDF of every dua, surah and hadith
 
 - Each dua, surah and hadith has a designed PDF at the page's own address with `.pdf` after it, such as
-  `/hisn/chapter41.pdf`, `/quran/93.pdf` and `/bukhari/book1/1.pdf`, with a button to it under the text. A5
-  pages, links and a QR code back to the page, and Arabic that can be searched and copied. In the
-  installed app the button opens the phone's share sheet.
+  `/hisn/chapter41.pdf`, `/quran/93.pdf` and `/bukhari/book1/1.pdf`, with a button to it under the text. Links
+  and a QR code back to the page, and Arabic that can be searched and copied. Android has one button that
+  saves the file and one that shares it; the installed app on an iPhone opens the share sheet.
+- The page has the proportions of Letter paper, so it fills a Letter sheet from edge to edge and the width
+  of an A4 one, whatever the phone's print screen is set to.
 - Made when somebody asks, from the data the page itself uses, by a Worker of its own (`apps/pdf`), and kept
   at the edge for a day or until the next deploy. The app gains one small file and no fonts.
 - A surah has the Saheeh International English under each ayah. With the translation hidden in the reader, the
