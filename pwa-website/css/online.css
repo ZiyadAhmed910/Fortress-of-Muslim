@@ -143,8 +143,7 @@
 .hadith-metadata dd { margin: 0.18rem 0 0; font-size: 0.85rem; }
 .hadith-text { padding: 0.45rem 0; }
 /* The PDF of the dua, surah or hadith on screen (js/pdf.js). */
-.pdf-link { display: flex; gap: 0.5rem; align-items: center; justify-content: center; width: fit-content; min-height: 2.75rem; margin: 1.1rem auto 0.3rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 999px; color: var(--accent-strong); background: var(--paper-strong); font-size: 0.88rem; font-weight: 750; text-decoration: none; }
-.pdf-link svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pdf-link { display: block; width: fit-content; margin: 1.1rem auto 0.3rem; padding: 0.7rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; color: var(--accent-strong); background: var(--paper-strong); font-size: 0.88rem; font-weight: 750; text-decoration: none; }
 .pdf-link[aria-busy="true"] { opacity: 0.55; }
 .source-link { display: inline-flex; margin-top: 0.5rem; color: var(--accent-strong); font-weight: 800; }
 /* Ask reads bottom-up like every other chat, the composer pinned beneath the conversation. With it

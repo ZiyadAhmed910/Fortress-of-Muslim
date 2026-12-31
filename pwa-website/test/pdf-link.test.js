@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The PDF button: a plain link in a browser tab, the phone's share sheet in the installed app.
@@ -31,6 +32,10 @@ afterEach(() => { vi.unstubAllGlobals(); vi.doUnmock('../js/utils.js'); });
 const toasts = async () => (await import('../js/utils.js')).toast.mock.calls.flat();
 
 describe('the PDF button', () => {
+  it('leaves the share step out of the first load', () => {
+    for (const file of ['sw.js', 'index.html']) expect(readFileSync(file, 'utf8')).not.toContain('pdf-share');
+  });
+
   it('is a link to the page with .pdf after it', async () => {
     const { pdfLink } = await import('../js/pdf.js');
     expect(pdfLink('/quran/93', 'surah')).toMatch(/^<a class="pdf-link" href="\/quran\/93\.pdf" target="_blank" rel="noopener"/);

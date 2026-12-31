@@ -1,8 +1,10 @@
 import { inflateSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { duaPdf, hadithPdf, surahPdf } from '../src/documents.js';
 import { mushafMarks } from '../src/layout.js';
 import { openEngine, readJson, surahWords } from '../tools/node.mjs';
+
+vi.setConfig({ testTimeout: 60000 }); // whole surahs, on a busy machine
 
 // Reads the letters back out of a finished file, the way a PDF reader does: the hidden text under each
 // line of Arabic, through the font's ToUnicode table, turned round from page order to reading order.
@@ -62,7 +64,7 @@ describe('the Arabic in a PDF', () => {
     const engine = await openEngine();
     const { entries } = await readJson('pwa-website/data/duas.json');
     for (const entry of entries) expect((await duaPdf(entry, engine)).length).toBeGreaterThan(20000);
-  }, 60000);
+  });
 });
 
 describe('tanween', () => {

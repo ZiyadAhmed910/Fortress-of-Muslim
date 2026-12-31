@@ -1,30 +1,17 @@
 // Today's date in the Hijri calendar, and the next date in it that matters.
 //
-// Where the date comes from, and why it is labelled
-// --------------------------------------------------
-// The Hijri calendar is not settled by astronomy the way prayer times are. A month begins when the
-// new crescent is sighted, and who sights it and where is decided locally -- the same day can be
-// the 29th of a month in one country and the 1st of the next in another. So there is no single
-// correct Hijri date to compute, only conventions for estimating one.
+// A Hijri month begins when the crescent is sighted, which is decided locally, so there is no single
+// correct date to compute, only conventions for estimating one. This uses the browser's own Umm
+// al-Qura calendar (Intl, `islamic-umalqura`), the one Saudi Arabia publishes, and shifts it by whole
+// days for where you are: South Asia and Morocco usually begin a month a day later. The region comes
+// from the prayer-times location, or the device's time zone (HIJRI_REGIONS below). Anyone can set the
+// shift themselves, because the local announcement is the final word; the screen says which rule it used.
 //
-// This uses the browser's own Umm al-Qura calendar (Intl, `islamic-umalqura`): the pre-calculated
-// calendar Saudi Arabia publishes, and the most widely used civil convention -- then shifts it by a
-// whole number of days for where you are. Saudi Arabia and the Gulf follow Umm al-Qura. South Asia
-// and Morocco usually begin each month a day later, because the month there starts with a local
-// sighting of the crescent. The region comes from the prayer-times location when there is one, and
-// from the device's time zone when there is not (HIJRI_REGIONS below) -- both known on the device,
-// offline, with no extra permission. Anyone can set the shift themselves, because the local
-// announcement, not a table, is the final word; the screen says which rule it used.
+// Month names come from HIJRI_MONTHS, not Intl: Chrome on Android ships no Hijri month names and
+// silently gives the Gregorian name of the same number (Rabi' al-Thani was shown as "April").
 //
-// Month names come from HIJRI_MONTHS, not from Intl. Chrome on Android ships trimmed calendar data
-// with no Hijri month names, and there Intl falls back to the Gregorian name of the same number
-// without saying so: Rabi' al-Thani, month 4, was shown as "April". The month number Intl gives is
-// right; only its name was borrowed.
-//
-// Where the browser has no Umm al-Qura calendar, this returns nothing and the card is hidden. It
-// deliberately does not fall back to a second calculation: one clearly labelled date is honest, but
-// two quietly different dates in one app -- depending on which browser someone happens to use --
-// would be worse than no date at all.
+// Where the browser has no Umm al-Qura calendar, this returns nothing and the card is hidden. A second
+// calculation would mean two quietly different dates in one app, which is worse than none.
 
 const LOCALE = 'en-u-ca-islamic-umalqura';
 // A Hijri year is 354 or 355 days, so every event recurs within this window.

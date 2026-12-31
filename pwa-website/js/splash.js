@@ -1,24 +1,17 @@
 /*
- * The opening animation, the same one the Android app plays on launch: the gold crescent turns in,
- * the dome rises, the star lights, then a ring and eight stars open out, the mark lifts, the name
- * comes in, and the whole layer fades up and away. About 2.4 seconds; a tap, click or key skips it.
+ * The opening animation, the same one the Android app plays on launch. About 2.4 seconds; a tap,
+ * click or key skips it.
  *
- * It is an experiment, kept in this one file so it can be switched off or taken out cleanly:
- *   - to switch it off, set ENABLED below to false;
- *   - to remove it, delete this file and its <script> tag at the top of <body> in index.html
- *     (and its line in sw.js and test/splash.test.js).
+ * It is an experiment, kept in this one file. To switch it off, set ENABLED below to false. To remove
+ * it, delete this file, its <script> tag at the top of <body> in index.html, its line in sw.js and
+ * test/splash.test.js.
  *
- * It is a classic script loaded at the top of <body>, not a module, because modules run only after
- * the page has painted: the cover has to be in place before the first frame or the home screen
- * would flash under it. Nothing here waits on the app, and the app never waits on this. The app
- * loads underneath while it plays, and any error just removes the cover.
+ * It is a classic script at the top of <body>, not a module, because modules run only after the page
+ * has painted and the home screen would flash under it. The app loads underneath and never waits on
+ * it, and any error just removes the cover.
  *
- * It plays once per visit (per tab), on the home address only. It stays out of the way for
- * - anyone who asked their system for reduced motion, or chose still artwork in Settings;
- * - deep links (a surah, a dua, a hadith), home-screen shortcuts and reminder notifications,
- *   which open straight onto what was asked for, as in the Android app;
- * - tabs opened in the background, and automated browsers (test runs, screenshot tools).
- * Adding ?splash to the address plays it anyway, for checking it.
+ * It plays once per visit (per tab), on the home address only: not for reduced motion or still artwork,
+ * deep links, shortcuts, reminders, background tabs or automated browsers. ?splash plays it anyway.
  */
 (function () {
   'use strict';
