@@ -98,7 +98,8 @@
       "short": "Intention",
       "picture": "stand",
       "alt": "Standing upright on a prayer mat, arms at the sides, facing the qibla",
-      "do": ["Stand upright, facing the qibla.", "Know in your heart which prayer you are about to pray, such as Fajr."]
+      "do": ["Stand upright, facing the qibla.", "Know in your heart which prayer you are about to pray, such as Fajr."],
+      "link": {"text": "Find the qibla", "href": "/?screen=qibla"}
     },
     {
       "id": "takbir",
@@ -141,7 +142,8 @@
       "picture": "qiyam",
       "alt": "Standing with the right hand over the left, eyes lowered. A close view shows the hands",
       "do": ["In the first two rak‘ahs, recite some more of the Quran. A short surah is enough."],
-      "say": [{"surahs": [112, 108, 103, 113, 114]}]
+      "say": [{"surahs": [112, 108, 103, 113, 114]}],
+      "note": "Recite it aloud or quietly, the same as Al-Fatihah."
     },
     {
       "id": "ruku",
@@ -206,7 +208,11 @@
       "short": "Stand",
       "picture": "qiyam",
       "alt": "Standing again with the right hand over the left",
-      "do": ["Say the takbir and stand up.", "Pray this rak‘ah like the first, from Al-Fatihah to the second sujud. The opening dua is not repeated."],
+      "do": [
+        "Say the takbir and stand up.",
+        "Pray this rak‘ah like the first, from Al-Fatihah to the second sujud. The opening dua is not repeated.",
+        "When you have finished it, go on to the next step."
+      ],
       "say": [{"phrase": "takbir"}]
     },
     {
@@ -215,8 +221,11 @@
       "short": "Tashahhud",
       "picture": "tashahhud",
       "alt": "Sitting on the left foot, the right index finger pointing towards the qibla",
-      "do": ["After every two rak‘ahs, sit and say the tashahhud.", "Rest your hands on your thighs and point with your right index finger."],
-      "say": [{"dua": "dua-022", "part": 1}],
+      "do": [
+        "After every two rak‘ahs, say the takbir as you come up from the second sujud. Then sit and say the tashahhud.",
+        "Rest your hands on your thighs and point with your right index finger."
+      ],
+      "say": [{"phrase": "takbir"}, {"dua": "dua-022", "part": 1}],
       "note": "Fajr has only two rak‘ahs, so this is its last sitting. Go on to the last sitting below."
     },
     {
@@ -227,7 +236,8 @@
       "alt": "Standing again with the right hand over the left",
       "do": [
         "Say the takbir and stand. Maghrib has one more rak‘ah. Dhuhr, Asr and Isha have two more.",
-        "Recite only Al-Fatihah, quietly, then bow and prostrate as before."
+        "Recite only Al-Fatihah, quietly, then bow and prostrate as before.",
+        "When you have prayed every rak‘ah, go on to the next step."
       ],
       "say": [{"phrase": "takbir"}]
     },
@@ -238,10 +248,10 @@
       "picture": "last-sitting",
       "alt": "Sitting on the mat with the left foot out under the right shin and the right foot upright",
       "do": [
-        "Sit on the ground with your left foot out under your right leg, as in the picture, or sit the way you did before.",
-        "Say the tashahhud again, then ask Allah to bless the Prophet ﷺ and his family."
+        "After the second sujud of your last rak‘ah, say the takbir and sit up. Sit on the ground with your left foot out under your right leg, as in the picture, or sit the way you did before.",
+        "Say the tashahhud, then ask Allah to bless the Prophet ﷺ and his family."
       ],
-      "say": [{"dua": "dua-022", "part": 1}, {"dua": "dua-023", "part": 1}]
+      "say": [{"phrase": "takbir"}, {"dua": "dua-022", "part": 1}, {"dua": "dua-023", "part": 1}]
     },
     {
       "id": "refuge",
@@ -281,6 +291,7 @@
     {"id": "maghrib", "name": "Maghrib", "time": "After sunset", "rakahs": 3, "aloud": 2, "before": 0, "after": 2},
     {"id": "isha", "name": "Isha", "time": "Night", "rakahs": 4, "aloud": 2, "before": 0, "after": 2}
   ],
+  "rakah": "A rak‘ah is one round of the prayer: standing to recite Al-Fatihah, then ruku, then two sujuds.",
   "prayersNote": "Isha is followed by Witr, which ends the night’s prayers.",
   "before": [
     {

@@ -14,7 +14,10 @@ const words = ({ arabic: ar, transliteration, meaning }) => arabic(ar) + (transl
 
 function said(item, { guide, entries, fatihah }) {
   if (item.phrase) return words(guide.phrases[item.phrase]);
-  if (item.dua) return words(duaWords(entries, item.dua, item.part));
+  if (item.dua) {
+    return duaWords(entries, item.dua, item.part).pieces
+      .map((piece) => [piece.label, piece.times].filter(Boolean).map(para).join('') + words(piece)).join('');
+  }
   if (item.surah === 1) return arabic(fatihah.ayahs.map((ayah) => ayah.ar).join(' ')) + para(fatihah.ayahs.map((ayah) => ayah.en).join(' '));
   return '';
 }
@@ -63,6 +66,7 @@ export async function pages(load) {
           ...guide.prayers.map((prayer) => [`${HOME}/times/${prayer.id}`, `${prayer.name}: ${prayer.rakahs} rak‘ahs. ${prayer.time}`]),
           [`${HOME}/before`, 'Before you pray, and what breaks the prayer'],
         ]),
+        para(guide.rakah),
         heading('Wudu'),
         list(guide.wudu.map((step) => step.title)),
         heading('The prayer'),
