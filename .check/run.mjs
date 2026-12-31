@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { start } from './server.mjs';
 const OUT = new URL('./out/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
@@ -19,7 +19,7 @@ async function open({ width = 412, height = 915, dark = false, root = 16, seen =
   return page;
 }
 const hidden = (page) => page.evaluate(() => document.querySelector('#onboarding').hidden);
-for (const [name, o] of Object.entries({ light: {}, dark: { dark: true }, small: { width: 360, height: 640 }, large: { width: 360, height: 740, root: 24, dark: true }, huge: { width: 360, height: 640, root: 32 }, landscape: { width: 915, height: 412 }, desk: { width: 1280, height: 800 } })) {
+await Promise.all(Object.entries({ light: {}, dark: { dark: true }, small: { width: 360, height: 640 }, large: { width: 360, height: 740, root: 24, dark: true }, huge: { width: 360, height: 640, root: 32 }, landscape: { width: 915, height: 412 }, desk: { width: 1280, height: 800 } }).map(async ([name, o]) => {
   const page = await open(o);
   const titles = [];
   for (let i = 0; i < 12 && !(await hidden(page)); i += 1) {
@@ -30,29 +30,12 @@ for (const [name, o] of Object.entries({ light: {}, dark: { dark: true }, small:
     await page.click('#onboardingNext');
   }
   await page.context().close();
-}
-{ // A person who has seen it: not shown, replay works, Open Others goes there.
-  const page = await open({ seen: '2' });
-  say('seen: hidden', await hidden(page));
-  await page.click('#settingsButton'); await page.click('[data-settings-toggle="about"]'); await page.click('#replayOnboardingButton');
-  say('replay: hidden', await hidden(page));
-  await page.click('[data-onboarding-dot="5"]'); await page.click('#onboardingAction'); await page.waitForTimeout(500);
-  say('open others', page.url(), await page.evaluate(() => [...document.querySelectorAll('.others-tile strong')].map((e) => e.textContent).join(' | ')));
-  await page.context().close();
-}
-{ // What each feature really downloads, and whether it opens again with no connection.
-  const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
-  const page = await context.newPage();
-  await page.addInitScript(() => localStorage.setItem('fortress_onboarding_seen', '2'));
-  await page.goto(HOST + '/'); await page.waitForTimeout(6000); await page.reload(); await page.waitForTimeout(2500);
-  for (const id of ['99-names', 'how-to-pray', 'tajweed']) {
-    await page.goto(`${HOST}/others`); await page.click(`[data-other="${id}"]`); await page.waitForTimeout(3500);
-  }
-  await context.setOffline(true);
-  for (const id of ['99-names', 'how-to-pray', 'tajweed', 'quiz']) {
-    await page.goto(`${HOST}/others/${id}`); await page.waitForTimeout(1500);
-    say('offline', id, JSON.stringify(await page.evaluate(() => (document.querySelector('.others-problem h2')?.textContent ?? 'opens') + ' / ' + document.querySelector('#othersFeature').innerText.slice(0, 80))));
-  }
-  await context.close();
-}
+
+  const files = titles.flatMap((t, i) => [`${name}-${i + 1}.png`, ...(t.scroll > 0 ? [`${name}-${i + 1}-end.png`] : [])]);
+  const sheet = await browser.newPage({ viewport: { width: 1660, height: 600 } });
+  await sheet.setContent(`<body style="margin:8px;display:flex;flex-wrap:wrap;gap:8px;background:#888">${files.map((f) => `<img style="width:${name === 'landscape' || name === 'desk' ? 530 : 320}px" src="data:image/png;base64,${readFileSync(OUT + f).toString('base64')}">`).join('')}`);
+  await sheet.waitForTimeout(500);
+  const jpg = await sheet.screenshot({ fullPage: true, type: 'jpeg', quality: 72 });
+  console.log(`SHEET ${name} ${jpg.toString('base64')}`);
+}));
 process.exit(0);
