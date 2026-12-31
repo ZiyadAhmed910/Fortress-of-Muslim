@@ -39,6 +39,7 @@ header b{min-width:0;overflow:hidden;color:var(--cream);white-space:nowrap;text-
 .ask{font-size:1.3rem;font-weight:650;line-height:1.3;color:#fff;overflow-wrap:break-word}
 .ask.big{font-size:1.75rem}
 .ar{margin-top:.6rem;color:var(--glow);text-align:center;font:2rem/1.8 "Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif}
+.ar.long{font-size:1.5rem;line-height:1.7}.by,.ref{color:var(--soft);font-size:.88rem}.by{margin:-.5rem 0 .5rem}.ref{text-align:center}
 .row{display:flex;align-items:center;justify-content:space-between;gap:.9rem}
 .pic{display:block;flex:none;width:5.4rem;padding:0;border:2px solid var(--line);border-radius:1rem;background:none;overflow:hidden}
 .pic img{display:block;width:100%;height:auto}
@@ -242,7 +243,8 @@ __PIPE__
 
   // ---- playing
   function head(v) { return '<header><b>' + esc(v.name) + '</b><span>Question ' + v.n + ' of ' + v.total + '</span></header>'; }
-  function arabic(q) { return q.arabic ? '<p class="ar" dir="rtl" lang="ar">' + esc(q.arabic) + '</p>' : ''; }
+  function arabic(q) { return q.arabic ? '<p class="ar' + (q.arabic.length > 120 ? ' long' : '') + '" dir="rtl" lang="ar">' + esc(q.arabic) + '</p>' + (q.ref ? '<p class="ref">Quran ' + esc(q.ref) + '</p>' : '') : ''; }
+  function by(q) { return q.own ? '<p class="by">Written by the teacher</p>' : ''; }
   // A picture is part of the question, so it is on the phone too. A tap fills the screen with it.
   function picture(q, big) {
     if (!q.image) return '';
@@ -264,13 +266,13 @@ __PIPE__
       return show(LAMP + '<h1>You\'re in, <bdi>' + esc(v.name) + '</bdi></h1><p class="sub">Look at the big screen. The quiz starts when your teacher is ready.</p>', true);
     }
     if (v.phase === 'ready') {
-      show(head(v) + '<div class="bar"><i></i></div><h1 class="ask big" dir="auto">' + esc(v.q.prompt) + '</h1>' + arabic(v.q) + picture(v.q, true) + '<p class="note">Read it well. The answers are coming.</p>');
+      show(head(v) + '<div class="bar"><i></i></div>' + by(v.q) + '<h1 class="ask big" dir="auto">' + esc(v.q.prompt) + '</h1>' + arabic(v.q) + picture(v.q, true) + '<p class="note">Read it well. The answers are coming.</p>');
       return run($('.bar i'), v.left, v.span);
     }
     if (v.phase === 'open') {
       if (was !== drawn) {
         sent = 0;
-        show(head(v) + '<div class="bar"><i></i></div><div class="row"><h1 class="ask" dir="auto">' + esc(v.q.prompt) + '</h1>' + picture(v.q) + '</div>' + arabic(v.q) + '<div class="opts">' + v.q.options.map(function (o, i) {
+        show(head(v) + '<div class="bar"><i></i></div>' + by(v.q) + '<div class="row"><h1 class="ask" dir="auto">' + esc(v.q.prompt) + '</h1>' + picture(v.q) + '</div>' + arabic(v.q) + '<div class="opts">' + v.q.options.map(function (o, i) {
           return '<button class="opt" data-i="' + i + '">' + badge(i) + '<b class="sr">' + 'ABCD'[i] + '.</b><span dir="auto">' + esc(o) + '</span></button>';
         }).join('') + '</div><p class="note"></p>');
         Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (b) { b.onclick = function () { tap(+b.dataset.i); }; });
@@ -285,7 +287,7 @@ __PIPE__
         + (right ? '<p class="pts">+' + v.points + '</p>' : '')
         + '<div class="card"><small>The answer</small><p><b dir="auto">' + esc(v.q.options[v.q.answer]) + '</b></p>'
         + (!right && !none ? '<small>You chose</small><p dir="auto">' + esc(v.q.options[v.choice]) + '</p>' : '')
-        + '<small>Good to know</small><p dir="auto">' + esc(v.q.explain) + '</p></div>' + place(v), true);
+        + (v.q.explain ? '<small>Good to know</small><p dir="auto">' + esc(v.q.explain) + '</p>' : '') + '</div>' + place(v), true);
     }
     if (v.phase === 'board') return show(LAMP + '<h1>' + v.score + ' points</h1>' + place(v) + '<p class="note">Next question soon.</p>', true);
     show(MARK + '<h1>Well done, <bdi>' + esc(v.name) + '</bdi></h1>'
