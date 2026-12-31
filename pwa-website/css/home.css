@@ -166,7 +166,7 @@
 
 .filter-chip.active {
   border-color: color-mix(in srgb, var(--accent-strong) 60%, var(--line));
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
 }
 

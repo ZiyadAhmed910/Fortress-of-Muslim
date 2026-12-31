@@ -78,7 +78,7 @@ body:has(#onboarding:not([hidden])) #installBanner {
 .update-banner #updateButton,
 .update-banner #installBannerButton {
   padding: 0.48rem 0.75rem;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
 }
 
@@ -190,7 +190,7 @@ body:has(#onboarding:not([hidden])) #installBanner {
 .onboarding-next {
   border-color: var(--accent-strong) !important;
   background: var(--accent-strong) !important;
-  color: #fff !important;
+  color: var(--on-accent) !important;
 }
 
 /* --- Walkthrough visuals -------------------------------------------------- */

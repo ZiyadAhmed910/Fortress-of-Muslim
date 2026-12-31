@@ -50,8 +50,11 @@ async function openPath(path) {
   const dua = path.match(/^\/hisn\/chapter(\d+)$/i);
   if (dua) {
     const sequence = Number(dua[1]);
-    state.filtered = state.entries;
-    const index = state.filtered.findIndex((entry) => Number(entry.sequence ?? entry.number) === sequence);
+    const find = (list) => list.findIndex((entry) => Number(entry.sequence ?? entry.number) === sequence);
+    // Forward reopens a dua over the list it came from, and Next goes on through that list. A dua that is
+    // not in it, as from a link, is read among all of them.
+    if (find(state.filtered) < 0) state.filtered = state.entries;
+    const index = find(state.filtered);
     if (index >= 0) {
       arriveAt(path);
       setContentMode('duas');

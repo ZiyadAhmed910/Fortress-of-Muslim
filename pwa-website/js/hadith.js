@@ -102,7 +102,8 @@ export async function openHadith(id) {
 }
 
 export async function openCanonicalHadith(collection, book, number) {
-  state.hadithPath = null;
+  // Known before the text is, and kept if the text cannot be loaded, so that reloading asks for it again.
+  state.hadithPath = `/${collection}/book${book}/${number}`;
   els.hadithBrowse.hidden = true;
   els.hadithDetail.hidden = false;
   els.hadithDetail.innerHTML = loadingRows(3);

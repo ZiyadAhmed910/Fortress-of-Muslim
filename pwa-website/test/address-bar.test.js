@@ -229,6 +229,91 @@ describe('a hadith', () => {
   });
 });
 
+describe('a shared link', () => {
+  it('keeps its ayah when the surah list finishes loading after the surah', async () => {
+    let lists = 0;
+    vi.stubGlobal('fetch', vi.fn(async (input) => {
+      // The Quran tab asks for the list first. It is held back until the ayah has opened.
+      if (String(input).includes('quran/index.json') && (lists += 1) === 1) await new Promise((done) => setTimeout(done, 30));
+      return answer(input);
+    }));
+    await boot('/quran/18/50');
+    expect(lists).toBe(2);
+    expect(path()).toBe('/quran/18/50');
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://fortressofmuslim.org/quran/18/50');
+    expect(JSON.parse(localStorage.getItem('fortress_quran')).lastRead).toEqual({ surah: 18, ayah: 50 });
+    expect(document.getElementById('ayah-18-50')).not.toBeNull();
+  });
+
+  it('comes back to the ayah it was left at from another tab', async () => {
+    await boot('/quran/18/50');
+    await tab('hadith');
+    expect(path()).toBe('/');
+    await tab('quran');
+    expect(path()).toBe('/quran/18/50');
+  });
+
+  it('to a hadith is kept when its text cannot load, so reloading asks again', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input) => (String(input).includes('/v1/hadith/resolve')
+      ? new Response('', { status: 503 }) : answer(input))));
+    await boot('/bukhari/book49/2541');
+    expect(document.getElementById('hadithDetail').hidden).toBe(false);
+    expect(path()).toBe('/bukhari/book49/2541');
+    await click('[data-close-hadith]');
+    expect(path()).toBe('/');
+  });
+});
+
+describe('the star in the dua reader', () => {
+  const star = () => document.getElementById('readerFavouriteButton').textContent;
+  const title = () => document.getElementById('duaTitle').textContent;
+
+  it('works on a dua reopened with Forward, and Next goes on through the same list', async () => {
+    await boot();
+    await click('[data-advanced-filter="morning"]');
+    const rows = [...document.querySelectorAll('#duaList .row-title')].map((row) => row.textContent);
+    await click('#duaList [data-open="0"]');
+    expect(title()).toBe(rows[0]);
+    await stack.travel(-1);
+    await stack.travel(1);
+    expect(title()).toBe(rows[0]);
+    await click('#readerFavouriteButton');
+    expect(star()).toBe('★');
+    expect(title()).toBe(rows[0]);
+    const parts = Number(document.getElementById('partCount').textContent.split('/')[1]);
+    for (let i = 0; i < parts; i += 1) await click('#nextButton');
+    expect(title()).toBe(rows[1] ?? rows[0]);
+  });
+
+  it('can be taken off the last favourite without losing the page', async () => {
+    await boot('/hisn/chapter27');
+    await click('#readerFavouriteButton');
+    await click('#backButton');
+    await click('[data-advanced-filter="favourites"]');
+    await click('#duaList [data-open="0"]');
+    expect(star()).toBe('★');
+    await click('#readerFavouriteButton');
+    expect(star()).toBe('☆');
+    expect(title()).toMatch(/^27\. /);
+    await click('#backButton');
+    expect(document.querySelectorAll('#duaList [data-open]')).toHaveLength(0);
+  });
+});
+
+describe('the translation setting', () => {
+  it('leaves the name of another tab alone', async () => {
+    await boot();
+    await tab('quran');
+    await tab('hadith');
+    const toggle = document.getElementById('quranTranslationToggle');
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event('change'));
+    expect(document.getElementById('screenTitle').textContent).toBe('Hadith Library');
+    await tab('quran');
+    expect(document.getElementById('screenSubtitle').textContent).toContain('Arabic only');
+  });
+});
+
 describe('the title a search engine reads', () => {
   it('stays the one the server sent while that page is open', async () => {
     await boot('/hisn/chapter41');
