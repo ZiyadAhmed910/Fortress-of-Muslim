@@ -26,10 +26,12 @@ import { readyOthers } from '../js/others-registry.js';
 import { links, para, summary } from './html.js';
 import * as names99 from './others/99-names.js';
 import * as classroom from './others/classroom.js';
+import * as quiz from './others/quiz.js';
 
 export const FEATURES = {
   '99-names': names99,
   classroom,
+  quiz,
 };
 
 // Published files that are pages in their own right: an .html file at the top level, or a PDF.

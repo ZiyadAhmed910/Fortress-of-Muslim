@@ -1861,6 +1861,19 @@ uploading to Bluehost.
   the text was wrong. The data is corrected, and so is what an already saved copy shows.
 - The surah control strip stays on one row on phones 390px wide and narrower.
 
+### Unreleased — A quiz in the Others tab
+
+- Five questions a day (the same for everyone of an age), practice by topic, Beat the clock, Match
+  pairs, Listen (hear an ayah, name the surah), and Try again for the ones missed. Twelve topics,
+  four age groups. Progress, streak and best scores stay on the device; there is no account.
+- Every question names its source. `tools/quiz/build-quiz.mjs` builds the bank from
+  `tools/quiz/questions.mjs` and the Quran data, and fails when a cited ayah does not contain the
+  words the question relies on. Questions carry `checked: false` until a knowledgeable person has
+  read them.
+- A question's picture opens to the whole screen and zooms (`js/others/shared-picture-viewer.js`,
+  for any Others feature to use).
+- Needs a connection. Nothing of it is in the first load or the install list.
+
 ### Unreleased — An Others tab for extra features
 
 - A sixth tab, Others, opens a menu of icons: features to learn from as they are finished, and quick
