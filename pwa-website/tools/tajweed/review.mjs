@@ -14,6 +14,7 @@ const QUESTIONS = [
   ['ق into ك in Al-Mursalat 77:20', 'The guide only says that the first letter goes into the second. Should it mention that some keep a trace of the heavy ق?'],
   ['ط into ت, as in 5:28 and 27:22', 'The site doesn’t colour this merge and the guide leaves it out. Should it be added?'],
   ['Letters the site leaves uncoloured', 'The guide tells people that the natural madd on full letters, the last alif of ana, and the ل in the name of Allah have no colour on the site.'],
+  ['Two patterns left as they came in the Quran reader', 'The silent ل in words like لِلنَّاسِ has no colour (128 times). In شَىْءٍ the ي takes the colour of the tanween after it when that is hidden or merged (131 times). The second mushaf we compared shows that ل grey and that ي plain, where we looked. Should the site do the same?'],
 ];
 
 // Found by comparing the site's colouring with rules.mjs over the whole Quran, then looked up one by one.
