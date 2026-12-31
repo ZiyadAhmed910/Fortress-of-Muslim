@@ -99,7 +99,8 @@
   visibility: visible;
 }
 
-.advanced-list .back-button {
+/* The dua list's own; the other tabs have nothing to go back to. */
+.advanced-list .app-shell:not([class*="mode-"]) .back-button {
   visibility: visible;
 }
 

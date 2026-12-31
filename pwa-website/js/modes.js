@@ -2,6 +2,7 @@ import { els } from './dom.js';
 import { setScreen, syncAddress } from './seo.js';
 import { fitAssistantHeight } from './assistant.js';
 import { state } from './state.js';
+import { applyAdvancedTitle } from './home.js';
 import { activateHadith } from './hadith.js';
 import { activateQuran } from './quran.js';
 import { activatePrayerTimes, activateQibla, deactivatePrayerTimes, deactivateQibla } from './prayer.js';
@@ -50,7 +51,9 @@ export function setContentMode(requestedMode) {
   if (previousMode === 'others' && mode !== 'others') deactivateOthers();
   if (previousMode !== 'others' && mode === 'others') state.modeBeforeOthers = previousMode;
   if (mode === 'duas') {
-    setScreen('Fortress of Muslim', 'Supplications and remembrances - works offline');
+    // Coming back to a list of duas that was left open: it is still that list.
+    if (state.advancedListMode) applyAdvancedTitle();
+    else setScreen('Fortress of Muslim', 'Supplications and remembrances - works offline');
   } else if (mode === 'quran') {
     setScreen('Quran', 'Arabic with English translation - works offline');
     activateQuran();

@@ -2,13 +2,20 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { BOOKS as LISTED } from '../../../pwa-website/edge/feature-pages.js';
 import { BOOKS, makeHisn, makeQuran, makeQuranEnglish } from '../tools/make-books.mjs';
 import { readJson, surahWords } from '../tools/node.mjs';
-import { arabicOf, checkQuran, clean } from '../tools/read.mjs';
+import { arabicOf, arabicPages, checkQuran, clean } from '../tools/read.mjs';
 
 vi.setConfig({ testTimeout: 90000, hookTimeout: 90000 });
 
 const date = new Date('2026-12-31T00:00:00Z');
 const titles = (source) => [...source.matchAll(/<<\/Title <FEFF([0-9A-F]+)>\/Parent/g)]
   .map(([, hex]) => hex.match(/.{4}/g).map((unit) => String.fromCharCode(parseInt(unit, 16))).join(''));
+
+/** The surahs whose heading, or heading and bismillah, stand at the foot of a page with nothing under them. */
+async function loneHeadings(bytes) {
+  const [bismillah] = await surahWords(1);
+  return arabicPages(bytes).map((lines) => lines.map(clean).filter((line) => line && line !== clean(bismillah)).at(-1))
+    .filter((line) => line?.startsWith('سورة '));
+}
 
 it('makes the books the sitemap lists', () => {
   expect(LISTED.map(({ path }) => path)).toEqual(Object.keys(BOOKS).map((name) => `/books/${name}`));
@@ -32,6 +39,11 @@ describe('the whole Quran', () => {
     expect(check(ayahs.map((ayah) => (ayah.n === 5 ? { ...ayah, text: ayah.text.replace('\u064e', '\u0650') } : ayah)))).toThrow(/Surah 1/);
   });
 
+  it('never leaves a surah heading alone at the foot of a page', async () => {
+    expect(arabicPages(bytes).flat().filter((line) => line.startsWith('سورة '))).toHaveLength(114);
+    expect(await loneHeadings(bytes)).toEqual([]);
+  });
+
   it('has a title, a bookmark for every surah, and contents that lead to each', () => {
     expect(source).toMatch(/<dc:title>.*The Quran in Arabic/);
     const names = titles(source);
@@ -42,7 +54,9 @@ describe('the whole Quran', () => {
 });
 
 it('makes the Quran with its English, named and in order', async () => {
-  const source = Buffer.from(await makeQuranEnglish(date)).toString('latin1'); // its ayahs are checked as it is made
+  const bytes = await makeQuranEnglish(date); // its ayahs are checked as it is made
+  const source = Buffer.from(bytes).toString('latin1');
+  expect(await loneHeadings(bytes)).toEqual([]);
   expect(source).toMatch(/<dc:title>.*The Quran in Arabic and English: Saheeh International/);
   expect(titles(source).filter((name) => /^\d+\. /.test(name))).toHaveLength(114);
 });

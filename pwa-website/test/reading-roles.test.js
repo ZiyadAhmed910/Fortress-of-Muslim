@@ -149,7 +149,7 @@ describe('specific repairs', () => {
 
   it('finishes the two translations that had been cut off mid-sentence', () => {
     // 108:2 stopped at "...has completed his faith:" and 131:1 at "Abdullah bin 'Amr said:".
-    expect(find('108:2').text('translation')).toMatch(/to be just, to spread greetings/);
+    expect(find('108:2').text('translation')).toMatch(/to be just with oneself, to spread greetings/);
     expect(find('131:1').text('translation')).toMatch(/counting the glorification of his Lord on his right hand/);
   });
 

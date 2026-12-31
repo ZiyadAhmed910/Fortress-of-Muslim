@@ -20,10 +20,10 @@ export function turned(x, points, fill, extra = '') {
 /** Stars over a band of sky. */
 export const stars = (r, count, { x0 = 0, x1 = 512, y0 = 0, y1 = 200 } = {}) => Array.from({ length: count }, () => `<circle cx="${n(x0 + r() * (x1 - x0))}" cy="${n(y0 + r() * (y1 - y0))}" r="${n(0.4 + r() * 1.1)}" fill="#fff" fill-opacity="${n(0.3 + r() * 0.6)}"/>`).join('');
 
-/** The moon as a crescent, open to the upper right. `thin` is from 0 (half) to 1 (a hair). */
-export function crescent(x, y, radius, { colour = '#fff4cf', thin = 0.5, turn = -28 } = {}) {
+/** The moon as a crescent, lit on its lower left as before dawn, or on its lower right (`evening`) as after sunset. `thin` is from 0 (half) to 1 (a hair). */
+export function crescent(x, y, radius, { colour = '#fff4cf', thin = 0.5, turn = -28, evening = false } = {}) {
   const inner = radius * (1.05 + thin * 0.35) ;
-  return `<path transform="rotate(${turn} ${x} ${y})" d="M${x} ${y - radius} A${radius} ${radius} 0 1 0 ${x} ${y + radius} A${n(inner)} ${n(inner)} 0 0 1 ${x} ${y - radius} Z" fill="${colour}"/>`;
+  return `<path transform="${evening ? `translate(${2 * x} 0) scale(-1 1) ` : ''}rotate(${turn} ${x} ${y})" d="M${x} ${y - radius} A${radius} ${radius} 0 1 0 ${x} ${y + radius} A${n(inner)} ${n(inner)} 0 0 1 ${x} ${y - radius} Z" fill="${colour}"/>`;
 }
 
 /** Soft shadow under a thing that stands on something. */

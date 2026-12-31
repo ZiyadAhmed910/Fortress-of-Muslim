@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { enrichEntry, findMatch, normalizeSearch } from '../js/categories.js';
+import { enrichEntry, findMatch, matchesSearch, normalizeSearch } from '../js/categories.js';
 
 const entries = JSON.parse(readFileSync(resolve(process.cwd(), 'data/duas.json'), 'utf8')).entries.map(enrichEntry);
-const find = (query) => entries.filter((entry) => entry.searchText.includes(normalizeSearch(query))).map((entry) => entry.id);
+const find = (query) => entries.filter((entry) => matchesSearch(entry, normalizeSearch(query))).map((entry) => entry.id);
 
 // Nobody types vowel marks, and the data has them on nearly every letter: typed plainly, these found nothing.
 describe('searching the duas in Arabic', () => {
@@ -22,6 +22,12 @@ describe('searching the duas in Arabic', () => {
     }
   });
 
+  it('finds a passage of the Quran typed without the numbers of its verses', () => {
+    for (const passage of ['قل هو الله احد الله الصمد', 'قل اعوذ برب الفلق من شر ما خلق', 'له ما في السماوات وما في الارض', 'له ما في السموات وما في الارض']) {
+      for (const id of [25, 27, 28]) expect(find(passage), passage).toContain(id);
+    }
+  });
+
   it('does not mind a comma between two words, or a phrase copied with every mark', () => {
     const [arabic] = entries.find((entry) => entry.id === 26).parts[0].filter((segment) => segment.kind === 'arabic');
     expect(find(arabic.text)).toEqual([26]);
@@ -33,6 +39,12 @@ describe('searching the duas in English', () => {
   it('finds a pronunciation without its accents and signs', () => {
     expect(find('audhu billah')).toContain(40);
     expect(find("a'udhu billah")).toEqual(find('audhu billah'));
+  });
+
+  it('finds words that people join or split, and passes over ﷺ', () => {
+    expect(find('alhamdulillah')).toEqual(find('alhamdu lillah'));
+    expect(find('subhan allah')).toEqual(find('subhanallah'));
+    expect(find('prophet after the')).toContain(23);
   });
 
   it('finds a count in figures or in words', () => {

@@ -9,7 +9,7 @@ export default () => frame(`
   <g clip-path="url(#pane)">
     <rect x="170" y="50" width="180" height="210" fill="url(#night)"/>
     ${stars(r, 46, { x0: 178, x1: 338, y0: 66, y1: 220 })}
-    <circle cx="288" cy="132" r="62" fill="url(#halo)"/>${crescent(288, 132, 20)}
+    <circle cx="288" cy="132" r="62" fill="url(#halo)"/>${crescent(288, 132, 20, { evening: true })}
     <path d="${ridgePath(226, [[7, 0.03], [3, 0.07]], 4)}" fill="#1c2b52"/><path d="${ridgePath(240, [[5, 0.028]], 9)}" fill="#121d3c"/>
   </g>
   <path d="M258 70 V252 M180 168 H336" stroke="#5b4a68" stroke-width="5"/>

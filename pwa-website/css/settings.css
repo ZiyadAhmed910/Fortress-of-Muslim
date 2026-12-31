@@ -530,7 +530,7 @@
 .reader-controls .tool-button { width: 100%; }
 
 .quran-controls .tool-button.active {
-  color: #d0a215;
+  color: var(--star);
 }
 
 .quran-controls .tool-button:disabled {

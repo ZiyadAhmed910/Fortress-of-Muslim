@@ -80,7 +80,7 @@ export function enrichEntry(entry) {
   // Body text still feeds SEARCH -- that is what search is for. It just no longer decides categories.
   const searchText = normalizeSearch(`${buildSearchText(entry)} ${categories.join(' ')} ${moods.join(' ')} ${tags.join(' ')}`);
 
-  return { ...entry, categories, moods, tags, searchText };
+  return { ...entry, categories, moods, tags, searchText, searchJoined: joined(searchText) };
 }
 
 export function filterEntryByGroup(entry, group) {
@@ -118,16 +118,25 @@ export function groupLabel(group) {
 /**
  * What a search compares, for both what is typed and what it is typed for. Nobody types vowel marks, and
  * people write one alif, hamza, final ya or ta marbuta for another by habit. Punctuation only separates
- * words, except the signs that stand for a hamza or an ayn in the pronunciation.
+ * words, except the signs that stand for a hamza or an ayn in the pronunciation. ﷺ and the numbers of the
+ * verses stand between words that people type one after the other.
  */
 export function normalizeSearch(value) {
   return String(value)
+    .replace(/ﷺ|[﴾﴿]\s*\p{N}+\s*[﴾﴿]/gu, ' ')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[\p{M}\p{Lm}`'\u2018\u2019ء]/gu, '')
-    .replace(/ٱ/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه').replace(/ک/g, 'ك')
+    .replace(/ٱ/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ة/g, 'ه').replace(/ک/g, 'ك').replace(/سماوات/g, 'سموات')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
+}
+
+const joined = (text) => text.replaceAll(' ', '');
+
+/** Whether a dua has what was typed (already normalised), also when words are joined or split: alhamdu lillah. */
+export function matchesSearch(entry, query) {
+  return entry.searchText.includes(query) || (query.length > 7 && entry.searchJoined.includes(joined(query)));
 }
 
 /** Where `query`, already normalised, stands in `text` as it is written: [start, end], or null. */

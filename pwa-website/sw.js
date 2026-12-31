@@ -131,7 +131,9 @@ const OPTIONAL_ASSETS = [
   './assets/cards/living/favourites.svg',
   './assets/cards/living/moods.svg',
   './assets/cards/living/ruqyah.svg',
-].flatMap((asset) => [asset, asset.replace('/living/', '/living/full/'), asset.replace('/living/', '/living/still/')]);
+].flatMap((asset) => [asset, asset.replace('/living/', '/living/full/'), asset.replace('/living/', '/living/still/')])
+  // The drawing in Settings of what the IndoPak style looks like.
+  .concat('./assets/quran-indopak-sample.svg');
 const LIVING_ART_PATHS = new Set(OPTIONAL_ASSETS.map((asset) => new URL(asset, self.location.href).pathname));
 
 // Audio elements ask for byte ranges, and Safari will not play a file answered with a plain 200 to a

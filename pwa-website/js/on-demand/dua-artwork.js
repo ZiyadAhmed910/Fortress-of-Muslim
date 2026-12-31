@@ -2,7 +2,7 @@
 // drawings are in tools/dua-art. A picture is fetched the first time one of its duas plays, and kept.
 
 // Raise this when a picture is redrawn, so phones that saved the old one fetch it again.
-const DUA_ART_VERSION = 1;
+const DUA_ART_VERSION = 2;
 const pictureUrl = (name) => `assets/dua-art/${name}.jpg?v=${DUA_ART_VERSION}`;
 
 /** Which duas (by number, as in dua-027) each picture is for. */

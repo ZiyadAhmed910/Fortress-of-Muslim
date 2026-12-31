@@ -151,15 +151,16 @@ export async function quranPdf({ surahs, juz, bismillah }, { harfbuzz, fonts, da
   const firstPage = pdf.pages.length - 1;
   for (const surah of surahs) {
     const opens = surah.bismillahPre && surah.number !== 1 ? bismillah : null;
-    // The band, the bismillah and two lines of the surah, or a new page.
+    const write = english ? withMeaning : mushaf;
+    // The band, the bismillah and the start of the first ayah stand on one page.
     // Al-Fatihah has its page to itself, as in a mushaf.
-    if (surah.number === 2 || (book.y > 60 && book.room() < 52 + (opens ? 35 : 4) + d(44) * 2)) book.newPage();
+    if (surah.number === 2 || (book.y > 60 && book.room() < 56 + (opens ? 35 : 4) + write.needs(book, surah.ayahs, marker, d))) book.newPage();
     else if (book.y > 60) book.y += 4;
     let fresh = book.y <= 60;
     const place = opening(book, surah, opens);
     rows.push({ number: surah.number, title: surah.nameSimple, note: surah.nameEnglish, arabic: surah.nameArabic, ...place });
     pdf.bookmark(`${surah.number}. ${surah.nameSimple} (${surah.nameEnglish})`, place.page, place.top);
-    (english ? withMeaning : mushaf)(book, surah.ayahs, marker, d, (ayahs) => {
+    write(book, surah.ayahs, marker, d, (ayahs) => {
       label(fresh || book.y <= 60 ? { surah, juz: juzOf(surah.number, ayahs[0].n) } : undefined);
       fresh = false;
       last = { surah, juz: juzOf(surah.number, ayahs.at(-1).n) };
@@ -208,21 +209,22 @@ export async function hisnPdf(entries, { harfbuzz, fonts, date }) {
   book.newPage();
   for (const entry of entries) {
     book.runningTitle = `${entry.id}. ${entry.title}`;
-    if (book.y > 60 && book.room() < 190) book.newPage();
-    else if (book.y > 60) book.y += 14;
-    const { y } = book;
-    const place = { page: pdf.page, top: y - 6 };
     const arabic = { text: entry.titleArabic ?? '', style: book.style('arabic', 13, GOLD) };
     const title = { text: entry.title, style: book.style('bold', 12, TEAL) };
     const width = INNER - 46;
     const height = 16 + book.measure(title, { width, lineHeight: 17 }) + (entry.titleArabic ? book.measure(arabic, { width, lineHeight: 23, rtl: true }) : 0);
+    const below = entry.parts.length > 1 ? 20 : 10;
+    if (book.y > 60 && book.room() < Math.max(190, 14 + height + below + readings.needs(book, entry))) book.newPage();
+    else if (book.y > 60) book.y += 14;
+    const { y } = book;
+    const place = { page: pdf.page, top: y - 6 };
     pdf.rect(MARGIN, y, INNER, height, CREAM, { radius: 9, stroke: LINE });
     drawStar(pdf, MARGIN + 21, y + height / 2, 13, { fill: WHITE, stroke: BRASS, lineWidth: 0.8 });
     book.text({ text: String(entry.id), style: book.style('bold', 8.5, GOLD) }, MARGIN + 6, y + height / 2 - 6, { width: 30, lineHeight: 12, align: 'center' });
     const used = book.text(title, MARGIN + 40, y + 8, { width, lineHeight: 17 }, 'H1');
     if (entry.titleArabic) book.text(arabic, MARGIN + 40, y + 7 + used, { width, lineHeight: 23, rtl: true, align: 'end' }, 'H1');
     pdf.link(MARGIN, y, INNER, height, `${SITE}/hisn/chapter${entry.sequence}`, `${entry.title}, on the site`);
-    book.y = y + height + (entry.parts.length > 1 ? 20 : 10);
+    book.y = y + height + below;
     rows.push({ number: entry.id, title: entry.title, arabic: entry.titleArabic, ...place });
     pdf.bookmark(`${entry.id}. ${entry.title}`, place.page, place.top);
     readings(book, entry);
