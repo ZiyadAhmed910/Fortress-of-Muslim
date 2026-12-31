@@ -39,6 +39,7 @@ section p,section li{color:var(--soft)}
 .topics{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem;padding:0;list-style:none}
 .topics li{padding:.4rem 1rem;border:1px solid var(--line);border-radius:2rem;color:var(--cream);background:rgba(255,255,255,.05)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:2rem 3rem}
+.two h3{color:var(--cream)}
 .two ul{padding-left:1.2rem}
 .two li+li,.two p+p{margin-top:.6rem}
 .two li::marker{color:var(--gold)}

@@ -7,7 +7,7 @@
 export function openPipe(room, on) {
   var path = '/class/live/' + room, ws = null, sid = '', ended = false, opened = false;
   function remember(set) {
-    try { return set ? sessionStorage.setItem('halaqaPipe', 'ask') : sessionStorage.getItem('halaqaPipe') === 'ask'; } catch (e) { return false; }
+    try { return set ? sessionStorage.setItem('classPipe', 'ask') : sessionStorage.getItem('classPipe') === 'ask'; } catch (e) { return false; }
   }
   function end(code) {
     if (ended) return;

@@ -6,14 +6,16 @@
 //
 //   /class                        join (also /class/123456, which is what the QR code opens)
 //   /class/about                  what it is, for teachers; the one page here meant for search engines
-//   /class/teach                  the teacher's page
+//   /class/teach                  the teacher's page: setting up, the lobby, running the quiz
+//   /class/board                  the smart board only: questions and answers, nobody joins
 //   /class/try                    all three side by side, with a pretend class
-//   /class/screen/<view key>      the big screen
+//   /class/screen/<view key>      the big screen; /class/screen alone asks for the code instead
 //   /class/powerpoint             the big screen as a PowerPoint add-in, and /class/powerpoint.xml
-//   /class/api/...                opening a room, looking up a code
+//   /class/api/...                opening a room, looking up a code, questions for the smart board
+//   /class/sizes                  a page at the widths of real phones, on the test site only
 //   /class/live/<room id>         the WebSocket, and /poll under it for networks that block sockets
 
-import { catalogue } from './bank';
+import { catalogue, cleanSettings, pick } from './bank';
 import type { Env } from './env';
 import { MAX_PLAYERS } from './game';
 import { listed, policyFor, sameOrigin, whoIs } from './http';
@@ -78,11 +80,24 @@ async function openRoom(request: Request, env: Env): Promise<Response> {
   return json({ key, view, room, code });
 }
 
+// Questions with their answers, for a teacher who shows them to the room. Nothing is kept: the browser
+// says which ones this class has had. They are the topic quiz's questions, which anyone can read.
+async function questionsFor(request: Request): Promise<Response> {
+  const text = await request.text();
+  if (text.length > 20000) return json({ error: 'too long' }, 413);
+  try {
+    const body = JSON.parse(text) as { settings?: unknown; seen?: unknown };
+    const seen = Array.isArray(body?.seen) ? body.seen.filter((id): id is string => typeof id === 'string') : [];
+    return json({ questions: pick(cleanSettings(body?.settings), seen) });
+  } catch { return json({ error: 'not json' }, 400); }
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/class/, '').replace(/\/+$/, '');
     if (path === '/api/rooms') return request.method === 'POST' ? openRoom(request, env) : json({ error: 'method' }, 405);
+    if (path === '/api/questions') return request.method === 'POST' ? questionsFor(request) : json({ error: 'method' }, 405);
     // The same conversation as the socket, for networks that block those (public/static/pipe.js).
     const asking = /^\/live\/([a-z2-9]{20})\/poll$/.exec(path)?.[1];
     if (asking) {
@@ -107,6 +122,9 @@ export default {
     if (path === '/about') return page(request, env, 'about');
     if (path === '/try') return page(request, env, 'try');
     if (path === '/teach') return page(request, env, 'teach');
+    if (path === '/board') return page(request, env, 'board');
+    if (path === '/screen') return page(request, env, 'screen');
+    if (path === '/sizes' && url.hostname !== 'fortressofmuslim.org') return page(request, env, 'sizes');
     if (path === '/powerpoint') return page(request, env, 'powerpoint');
     if (path === '/powerpoint.xml') return powerpointManifest(url.origin);
     if (path.startsWith('/screen/') && SHORT_KEY.test(path.slice(8))) return page(request, env, 'screen');
