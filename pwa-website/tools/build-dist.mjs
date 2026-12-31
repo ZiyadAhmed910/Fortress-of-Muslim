@@ -5,9 +5,10 @@
 // hosting files themselves. On Bluehost .htaccess also had to deny these, because files once
 // uploaded stayed on disk; here anything not copied simply does not exist on the site.
 
-import { cp, mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FEATURE_SITEMAP, featureSitemap } from './sitemap-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'dist');
@@ -50,5 +51,6 @@ async function copyTree(dir) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   await rm(OUT, { recursive: true, force: true });
   const { files, bytes } = await copyTree(ROOT);
+  await writeFile(join(OUT, FEATURE_SITEMAP), await featureSitemap());
   console.log(`dist: ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);
 }

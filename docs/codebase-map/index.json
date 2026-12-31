@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:47:32.923Z",
+  "generatedAt": "2026-12-31T17:49:30.651Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1208,8 +1208,40 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/edge/feature-pages.js",
+      "lines": 89,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/edge/html.js",
+      "lines": 21,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/edge/others/99-names.js",
+      "lines": 75,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/edge/others/classroom.js",
+      "lines": 22,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/edge/pages.js",
-      "lines": 183,
+      "lines": 156,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1217,7 +1249,7 @@
     },
     {
       "path": "pwa-website/edge/worker.js",
-      "lines": 181,
+      "lines": 186,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1577,7 +1609,7 @@
     },
     {
       "path": "pwa-website/test/address-bar.test.js",
-      "lines": 251,
+      "lines": 257,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1641,7 +1673,7 @@
     },
     {
       "path": "pwa-website/test/edge-pages.test.js",
-      "lines": 213,
+      "lines": 215,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1650,6 +1682,14 @@
     {
       "path": "pwa-website/test/edge-worker.test.js",
       "lines": 174,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/feature-pages.test.js",
+      "lines": 141,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3287,6 +3327,7 @@
         "apps/classroom/public/static/teach.js",
         "apps/media/src/index.ts",
         "apps/media/test/media.test.ts",
+        "pwa-website/edge/others/classroom.js",
         "pwa-website/js/dua-audio.js",
         "pwa-website/js/layout.js",
         "pwa-website/js/others/99-names.js",
@@ -4068,6 +4109,14 @@
       ]
     },
     {
+      "name": "edge",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/feature-pages.test.js"
+      ]
+    },
+    {
       "name": "editorial_assignments",
       "kind": "table",
       "definedIn": [
@@ -4711,7 +4760,8 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "apps/classroom/public/static/teach.js"
+        "apps/classroom/public/static/teach.js",
+        "pwa-website/edge/others/classroom.js"
       ]
     },
     {
@@ -5407,6 +5457,8 @@
         "apps/developers/public/console.js",
         "apps/status/public/app.js",
         "pwa-website/edge/dua-search.js",
+        "pwa-website/edge/feature-pages.js",
+        "pwa-website/edge/others/99-names.js",
         "pwa-website/edge/pages.js",
         "pwa-website/edge/worker.js",
         "pwa-website/js/app-config.js",
