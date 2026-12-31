@@ -1,26 +1,13 @@
-import { apiBaseUrl } from './online.js';
-import { escapeHtml } from './utils.js';
+import { apiBaseUrl } from '../online.js';
+import { escapeHtml } from '../utils.js';
 
 // Thematic verse search: "an ayah about tawakkul", "verses on patience". The API decides which
 // verses match and returns only their numbers -- the Saheeh International translation it searches
 // over is not ours to redistribute, so it never leaves the server. The words come from the copy
 // this app already ships, which also means a result renders instantly and works offline once the
-// search itself has come back.
-const MIN_QUERY = 3;
-
+// search itself has come back. Fetched with the first search, which needs a connection in any case.
 let lastQuery = '';
 let controller = null;
-
-export function versePrompt(query) {
-  const trimmed = query.trim();
-  if (trimmed.length < MIN_QUERY) return '';
-  return `
-    <button class="verse-search-prompt" type="button" data-verse-search="${escapeHtml(trimmed)}">
-      <span aria-hidden="true">&#9906;</span>
-      <span>Search all verses for <strong>${escapeHtml(trimmed)}</strong></span>
-    </button>
-  `;
-}
 
 /**
  * Runs the search and renders into `target`. Returns the matches so the caller can decide what to
@@ -28,7 +15,6 @@ export function versePrompt(query) {
  */
 export async function searchVerses(query, target, loadSurah) {
   const trimmed = query.trim();
-  if (trimmed.length < MIN_QUERY) return [];
   // A previous search still in flight would otherwise resolve after this one and overwrite it.
   controller?.abort();
   controller = new AbortController();

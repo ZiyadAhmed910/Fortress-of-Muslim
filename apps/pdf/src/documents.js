@@ -7,24 +7,24 @@ import { drawLogo, drawPattern, drawStar } from './art.js';
 import { drawLine, paragraph } from './layout.js';
 import { PdfDocument } from './writer.js';
 
-const SITE = 'https://fortressofmuslim.org';
-const WIDTH = 419.53;
-const HEIGHT = 595.28;
-const MARGIN = 36;
-const INNER = WIDTH - MARGIN * 2;
-const BOTTOM = HEIGHT - 44;
+export const SITE = 'https://fortressofmuslim.org';
+export const WIDTH = 419.53;
+export const HEIGHT = 595.28;
+export const MARGIN = 36;
+export const INNER = WIDTH - MARGIN * 2;
+export const BOTTOM = HEIGHT - 44;
 
 // The colours of the site's own mark.
-const TEAL = '#0f3b42';
-const TEAL_LINE = '#1c4e55';
-const GOLD_LIGHT = '#eccf92';
-const GOLD = '#8f6410';
-const INK = '#17252a';
-const SOFT = '#33474d';
-const MUTED = '#5b6b70';
-const LINE = '#dcd5c4';
-const CREAM = '#f8f4ea';
-const WHITE = '#ffffff';
+export const TEAL = '#0f3b42';
+export const TEAL_LINE = '#1c4e55';
+export const GOLD_LIGHT = '#eccf92';
+export const GOLD = '#8f6410';
+export const INK = '#17252a';
+export const SOFT = '#33474d';
+export const MUTED = '#5b6b70';
+export const LINE = '#dcd5c4';
+export const CREAM = '#f8f4ea';
+export const WHITE = '#ffffff';
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const arabicNumber = (value) => String(value).replace(/\d/g, (digit) => ARABIC_DIGITS[digit]);
@@ -75,14 +75,16 @@ export class Book {
   newPage() {
     this.pdf.addPage();
     if (this.pdf.pages.length > 1) {
-      // Later pages carry the title small, so a loose printed page still says what it is.
-      let { runningTitle } = this;
-      const options = { width: 2000, lineHeight: 12 };
-      const tooLong = (text) => paragraph({ text, style: this.style('sans', 8, MUTED) }, options).lines[0].width > INNER - 19;
-      if (tooLong(runningTitle)) [runningTitle] = runningTitle.split(' · ');
-      while (tooLong(runningTitle)) runningTitle = `${runningTitle.replace(/…$/, '').split(' ').slice(0, -1).join(' ')}…`;
       drawLogo(this.pdf, MARGIN, 22, 13, GOLD);
-      this.text({ text: runningTitle, style: this.style('sans', 8, MUTED) }, MARGIN + 19, 23, { width: INNER - 19, lineHeight: 12 });
+      if (this.runningTitle) {
+        // Later pages carry the title small, so a loose printed page still says what it is.
+        let { runningTitle } = this;
+        const options = { width: 2000, lineHeight: 12 };
+        const tooLong = (text) => paragraph({ text, style: this.style('sans', 8, MUTED) }, options).lines[0].width > INNER - 19;
+        if (tooLong(runningTitle)) [runningTitle] = runningTitle.split(' · ');
+        while (tooLong(runningTitle)) runningTitle = `${runningTitle.replace(/…$/, '').split(' ').slice(0, -1).join(' ')}…`;
+        this.text({ text: runningTitle, style: this.style('sans', 8, MUTED) }, MARGIN + 19, 23, { width: INNER - 19, lineHeight: 12 });
+      }
       this.pdf.line(MARGIN, 42, WIDTH - MARGIN, 42, LINE);
       this.y = 56;
     }
@@ -210,16 +212,18 @@ export class Book {
   }
 
   finish() {
-    const { pdf, url } = this;
+    const { pdf } = this;
+    const url = this.whole ? SITE : this.url;
     const total = pdf.pages.length;
     const shown = url.replace('https://', '');
     pdf.pages.forEach((page, index) => {
+      if (page === this.cover) return;
       pdf.page = page;
       const y = HEIGHT - 30;
       pdf.line(MARGIN, y, WIDTH - MARGIN, y, LINE);
       this.text({ text: shown, style: this.style('sans', 7.5, MUTED) }, MARGIN, y + 5, { width: INNER - 60, lineHeight: 11 });
       pdf.link(MARGIN, y + 2, 180, 16, url, shown);
-      if (total > 1) this.text({ text: `${index + 1} / ${total}`, style: this.style('sans', 7.5, MUTED) }, WIDTH - MARGIN - 60, y + 5, { width: 60, lineHeight: 11, align: 'end' });
+      if (total > 1) this.text({ text: this.whole ? String(index + 1) : `${index + 1} / ${total}`, style: this.style('sans', 7.5, MUTED) }, WIDTH - MARGIN - 60, y + 5, { width: 60, lineHeight: 11, align: 'end' });
     });
     return pdf.save();
   }
@@ -267,7 +271,7 @@ function piece(book, segment, words) {
 }
 
 /** The readings of a chapter, numbered when there are several. */
-function readings(book, entry) {
+export function readings(book, entry) {
   const d = (value) => book.d(value);
   const many = entry.parts.length > 1;
   entry.parts.forEach((part, index) => {
@@ -275,9 +279,10 @@ function readings(book, entry) {
     const words = role !== 'instruction' && role !== 'virtue';
     const blocks = orderedPieces(part, role).flatMap((segment) => piece(book, segment, words));
     blocks.at(-1).options.gap = d(index === entry.parts.length - 1 ? 8 : 18);
-    // A reading stays on one page when a page can hold it.
+    // A reading stays on one page when a page can hold it. In a whole book that would leave too many
+    // pages half empty, so there it may start on a page with room for a good part of it.
     const height = blocks.reduce((sum, { spans, options }) => sum + book.measure(spans, options) + options.gap, many ? d(22) : 0) - 8;
-    if (index && height > book.room() && (height < BOTTOM - 56 || book.room() < 150)) book.newPage();
+    if (index && height > book.room() && ((height < BOTTOM - 56 && !(book.whole && book.room() > 240)) || book.room() < 150)) book.newPage();
     if (many) {
       const cy = book.y + d(4);
       if (index && book.y > 60) {
@@ -428,7 +433,7 @@ function surahBook(surah, { harfbuzz, fonts, date, ayahs, bismillah, picture, cr
 }
 
 /** Running Arabic, page by page: a page ends where an ayah does whenever one ends near its foot. */
-function mushaf(book, ayahs, marker, d) {
+export function mushaf(book, ayahs, marker, d, onBlock) {
   const lineHeight = d(44);
   const options = { rtl: true, align: 'justify', lastLine: 'center', lineHeight, baseline: 0.62 };
   const text = book.style('quran', d(21), INK);
@@ -444,6 +449,7 @@ function mushaf(book, ayahs, marker, d) {
     const lines = end > start ? Math.round(book.measure(spansOf(ayahs.slice(start, end)), options) / lineHeight) : 0;
     // A long ayah that would leave a third of the page empty is let run over the page instead.
     if (end < ayahs.length && lines < fit * 0.66) end += 1;
+    onBlock?.(ayahs.slice(start, end));
     book.flow(spansOf(ayahs.slice(start, end)), options);
     start = end;
     if (start < ayahs.length && book.room() < lineHeight * 2) book.newPage();

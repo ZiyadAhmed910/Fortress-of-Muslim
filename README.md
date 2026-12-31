@@ -1822,6 +1822,15 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
+
+- Others > PDF books: the Quran in Arabic (717 A5 pages, 6.4 MB) and all of Hisn al-Muslim (197 pages, 1.9 MB),
+  each with a cover, a list of contents to press, and bookmarks. The Quran's pages name their surah and juz.
+- `apps/pdf/tools/make-books.mjs` makes them on every deploy from the data being deployed, and nothing is
+  kept in the repository, so a correction to a dua or an ayah cannot miss them. The build reads the finished
+  Quran back and stops unless every ayah is there, letter for letter and in order.
+- Both files and their page are in the sitemap (`BOOKS` in `edge/feature-pages.js`).
+
 ### Unreleased — A PDF of every dua, surah and hadith
 
 - Each dua, surah and hadith has a designed PDF at the page's own address with `.pdf` after it, such as
@@ -1904,7 +1913,7 @@ uploading to Bluehost.
   the word, the colour before and after, the reason and the source. **A tajweed teacher still has to read the list.**
 - Only colours changed. The tool stops if a letter, vowel, sign or space would change, and `build-quran-data.mjs`
   applies the same list to a fresh download.
-- A surah saved on a device before this is fetched once more, the next time a surah is opened online.
+- A surah saved on a device before this gets the corrected colours too (`correctSavedQuran` in `sw.js`).
 
 ### Unreleased — The 99 Names of Allah
 

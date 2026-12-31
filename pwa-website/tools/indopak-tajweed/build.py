@@ -14,8 +14,9 @@ same order in each (test/quran-writing-style.test.js). A place is "after the nth
 guess about how either style spells alif, waw, ya or hamza.
 
 Each file is a list of ayahs, each a flat list of numbers: letters skipped since the last colour, letters
-coloured, and the class's place in RULES, which js/on-demand/quran-indopak.js repeats. Phones keep what they
-have saved under this address, so once it is live a corrected set goes in a new folder (indopak-tajweed-v2).
+coloured, and the class's place in RULES, which js/on-demand/quran-indopak.js repeats. A corrected set
+replaces these files in place: phones that saved the old ones fetch the changed ones again by themselves
+(correctSavedQuran in sw.js).
 """
 
 import collections

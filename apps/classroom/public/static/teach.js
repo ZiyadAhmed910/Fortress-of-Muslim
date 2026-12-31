@@ -387,7 +387,7 @@ const actions = {
   again() { setup({ again: true }); },
   end() {
     if (state.phase === 'lobby') confirm('Close this room?', 'The code stops working and everyone who joined is sent out.', 'Close it', () => line.say({ t: 'finish' }));
-    else confirm('End the quiz here?', 'The results so far are shown on the board.', 'End the quiz', () => line.say({ t: 'end' }));
+    else confirm('End the quiz here?', state.n === 1 && ['ready', 'open'].includes(state.phase) ? 'No question has been finished yet, so there are no results. The class goes back to the lobby.' : 'The results so far are shown on the board.', 'End the quiz', () => line.say({ t: 'end' }));
   },
   finish() { confirm('Close and delete this room?', 'Names, answers and results are deleted now and cannot be brought back.', 'Close and delete', () => line.say({ t: 'finish' })); },
 };
@@ -415,5 +415,11 @@ function keys(event) {
   }
 }
 document.addEventListener('keydown', keys);
+if ('BroadcastChannel' in window) {
+  // The same keys pressed in the board's own window, when it is this teacher's board.
+  new BroadcastChannel('class-keys').onmessage = ({ data }) => {
+    if (data?.board === viewKey && viewKey) keys({ key: data.key, target: document.body, preventDefault() {} });
+  };
+}
 
 if (hostKey) connect(); else setup();

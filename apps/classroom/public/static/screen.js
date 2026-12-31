@@ -11,6 +11,16 @@ function watch(room, hello, nothing) {
     (up) => { byId('net').hidden = up; });
 }
 
+// Space or a clicker pressed while this window is in front is passed to the teacher's page, which
+// decides what it means. Inside that page or a slide there is no need.
+if (window.top === window && 'BroadcastChannel' in window) {
+  const relay = new BroadcastChannel('class-keys');
+  document.addEventListener('keydown', (event) => {
+    if (event.repeat || event.target.closest?.('button, input')) return;
+    if ([' ', 'ArrowRight', 'PageDown'].includes(event.key)) { event.preventDefault(); relay.postMessage({ board: last, key: event.key }); }
+  });
+}
+
 if (last === 'screen') {
   // A smart board, where nobody wants to type a long link: today's code does.
   const form = byId('ask');
@@ -33,7 +43,7 @@ if (last === 'screen') {
     }
     form.hidden = true;
     byId('stage').hidden = false;
-    line = watch(found.room, { t: 'screen', code: typed }, () => { code.value = ''; ask('That class has finished.'); });
+    line = watch(found.room, { t: 'screen', code: typed, pass: found.pass }, () => { code.value = ''; ask('That class has finished.'); });
   };
   form.addEventListener('submit', (event) => {
     event.preventDefault();

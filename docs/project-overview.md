@@ -161,7 +161,11 @@ through the PWA Worker's `CLASSROOM` service binding; the app holds only a small
 - `/class/board` is the way that needs no student devices and no room: questions and answers for a
   smart board. `public/static/slides.js` writes the same quiz as a .pptx file in the browser.
 - `/class/sizes` (test site only) shows any class page at phone widths side by side.
-- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses.
+- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses. A right code
+  is answered with the room and a pass, and the room wants both, so it cannot be tried directly.
+- `src/rude.ts` refuses swear words as nicknames, in the languages these classes speak. Its test holds
+  the real names it must let in: add to that list before adding a word.
+- A round closes when everyone has answered, but waits 8 seconds for a phone that dropped out.
 - No accounts. `src/keys.ts` explains the three keys (teacher, big screen, room).
 - Children give a nickname and nothing else. A room deletes itself 30 minutes after a game ends, two
   hours after the teacher's last action, or when it is closed. Nothing is kept elsewhere.
@@ -180,6 +184,9 @@ visit. The PWA Worker caches each file until the next deploy, or for a day.
 - Arabic is drawn as shapes, with the same words as hidden text under each line. PDF readers put
   ordinary Arabic text back together in the wrong order; this way search and copy give the exact words.
 - `node apps/pdf/tools/make-samples.mjs <folder>` writes sample files without a server.
+- `src/books.js` sets the whole Quran and the whole of Hisn al-Muslim. They are not made by the Worker:
+  `pwa-website/tools/build-dist.mjs` runs `tools/make-books.mjs`, which writes `dist/books/` on every
+  deploy and refuses a Quran whose ayahs do not all read back as the data has them.
 - Deploy it before the PWA: the PWA Worker's binding needs it to exist. Both workflows do.
 
 ### `apps/status` — Status Portal

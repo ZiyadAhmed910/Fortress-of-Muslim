@@ -1,34 +1,10 @@
-import { inflateSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
 import { duaPdf, hadithPdf, surahPdf } from '../src/documents.js';
 import { mushafMarks } from '../src/layout.js';
 import { openEngine, readJson, surahWords } from '../tools/node.mjs';
+import { arabicOf, clean } from '../tools/read.mjs';
 
 vi.setConfig({ testTimeout: 60000 }); // whole surahs, on a busy machine
-
-// Reads the letters back out of a finished file, the way a PDF reader does: the hidden text under each
-// line of Arabic, through the font's ToUnicode table, turned round from page order to reading order.
-const MIRROR = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '«': '»', '»': '«', '<': '>', '>': '<' };
-function arabicOf(bytes) {
-  const file = Buffer.from(bytes);
-  const source = file.toString('latin1');
-  const streams = [...source.matchAll(/<<[^\n]*\/Length (\d+)>>\nstream\n/g)].map((match) => {
-    const start = match.index + match[0].length;
-    const data = file.subarray(start, start + Number(match[1]));
-    return match[0].includes('FlateDecode') ? inflateSync(data).toString('latin1') : '';
-  });
-  const object = (id) => source.match(new RegExp(`\\n${id} 0 obj\\n([^\\n]*)`))[1];
-  const font = object(source.match(/\/T1 (\d+) 0 R/)[1]);
-  const start = source.indexOf(`\n${font.match(/ToUnicode (\d+)/)[1]} 0 obj\n`);
-  const table = streams[[...source.slice(0, start).matchAll(/>>\nstream\n/g)].length];
-  const letters = new Map([...table.matchAll(/<([0-9A-F]{4})> <([0-9A-F]+)>/g)]
-    .map(([, code, text]) => [code, text.match(/.{4}/g).map((unit) => String.fromCharCode(parseInt(unit, 16))).join('')]));
-  return streams.flatMap((stream) => [...stream.matchAll(/BT 3 Tr (.*?) ET/g)].map(([, line]) => {
-    const codes = [...line.matchAll(/<([0-9A-F]+)> Tj/g)].flatMap(([, run]) => run.match(/.{4}/g));
-    return codes.map((code) => letters.get(code)).reverse().map((unit) => [...unit].reverse().map((char) => MIRROR[char] ?? char).join('')).join('');
-  }));
-}
-const clean = (text) => text.replace(/[\u200b-\u200f]/g, '').replace(/\u06dd[٠-٩]+|[٠-٩]+\u06dd/g, ' ').replace(/\s+/g, ' ').trim();
 
 describe('the Arabic in a PDF', () => {
   it('is the surah, letter for letter and mark for mark', async () => {

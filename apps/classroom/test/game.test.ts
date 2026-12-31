@@ -9,7 +9,7 @@ const questions = [
 ];
 const players: Player[] = [{ id: 1, name: 'Amina', token: 'tok-1' }, { id: 2, name: 'Bilal', token: 'tok-2' }, { id: 3, name: 'Zayd', token: 'tok-3' }];
 const table = (phase: Phase, answers: Answer[] = [], index = 0): Table => ({
-  game: { room: 'r', code: '123456', phase, index, phaseAt: 0, endsAt: 0, locked: false, settings, questions, used: [], createdAt: 0, expiresAt: 0 } satisfies Game,
+  game: { room: 'r', code: '123456', pass: 'p', removed: [], phase, index, phaseAt: 0, endsAt: 0, locked: false, settings, questions, used: [], createdAt: 0, expiresAt: 0 } satisfies Game,
   players, answers, online: new Set([1, 2]), now: 1000,
 });
 const ok = (player: number, ms: number, q = 0): Answer => ({ q, player, choice: questions[q]!.answer, ms, points: pointsFor(true, ms, settings) });

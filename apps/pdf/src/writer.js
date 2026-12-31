@@ -55,6 +55,7 @@ export class PdfDocument {
     this.shapes = new Map();
     this.letters = new Map();
     this.structure = [];
+    this.bookmarks = [];
   }
 
   addPage() {
@@ -108,6 +109,18 @@ export class PdfDocument {
 
   link(x, y, width, height, url, label) {
     this.page.links.push({ rect: [x, this.y(y + height), x + width, this.y(y)], url, label });
+  }
+
+  /** A link to a place in this document: `page` as addPage() gave it, `top` how far down it. */
+  jump(x, y, width, height, page, top, label) {
+    this.page.links.push({ rect: [x, this.y(y + height), x + width, this.y(y)], page, top, label });
+  }
+
+  /** An entry in the reader's own list of contents. `inside` is the entry it belongs under. */
+  bookmark(title, page, top = 0, inside) {
+    const entry = { title, page, top, kids: [] };
+    (inside?.kids ?? this.bookmarks).push(entry);
+    return entry;
   }
 
   /** Marks what `draw` puts on the page as one element of the document, for screen readers. */
@@ -165,15 +178,24 @@ export class PdfDocument {
   outlinedWord({ fontName, font, glyphs, size, fill, x, y }) {
     const unit = size / font.upem;
     font.outline ??= openOutlines(font.bytes);
-    this.op(`${color(fill)} rg`);
+    // Each shape is placed from the one before it, in the font's own units. The steps are the same few
+    // whole numbers over and over, which compress to a third of what places on the page did.
+    this.op(`q ${color(fill)} rg ${num(unit)} 0 0 ${num(unit)} ${num(x)} ${num(this.y(y))} cm`);
     let pen = 0;
+    let at = [0, 0];
     for (const glyph of glyphs) {
       const key = `${fontName}|${glyph.glyph}`;
       if (!this.shapes.has(key)) this.shapes.set(key, { ...font.outline(glyph.glyph), resource: `G${this.shapes.size + 1}` });
       const shape = this.shapes.get(key);
-      if (shape.path) this.op(`q ${num(unit)} 0 0 ${num(unit)} ${num(x + (pen + glyph.dx) * unit)} ${num(this.y(y) + glyph.dy * unit)} cm /${shape.resource} Do Q`);
+      if (shape.path) {
+        const to = [pen + glyph.dx, glyph.dy];
+        if (to[0] !== at[0] || to[1] !== at[1]) this.op(`1 0 0 1 ${num(to[0] - at[0])} ${num(to[1] - at[1])} cm`);
+        this.op(`/${shape.resource} Do`);
+        at = to;
+      }
       pen += glyph.advance;
     }
+    this.op('Q');
   }
 
   /**
@@ -269,6 +291,8 @@ export class PdfDocument {
     const pageIds = this.pages.map(() => reserve());
     const elementIds = new Map(this.structure.map((element) => [element, reserve()]));
     const documentElement = reserve();
+    const pageNumbers = new Map(this.pages.map((page, i) => [page, i]));
+    const place = ({ page, top }) => `[${pageIds[pageNumbers.get(page)]} 0 R/XYZ null ${num(this.y(top))} null]`;
     const parents = [];
     const linkElements = [];
     for (const [index, page] of this.pages.entries()) {
@@ -279,7 +303,7 @@ export class PdfDocument {
         const element = reserve();
         const key = this.pages.length + linkElements.length;
         linkElements.push({ element, key });
-        object(id, `<</Type/Annot/Subtype/Link/Rect[${link.rect.map(num).join(' ')}]/Border[0 0 0]/F 4/StructParent ${key}/Contents ${textString(link.label)}/A<</S/URI/URI(${link.url.replace(/[\\()]/g, '\\$&')})>>>>`);
+        object(id, `<</Type/Annot/Subtype/Link/Rect[${link.rect.map(num).join(' ')}]/Border[0 0 0]/F 4/StructParent ${key}/Contents ${textString(link.label)}${link.url ? `/A<</S/URI/URI(${link.url.replace(/[\\()]/g, '\\$&')})>>` : `/Dest${place(link)}`}>>`);
         object(element, `<</Type/StructElem/S/Link/P ${documentElement} 0 R/Pg ${pageIds[index]} 0 R/Alt ${textString(link.label)}/K<</Type/OBJR/Obj ${id} 0 R>>>>`);
         annotations.push(`${id} 0 R`);
       }
@@ -288,7 +312,7 @@ export class PdfDocument {
     }
     for (const link of linkElements) parents.push(`${link.key} ${link.element} 0 R`);
     for (const [element, id] of elementIds) {
-      const kids = element.kids.map((kid) => `<</Type/MCR/Pg ${pageIds[this.pages.indexOf(kid.page)]} 0 R/MCID ${kid.id}>>`).join('');
+      const kids = element.kids.map((kid) => `<</Type/MCR/Pg ${pageIds[pageNumbers.get(kid.page)]} 0 R/MCID ${kid.id}>>`).join('');
       object(id, `<</Type/StructElem/S/${element.role}/P ${documentElement} 0 R${element.lang ? `/Lang(${element.lang})` : ''}${element.alt ? `/Alt ${textString(element.alt)}` : ''}/K[${kids}]>>`);
     }
     object(documentElement, `<</Type/StructElem/S/Document/P ${structRoot} 0 R/K[${[...elementIds.values(), ...linkElements.map((link) => link.element)].map((id) => `${id} 0 R`).join(' ')}]>>`);
@@ -301,7 +325,21 @@ export class PdfDocument {
     object(infoId, `<</Title ${textString(title)}/Subject ${textString(subject)}/Author ${textString(author)}/Keywords ${textString(keywords)}/Producer(Fortress of Muslim)/Creator(fortressofmuslim.org)/CreationDate ${pdfDate}/ModDate ${pdfDate}>>`);
     await stream(metadataId, encoder.encode(xmp({ title, subject, author, keywords, stamp, language: this.language })), '/Type/Metadata/Subtype/XML', false);
     object(pagesId, `<</Type/Pages/Count ${this.pages.length}/Kids[${pageIds.map((id) => `${id} 0 R`).join(' ')}]>>`);
-    object(catalog, `<</Type/Catalog/Pages ${pagesId} 0 R/Lang(${this.language})/MarkInfo<</Marked true>>/StructTreeRoot ${structRoot} 0 R/Metadata ${metadataId} 0 R/ViewerPreferences<</DisplayDocTitle true>>>>`);
+    let outline = '';
+    if (this.bookmarks.length) {
+      const list = (entries, parent) => {
+        const ids = entries.map(() => reserve());
+        entries.forEach((entry, i) => {
+          const kids = entry.kids.length ? list(entry.kids, ids[i]) : '';
+          object(ids[i], `<</Title ${textString(entry.title)}/Parent ${parent} 0 R/Dest${place(entry)}${i ? `/Prev ${ids[i - 1]} 0 R` : ''}${ids[i + 1] ? `/Next ${ids[i + 1]} 0 R` : ''}${kids}${kids ? `/Count -${entry.kids.length}` : ''}>>`);
+        });
+        return `/First ${ids[0]} 0 R/Last ${ids.at(-1)} 0 R`;
+      };
+      const root = reserve();
+      object(root, `<</Type/Outlines${list(this.bookmarks, root)}/Count ${this.bookmarks.length}>>`);
+      outline = `/Outlines ${root} 0 R`;
+    }
+    object(catalog, `<</Type/Catalog/Pages ${pagesId} 0 R${outline}/Lang(${this.language})/MarkInfo<</Marked true>>/StructTreeRoot ${structRoot} 0 R/Metadata ${metadataId} 0 R/ViewerPreferences<</DisplayDocTitle true>>>>`);
 
     const xref = length;
     emit(`xref\n0 ${offsets.length}\n0000000000 65535 f \n${offsets.slice(1).map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`);

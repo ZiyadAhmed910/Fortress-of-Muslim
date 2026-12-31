@@ -80,7 +80,8 @@ export function updateInstallAvailability() {
   els.installBanner.classList.toggle('visible', offerBanner);
 }
 
-export function setupServiceWorker() {
+/** `onQuranCorrected` is told which saved Quran files have just been replaced by corrected ones. */
+export function setupServiceWorker({ onQuranCorrected = () => {} } = {}) {
   if ('serviceWorker' in navigator && isLocalPreview()) {
     navigator.serviceWorker.getRegistrations()
       .then((registrations) => registrations.forEach((registration) => registration.unregister()))
@@ -102,6 +103,7 @@ export function setupServiceWorker() {
         if (Date.now() - lastUpdateCheck < 60 * 60 * 1000) return;
         lastUpdateCheck = Date.now();
         registration.update().catch(() => {});
+        correctSavedQuran();
       };
       checkForUpdate();
       document.addEventListener('visibilitychange', () => {
@@ -124,11 +126,23 @@ export function setupServiceWorker() {
     })
     .catch(() => {});
 
+  window.addEventListener('online', correctSavedQuran);
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type === 'QURAN_CORRECTED') onQuranCorrected(event.data.files);
+  });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (state.refreshing) return;
     state.refreshing = true;
     window.location.reload();
   });
+}
+
+// Has the service worker look for corrections to the surahs saved on this device (sw.js). Not while the
+// app is still opening: reading a whole saved Quran is work, and nobody is waiting for it.
+function correctSavedQuran() {
+  if (!navigator.onLine) return;
+  const later = window.requestIdleCallback ?? ((run) => setTimeout(run, 3000));
+  later(() => navigator.serviceWorker.controller?.postMessage({ type: 'CORRECT_SAVED_QURAN' }), { timeout: 10_000 });
 }
 
 export function showUpdateBanner(worker) {
