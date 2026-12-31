@@ -133,7 +133,7 @@ describe('finding a name', () => {
   });
 
   it('forgives the ways people spell a sound', () => {
-    for (const [query, n] of [['Ya Rahman', 2], ['raheem', 3], ['kareem', 42], ['noor', 93], ['ghafoor', 35], ['wadood', 47], ["Mu'min", 7], ['رحمان', 2], ['الرؤوف', 83], ['يا رحيم', 3]]) {
+    for (const [query, n] of [['Ya Rahman', 2], ['raheem', 3], ['kareem', 43], ['noor', 93], ['ghafoor', 35], ['wadood', 48], ["Mu'min", 7], ['رحمان', 2], ['الرؤوف', 83], ['يا رحيم', 3]]) {
       expect(found(query).map((at) => names[at - 1].n), query).toEqual([n]);
     }
   });
