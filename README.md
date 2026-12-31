@@ -1923,6 +1923,15 @@ uploading to Bluehost.
   share them. Settings > Quran links to the guide under "Tajweed colouring".
 - Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
 
+### Unreleased — The small alif in the Quran text
+
+- The coloured Quran text spelled the small alif of words like as-sirat (1:6) and dhalika (2:2) as U+0672, a letter that Android's Arabic font draws as an
+  alif with a hamza: 1,561 places in 1,268 ayahs. It is now U+0670, the standard sign. In 277 words after a lam, like al-akhirah (2:4), the long a was
+  spelled as a short one. Every changed word is, letter for letter, the word in the word-by-word copy of the text; `tools/tajweed/spelling.mjs` does it and
+  stops where they differ, and `build-quran-data.mjs` runs it on a fresh download.
+- A sign has no colour of its own in a browser, so the orange of a small alif is on the letter that carries it. On a waw that also merges (90 places) the
+  merge keeps its colour, and the silent waw of as-salat is orange for its long a. The IndoPak colours are the same as before.
+
 ### Unreleased — A stray vowel sign in 5:3
 
 - Al-Ma'idah 5:3 showed a kasra and a double kasra under one hamza (li-ithm). The source of the coloured text has it;

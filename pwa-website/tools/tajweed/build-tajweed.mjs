@@ -19,7 +19,7 @@ const surah = (number) => {
 };
 const fail = (message) => { throw new Error(`tajweed guide: ${message}`); };
 
-const UNSURE = /[\u0672\u06d6-\u06dc]/;   // left out of examples picked by the script: odd shapes in some fonts, and pauses
+const UNSURE = /[\u06d6-\u06dc]/;   // left out of examples picked by the script: pauses
 
 const read = new Map();
 /** One ayah: its text, its coloured stretches, and each rule found in it with the colour that agrees. */

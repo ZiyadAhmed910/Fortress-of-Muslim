@@ -63,7 +63,7 @@ export const RULES = {
 };
 
 const iltaqa = [`${t('laam_shamsiyah', 'ل')}ْتَقَ`, 'لْتَقَ'];
-const riba = [`${t('madda_normal', 'ٲ')}اْ`, `${t('madda_normal', 'ٲ')}${t('slnt', 'اْ')}`];
+const riba = [`${t('madda_normal', 'و\u0670')}اْ`, `${t('madda_normal', 'و\u0670')}${t('slnt', 'اْ')}`];
 // The letter after the ن already has a colour of its own from the next word, and keeps it.
 const hidden = (before) => [`${before}ن<tajweed class=idgham`, `${before}${t('ikhafa', 'ن')}<tajweed class=idgham`];
 // The shaddah and the tanween are already coloured for the next word, and keep that colour.
@@ -78,10 +78,10 @@ export const CORRECTIONS = [
   ['2:262', 'مَنًّا', 'hum', ...hum('ن', 'مَ', 'idgham_ghunnah', 'ًّا')],
   ['2:275', 'ٱلرِّبَوٰاْ', 'silent', ...riba, 3],
   ['2:276', 'ٱلرِّبَوٰاْ', 'silent', ...riba],
-  ['2:278', 'ٱلرِّبَوٰٓاْ', 'silentAfterLong', 'ٲٓاْ</tajweed>', `ٲٓ</tajweed>${t('slnt', 'اْ')}`],
+  ['2:278', 'ٱلرِّبَوٰٓاْ', 'silentAfterLong', 'و\u0670\u0653اْ</tajweed>', `و\u0670\u0653</tajweed>${t('slnt', 'اْ')}`],
   ['2:282', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
   ['3:13', 'ٱلْتَقَتَا', 'lam', ...iltaqa],
-  ['3:130', 'ٱلرِّبَوٰٓاْ', 'silentAfterLong', 'ٲٓاْ</tajweed>', `ٲٓ</tajweed>${t('slnt', 'اْ')}`],
+  ['3:130', 'ٱلرِّبَوٰٓاْ', 'silentAfterLong', 'و\u0670\u0653اْ</tajweed>', `و\u0670\u0653</tajweed>${t('slnt', 'اْ')}`],
   ['3:155', 'ٱلْتَقَى', 'lam', ...iltaqa],
   ['3:166', 'ٱلْتَقَى', 'lam', ...iltaqa],
   ['4:135', 'تَلْوُۥٓاْ', 'silentAfterLong', ...longThenSilent('ۥٓ')],
