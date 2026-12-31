@@ -25,8 +25,9 @@ export function policyFor(page: Page, host: string, nonce: string): string {
   // The big screen may be shown inside another page: that is how web page add-ins put it in a slide.
   // It can only watch, so being framed gives nothing away.
   if (page === 'screen') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'none'", ...own].join('; ');
-  // Office's own library has to come from Microsoft, and it opens a frame and styles of its own.
-  return ["default-src 'self'", "script-src 'self' https://appsforoffice.microsoft.com https://*.office.net https://ajax.aspnetcdn.com",
-    "style-src 'self' 'unsafe-inline'", `connect-src 'self' ws://${host} wss://${host} https://*.office.net https://*.microsoft.com https://*.office.com`,
-    "img-src 'self' data:", "base-uri 'none'", "object-src 'none'"].join('; ');
+  // Office's own library has to come from Microsoft, which moves its parts between addresses, so this
+  // page is looser than the rest. It holds nothing but the big screen.
+  return ["default-src 'self'", "script-src 'self' https://appsforoffice.microsoft.com https://*.office.net https://*.officeapps.live.com https://ajax.aspnetcdn.com",
+    "style-src 'self' 'unsafe-inline'", `connect-src 'self' https: ws://${host} wss://${host}`, "frame-src https:", "img-src 'self' data: https:",
+    "base-uri 'none'", "object-src 'none'"].join('; ');
 }
