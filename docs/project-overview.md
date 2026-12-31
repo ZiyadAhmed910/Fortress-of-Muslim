@@ -236,14 +236,14 @@ What it actually contains today:
   walkthrough, and backup export/import covering favourites, settings, tasbih and Quran preferences.
   Per-tab show/hide was removed in 0.39.0: every tab is present for everyone, and the only grouping
   left is structural -- Prayer Times, Qibla and Tasbih behind one Prayer button.
+  Installing is always offered in Settings: an Install button where the browser supports prompting,
+  and otherwise the platform's own route (iOS has no prompt event at all), plus a dismissible
+  banner when the browser reports the app installable.
 - **Others** — a sixth tab holding a menu of extra features (`js/others-registry.js`), each fetched
   only when it is opened, plus shortcuts to the prayer tools. The rule that keeps the PWA light:
   nothing of a feature is in the first load or the install precache (`test/others.test.js`).
 - **Arabic-only reading** — "Show translation" in Settings > Quran, on by default. Off, a surah is
   running Arabic text with numbered medallions, and an ayah's actions open when it is tapped.
-  Installing is always offered in Settings: an Install button where the browser supports prompting,
-  and otherwise the platform's own route (iOS has no prompt event at all), plus a dismissible
-  banner when the browser reports the app installable.
 - **Install shortcuts** — the installed app's icon offers Prayer Times, Qibla, Tasbih and Quran
   (`manifest.json` `shortcuts`), each opening `./?screen=<name>`. Handled at boot by
   `shortcutScreen()` in `routes.js` against an allow-list, deliberately separate from the
