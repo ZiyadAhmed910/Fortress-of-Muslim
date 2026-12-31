@@ -97,6 +97,17 @@ export const OTHERS = [
     tint: 'rose',
     icon: '<path d="M4 20v-5.5h5V20"/><path d="M9 20V9.5h6V20"/><path d="M15 20v-7.5h5V20"/><path d="M3 20h18"/><path d="m12 2.8.9 1.7 1.9.3-1.4 1.3.3 1.9L12 7.1 10.3 8l.3-1.9-1.4-1.3 1.9-.3.9-1.7Z"/>',
   },
+  {
+    id: 'pdf-books',
+    name: 'PDF books',
+    summary: 'The whole Quran and all the duas, to save or print',
+    ready: true,
+    online: true,
+    css: true,
+    files: [],
+    tint: 'green',
+    icon: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6m-2.5-2.5L12 17l2.5-2.5"/>',
+  },
 ];
 
 export const readyOthers = () => OTHERS.filter((entry) => entry.ready);

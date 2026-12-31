@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { makeHisn, makeQuran } from '../tools/make-books.mjs';
+import { BOOKS as LISTED } from '../../../pwa-website/edge/feature-pages.js';
+import { BOOKS, makeHisn, makeQuran } from '../tools/make-books.mjs';
 import { readJson, surahWords } from '../tools/node.mjs';
 import { arabicOf, checkQuran, clean } from '../tools/read.mjs';
 
@@ -8,6 +9,10 @@ vi.setConfig({ testTimeout: 90000, hookTimeout: 90000 });
 const date = new Date('2026-12-31T00:00:00Z');
 const titles = (source) => [...source.matchAll(/<<\/Title <FEFF([0-9A-F]+)>\/Parent/g)]
   .map(([, hex]) => hex.match(/.{4}/g).map((unit) => String.fromCharCode(parseInt(unit, 16))).join(''));
+
+it('makes the books the sitemap lists', () => {
+  expect(LISTED.map(({ path }) => path)).toEqual(Object.keys(BOOKS).map((name) => `/books/${name}`));
+});
 
 describe('the whole Quran', () => {
   let bytes;
