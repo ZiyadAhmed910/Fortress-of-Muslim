@@ -180,6 +180,9 @@ visit. The PWA Worker caches each file until the next deploy, or for a day.
 - Arabic is drawn as shapes, with the same words as hidden text under each line. PDF readers put
   ordinary Arabic text back together in the wrong order; this way search and copy give the exact words.
 - `node apps/pdf/tools/make-samples.mjs <folder>` writes sample files without a server.
+- `src/books.js` sets the whole Quran and the whole of Hisn al-Muslim. They are not made by the Worker:
+  `pwa-website/tools/build-dist.mjs` runs `tools/make-books.mjs`, which writes `dist/books/` on every
+  deploy and refuses a Quran whose ayahs do not all read back as the data has them.
 - Deploy it before the PWA: the PWA Worker's binding needs it to exist. Both workflows do.
 
 ### `apps/status` — Status Portal

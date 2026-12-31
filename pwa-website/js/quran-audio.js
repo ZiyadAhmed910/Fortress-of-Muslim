@@ -842,14 +842,11 @@ export function silentWavBytes(seconds = 10, rate = 8000) {
 /**
  * Keeps the page counted as playing audio for as long as someone is listening.
  *
- * Each ayah is its own file, and many are only a few seconds long. Chrome on Android gives a page a
- * media notification, and with it permission to keep running in the background, only for media at
- * least five seconds long -- so with the phone locked or another app open, short ayahs left the page
- * looking idle, and the system paused or froze it at the next ayah boundary. That is why switching
- * away stopped the recitation and coming back was the only way to restart it. A silent track that
- * loops alongside the recitation keeps one long, audible-to-the-system stream going the whole time,
- * across ayah boundaries, the Bismillah, a repeat range's pause and the step into the next surah.
- * It never makes a sound, and it stops the moment the recitation is paused or stopped.
+ * Chrome on Android lets a page keep running in the background only while it plays media at least five
+ * seconds long. Each ayah is its own file, many of them shorter, so with the phone locked the page
+ * looked idle and was frozen at the next ayah. A silent track looping alongside keeps one long stream
+ * going across ayahs, the Bismillah, a repeat's pause and the next surah. It never makes a sound, and
+ * stops the moment the recitation does.
  */
 function setListening(on) {
   listening = on;
