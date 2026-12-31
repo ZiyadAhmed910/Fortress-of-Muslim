@@ -1,0 +1,10 @@
+offline: console Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+offline: console Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+first load: 106 files, 2005KB raw, quiz files []
+quiz files after opening: /css/others.css?v=build-dev 8059, /js/others.js?v=build-dev 12955, /js/others-registry.js?v=build-dev 3130, /js/others.js 12955, /js/others-registry.js 3130, /css/others.css?v=build-dev 8059, /js/others-registry.js?v=build-dev 3130, /js/others.js?v=build-dev 12955, /js/others.js 12955, /js/others-registry.js 3130, /css/others/quiz.css?v=build-dev 16459, /js/others/quiz.js?v=build-dev 29863, /js/others/quiz-bank.js 5228, /js/others/shared-picture-viewer.js 13282, /data/others/quiz/questions.json?v=build-dev 140436 0
+true: back keeps question false, dialogs 0, url http://127.0.0.1:8000/others/quiz/topic/prophets
+false: back keeps question false, dialogs 0, url http://127.0.0.1:8000/others/quiz/topic/prophets
+true: escape keeps question true, dialogs 0
+phone-false FAILED page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.qz-picture')
