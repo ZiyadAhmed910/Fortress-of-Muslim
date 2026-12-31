@@ -81,12 +81,14 @@
 .n99-count:empty { min-height: 0; margin: 0.35rem 0 0.5rem; }
 
 .n99-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
-.n99-grid li { display: grid; }
+.n99-grid li { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 
 .n99-tile {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 6.2rem auto 1fr;
+  overflow-wrap: anywhere;
   justify-items: center;
   gap: 0.2rem;
   min-height: 11.5rem;
@@ -134,9 +136,10 @@
 
 .n99-body { display: grid; gap: 1.7rem; min-width: 0; padding: 0 0.2rem 1.5rem; }
 .n99-body section { display: grid; gap: 0.8rem; }
-.n99-body p { margin: 0; line-height: 1.6; }
+.n99-body p { margin: 0; font-size: calc(1rem * var(--font-scale)); line-height: 1.6; }
 .n99-body h2,
-.n99-body h3 { margin: 0; font-size: 1.08rem; }
+.n99-body h3 { margin: 0; font-size: 1.08rem; outline: none; }
+.n99-body .o-note { font-size: calc(0.88rem * var(--font-scale)); }
 .n99-body .n99-about { font-size: calc(1.05rem * var(--font-scale)); }
 .n99-body a { color: var(--accent-strong); text-underline-offset: 0.2em; }
 
@@ -145,17 +148,17 @@
 .n99-quote { display: grid; gap: 0.5rem; margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--paper-strong); }
 .n99-quote mark { color: var(--gold); background: none; }
 .n99-quote figcaption,
-.n99-body .n99-source { color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+.n99-body .n99-source { color: var(--muted); font-size: calc(0.86rem * var(--font-scale)); line-height: 1.5; }
 
 .n99-dua { display: grid; gap: 0.6rem; padding: 1rem; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: var(--card-radius); background: color-mix(in srgb, var(--gold) 7%, var(--paper-strong)); }
 .n99-dua-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.8rem; }
 .n99-dua-head span { color: var(--gold); font-size: 0.84rem; font-weight: 700; }
 .n99-translit { color: var(--muted); font-style: italic; }
 .n99-own { display: grid; gap: 0.45rem; padding: 1rem; border: 1px dashed var(--line); border-radius: var(--card-radius); }
-.n99-own small { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+.n99-own small { color: var(--muted); font-size: calc(0.84rem * var(--font-scale)); line-height: 1.45; }
 
-.n99-relations > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
-.n99-related { display: flex; align-items: center; gap: 0.9rem; min-height: 4rem; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: var(--card-radius); color: var(--ink); background: var(--paper-strong); font-weight: 700; text-align: left; }
+.n99-relations > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0.6rem; }
+.n99-related { display: flex; min-width: 0; overflow-wrap: anywhere; align-items: center; gap: 0.9rem; min-height: 4rem; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: var(--card-radius); color: var(--ink); background: var(--paper-strong); font-weight: 700; text-align: left; }
 .n99-related-art { display: grid; place-items: center; width: 4.6rem; flex: none; color: var(--gold); font-size: 1.9rem; }
 .n99-related small,
 .n99-steps small { display: block; color: var(--muted); font-size: 0.78rem; font-weight: 400; line-height: 1.35; }

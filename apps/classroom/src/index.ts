@@ -58,11 +58,13 @@ async function page(request: Request, env: Env, name: Page): Promise<Response> {
   });
 }
 
+const ids = (list: unknown) => (Array.isArray(list) ? list.filter((id): id is string => typeof id === 'string') : []);
+
 async function openRoom(request: Request, env: Env): Promise<Response> {
   if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
   const text = await request.text();
-  if (text.length > 4000) return json({ error: 'too long' }, 413);
-  let body: { key?: unknown; settings?: unknown };
+  if (text.length > 20000) return json({ error: 'too long' }, 413);
+  let body: { key?: unknown; settings?: unknown; seen?: unknown };
   try {
     body = JSON.parse(text) as typeof body;
   } catch { return json({ error: 'not json' }, 400); }
@@ -70,14 +72,15 @@ async function openRoom(request: Request, env: Env): Promise<Response> {
   const view = await viewKeyOf(key);
   const room = await roomIdOf(view);
   const directory = env.DIRECTORY.getByName('codes');
-  const code = await directory.reserve(room, whoIs(request));
-  if (!code) return json({ error: 'slow' }, 429);
-  const opened = await env.ROOMS.getByName(room).open(room, code, body?.settings);
+  const door = await directory.reserve(room, whoIs(request));
+  if (!door) return json({ error: 'slow' }, 429);
+  const { code, pass } = door;
+  const opened = await env.ROOMS.getByName(room).open(room, code, pass, body?.settings, ids(body?.seen));
   if (!opened.ok) {
     await directory.release(code, room);
     return json({ error: 'no questions' }, 422);
   }
-  return json({ key, view, room, code });
+  return json({ key, view, room, code, pass });
 }
 
 // Questions with their answers, for a teacher who shows them to the room. Nothing is kept: the browser
@@ -87,8 +90,8 @@ async function questionsFor(request: Request): Promise<Response> {
   if (text.length > 20000) return json({ error: 'too long' }, 413);
   try {
     const body = JSON.parse(text) as { settings?: unknown; seen?: unknown };
-    const seen = Array.isArray(body?.seen) ? body.seen.filter((id): id is string => typeof id === 'string') : [];
-    return json({ questions: pick(cleanSettings(body?.settings), seen) });
+    // Arabic goes out as its text alone, as it does in a live class: the board reads both.
+    return json({ questions: pick(cleanSettings(body?.settings), ids(body?.seen)).map((q) => ({ ...q, arabic: q.arabic?.text })) });
   } catch { return json({ error: 'not json' }, 400); }
 }
 

@@ -9,7 +9,7 @@ const questions = [
 ];
 const players: Player[] = [{ id: 1, name: 'Amina', token: 'tok-1' }, { id: 2, name: 'Bilal', token: 'tok-2' }, { id: 3, name: 'Zayd', token: 'tok-3' }];
 const table = (phase: Phase, answers: Answer[] = [], index = 0): Table => ({
-  game: { room: 'r', code: '123456', phase, index, phaseAt: 0, endsAt: 0, locked: false, settings, questions, used: [], createdAt: 0, expiresAt: 0 } satisfies Game,
+  game: { room: 'r', code: '123456', pass: 'p', removed: [], phase, index, phaseAt: 0, endsAt: 0, locked: false, settings, questions, used: [], createdAt: 0, expiresAt: 0 } satisfies Game,
   players, answers, online: new Set([1, 2]), now: 1000,
 });
 const ok = (player: number, ms: number, q = 0): Answer => ({ q, player, choice: questions[q]!.answer, ms, points: pointsFor(true, ms, settings) });
@@ -79,5 +79,18 @@ describe('what each screen is told', () => {
   it('names only students who have scored on the wall', () => {
     const view = screenView(table('board', [ok(2, 500)])) as { top: { name: string }[] };
     expect(view.top.map((p) => p.name)).toEqual(['Bilal']);
+  });
+
+  it('leaves nobody off without saying so when places are shared', () => {
+    const crowd: Player[] = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `P${i + 1}`, token: '' }));
+    const flat = (count: number, phase: Phase) => {
+      const t = table(phase, crowd.slice(0, count).map((p) => ({ ...ok(p.id, 900 * p.id), points: 100 })));
+      return screenView({ ...t, players: crowd, game: { ...t.game, settings: { ...settings, speed: false } } }) as { top: unknown[]; more?: { n: number; rank: number }; tied?: string[] };
+    };
+    expect(flat(10, 'final')).toMatchObject({ more: { n: 7, rank: 1 } });
+    expect(flat(10, 'final').tied).toHaveLength(10);
+    expect(flat(10, 'board').more).toEqual({ n: 5, rank: 1 });
+    expect(flat(3, 'final').more).toBeUndefined();
+    expect(flat(3, 'final').tied).toBeUndefined();
   });
 });

@@ -1,9 +1,9 @@
 const APP_VERSION = 'build-dev';
 const CACHE_NAME = `fortress-of-muslim-${APP_VERSION}`;
-// Quran text is immutable scripture, so it is keyed by content version rather than by build and is
-// deliberately NOT cleared on activate. Surah bodies are fetched on demand and can add up to ~2.4MB
-// once someone downloads the lot; putting them in the per-build cache would throw that away on the
-// next deploy and silently take the Quran offline for anyone who had saved it.
+// Saved surahs are deliberately NOT cleared on activate. They are fetched on demand and can add up to
+// ~2.4MB once someone downloads the lot; putting them in the per-build cache would throw that away on
+// the next deploy and silently take the Quran offline for anyone who had saved it. When a file is
+// corrected, correctSavedQuran() below replaces that one file.
 const QURAN_CACHE = 'fortress-quran-v1';
 // Recitation audio is cross-origin and far larger again -- a single surah can run to tens of
 // megabytes -- so it gets its own cache that survives deploys for exactly the same reason.
@@ -31,12 +31,17 @@ const legacyQuranUrl = (url) => {
   return rest.startsWith('wbw/') ? `https://audio.qurancdn.com/${rest}` : `https://everyayah.com/data/${rest}`;
 };
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
-  || url.pathname.includes('/data/quran/words-');
+  || url.pathname.includes('/data/quran/words-')
+  // The IndoPak writing style: its text and font, fetched only once someone chooses it.
+  || url.pathname.includes('/data/quran/indopak-');
 const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
 // Each surah's lock-screen picture (js/player-artwork.js), saved by the page the first time the
 // surah plays or when its audio is downloaded. Its own cache, kept across deploys like the audio.
 const SURAH_ART_CACHE = 'fortress-surah-art-v1';
-const isSurahArt = (url) => url.pathname.includes('/assets/surah-art/');
+// The duas' pictures (js/on-demand/dua-artwork.js) are kept with them.
+const isSurahArt = (url) => /\/assets\/(?:surah|dua)-art\//.test(url.pathname);
+// Everything the app needs to start. A module that js/app.js reaches and this list does not is missing
+// after an update until the next connection, and without it nothing starts (test/sw-shell.test.js).
 const ASSETS = [
   './',
   './index.html',
@@ -59,6 +64,7 @@ const ASSETS = [
   `./js/data.js?v=${APP_VERSION}`,
   `./js/dom.js?v=${APP_VERSION}`,
   `./js/dua-layout.js?v=${APP_VERSION}`,
+  `./js/pdf.js?v=${APP_VERSION}`,
   `./js/dua-audio.js?v=${APP_VERSION}`,
   `./js/offline-library.js?v=${APP_VERSION}`,
   `./js/filters.js?v=${APP_VERSION}`,
@@ -76,15 +82,17 @@ const ASSETS = [
   `./js/prayer.js?v=${APP_VERSION}`,
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
+  `./js/quran-juz.js?v=${APP_VERSION}`,
   `./js/player-artwork.js?v=${APP_VERSION}`,
-  `./js/quran-verse-search.js?v=${APP_VERSION}`,
   `./js/onboarding.js?v=${APP_VERSION}`,
   `./js/prayer-times.js?v=${APP_VERSION}`,
   `./js/pwa.js?v=${APP_VERSION}`,
   `./js/reminders.js?v=${APP_VERSION}`,
   `./js/reader.js?v=${APP_VERSION}`,
   `./js/routes.js?v=${APP_VERSION}`,
+  `./js/seo.js?v=${APP_VERSION}`,
   `./js/settings.js?v=${APP_VERSION}`,
+  `./js/sky.js?v=${APP_VERSION}`,
   `./js/state.js?v=${APP_VERSION}`,
   `./js/storage.js?v=${APP_VERSION}`,
   `./js/tasbih.js?v=${APP_VERSION}`,
@@ -149,6 +157,13 @@ async function rangedResponse(cached, request) {
     },
   });
 }
+
+/** What opens in place of a page that is not saved on this device, when there is no connection. */
+const needsConnection = (name) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} - Fortress of Muslim</title>
+<style>:root{color-scheme:light dark}body{display:grid;place-content:center;gap:1rem;min-height:90vh;margin:0;padding:1.5rem;font:1.05rem/1.5 system-ui,sans-serif;text-align:center}h1{margin:0;font-size:1.4rem}p{margin:0}a{color:inherit}</style>
+<h1>You\u2019re offline</h1><p>${name} needs an internet connection.</p><p><a href="">Try again</a></p><p><a href="/">Back to Fortress of Muslim</a></p></html>`,
+{ status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' forces every install fetch past the browser HTTP cache. cache.addAll() goes
@@ -231,7 +246,12 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin !== self.location.origin) return;
   // The live classroom quiz is a separate Worker's pages, not this app's shell.
-  if (/^\/class(\/|$)/.test(url.pathname)) return;
+  if (/^\/class(\/|$)/.test(url.pathname)) {
+    if (event.request.mode === 'navigate') event.respondWith(fetch(event.request).catch(() => needsConnection('Class quiz')));
+    return;
+  }
+  // A PDF is a file to open, not a screen of the app.
+  if (url.pathname.endsWith('.pdf')) return;
   // A surah's picture comes from its saved copy, else the network. The page does the saving, so a
   // picture fetched only to look at is not stored twice, in this build's cache as well.
   if (isSurahArt(url)) {
@@ -280,16 +300,17 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  // Such a page is kept under its own address. Kept as the shell, it was what the app opened to from then on.
   if (event.request.mode === 'navigate') {
-    const navigationKey = url.pathname.endsWith('/art-preview.html') ? './art-preview.html' : './index.html';
+    const key = url.origin + url.pathname;
     event.respondWith(
       fetch(event.request).then((response) => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(navigationKey, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, copy));
         }
         return response;
-      }).catch(() => caches.match(navigationKey))
+      }).catch(async () => (await caches.match(key)) || needsConnection('This page'))
     );
     return;
   }
@@ -331,4 +352,56 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data?.type === 'CORRECT_SAVED_QURAN') {
+    correcting ??= correctSavedQuran().catch(() => {}).finally(() => { correcting = null; });
+    event.waitUntil(correcting);
+  }
 });
+
+// ---- Corrections to a saved Quran ----
+//
+// A saved surah is always opened from its saved copy, so on its own it would keep a mistake for good.
+// Every deploy publishes data/quran/versions.json, a short hash of each Quran file (written by
+// tools/stamp_version.py, so a correction needs nothing more than the corrected file). The page asks for
+// this check once it is up and online; files whose hash has changed are fetched again and the rest are
+// left alone. A saved copy is only ever replaced by a new one that arrived whole and is the published
+// one, so a lost connection, a full device or a half-finished deploy leaves it as it was.
+//
+// The list each check worked from is kept beside the surahs, and only once every file has passed. The
+// next check then looks only at what has changed since, and an interrupted one is picked up again.
+const QURAN_VERSIONS = './data/quran/versions.json';
+let correcting = null;
+
+async function versionOf(response) {
+  const hash = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+  return [...new Uint8Array(hash).subarray(0, 5)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function correctSavedQuran() {
+  if (!(await caches.has(QURAN_CACHE))) return; // nothing saved, so not even the list is fetched
+  const cache = await caches.open(QURAN_CACHE);
+  const list = await fetch(new Request(QURAN_VERSIONS, { cache: 'no-cache' }));
+  if (!list.ok) return;
+  const published = await list.clone().json();
+  const checked = await (await cache.match(QURAN_VERSIONS))?.json() ?? {};
+  if (JSON.stringify(published) === JSON.stringify(checked)) return;
+  const folder = new URL('./data/quran/', self.location.href).href;
+  const corrected = [];
+  try {
+    for (const { url } of await cache.keys()) {
+      const file = url.startsWith(folder) ? url.slice(folder.length) : '';
+      const version = published[file];
+      if (!version || version === checked[file]) continue;
+      if (await versionOf(await cache.match(url)) === version) continue;
+      const fresh = await fetch(new Request(url, { cache: 'no-cache' }));
+      if (!fresh.ok || await versionOf(fresh.clone()) !== version) throw new Error(`${file} did not arrive as published`);
+      await cache.put(url, fresh);
+      corrected.push(file);
+    }
+    await cache.put(QURAN_VERSIONS, list);
+  } finally {
+    if (corrected.length) {
+      for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'QURAN_CORRECTED', files: corrected });
+    }
+  }
+}

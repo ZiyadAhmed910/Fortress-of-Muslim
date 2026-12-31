@@ -30,6 +30,10 @@ export interface Settings {
 export interface Game {
   room: string;
   code: string;
+  /** Given out with a right code and asked for at the door, so a room cannot be tried directly. */
+  pass: string;
+  /** Names the teacher has taken off, which cannot be used again in this room. */
+  removed: string[];
   phase: Phase;
   index: number;
   /** When the current phase began, and when it ends by itself (0: when the teacher says). */
@@ -48,6 +52,10 @@ export interface Answer { q: number; player: number; choice: number; ms: number;
 export interface Standing { id: number; name: string; score: number; correct: number; ms: number; rank: number }
 
 export const MAX_PLAYERS = 120;
+/** A phone that drops out of a round is waited for this long before the round closes without it. */
+export const AWAY_MS = 8000;
+/** A second press this soon after a step is a double press, not a decision. */
+export const TWICE_MS = 800;
 /** Answers sent just before time is up still count if they arrive this much after it. */
 export const GRACE_MS = 500;
 const BASE_POINTS = 60;
@@ -98,6 +106,7 @@ function questionFor(game: Game, teacher: boolean) {
   const optionsOut = game.phase !== 'ready';
   const answerOut = game.phase !== 'ready' && game.phase !== 'open';
   return {
+    ...(teacher ? { id: q.id } : {}),
     prompt: q.prompt,
     ...(q.arabic ? { arabic: q.arabic.text } : {}),
     ...(q.image ? { image: q.image } : {}),
@@ -152,7 +161,14 @@ export function screenView(t: Table) {
   if (game.phase === 'board' || game.phase === 'final') {
     const now = standings(players, answers, game.questions, game.index, game.settings.speed);
     const before = new Map(standings(players, answers, game.questions, game.index - 1, game.settings.speed).map((p) => [p.id, p]));
-    view.top = now.slice(0, game.phase === 'final' ? 3 : 5).filter((p) => p.score > 0).map((p) => ({
+    const shown = now.slice(0, game.phase === 'final' ? 3 : 5).filter((p) => p.score > 0);
+    // Equal scores have no fair order, so whoever does not fit is counted, never silently left off.
+    const last = shown.at(-1);
+    const level = last ? now.filter((p) => p.rank === last.rank) : [];
+    const more = level.length - level.filter((p) => shown.includes(p)).length;
+    if (last && more) view.more = { n: more, rank: last.rank };
+    if (game.phase === 'final' && more && last?.rank === 1) view.tied = level.slice(0, 40).map((p) => p.name);
+    view.top = shown.map((p) => ({
       name: p.name, score: p.score, rank: p.rank, was: game.index > 0 ? before.get(p.id)?.score ?? 0 : 0,
       up: game.index > 0 ? (before.get(p.id)?.rank ?? p.rank) - p.rank : 0,
     }));

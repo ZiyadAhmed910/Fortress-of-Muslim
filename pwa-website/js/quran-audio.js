@@ -304,6 +304,9 @@ export async function loadWords(surahNumber) {
   return payload;
 }
 
+/** Drops a surah's word data, so that it is read again. */
+export const forgetWords = (surahNumber) => wordCache.delete(surahNumber);
+
 export function renderAyahWords(surahNumber, ayahNumber) {
   const words = wordCache.get(surahNumber)?.ayahs?.[ayahNumber - 1];
   if (!words) return '';
@@ -330,6 +333,23 @@ export function setPlaybackSurah(surah) {
   if (playing && playing.surah !== surah.number) stopPlayback();
   if (range && range.surah !== surah.number) range = null;
   if (playing) playing.total = surah.ayahCount;
+  else warmStart(surah);
+}
+
+// The first sounds of the surah that is open, fetched while it is being read so that play starts at
+// once (js/on-demand/sound.js). What follows them is preloadNextAyah's.
+let ahead = null;
+function setSound(url) {
+  if (ahead) ahead.load(audio, url);
+  else audio.src = url;
+}
+function warmStart(surah) {
+  const warm = () => {
+    if (playing || surahMeta !== surah) return;
+    ahead.warm([...(opensWithBismillah(surah) ? [bismillahUrl(prefs.reciter)] : []), ayahAudioUrl(prefs.reciter, surah.number, 1)]);
+  };
+  if (ahead) warm();
+  else import('./on-demand/sound.js').then((module) => { ahead = module; warm(); }, () => {});
 }
 
 /**
@@ -381,7 +401,7 @@ function watchForStall() {
 async function startFile(src, autoplay) {
   // The ayah still sounding during a settle can report 'playing'; that was not this file.
   if (playing) playing.started = false;
-  audio.src = src;
+  setSound(src);
   if (!autoplay) return;
   watchForStall();
   try {
@@ -490,7 +510,7 @@ function onAyahEnded() {
     playing.retried = false;
     playing.started = false;
     playing.reloaded = false;
-    audio.src = ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah);
+    setSound(ayahAudioUrl(prefs.reciter, playing.surah, playing.ayah));
     watchForStall();
     audio.play().catch(() => {});
     if (!document.hidden) highlightPlaying();
@@ -842,14 +862,11 @@ export function silentWavBytes(seconds = 10, rate = 8000) {
 /**
  * Keeps the page counted as playing audio for as long as someone is listening.
  *
- * Each ayah is its own file, and many are only a few seconds long. Chrome on Android gives a page a
- * media notification, and with it permission to keep running in the background, only for media at
- * least five seconds long -- so with the phone locked or another app open, short ayahs left the page
- * looking idle, and the system paused or froze it at the next ayah boundary. That is why switching
- * away stopped the recitation and coming back was the only way to restart it. A silent track that
- * loops alongside the recitation keeps one long, audible-to-the-system stream going the whole time,
- * across ayah boundaries, the Bismillah, a repeat range's pause and the step into the next surah.
- * It never makes a sound, and it stops the moment the recitation is paused or stopped.
+ * Chrome on Android lets a page keep running in the background only while it plays media at least five
+ * seconds long. Each ayah is its own file, many of them shorter, so with the phone locked the page
+ * looked idle and was frozen at the next ayah. A silent track looping alongside keeps one long stream
+ * going across ayahs, the Bismillah, a repeat's pause and the next surah. It never makes a sound, and
+ * stops the moment the recitation does.
  */
 function setListening(on) {
   listening = on;

@@ -149,9 +149,9 @@
     <link rel="modulepreload" href="js/pwa.js?v=build-dev">
     <link rel="modulepreload" href="js/quran-audio.js?v=build-dev">
     <link rel="modulepreload" href="js/quran-juz.js?v=build-dev">
-    <link rel="modulepreload" href="js/quran-verse-search.js?v=build-dev">
     <link rel="modulepreload" href="js/quran.js?v=build-dev">
     <link rel="modulepreload" href="js/dua-layout.js?v=build-dev">
+    <link rel="modulepreload" href="js/pdf.js?v=build-dev">
     <link rel="modulepreload" href="js/reader.js?v=build-dev">
     <link rel="modulepreload" href="js/reminders.js?v=build-dev">
     <link rel="modulepreload" href="js/routes.js?v=build-dev">
@@ -283,7 +283,7 @@
         <div class="title-stack">
           <div class="brand-title">
             <img src="icons/logo.svg?v=build-dev" width="32" height="32" alt="" aria-hidden="true">
-            <h1 id="screenTitle">Fortress of Muslim</h1>
+            <h1 id="screenTitle" tabindex="-1">Fortress of Muslim</h1>
           </div>
           <p id="screenSubtitle">Supplications and remembrances</p>
         </div>
@@ -666,6 +666,7 @@
             <div class="reader-heading">
               <h2 id="duaTitle"></h2>
               <button class="star-button" id="readerFavouriteButton" aria-label="Toggle favourite">☆</button>
+              <a class="star-button pdf-button" id="readerPdfButton" target="_blank" rel="noopener" data-pdf="dua" aria-label="PDF of this dua" title="PDF of this dua"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg></a>
             </div>
             <div class="part-count" id="partCount"></div>
             <div class="dua-audio" id="duaAudio" hidden></div>
@@ -744,7 +745,7 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="quran" aria-expanded="false" aria-controls="settings-panel-quran">
-                <span><strong>Quran</strong><small>Translation, tajweed, reading mode, offline download</small></span>
+                <span><strong>Quran</strong><small>Writing style, translation, tajweed, reading mode, offline download</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-quran" data-settings-panel="quran" hidden>
@@ -755,6 +756,25 @@
               </span>
               <input id="quranTranslationToggle" type="checkbox">
             </label>
+            <div class="setting-row setting-row-stack" id="quranScriptOptions" role="radiogroup" aria-labelledby="quranScriptLabel">
+              <span>
+                <strong id="quranScriptLabel">Writing style</strong>
+                <small>The same Quran in two ways of writing. IndoPak is the one printed in Pakistan, India and Bangladesh.</small>
+              </span>
+              <div class="quran-script-choices">
+                <label class="quran-script-choice">
+                  <input type="radio" name="quranScript" value="uthmani">
+                  <span class="quran-script-sample" dir="rtl" lang="ar" aria-hidden="true">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ</span>
+                  <span class="quran-script-name">Uthmani</span>
+                </label>
+                <label class="quran-script-choice">
+                  <input type="radio" name="quranScript" value="indopak">
+                  <span class="quran-script-sample is-picture" aria-hidden="true"></span>
+                  <span class="quran-script-name">IndoPak</span>
+                </label>
+              </div>
+              <small id="quranScriptNote" hidden>Word by word, search, copying and sharing use the Uthmani style.</small>
+            </div>
             <label class="setting-row">
               <span>
                 <strong>Tajweed colouring</strong>
@@ -807,7 +827,7 @@
             <div class="setting-row">
               <span>
                 <strong>Offline Quran</strong>
-                <small>Surahs are saved as you read them. Download everything, word-by-word included (about 9 MB), to read with no connection. Recitation audio downloads per surah, from the reader.</small>
+                <small>Surahs are saved as you read them. Download everything, word-by-word included (about 9 MB), to read with no connection, in the writing style chosen above. Recitation audio downloads per surah, from the reader.</small>
               </span>
               <button class="small-action-button" id="quranDownloadButton" type="button">Download</button>
             </div>
@@ -937,7 +957,7 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="about" aria-expanded="false" aria-controls="settings-panel-about">
-                <span><strong>About</strong><small>Version info</small></span>
+                <span><strong>About</strong><small>Credits, version info</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-about" data-settings-panel="about" hidden>
@@ -947,6 +967,12 @@
                     <small>Show the first-run introduction again.</small>
                   </span>
                   <button class="small-action-button" id="replayOnboardingButton" type="button">Show</button>
+                </div>
+                <div class="setting-row">
+                  <span>
+                    <strong>IndoPak Quran style</strong>
+                    <small>Made by Ayman Siddiqui and R. Siddiqua of <a href="https://quranwbw.com" target="_blank" rel="noopener">QuranWBW.com</a> as Sadaqa-e-Jaria, and published by the <a href="https://qul.tarteel.ai/resources/font/242" target="_blank" rel="noopener">Quranic Universal Library</a>. Used here unchanged. Its tajweed colours were worked out with <a href="https://github.com/DigitalKhatt/digitalkhatt-js" target="_blank" rel="noopener">DigitalKhatt</a>'s open-source rules.</small>
+                  </span>
                 </div>
                 <div class="settings-version" id="appVersion" aria-label="App version">Version dev</div>
               </section>

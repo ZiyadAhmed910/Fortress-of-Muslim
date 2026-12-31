@@ -29,6 +29,15 @@ describe('the translation setting', () => {
 });
 
 describe('the tajweed markup', () => {
+  it('has one vowel sign to a letter, in every ayah', () => {
+    // 5:3 had a kasra and a double kasra under one hamza.
+    for (let surah = 1; surah <= 114; surah += 1) {
+      for (const { n, tj } of JSON.parse(read(`data/quran/surah-${surah}.json`)).ayahs) {
+        expect(tj.replace(/<[^>]*>/g, ''), `${surah}:${n}`).not.toMatch(/[\u064b-\u0650\u0652]\u0651?[\u064b-\u0650\u0652]/);
+      }
+    }
+  });
+
   it('has no broken tag in any ayah, which would show as a stray sign in the text', () => {
     // 32:3 had one: an opening tag lost upstream, leaving ">" in the middle of a word.
     for (let number = 1; number <= 114; number += 1) {
@@ -78,5 +87,33 @@ describe('a surah with the translation hidden', () => {
     expect(reader.querySelector('#ayah-112-2').classList.contains('is-favourite')).toBe(true);
     expect(reader.querySelectorAll('.ayah-english')).toHaveLength(4);
     expect(JSON.parse(localStorage.getItem(KEY)).translation).toBe(true);
+  });
+});
+
+describe('a surah corrected while it is open', () => {
+  it('is drawn again from the corrected file, in the same place', async () => {
+    vi.resetModules();
+    document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(read('index.html'))[1].replace(/<script[\s\S]*?<\/script>/g, '');
+    const scrolled = [];
+    vi.stubGlobal('scrollTo', (options) => scrolled.push(options.top));
+    let corrected = false;
+    vi.stubGlobal('fetch', async (url) => {
+      const body = JSON.parse(read(String(url).replace(/^\.\//, '')));
+      if (!corrected && /surah-112/.test(url)) body.ayahs[0].tj = 'before the correction';
+      return { ok: true, status: 200, json: async () => body };
+    });
+    const quran = await import('../js/quran.js');
+    quran.initQuran();
+    quran.initQuranSettings();
+    await quran.openSurah(112);
+    const first = () => document.querySelector('#ayah-112-1 .ayah-arabic').textContent;
+    expect(first()).toBe('before the correction');
+    corrected = true;
+    vi.stubGlobal('scrollY', 240);
+    await quran.useCorrectedFiles(['surah-2.json']);
+    expect(first()).toBe('before the correction');
+    await quran.useCorrectedFiles(['surah-112.json', 'words-112.json', 'indopak-v1/112.json']);
+    expect(first()).toContain('قُلْ');
+    expect(scrolled.at(-1)).toBe(240);
   });
 });

@@ -18,7 +18,7 @@ body{margin:0;min-height:100%;min-height:100dvh;display:flex;flex-direction:colu
 main{flex:1;display:flex;flex-direction:column;width:100%;max-width:34rem;margin:0 auto;padding:1rem 1.1rem 1.4rem}
 main.mid{justify-content:center;text-align:center;align-items:center}
 h1,p{margin:0}
-h1{font-size:1.65rem;line-height:1.2;letter-spacing:-.01em;color:var(--glow)}
+h1{max-width:100%;font-size:1.65rem;line-height:1.2;letter-spacing:-.01em;color:var(--glow);overflow-wrap:anywhere}
 .sub{color:var(--soft);margin-top:.5rem;max-width:26rem}
 .mark{width:84px;height:84px;margin:0 auto 1rem;display:block}
 form{width:100%;max-width:21rem;margin:1.6rem auto 0}
@@ -32,10 +32,11 @@ button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
 .quiet{min-height:2.9rem;margin-top:.7rem;padding:0 1rem;border:0;background:none;color:var(--gold);font-weight:600}
 .err{min-height:1.5em;margin-top:.8rem;color:#ffd0b8;font-weight:600}
 header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:2.2rem;color:var(--soft);font-size:.95rem;font-weight:600}
-header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ellipsis}
+header span{flex:none}
+header b{min-width:0;overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ellipsis}
 .bar{height:.5rem;margin:.6rem 0 1rem;border-radius:1rem;background:rgba(255,255,255,.13);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:1rem;background:var(--gold);transform-origin:0 50%}
-.ask{font-size:1.3rem;font-weight:650;line-height:1.3;color:#fff}
+.ask{font-size:1.3rem;font-weight:650;line-height:1.3;color:#fff;overflow-wrap:break-word}
 .ask.big{font-size:1.75rem}
 .ar{margin-top:.6rem;color:var(--glow);text-align:center;font:2rem/1.8 "Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif}
 .row{display:flex;align-items:center;justify-content:space-between;gap:.9rem}
@@ -47,7 +48,8 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
 .opts{flex:1;display:grid;grid-auto-rows:1fr;gap:.7rem;margin-top:1.1rem;max-height:30rem}
 .opt{display:flex;align-items:center;gap:.9rem;width:100%;min-height:4.3rem;padding:.6rem .9rem;border:0;border-radius:1.15rem;color:var(--ink);background:var(--cream);font-size:1.2rem;font-weight:650;line-height:1.2;text-align:left;box-shadow:0 4px 0 rgba(3,22,27,.55);transition:transform .12s,opacity .25s,background .2s;touch-action:manipulation}
 .opt:active{transform:translateY(3px)}
-.opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.opt span{flex:1;min-width:0;overflow-wrap:break-word}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .opt svg{flex:none;width:2.9rem;height:2.9rem}
 .opt.mine{background:linear-gradient(180deg,#fbe7b6,var(--gold));box-shadow:0 0 0 3px var(--glow),0 0 34px rgba(231,197,129,.5)}
 .opt.off{opacity:.38;box-shadow:none}
@@ -66,7 +68,8 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
 @keyframes fl{50%{transform:scale(1.08,.94);opacity:.85}}
 #net{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);padding:.55rem 1rem;border-radius:2rem;color:var(--ink);background:var(--cream);font-weight:650;font-size:.95rem;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 @media (min-width:640px){.opts{grid-template-columns:1fr 1fr;flex:none;grid-auto-rows:minmax(6rem,auto)}main{max-width:46rem}}
-@media (max-height:560px){.opts{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(3.6rem,auto)}.mark,.lamp{width:56px;height:56px}main{max-width:46rem}}
+@media (max-height:560px){.opt{min-height:3.3rem;padding:.4rem .7rem;font-size:1.1rem}.opt svg{width:2.3rem;height:2.3rem}.opts{gap:.5rem;margin-top:.7rem}.mark,.lamp{width:56px;height:56px}main{padding-top:.5rem}}
+@media (max-height:560px) and (min-width:540px){.opts{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(3.6rem,auto)}main{max-width:46rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -79,9 +82,19 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
   'use strict';
 __PIPE__
   var app = document.getElementById('app'), net = document.getElementById('net');
-  var KEY = 'classSeat', me = null, pipe = null, up = false, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '';
-  try { me = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { me = null; }
-  function keep() { try { me ? sessionStorage.setItem(KEY, JSON.stringify(me)) : sessionStorage.removeItem(KEY); } catch (e) {} }
+  var KEY = 'classSeat', me = null, pipe = null, up = false, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '', asking = null, typedName = '';
+  // The place in the class is kept in this tab, and on the phone for a lesson's length, so that a scan
+  // in a new tab finds it again. A page inside another one (the try-it page) leaves the phone's alone.
+  var stores = [], LESSON = 3 * 3600000;
+  try { stores.push(sessionStorage); if (window.top === window) stores.push(localStorage); } catch (e) {}
+  function stored(i) { try { return JSON.parse(stores[i].getItem(KEY)); } catch (e) { return null; } }
+  function keep() {
+    if (me) me.at = Date.now();
+    stores.forEach(function (s, i) {
+      try { if (me && (i === 0 || me.token)) s.setItem(KEY, JSON.stringify(me)); else if (i === 0 || !me) s.removeItem(KEY); } catch (e) {}
+    });
+  }
+  me = stored(0);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function $(q) { return app.querySelector(q); }
 
@@ -105,6 +118,14 @@ __PIPE__
     if (!bar || !span) return;
     bar.style.transition = 'none';
     bar.style.transform = 'scaleX(' + Math.max(0, left / span) + ')';
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      // No sliding: the bar steps down once a second instead.
+      var end = Date.now() + left, step = setInterval(function () {
+        if (!bar.isConnected) return clearInterval(step);
+        bar.style.transform = 'scaleX(' + Math.max(0, (end - Date.now()) / span) + ')';
+      }, 1000);
+      return;
+    }
     bar.getBoundingClientRect();
     bar.style.transition = 'transform ' + left + 'ms linear';
     bar.style.transform = 'scaleX(0)';
@@ -119,6 +140,7 @@ __PIPE__
     locked: 'Your teacher has closed the door to new players.',
     full: 'This class is full.',
     name: 'Type a name with at least one letter.',
+    rude: 'That name can\'t be used here. Please choose another.',
     taken: 'Somebody has that name already. Try another.',
     removed: 'Your teacher asked for a different name. Please choose another.',
     offline: 'No connection. Check your internet and try again.'
@@ -138,19 +160,31 @@ __PIPE__
     var b = $('.go'); if (b) { b.disabled = true; b.textContent = 'Looking...'; }
     fetch('/class/api/code/' + code).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.room) return askCode(d.error, code);
-      me = { code: code, room: d.room }; keep(); connect();
+      me = { code: code, room: d.room, pass: d.pass }; keep(); connect();
     }).catch(function () { askCode('offline', code); });
   }
-  function askName(why) {
-    drawn = 'name';
-    show(MARK + '<h1>What should we call you?</h1><p class="sub">Everyone in class can see it, so a first name or a nickname is best. It is deleted after the quiz.</p>'
-      + '<form id="f"><input id="name" autocomplete="off" autocapitalize="words" maxlength="16" aria-label="Your name" placeholder="Nickname"><button class="go">I\'m ready</button>'
-      + '<button type="button" class="quiet" id="pick">Pick one for me</button></form><p class="err" role="alert">' + esc(WHY[why] || '') + '</p>', true);
-    $('#f').onsubmit = function (e) { e.preventDefault(); var n = $('#name').value.trim(); n ? say({ t: 'join', code: me.code, name: n }) : askName('name'); };
-    $('#pick').onclick = function () { say({ t: 'join', code: me.code, pick: true }); };
-    if (!why) $('#name').focus();
+  /** Asks for a place. If the connection is just then being made again, it asks as soon as it is back. */
+  function join(how) {
+    asking = Object.assign({ t: 'join', code: me.code, pass: me.pass }, how);
+    Array.prototype.forEach.call(app.querySelectorAll('button'), function (b) { b.disabled = true; });
+    if (!say(asking)) net.hidden = false;
+    setTimeout(function () { if (asking) check(3000); }, 3000);
   }
-  function say(m) { if (up) pipe.send(JSON.stringify(m)); }
+  function askName(why, given) {
+    drawn = 'name'; asking = null;
+    if (given) {
+      show(MARK + '<h1>Your teacher took that name off</h1><p class="sub">You can join again with a new one.</p><form id="f"><button class="go">Join again</button></form>', true);
+      $('#f').onsubmit = function (e) { e.preventDefault(); join({ pick: true }); };
+      return;
+    }
+    show(MARK + '<h1>What should we call you?</h1><p class="sub">Everyone in class can see it, so a first name or a nickname is best. It is deleted after the quiz.</p>'
+      + '<form id="f"><input id="name" autocomplete="off" autocapitalize="words" maxlength="16" aria-label="Your name" placeholder="Nickname" dir="auto" value="' + esc(typedName) + '"><button class="go">I\'m ready</button>'
+      + '<button type="button" class="quiet" id="pick">Pick one for me</button></form><p class="err" role="alert">' + esc(WHY[why] || '') + '</p>', true);
+    $('#f').onsubmit = function (e) { e.preventDefault(); typedName = $('#name').value.trim(); typedName ? join({ name: typedName }) : askName('name'); };
+    $('#pick').onclick = function () { typedName = ''; join({ pick: true }); };
+    $('#name').focus();
+  }
+  function say(m) { if (up) pipe.send(JSON.stringify(m)); return up; }
   function drop() { var p = pipe; pipe = null; up = false; if (p) p.close(); }
 
   function connect() {
@@ -159,8 +193,8 @@ __PIPE__
       open: function () {
         if (quit) return;
         up = true; tries = 0; pingAt = 0; net.hidden = true;
-        if (me.token) say({ t: 'join', code: me.code, id: me.id, token: me.token });
-        else if (drawn !== 'name') say({ t: 'join', code: me.code, knock: true });
+        if (me.token) say({ t: 'join', code: me.code, pass: me.pass, id: me.id, token: me.token });
+        else say(asking || { t: 'join', code: me.code, pass: me.pass, knock: true });
       },
       message: function (text) {
         if (mine !== pipe) return;
@@ -172,6 +206,7 @@ __PIPE__
         pipe = null; up = false;
         if (code === 4001) return over('You opened this quiz somewhere else.', 'This page has stopped so that you play in one place.');
         net.hidden = false;
+        net.textContent = navigator.onLine === false ? 'No internet. Trying again...' : 'Reconnecting...';
         setTimeout(function () { if (!quit && !pipe && me) connect(); }, Math.min(5000, 400 * Math.pow(1.7, tries++)) * (.7 + Math.random() * .6));
       }
     });
@@ -182,20 +217,22 @@ __PIPE__
     pingAt = Date.now(); pipe.send('ping');
     setTimeout(function () { if (pingAt && pipe) { pingAt = 0; pipe.close(); } }, wait);
   }
-  setInterval(function () { check(8000); }, 20000);
+  setInterval(function () { check(5000); }, 10000);
+  window.addEventListener('offline', function () { if (pipe) pipe.close(); });
+  window.addEventListener('online', function () { tries = 0; if (!quit && !pipe && me && me.room) connect(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(3000); });
 
   function hear(m) {
-    if (m.t === 'in') { me.id = m.id; me.token = m.token; keep(); }
+    if (m.t === 'in') { asking = null; me.id = m.id; me.token = m.token; keep(); }
     else if (m.t === 'no') {
-      if (m.why === 'removed' && me) { delete me.id; delete me.token; keep(); return askName('removed'); }
-      if (m.why === 'ask') return askName();
-      if (m.why === 'name' || m.why === 'taken') return askName(m.why);
+      if (m.why === 'removed' && me) { var door = { code: me.code, room: me.room, pass: me.pass }; me = null; keep(); me = door; keep(); return askName('removed', m.given); }
+      if (m.why === 'ask') return drawn === 'name' ? 0 : askName();
+      if (m.why === 'name' || m.why === 'taken' || m.why === 'rude') return askName(m.why);
       askCode(m.why, '');
     }
     else if (m.t === 'over') over('The class has ended.', 'Everything from this quiz has been deleted. See you next time, in sha Allah.');
     else if (m.t === 'got') { if (view && view.n === m.n) { view.choice = m.choice; paint(); } }
-    else if (m.t === 'you') { view = m; view.at = Date.now(); draw(); }
+    else if (m.t === 'you') { if (me && me.name !== m.name) { me.name = m.name; keep(); } view = m; view.at = Date.now(); draw(); }
   }
   function over(title, text) {
     quit = true; drop(); me = null; keep(); net.hidden = true; drawn = 'over';
@@ -224,17 +261,17 @@ __PIPE__
     var v = view, was = drawn;
     drawn = v.phase + v.n;
     if (v.phase === 'lobby') {
-      return show(LAMP + '<h1>You\'re in, ' + esc(v.name) + '</h1><p class="sub">Look at the big screen. The quiz starts when your teacher is ready.</p>', true);
+      return show(LAMP + '<h1>You\'re in, <bdi>' + esc(v.name) + '</bdi></h1><p class="sub">Look at the big screen. The quiz starts when your teacher is ready.</p>', true);
     }
     if (v.phase === 'ready') {
-      show(head(v) + '<div class="bar"><i></i></div><p class="ask big" dir="auto">' + esc(v.q.prompt) + '</p>' + arabic(v.q) + picture(v.q, true) + '<p class="note">Read it well. The answers are coming.</p>');
+      show(head(v) + '<div class="bar"><i></i></div><h1 class="ask big" dir="auto">' + esc(v.q.prompt) + '</h1>' + arabic(v.q) + picture(v.q, true) + '<p class="note">Read it well. The answers are coming.</p>');
       return run($('.bar i'), v.left, v.span);
     }
     if (v.phase === 'open') {
       if (was !== drawn) {
         sent = 0;
-        show(head(v) + '<div class="bar"><i></i></div><div class="row"><p class="ask" dir="auto">' + esc(v.q.prompt) + '</p>' + picture(v.q) + '</div>' + arabic(v.q) + '<div class="opts">' + v.q.options.map(function (o, i) {
-          return '<button class="opt" data-i="' + i + '">' + badge(i) + '<span dir="auto">' + esc(o) + '</span></button>';
+        show(head(v) + '<div class="bar"><i></i></div><div class="row"><h1 class="ask" dir="auto">' + esc(v.q.prompt) + '</h1>' + picture(v.q) + '</div>' + arabic(v.q) + '<div class="opts">' + v.q.options.map(function (o, i) {
+          return '<button class="opt" data-i="' + i + '">' + badge(i) + '<b class="sr">' + 'ABCD'[i] + '.</b><span dir="auto">' + esc(o) + '</span></button>';
         }).join('') + '</div><p class="note"></p>');
         Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (b) { b.onclick = function () { tap(+b.dataset.i); }; });
       }
@@ -251,7 +288,7 @@ __PIPE__
         + '<small>Good to know</small><p dir="auto">' + esc(v.q.explain) + '</p></div>' + place(v), true);
     }
     if (v.phase === 'board') return show(LAMP + '<h1>' + v.score + ' points</h1>' + place(v) + '<p class="note">Next question soon.</p>', true);
-    show(MARK + '<h1>Well done, ' + esc(v.name) + '</h1>'
+    show(MARK + '<h1>Well done, <bdi>' + esc(v.name) + '</bdi></h1>'
       + '<div class="stats"><div><b>' + v.score + '</b>points</div><div><b>' + v.correct + '/' + v.n + '</b>correct</div>' + (near(v) ? '<div><b>' + nth(v.rank) + '</b>of ' + v.players + '</div>' : '') + '</div>'
       + '<p class="sub">May Allah increase us in knowledge. Stay on this page if your class is playing again.</p>', true);
   }
@@ -267,6 +304,8 @@ __PIPE__
     sent = i + 1; say({ t: 'answer', n: view.n, choice: i });
     if (navigator.vibrate) navigator.vibrate(18);
     paint();
+    // No word back means the connection may be dead without knowing it.
+    setTimeout(function () { if (sent && view && view.choice == null && view.phase === 'open') check(2000); }, 2500);
   }
   function paint() {
     if (!view || view.phase !== 'open') return;
@@ -282,7 +321,13 @@ __PIPE__
 
   var typed = (location.pathname.match(/\/class\/(\d{6})/) || [])[1];
   if (typed) history.replaceState(null, '', '/class');
+  var before = me ? null : stored(1);
   if (me && me.room && (!typed || typed === me.code)) connect();
+  else if (before && before.token && Date.now() - before.at < LESSON && (!typed || typed === before.code)) {
+    show(MARK + '<h1>Welcome back</h1><p class="sub">This device already has a place in the class.</p><form id="f"><button class="go">Carry on as <bdi>' + esc(before.name || 'before') + '</bdi></button><button type="button" class="quiet" id="new">I\'m somebody else</button></form>', true);
+    $('#f').onsubmit = function (e) { e.preventDefault(); me = before; keep(); show(MARK + '<h1>Finding your place</h1>', true); connect(); };
+    $('#new').onclick = function () { me = null; keep(); typed ? find(typed) : askCode(); };
+  }
   else if (typed) { me = null; show(MARK + '<h1>Finding your class</h1>', true); find(typed); }
   else askCode();
 })();

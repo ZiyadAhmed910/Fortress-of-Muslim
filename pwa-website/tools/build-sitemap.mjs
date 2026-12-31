@@ -4,7 +4,8 @@
 //   node pwa-website/tools/build-sitemap.mjs
 //
 // sitemap.xml is an index (robots.txt names it) of:
-//   sitemap-pages.xml               the home page, the 114 surahs and the 132 duas
+//   sitemap-pages.xml               the home page, the 114 surahs and the 132 duas. Each deploy writes
+//                                   it again, so its dates are never behind the text
 //   sitemap-features.xml            the Others features and every other page, from edge/feature-pages.js.
 //                                   Not made here: each deploy writes its own (tools/build-dist.mjs)
 //   sitemap-hadith-<collection>.xml every hadith in that collection, read from the production API
@@ -20,12 +21,11 @@
 //
 // The hadith corpus is not in this repository, so building needs the network. Run it again after a
 // hadith publication, and commit the result.
-import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
-import { FEATURE_SITEMAP, SITE as site, committed, urlset } from './sitemap-lib.mjs';
+import { readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { FEATURE_SITEMAP, PAGE_SITEMAP, SITE as site, appPages, urlset } from './sitemap-lib.mjs';
 
 const api = 'https://api.fortressofmuslim.org';
 const root = new URL('../', import.meta.url);
-const readJson = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 
 const latest = (dates) => dates.filter(Boolean).sort().at(-1);
 
@@ -41,20 +41,7 @@ async function getJson(url) {
 
 // --- Pages shipped with the app ----------------------------------------------------------------
 
-const quran = readJson('data/quran/index.json');
-const duas = readJson('data/duas.json');
-const duasDate = committed('data/duas.json');
-
-const pages = [{ loc: `${site}/`, lastmod: committed('index.html') }];
-for (const surah of quran.surahs) {
-  pages.push({ loc: `${site}/quran/${surah.number}/1`, lastmod: committed(`data/quran/surah-${surah.number}.json`) });
-}
-for (const entry of duas.entries) {
-  const sequence = Number(entry.sequence);
-  if (Number.isInteger(sequence)) pages.push({ loc: `${site}/hisn/chapter${sequence}`, lastmod: duasDate });
-}
-
-const sitemaps = [{ file: 'sitemap-pages.xml', urls: pages }];
+const sitemaps = [{ file: PAGE_SITEMAP, urls: appPages() }];
 
 // --- Hadith, from the API ----------------------------------------------------------------------
 
@@ -90,7 +77,8 @@ writeFileSync(new URL('sitemap.xml', root), [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...sitemaps.map(({ file, urls }) => {
-    const lastmod = latest(urls.map((url) => url.lastmod));
+    // The pages are dated again by every deploy, which this file is not.
+    const lastmod = file === PAGE_SITEMAP ? '' : latest(urls.map((url) => url.lastmod));
     return `  <sitemap><loc>${site}/${file}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</sitemap>`;
   }),
   `  <sitemap><loc>${site}/${FEATURE_SITEMAP}</loc></sitemap>`,

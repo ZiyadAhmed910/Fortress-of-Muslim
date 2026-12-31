@@ -3,24 +3,45 @@
 //
 // Opened by the Others shell (js/others.js). The questions are built and checked by tools/quiz.
 import { escapeHtml } from '../utils.js';
+import { LISTENING_PICTURE } from '../on-demand/dua-artwork.js';
+import { createPlayer, warm } from '../on-demand/sound.js';
+import { pictureOr } from '../player-artwork.js';
 import { ayahAudioUrl, currentReciter, otherSourceUrl, stopPlayback } from '../quran-audio.js';
-import { openPicture, pictureTookBack } from './shared-picture-viewer.js';
 import { dailyQuestions, dayKey, dayNumber, displayOptions, pairsFor, selectQuestions, shuffled, streakOf } from './quiz-bank.js';
 
-const BANK = 'data/others/quiz/questions.json';
+// What is asked, and per topic why each answer is right: fetched apart, so the quiz opens light.
+const BANK = 'data/others/quiz/play.json';
+const answersFile = (topic) => `data/others/quiz/answers/${topic}.json`;
 const STORAGE_KEY = 'fortress_quiz_v1';
 const CLOCK_SECONDS = 60;
 const PRACTICE_COUNT = 10;
 const MATCH_ROUNDS = 3;
+// A second tap this soon was meant for what stood there before.
+const DOUBLE_TAP_MS = 450;
+// js/userData.js says so when a backup has just replaced what is kept here.
+const RESTORED = 'fortress-data-restored';
+
+// The full-screen picture viewer, fetched when there is a picture to open.
+let viewer = null;
+const loadViewer = async () => { viewer ??= await import('./shared-picture-viewer.js'); return viewer; };
 
 // ---- What is kept on the device ------------------------------------------------------------------
+//   daily    { day: { age: { score, ids, picks } } }: each age has its own five
+//   history  { question id: { right, wrong, last } }
+//   open     { path: { day, age, ids, picks } }: sets left half way today, to go on with
 function loadSaved() {
+  let raw = {};
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
-    return { age: raw.age ?? '', daily: raw.daily ?? {}, history: raw.history ?? {}, best: raw.best ?? {} };
+    raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {};
   } catch {
-    return { age: '', daily: {}, history: {}, best: {} };
+    // Nothing kept, or nothing that can be read.
   }
+  const object = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+  const saved = { age: raw.age || 'adult', daily: object(raw.daily), history: object(raw.history), best: object(raw.best), open: object(raw.open) };
+  // The first version kept one five per day, whatever the age.
+  for (const [day, played] of Object.entries(saved.daily)) if (played?.ids) saved.daily[day] = { [saved.age]: played };
+  for (const [path, set] of Object.entries(saved.open)) if (set?.day !== dayKey()) delete saved.open[path];
+  return saved;
 }
 
 function save(saved) {
@@ -55,18 +76,38 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export async function mount(root, ctx) {
   const bank = await ctx.asset(BANK);
-  const saved = loadSaved();
   const ages = bank.ages;
-  if (!ages.some((age) => age.id === saved.age)) saved.age = 'adult';
+  let saved;
+  const restore = () => {
+    saved = loadSaved();
+    if (!ages.some((age) => age.id === saved.age)) saved.age = 'adult';
+  };
+  restore();
+  const byId = (id) => bank.questions.find((q) => q.id === id);
   const topicOf = (id) => bank.topics.find((topic) => topic.id === id);
   const surahPicture = (n) => `assets/surah-art/${String(n).padStart(3, '0')}.jpg?v=1`;
   const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: ctx.signal });
 
+  // The explanations and sources of these questions, put on them once their topics have arrived.
+  const arriving = new Map();
+  const explain = (questions) => Promise.all([...new Set(questions.filter((q) => !q.explain).map((q) => q.topic))].map((topic) => {
+    if (!arriving.has(topic)) {
+      arriving.set(topic, ctx.asset(answersFile(topic)).then((answers) => {
+        for (const q of bank.questions) if (answers[q.id]) Object.assign(q, answers[q.id]);
+      }).finally(() => arriving.delete(topic)));
+    }
+    return arriving.get(topic);
+  })).catch(() => {});
+  const whyText = (question) => question.explain ?? 'The explanation could not load.';
+
   // The screen on show: something to stop when it goes, and what its keys do.
   let screen = {};
+  let changedAt = 0;
+  const tooSoon = (event) => event.detail > 0 && performance.now() - changedAt < DOUBLE_TAP_MS;
   const show = (html, next = {}) => {
     screen.stop?.();
     screen = next;
+    changedAt = performance.now();
     root.innerHTML = `<div class="qz${saved.age === 'little' ? ' qz-little' : ''}">${html}</div>`;
     scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -79,17 +120,44 @@ export async function mount(root, ctx) {
     saved.history[question.id] = entry;
     save(saved);
   };
-  const missedNow = () => bank.questions.filter((q) => saved.history[q.id]?.last === 0);
+  const missedNow = () => bank.questions.filter((q) => q.ages.includes(saved.age) && saved.history[q.id]?.last === 0);
   const topicProgress = (id) => {
     const pool = bank.questions.filter((q) => q.topic === id && q.ages.includes(saved.age) && !q.audio);
     return { total: pool.length, known: pool.filter((q) => saved.history[q.id]?.last === 1).length };
   };
 
   // ---- Home ----------------------------------------------------------------------------------------
+  // A browser's own lazy loading starts screens ahead, which here is every topic. These wait until
+  // they are nearly in view.
+  const seen = new Set();
+  const topicPicture = (topic) => {
+    const src = surahPicture(topic.picture);
+    return `<img ${seen.has(src) ? `src="${src}"` : `data-src="${src}"`} alt="" width="512" height="512">`;
+  };
+  function picturesInView() {
+    const load = (img) => {
+      seen.add(img.dataset.src);
+      img.src = img.dataset.src;
+    };
+    const waiting = root.querySelectorAll('img[data-src]');
+    if (typeof IntersectionObserver === 'undefined') return waiting.forEach(load);
+    const observer = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        load(target);
+      }
+    }, { rootMargin: '120px 0px' });
+    waiting.forEach((img) => observer.observe(img));
+    screen.stop = () => observer.disconnect();
+    return undefined;
+  }
+
   function home() {
     ctx.setTitle('Quiz', 'A little knowledge every day');
     const today = dayKey();
-    const done = saved.daily[today];
+    const done = saved.daily[today]?.[saved.age];
+    const begun = saved.open.daily?.age === saved.age && saved.open.daily.day === today;
     const five = dailyQuestions(bank, saved.age, today);
     const streak = streakOf(saved.daily, today);
     const cover = five.find((q) => q.image)?.image.src ?? surahPicture(topicOf(five[0].topic).picture);
@@ -114,7 +182,7 @@ export async function mount(root, ctx) {
         <div class="qz-today-body">
           <h2 id="qz-today-title">Today’s five</h2>
           <p>${done ? `You got ${done.score} of ${done.ids.length}. Five new ones tomorrow.` : 'Five questions from five corners of Islam.'}</p>
-          <button class="qz-start" type="button" data-go="daily">${done ? 'See the answers' : 'Start'}</button>
+          <button class="qz-start" type="button" data-go="daily">${done ? 'See the answers' : begun ? 'Carry on' : 'Start'}</button>
           <ol class="qz-week" aria-label="The last seven days">${week}</ol>
           <p class="qz-streak">${streak > 1 ? `${streak} days in a row` : streak === 1 ? 'A good start. Come back tomorrow.' : 'Light up your first star today.'}</p>
         </div>
@@ -130,14 +198,14 @@ export async function mount(root, ctx) {
           ${inGroup(group).map((topic) => {
             const { total, known } = topicProgress(topic.id);
             return `<button class="qz-topic" type="button" data-go="topic/${topic.id}">
-              <img src="${surahPicture(topic.picture)}" alt="" width="512" height="512" loading="lazy">
+              ${topicPicture(topic)}
               <span class="qz-topic-label"><strong>${escapeHtml(topic.name)}</strong><small>${escapeHtml(topic.blurb)}</small></span>
               <span class="qz-topic-count">${known ? `${known} of ${total}` : total}<span class="qz-sr">${known ? ' known' : ' questions'}</span></span>
               <span class="qz-topic-bar"><i style="width:${total ? (known / total) * 100 : 0}%"></i></span>
             </button>`;
           }).join('')}
         </div></section>`).join('')}
-      <p class="qz-foot">Every answer shows where it comes from.${bank.questions.some((q) => !q.checked) ? ' A knowledgeable person is still to check these questions, so please tell us if something looks wrong.' : ''} Your progress stays on this device.</p>`);
+      <p class="qz-foot">Every answer shows where it comes from.${bank.checked ? '' : ' A knowledgeable person is still to check these questions, so please tell us if something looks wrong.'} Your progress stays on this device.</p>`);
 
     root.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => ctx.navigate(button.dataset.go)));
     root.querySelectorAll('[name="qz-age"]').forEach((input) => input.addEventListener('change', () => {
@@ -146,13 +214,15 @@ export async function mount(root, ctx) {
       home();
       $(`[name="qz-age"][value="${saved.age}"]`).focus({ preventScroll: true });
     }));
+    picturesInView();
   }
 
   // ---- One question --------------------------------------------------------------------------------
   const pictureHtml = (image) => `<button class="qz-picture" type="button" aria-label="Open the picture: ${escapeHtml(image.alt)}">
       <img src="${image.src}" alt="${escapeHtml(image.alt)}" width="512" height="512"><span class="qz-picture-open">${ICONS.open}</span></button>`;
+  const playHtml = `<button class="qz-play" type="button"><span class="qz-play-icon">${ICONS.play}</span><span class="qz-play-label">Play the ayah</span></button>`;
   const optionHtml = (option, i) => `<button class="qz-option" type="button" data-option="${option.id}"><span class="qz-key" aria-hidden="true">${'ABCD'[i]}</span><span class="qz-option-text">${escapeHtml(option.text)}</span><span class="qz-mark"></span></button>`;
-  const sourcesHtml = (question) => question.sources.map((s) => (s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>` : `<span>${escapeHtml(s.label)}</span>`)).join('');
+  const sourcesHtml = (question) => (question.sources ?? []).map((s) => (s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${escapeHtml(s.label)}</a>` : `<span>${escapeHtml(s.label)}</span>`)).join('');
 
   function questionHtml(question, options, { topicLabel = '' } = {}) {
     return `<article class="qz-question${question.image ? ' has-picture' : ''}">
@@ -161,7 +231,7 @@ export async function mount(root, ctx) {
         ${topicLabel ? `<p class="qz-topic-name">${escapeHtml(topicLabel)}</p>` : ''}
         <h2 class="qz-prompt" tabindex="-1">${escapeHtml(question.prompt)}</h2>
         ${question.arabic ? `<p class="qz-arabic o-arabic" dir="rtl" lang="ar">${escapeHtml(question.arabic.text)}</p>` : ''}
-        ${question.audio ? `<button class="qz-play" type="button"><span class="qz-play-icon">${ICONS.play}</span><span class="qz-play-label">Play the ayah</span></button>` : ''}
+        ${question.audio ? playHtml : ''}
         <div class="qz-options">${options.map(optionHtml).join('')}</div>
       </div></article>`;
   }
@@ -177,59 +247,72 @@ export async function mount(root, ctx) {
     });
   }
 
-  /** The ayah as a clue. Falls back to the other audio host once, like the reader's own player. */
-  function ayahPlayer(button, { surah, ayah }) {
-    const audio = new Audio();
-    let tried = false;
-    const label = button.querySelector('.qz-play-label');
-    const state = (name, text) => {
-      button.dataset.state = name;
-      button.querySelector('.qz-play-icon').innerHTML = name === 'playing' ? ICONS.stop : ICONS.play;
-      label.textContent = text;
+  /** The ayah as a clue. The lock screen doesn't name the surah: that is the question. */
+  const QUESTION = { title: 'Which surah is this?', album: 'Quiz', artwork: (refresh) => pictureOr(LISTENING_PICTURE, refresh) };
+  const fileOf = ({ surah, ayah }) => ayahAudioUrl(currentReciter().id, surah, ayah);
+  function ayahPlayer(button, sound) {
+    let answered = false;
+    const { surah, ayah } = sound;
+    const about = () => (answered ? { surah, ayah, artist: currentReciter().name, album: 'Quiz' } : { ...QUESTION, artist: currentReciter().name });
+    const words = { loading: 'Loading the ayah', playing: 'Playing', '': 'Play it again' };
+    const show = (state, text = words[state]) => {
+      button.dataset.state = state || 'ready';
+      button.querySelector('.qz-play-icon').innerHTML = state === 'playing' ? ICONS.stop : ICONS.play;
+      button.querySelector('.qz-play-label').textContent = text;
     };
-    const play = () => {
+    const player = createPlayer({
+      signal: ctx.signal,
+      onState: (key, state) => (state === 'paused' ? player.stop() : show(state)),
+      onFail: () => show('failed', 'It did not load. Try again'),
+    });
+    const toggle = () => {
+      if (player.key) return player.stop();
       stopPlayback();
-      state('loading', 'Loading the ayah');
-      audio.play().then(() => state('playing', 'Playing'), () => { if (button.dataset.state === 'loading' && tried) state('failed', 'It did not load. Try again'); });
+      return player.play('ayah', fileOf(sound), { about, otherSource: otherSourceUrl });
     };
-    audio.addEventListener('ended', () => state('ready', 'Play it again'));
-    audio.addEventListener('error', () => {
-      const other = tried ? null : otherSourceUrl(audio.src);
-      tried = true;
-      if (!other) return state('failed', 'It did not load. Try again');
-      audio.src = other;
-      return play();
-    });
-    button.addEventListener('click', () => {
-      if (button.dataset.state === 'playing') {
-        audio.pause();
-        audio.currentTime = 0;
-        state('ready', 'Play it again');
-        return;
-      }
-      if (button.dataset.state === 'failed' || !audio.src) {
-        tried = false;
-        audio.src = ayahAudioUrl(currentReciter().id, surah, ayah);
-      }
-      play();
-    });
-    return { play: () => button.click(), stop: () => { audio.pause(); audio.removeAttribute('src'); } };
+    button.addEventListener('click', toggle);
+    return {
+      play: toggle,
+      stop: () => player.stop(),
+      answered() {
+        answered = true;
+        player.describe(about());
+      },
+    };
   }
 
-  function bindPicture(question, { onOpen, onClose } = {}) {
-    $('.qz-picture')?.addEventListener('click', async (event) => {
-      const img = event.currentTarget.querySelector('img');
+  function bindPicture(question, { button = $('.qz-picture'), onOpen, onClose } = {}) {
+    if (!button) return;
+    loadViewer().catch(() => {});
+    button.addEventListener('click', async () => {
       onOpen?.();
-      await openPicture({ from: img, full: question.image.full, alt: question.image.alt });
+      try {
+        const { openPicture } = await loadViewer();
+        await openPicture({ from: button.querySelector('img'), full: question.image.full, alt: question.image.alt });
+      } catch {
+        // No connection to fetch the viewer with: the picture stays as it is.
+      }
       onClose?.();
     });
   }
 
   // ---- A set of questions, one after another -------------------------------------------------------
-  function playSet(questions, { title, kind, again }) {
+  // `path` is where the set lives: half done, it is kept under it, so leaving or a reload loses nothing.
+  const leftOpen = (path) => {
+    const set = saved.open[path];
+    if (set?.age !== saved.age || set.day !== dayKey() || !Array.isArray(set.ids) || !Array.isArray(set.picks)) return null;
+    const questions = set.ids.map(byId);
+    return questions.length && questions.every(Boolean) ? { questions, picks: set.picks } : null;
+  };
+
+  function playSet(questions, { title, kind, again, path = '', picks = [] }) {
     if (!questions.length) return empty(title, kind);
     ctx.setTitle(title, plural(questions.length, 'question'));
-    const answers = [];
+    explain(questions);
+    // The day and the age it was begun for, which may have changed by the time it is finished.
+    const day = dayKey();
+    const { age } = saved;
+    const answers = picks.map((pick, i) => ({ id: questions[i].id, pick, right: pick === questions[i].answer }));
     const mixedTopics = kind !== 'topic' && kind !== 'listen';
     const trail = (at) => questions.map((_, i) => star(answers[i] ? (answers[i].right ? 'is-lit' : 'is-missed') : i === at ? 'is-now' : '')).join('');
 
@@ -241,20 +324,32 @@ export async function mount(root, ctx) {
         if (answers[at] || !options.some((o) => o.id === id)) return;
         const right = id === question.answer;
         answers[at] = { id: question.id, pick: id, right };
+        if (path) saved.open[path] = { day, age, ids: questions.map((q) => q.id), picks: answers.map((a) => a.pick) };
         remember(question, right);
         markOptions(question, id);
+        changedAt = performance.now();
+        sound?.answered();
         $('.qz-trail').innerHTML = trail(at);
         const last = at === questions.length - 1;
         const sheet = $('.qz-sheet');
+        const room = () => { root.firstElementChild.style.paddingBottom = `${sheet.offsetHeight + 24}px`; };
         sheet.classList.add(right ? 'is-right' : 'is-wrong');
         sheet.innerHTML = `<div class="qz-sheet-in">
-          <div class="qz-sheet-text" role="status"><h3>${right ? 'That’s right' : `Not quite. It’s <span>${escapeHtml(question.options.find((o) => o.id === question.answer).text)}</span>`}</h3><p>${escapeHtml(question.explain)}</p></div>
-          <p class="qz-sources"><span class="qz-sr">Source: </span>${sourcesHtml(question)}</p>
+          <div class="qz-sheet-text" role="status"><h3>${right ? 'That’s right' : `Not quite. It’s <span>${escapeHtml(question.options.find((o) => o.id === question.answer).text)}</span>`}</h3><p class="qz-why">${question.explain ? escapeHtml(question.explain) : ''}</p></div>
+          <p class="qz-sources"><span class="qz-sr">Source: </span><span class="qz-from">${sourcesHtml(question)}</span></p>
           <button class="qz-next" type="button">${last ? 'See how you did' : 'Next question'}</button></div>`;
         sheet.hidden = false;
         // Room underneath, so the options can still be scrolled clear of the sheet.
-        root.firstElementChild.style.paddingBottom = `${sheet.offsetHeight + 24}px`;
-        $('.qz-next').addEventListener('click', () => next(at));
+        room();
+        if (!question.explain) {
+          explain([question]).then(() => {
+            if (!sheet.isConnected) return;
+            sheet.querySelector('.qz-why').textContent = whyText(question);
+            sheet.querySelector('.qz-from').innerHTML = sourcesHtml(question);
+            room();
+          });
+        }
+        $('.qz-next').addEventListener('click', (event) => { if (!tooSoon(event)) next(at); });
         $('.qz-next').focus({ preventScroll: true });
       };
       show(`<div class="qz-top"><div class="qz-trail" aria-hidden="true">${trail(at)}</div><p class="qz-count">${at + 1}<span> of ${questions.length}</span></p></div>
@@ -267,55 +362,85 @@ export async function mount(root, ctx) {
           if (n && options[n - 1]) answer(options[n - 1].id);
         },
       });
-      root.querySelectorAll('.qz-option').forEach((button) => button.addEventListener('click', () => answer(button.dataset.option)));
+      root.querySelectorAll('.qz-option').forEach((button) => button.addEventListener('click', (event) => { if (!tooSoon(event)) answer(button.dataset.option); }));
       bindPicture(question);
       connection(ctx.online?.() ?? true);
       if (question.audio) sound = ayahPlayer($('.qz-play'), question.audio);
+      warm(questions.slice(at, at + 3).filter((each) => each.audio).map((each) => fileOf(each.audio)));
       if (at) $('.qz-prompt').focus({ preventScroll: true });
       const upcoming = questions[at + 1]?.image;
       if (upcoming) new Image().src = upcoming.src;
     };
     const next = (at) => {
       if (at + 1 < questions.length) return ask(at + 1);
+      delete saved.open[path];
       if (kind === 'daily') {
-        saved.daily[dayKey()] = { score: answers.filter((a) => a.right).length, ids: answers.map((a) => a.id), picks: answers.map((a) => a.pick) };
+        saved.daily[day] = { ...saved.daily[day], [age]: { score: answers.filter((a) => a.right).length, ids: answers.map((a) => a.id), picks: answers.map((a) => a.pick) } };
         // A year of days is plenty for the streak.
         for (const key of Object.keys(saved.daily)) if (dayNumber(dayKey()) - dayNumber(key) > 370) delete saved.daily[key];
-        save(saved);
       }
+      save(saved);
       return results(questions, answers, { title, kind, again });
     };
-    ask(0);
+    if (answers.length < questions.length) ask(answers.length);
+    else next(questions.length - 1);
     return undefined;
   }
 
-  function empty(title, kind) {
+  const NOTHING = {
+    review: ['Nothing to try again', 'When you miss a question for this age, it waits here until you get it right.'],
+    clock: ['Time’s up', 'No answers this time. Have another go when you’re ready.'],
+  };
+  function empty(title, kind, again) {
+    const [heading, line] = NOTHING[kind] ?? ['No questions here yet', 'Try another topic, or another age group.'];
     ctx.setTitle(title, 'Quiz');
-    show(`<div class="qz-empty">${star('is-lit')}<h2>${kind === 'review' ? 'Nothing to try again' : 'No questions here yet'}</h2>
-      <p>${kind === 'review' ? 'When you miss a question, it waits here until you get it right.' : 'Try another topic, or another age group.'}</p>
-      <button class="qz-next" type="button">Back to the quiz</button></div>`);
-    $('.qz-next').addEventListener('click', () => ctx.navigate('', { replace: true }));
+    show(`<div class="qz-empty">${star('is-lit')}<h2 tabindex="-1">${heading}</h2>
+      <p>${line}</p>
+      <div class="qz-result-actions">${again ? '<button class="qz-next" type="button" data-act="again">Play again</button>' : ''}
+        <button class="${again ? 'qz-quiet' : 'qz-next'}" type="button" data-act="home">Back to the quiz</button></div></div>`);
+    $('[data-act="again"]')?.addEventListener('click', again);
+    $('[data-act="home"]').addEventListener('click', () => ctx.navigate('', { replace: true }));
+    $('h2').focus({ preventScroll: true });
   }
 
   // ---- How it went ---------------------------------------------------------------------------------
-  const praise = (score, total) => {
+  const praise = (score, total, kind) => {
     const share = score / total;
     if (share === 1) return ['Every one right', 'Masha’Allah. Keep what you know by sharing it with someone.'];
     if (share >= 0.7) return ['Well done', 'You know this well. Have a look at what you missed.'];
-    if (share >= 0.4) return ['Good effort', 'Read the answers below, then try once more.'];
-    return ['Every try teaches you something', 'Read the answers below, then try once more.'];
+    // Today's five are played once; everything else can be played again.
+    const then = kind === 'daily' ? 'Read the answers below. Five new questions tomorrow, insha’Allah.' : 'Read the answers below, then try once more.';
+    return [share >= 0.4 ? 'Good effort' : 'Every try teaches you something', then];
   };
+  // The clue comes with the answer: "Which surah is this ayah from?" says nothing without its ayah.
+  const clueHtml = (question) => `${question.image ? pictureHtml(question.image) : ''}
+      ${question.arabic ? `<p class="qz-arabic o-arabic" dir="rtl" lang="ar">${escapeHtml(question.arabic.text)}</p>` : ''}
+      ${question.audio ? playHtml : ''}`;
   const recapHtml = (questions, answers) => questions.map((question, i) => {
     const pick = question.options.find((o) => o.id === answers[i]?.pick);
     const right = question.options.find((o) => o.id === question.answer);
-    return `<details class="qz-recap ${answers[i]?.right ? 'is-right' : 'is-wrong'}"><summary><span class="qz-mark">${answers[i]?.right ? ICONS.right : ICONS.wrong}</span><span>${escapeHtml(question.prompt)}</span></summary>
-      <div><p><strong>${escapeHtml(right.text)}</strong></p>${pick && pick !== right ? `<p class="qz-you">You chose ${escapeHtml(pick.text)}.</p>` : ''}<p>${escapeHtml(question.explain)}</p><p class="qz-sources">${sourcesHtml(question)}</p></div></details>`;
+    return `<details class="qz-recap ${answers[i]?.right ? 'is-right' : 'is-wrong'}"><summary><span class="qz-mark">${answers[i]?.right ? ICONS.right : ICONS.wrong}<span class="qz-sr">${answers[i]?.right ? 'Right:' : 'Missed:'}</span></span><span>${escapeHtml(question.prompt)}</span></summary>
+      <div>${clueHtml(question)}<p><strong>${escapeHtml(right.text)}</strong></p>${pick && pick !== right ? `<p class="qz-you">You chose ${escapeHtml(pick.text)}.</p>` : ''}<p>${escapeHtml(whyText(question))}</p><p class="qz-sources">${sourcesHtml(question)}</p></div></details>`;
   }).join('');
+  /** The answers under a score, with their clues at work. Gives back what stops their sound. */
+  function drawRecaps(questions, answers) {
+    $('.qz-recaps').innerHTML = `<h2>Answers</h2>${recapHtml(questions, answers)}`;
+    const players = [];
+    root.querySelectorAll('.qz-recap').forEach((recap, i) => {
+      if (questions[i].image) bindPicture(questions[i], { button: recap.querySelector('.qz-picture') });
+      const button = recap.querySelector('.qz-play');
+      if (!button) return;
+      // One at a time.
+      button.addEventListener('click', () => players.forEach((other) => { if (other.button !== button && other.button.dataset.state === 'playing') other.button.click(); }));
+      players.push({ button, sound: ayahPlayer(button, questions[i].audio) });
+    });
+    return () => players.forEach(({ sound }) => sound.stop());
+  }
 
   function results(questions, answers, { title, kind, again, note = '' }) {
     const score = answers.filter((a) => a.right).length;
     const missed = questions.filter((_, i) => !answers[i].right);
-    const [heading, line] = praise(score, questions.length);
+    const [heading, line] = praise(score, questions.length, kind);
     ctx.setTitle(title, kind === 'daily' ? 'Today’s five' : 'How you did');
     show(`<section class="qz-result">
         <div class="qz-score-stars" aria-hidden="true">${answers.map((a, i) => `<span style="--i:${i}">${star(a.right ? 'is-lit' : 'is-missed')}</span>`).join('')}</div>
@@ -326,7 +451,10 @@ export async function mount(root, ctx) {
           ${again ? `<button class="${missed.length ? 'qz-quiet' : 'qz-next'}" type="button" data-act="again">Play again</button>` : ''}
           <button class="${again ? 'qz-quiet' : 'qz-next'}" type="button" data-act="home">${kind === 'daily' ? 'Practise a topic' : 'Back to the quiz'}</button>
         </div></section>
-      <section class="qz-recaps"><h2>Answers</h2>${recapHtml(questions, answers)}</section>`);
+      <section class="qz-recaps"></section>`);
+    const mine = screen;
+    if (questions.every((q) => q.explain)) mine.stop = drawRecaps(questions, answers);
+    else explain(questions).then(() => { if (screen === mine) mine.stop = drawRecaps(questions, answers); });
     root.querySelectorAll('[data-act]').forEach((button) => button.addEventListener('click', () => {
       if (button.dataset.act === 'home') ctx.navigate('', { replace: true });
       else if (button.dataset.act === 'again') again();
@@ -336,30 +464,34 @@ export async function mount(root, ctx) {
   }
 
   // ---- The ways to play ----------------------------------------------------------------------------
+  /** A set for `path`: the one left half way there today, or a new one from `choose`. */
+  const begin = (path, choose, options) => {
+    const left = leftOpen(path);
+    return playSet(left?.questions ?? choose(), { ...options, path, picks: left?.picks });
+  };
   function daily() {
-    const done = saved.daily[dayKey()];
-    const byId = (id) => bank.questions.find((q) => q.id === id);
+    const done = saved.daily[dayKey()]?.[saved.age];
     if (done && done.ids.every(byId)) {
       const questions = done.ids.map(byId);
       return results(questions, questions.map((q, i) => ({ id: q.id, pick: done.picks[i], right: done.picks[i] === q.answer })), { title: 'Today’s five', kind: 'daily', note: 'Five new questions tomorrow, insha’Allah.' });
     }
-    return playSet(dailyQuestions(bank, saved.age), { title: 'Today’s five', kind: 'daily' });
+    return begin('daily', () => dailyQuestions(bank, saved.age), { title: 'Today’s five', kind: 'daily' });
   }
 
   function practice(id) {
     const topic = topicOf(id);
     if (!topic) return home();
-    const start = () => playSet(selectQuestions(bank, { topic: id, age: saved.age, count: PRACTICE_COUNT, history: saved.history, filter: (q) => !q.audio }), { title: topic.name, kind: 'topic', again: start });
+    const start = () => begin(`topic/${id}`, () => selectQuestions(bank, { topic: id, age: saved.age, count: PRACTICE_COUNT, history: saved.history, filter: (q) => !q.audio }), { title: topic.name, kind: 'topic', again: start });
     return start();
   }
 
   function listenRound() {
-    const start = () => playSet(selectQuestions(bank, { age: saved.age, count: 6, history: saved.history, filter: (q) => Boolean(q.audio) }), { title: 'Listen', kind: 'listen', again: start });
+    const start = () => begin('listen', () => selectQuestions(bank, { age: saved.age, count: 6, history: saved.history, filter: (q) => Boolean(q.audio) }), { title: 'Listen', kind: 'listen', again: start });
     start();
   }
 
   function review() {
-    playSet(shuffled(missedNow()).slice(0, PRACTICE_COUNT), { title: 'Try again', kind: 'review' });
+    begin('review', () => shuffled(missedNow()).slice(0, PRACTICE_COUNT), { title: 'Try again', kind: 'review' });
   }
 
   function clock() {
@@ -373,6 +505,9 @@ export async function mount(root, ctx) {
     let frame = 0;
     let over = false;
     let turn = 0;
+    let viewing = false;
+    let warned = false;
+    const say = (text) => { $('.qz-clock-says').textContent = text; };
     const running = () => from > 0;
     const pause = () => {
       if (!running()) return;
@@ -381,7 +516,7 @@ export async function mount(root, ctx) {
       cancelAnimationFrame(frame);
     };
     const resume = () => {
-      if (over || running() || document.hidden) return;
+      if (over || viewing || running() || document.hidden) return;
       from = performance.now();
       tick();
     };
@@ -392,6 +527,10 @@ export async function mount(root, ctx) {
         bar.style.transform = `scaleX(${now / (CLOCK_SECONDS * 1000)})`;
         $('.qz-clock-left').textContent = Math.ceil(now / 1000);
         $('.qz-clock').classList.toggle('is-low', now < 10000);
+        if (now < 10000 && !warned) {
+          warned = true;
+          say('10 seconds left');
+        }
       }
       if (now <= 0) return finish();
       frame = requestAnimationFrame(tick);
@@ -405,7 +544,7 @@ export async function mount(root, ctx) {
       const before = saved.best[key] ?? 0;
       if (score > before) saved.best[key] = score;
       save(saved);
-      if (!answers.length) return empty('Beat the clock', 'clock');
+      if (!answers.length) return empty('Beat the clock', 'clock', clock);
       return results(questions.slice(0, answers.length), answers, { title: 'Beat the clock', kind: 'clock', again: clock, note: score > before ? (before ? `A new best. It was ${before}.` : 'That is your first score to beat.') : `Your best is ${before}.` });
     };
     const ask = (at) => {
@@ -424,6 +563,7 @@ export async function mount(root, ctx) {
         answers[at] = { id: question.id, pick: id, right };
         remember(question, right);
         markOptions(question, id);
+        say(right ? 'Right' : `Not quite. It’s ${question.options.find((o) => o.id === question.answer).text}`);
         $('.qz-clock-score').innerHTML = `${star(right ? 'is-lit' : '')}${answers.filter((a) => a.right).length}`;
         // The clock waits while the right answer is shown, so a miss still teaches and costs no time.
         pause();
@@ -434,14 +574,19 @@ export async function mount(root, ctx) {
         if (n && options[n - 1]) answer(options[n - 1].id);
       };
       root.querySelectorAll('.qz-option').forEach((button) => button.addEventListener('click', () => answer(button.dataset.option)));
-      bindPicture(question, { onOpen: pause, onClose: () => { if (!answers[at]) resume(); } });
+      bindPicture(question, {
+        onOpen: () => { viewing = true; pause(); },
+        onClose: () => { viewing = false; if (!answers[at]) resume(); },
+      });
+      // The button that had focus has gone with its question.
+      if (at) $('.qz-prompt').focus({ preventScroll: true });
     };
     const visibility = () => {
       if (document.hidden) pause();
       else if (!answers[answers.length - 1] || $('.qz-option:not(:disabled)')) resume();
     };
     document.addEventListener('visibilitychange', visibility);
-    show(`<div class="qz-clock"><span class="qz-clock-left" role="timer" aria-label="Seconds left">${CLOCK_SECONDS}</span><span class="qz-clock-bar"><i></i></span><span class="qz-clock-score" aria-label="Right answers">${star()}0</span></div><div class="qz-stage"></div>`, {
+    show(`<div class="qz-clock"><span class="qz-clock-left" role="timer" aria-label="Seconds left">${CLOCK_SECONDS}</span><span class="qz-clock-bar"><i></i></span><span class="qz-clock-score" aria-label="Right answers">${star()}0</span></div><p class="qz-sr qz-clock-says" role="status"></p><div class="qz-stage"></div>`, {
       stop: () => {
         over = true;
         clearTimeout(turn);
@@ -479,6 +624,7 @@ export async function mount(root, ctx) {
       show(`<div class="qz-top"><div class="qz-trail" aria-hidden="true">${Array.from({ length: rounds }, (_, i) => star(i < at ? 'is-lit' : i === at ? 'is-now' : '')).join('')}</div><p class="qz-count">Round ${at + 1}<span> of ${rounds}</span></p></div>
         <h2 class="qz-prompt" tabindex="-1">Tap a surah, then what its name means.</h2>
         <div class="qz-match"><div>${column('left')}</div><div>${column('right')}</div></div><p class="qz-sr" role="status"></p>`);
+      if (at) $('.qz-prompt').focus({ preventScroll: true });
       let chosen = null;
       let found = 0;
       let timer = 0;
@@ -499,6 +645,8 @@ export async function mount(root, ctx) {
             one.disabled = true;
             one.querySelector('.qz-mark').innerHTML = ICONS.right;
           }
+          // A found pair can't hold focus, so it goes on to the next surah still to be matched.
+          $('.qz-tile[data-side="left"]:not(:disabled)')?.focus({ preventScroll: true });
           found += 1;
           $('[role="status"]').textContent = 'A pair';
           if (found === size) timer = setTimeout(() => round(at + 1), 650);
@@ -519,6 +667,10 @@ export async function mount(root, ctx) {
   // ---- Wiring --------------------------------------------------------------------------------------
   const connection = (online) => { const note = $('.qz-offline'); if (note) note.hidden = online; };
   ctx.onConnection?.(connection);
+  listen(window, RESTORED, () => {
+    restore();
+    go(ctx.route.parts);
+  });
   listen(document, 'keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input, dialog')) return;
     screen.key?.(event.key);
@@ -531,7 +683,7 @@ export async function mount(root, ctx) {
   };
   go(ctx.route.parts);
   return {
-    onRoute: (route) => { if (!pictureTookBack()) go(route.parts); },
+    onRoute: (route) => { if (!viewer?.pictureTookBack()) go(route.parts); },
     unmount: () => screen.stop?.(),
   };
 }

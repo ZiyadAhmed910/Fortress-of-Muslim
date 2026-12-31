@@ -2,29 +2,27 @@
 // Written as Markdown and as a page to print.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CORRECTIONS, RULES } from './corrections.mjs';
 
 // What the sources leave open, or say differently. A teacher's word settles these.
 const QUESTIONS = [
   ['The length of the hum', 'The guide says “about 2 counts”, and that some teachers give no number. Two sources give two counts. The third says that ikhfa can’t be given a count. Is “about 2 counts” right for a beginner?'],
   ['The lips in ikhfa shafawi and iqlab', 'One source closes them, one says they meet lightly, one says that they don’t close completely. The guide says so and sends people to their teacher. Which wording do you prefer?'],
   ['The separated madd', 'The guide teaches 4 or 5 counts, by the way of ash-Shatibiyyah, and mentions that 2 counts is also passed down from Hafs by another way. Is that enough?'],
+  ['يَـٰٓأَيُّهَا and هَـٰٓؤُلَآءِ', 'Here يا and ها are written joined to a word that begins with a hamza. Should the guide teach this as a separated madd, as many books do? Until you say, no example or question uses such a word. The colour in the Quran is the same red either way.'],
   ['The connected madd at a stop', 'The guide says that 6 counts is also allowed when the hamza is the last letter and you stop on it. Is that right for this way?'],
   ['Ayn in Maryam 19:1 and Ash-Shura 42:2', 'The guide says 4 or 6 counts, 6 preferred.'],
   ['ق into ك in Al-Mursalat 77:20', 'The guide only says that the first letter goes into the second. Should it mention that some keep a trace of the heavy ق?'],
   ['ط into ت, as in 5:28 and 27:22', 'The site doesn’t colour this merge and the guide leaves it out. Should it be added?'],
   ['Letters the site leaves uncoloured', 'The guide tells people that the natural madd on full letters, the last alif of ana, and the ل in the name of Allah have no colour on the site.'],
+  ['Two patterns left as they came in the Quran reader', 'The silent ل in words like لِلنَّاسِ has no colour (128 times). In شَىْءٍ the ي takes the colour of the tanween after it when that is hidden or merged (131 times). The second mushaf we compared shows that ل grey and that ي plain, where we looked. Should the site do the same?'],
 ];
 
-// Found by comparing the site's colouring with rules.mjs over the whole Quran, then read one by one.
-const SLIPS = [
-  ['3:13, 3:155, 3:166, 8:41, 8:44', 'The ل in iltaqata, iltaqa and iltaqaytum is grey, as if it were silent. It is said: it belongs to the verb and has a sukun.'],
-  ['75:27', 'The noon of “man” is blue, as if it merged into the ر. There is a short pause without a breath there, so it is not merged.'],
-  ['5:27, 34:16', 'A ya with a sukun after a fatha, before a hamza in the next word, is red, as if it were a long sound of 4 or 5 counts.'],
-  ['47:31', 'The silent alif at the end of nabluwa is red before a hamza, as if it were a long sound.'],
-  ['17:7', 'The long u before the hamza in liyasu’u is orange (2 counts). The hamza is in the same word, so it should be red (4 or 5 counts).'],
-  ['18:63, 18:82, 20:124, 36:28, 36:75, 38:11, 44:24, 55:39, 55:56, 55:74, 67:20', 'A noon that hides (ikhfa) inside a word has no colour: ansanihu, kanz, dank, jund and ins.'],
-  ['2:275, 2:276, 4:161, 4:176, 38:67, 43:13, 44:33', 'A silent alif at the end of a word is not grey, as in ar-riba and imru’un.'],
-];
+// Found by comparing the site's colouring with rules.mjs over the whole Quran, then looked up one by one.
+const corrected = Object.entries(RULES).map(([id, rule]) => {
+  const list = CORRECTIONS.filter((entry) => entry.rule === id);
+  return [list.map(({ at, word }) => `${at} ${word}`).join(', '), `Was ${rule.was}. Now ${rule.now}. ${rule.why}`];
+});
 
 export function writeReview(guide, folder) {
   mkdirSync(folder, { recursive: true });
@@ -47,9 +45,9 @@ export function writeReview(guide, folder) {
   p(`${guide.lessons.length} rules, ${guide.ex.length} examples. The letters a rule falls on are marked. The Arabic is copied from the site’s own Quran text, and every example was found by two separate checks, but no person has checked it yet.`);
   h(2, 'Questions for you');
   QUESTIONS.forEach(([label, value]) => check(label, value));
-  h(2, 'Places where the site’s own colouring looks wrong');
-  p('These are in the Quran reader, not in the guide, and come with the coloured text the site uses. Nothing has been changed. Please say which of them you agree with.');
-  SLIPS.forEach(([label, value]) => check(label, value));
+  h(2, 'Colours corrected in the Quran reader');
+  p('These are in the Quran reader, not in the guide. The coloured text the site uses had a colour here that teaches a wrong sound. Each was checked against a second coloured mushaf and a tajweed text. Only colours changed, never a letter or a sign. Please say if you disagree with any.');
+  corrected.forEach(([label, value]) => check(label, value));
 
   guide.colours.forEach((colour) => {
     h(2, `${colour.name}: ${colour.does.toLowerCase()}`);

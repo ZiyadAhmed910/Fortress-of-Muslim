@@ -21,16 +21,16 @@
   },
   "env": {
     "test": {
-      "name": "fortress-pwa-test",
+      "name": "fortress-pwa-test", "version_metadata": { "binding": "VERSION" },
       "workers_dev": true,
       // /class, the live classroom quiz (apps/classroom). That Worker has to be deployed first.
-      "services": [{ "binding": "CLASSROOM", "service": "fortress-classroom-test" }],
+      "services": [{ "binding": "CLASSROOM", "service": "fortress-classroom-test" }, { "binding": "PDF", "service": "fortress-pdf-test" }],
       "routes": [{ "pattern": "test.fortressofmuslim.org", "custom_domain": true }]
     },
     "production": {
-      "name": "fortress-pwa-production",
+      "name": "fortress-pwa-production", "version_metadata": { "binding": "VERSION" },
       "workers_dev": true,
-      "services": [{ "binding": "CLASSROOM", "service": "fortress-classroom-production" }],
+      "services": [{ "binding": "CLASSROOM", "service": "fortress-classroom-production" }, { "binding": "PDF", "service": "fortress-pdf-production" }],
       "routes": [
         { "pattern": "fortressofmuslim.org", "custom_domain": true },
         // Redirected to the apex by edge/worker.js.

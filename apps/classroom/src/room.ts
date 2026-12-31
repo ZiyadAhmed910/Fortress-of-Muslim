@@ -1,10 +1,11 @@
 import { DurableObject } from 'cloudflare:workers';
 import { cleanSettings, pick } from './bank';
 import type { Env } from './env';
-import { GRACE_MS, MAX_PLAYERS, hostView, pointsFor, readingMs, screenView, studentView } from './game';
+import { AWAY_MS, GRACE_MS, MAX_PLAYERS, TWICE_MS, hostView, pointsFor, readingMs, screenView, studentView } from './game';
 import type { Answer, Game, Player, Table } from './game';
 import { HOST_KEY, SHORT_KEY, newToken, roomIdOf, roomIdOfHost } from './keys';
-import { cleanName, friendlyName, nameKey } from './names';
+import { cleanName, friendlyName, nameCore, nameKey } from './names';
+import { isRude } from './rude';
 
 // One classroom. Everyone in it -- the teacher, the big screen, each student -- holds a WebSocket to
 // this object, and it alone decides what time it is, who was first and who hears what.
@@ -20,8 +21,10 @@ const IDLE_MS = 2 * 3600_000;
 const AFTER_FINAL_MS = 30 * 60_000;
 const MAX_SOCKETS = 300;
 const HELLO_MS = 15_000;
+// A child who has knocked and is thinking of a name gets longer than a stranger who says nothing.
+const NAMING_MS = 10 * 60_000;
 
-type Seat = { room: string; role: 'new'; at: number } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
+type Seat = { room: string; role: 'new'; at: number; ask?: string } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
 
 /** Someone connected, by a socket or by asking. */
 interface Conn {
@@ -57,6 +60,8 @@ export class Room extends DurableObject<Env> {
   private players: Player[] = [];
   private answers: Answer[] = [];
   private askers = new Map<string, Asker>();
+  /** When each student who dropped out did so. Only the last few seconds matter, so it is not stored. */
+  private away = new Map<number, number>();
   private chatter = new WeakMap<object, { n: number; until: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -65,7 +70,7 @@ export class Room extends DurableObject<Env> {
     // A big screen left open overnight would otherwise create empty tables: only read what exists.
     if (this.hasTables()) {
       const row = ctx.storage.sql.exec<{ json: string }>('SELECT json FROM game').toArray()[0];
-      this.game = row ? (JSON.parse(row.json) as Game) : null;
+      this.game = row ? Object.assign({ removed: [] }, JSON.parse(row.json) as Game) : null;
       this.players = ctx.storage.sql.exec<Player & Record<string, SqlStorageValue>>('SELECT id, name, token FROM players ORDER BY id').toArray()
         .map(({ id, name, token }) => ({ id, name, token }));
       this.answers = ctx.storage.sql.exec<Answer & Record<string, SqlStorageValue>>('SELECT q, player, choice, ms, points FROM answers').toArray()
@@ -80,9 +85,9 @@ export class Room extends DurableObject<Env> {
   // ---------------------------------------------------------------- opening and closing the room
 
   /** Starts a new room under this code, replacing any game still open here. */
-  async open(room: string, code: string, wanted: unknown): Promise<{ ok: boolean }> {
+  async open(room: string, code: string, pass: string, wanted: unknown, seen: string[]): Promise<{ ok: boolean }> {
     const settings = cleanSettings(wanted);
-    const questions = pick(settings, []);
+    const questions = pick(settings, seen);
     if (questions.length === 0) return { ok: false };
     if (this.game) await this.clear();
     const { sql } = this.ctx.storage;
@@ -91,8 +96,8 @@ export class Room extends DurableObject<Env> {
     sql.exec('CREATE TABLE IF NOT EXISTS answers (q INTEGER, player INTEGER, choice INTEGER, ms INTEGER, points INTEGER, PRIMARY KEY (q, player))');
     const now = Date.now();
     await this.save({
-      room, code, phase: 'lobby', index: 0, phaseAt: now, endsAt: 0, locked: false, settings, questions,
-      used: questions.map((q) => q.id), createdAt: now, expiresAt: now + IDLE_MS,
+      room, code, pass, removed: [], phase: 'lobby', index: 0, phaseAt: now, endsAt: 0, locked: false, settings, questions,
+      used: [...new Set([...seen, ...questions.map((q) => q.id)])], createdAt: now, expiresAt: now + IDLE_MS,
     });
     this.tellAll();
     return { ok: true };
@@ -101,7 +106,14 @@ export class Room extends DurableObject<Env> {
   private async save(game: Game): Promise<void> {
     this.ctx.storage.sql.exec('INSERT INTO game (one, json) VALUES (1, ?) ON CONFLICT (one) DO UPDATE SET json = excluded.json', JSON.stringify(game));
     this.game = game;
-    await this.ctx.storage.setAlarm(game.endsAt ? game.endsAt + (game.phase === 'open' ? GRACE_MS : 0) : game.expiresAt);
+    await this.arm(game);
+  }
+
+  /** The one alarm: the end of the round or of the room, or when to stop waiting for a dropped phone. */
+  private async arm(game: Game): Promise<void> {
+    let at = game.endsAt ? game.endsAt + (game.phase === 'open' ? GRACE_MS : 0) : game.expiresAt;
+    if (game.phase === 'open') for (const since of this.away.values()) at = Math.min(at, since + AWAY_MS);
+    await this.ctx.storage.setAlarm(at);
   }
 
   /** Deletes the room: names, answers, code, everything. Big screens stay, waiting for next time. */
@@ -110,6 +122,7 @@ export class Room extends DurableObject<Env> {
     this.game = null;
     this.players = [];
     this.answers = [];
+    this.away.clear();
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     for (const conn of this.conns()) {
@@ -263,20 +276,31 @@ export class Room extends DurableObject<Env> {
     }
     // A smart board has no link to paste, so it may use today's code instead. That shows this lesson
     // and no other, where the key in a big screen's address is the teacher's for good.
-    const byCode = t === 'screen' && typeof message.code === 'string' && message.code === this.game?.code;
+    const byCode = t === 'screen' && this.knows(message);
     if (byCode || (t === 'screen' && typeof key === 'string' && SHORT_KEY.test(key) && (await roomIdOf(key)) === room)) {
       conn.sit({ room, role: 'screen' } satisfies Seat);
       const table = this.table();
       return this.send(conn, table ? { t: 'screen', ...screenView(table) } : { t: 'empty' });
     }
+    // The teacher's phone asking to be the remote. The room only passes this on: the teacher's page made
+    // the ticket, knows whether it is still good, and asks the teacher before it lends its key.
+    if (t === 'borrow' && this.game && typeof message.ticket === 'string' && SHORT_KEY.test(message.ticket)) {
+      conn.sit({ room, role: 'new', at: Date.now() + NAMING_MS, ask: message.ticket });
+      for (const other of this.conns()) if (other.seat?.role === 'host') this.send(other, { t: 'borrow', ticket: message.ticket });
+      return;
+    }
     if (t === 'join') return this.join(conn, room, message);
     conn.close(4004, 'not known');
   }
 
+  /** Both the code and the pass that came with it: knowing the room from last week is not enough. */
+  private knows(message: Record<string, unknown>): boolean {
+    return this.game !== null && message.code === this.game.code && message.pass === this.game.pass;
+  }
+
   private join(conn: Conn, room: string, message: Record<string, unknown>): void {
     const { game } = this;
-    // The code is checked here too: knowing which room it was last week does not let you in today.
-    if (!game || message.code !== game.code) return this.refuse(conn, 'closed');
+    if (!game || !this.knows(message)) return this.refuse(conn, 'closed');
     const back = this.players.find((p) => p.id === message.id && p.token === message.token);
     if (back) return this.sit(conn, room, back);
     // A phone that remembers a place it no longer has (the teacher removed it) starts at the name.
@@ -292,6 +316,8 @@ export class Room extends DurableObject<Env> {
       if (message.knock === true) return this.refuse(conn, 'ask');
       name = cleanName(message.name);
       if (!name) return this.refuse(conn, 'name');
+      if (isRude(name)) return this.refuse(conn, 'rude');
+      if (game.removed.includes(nameCore(name))) return this.refuse(conn, 'removed');
       if (taken.has(nameKey(name))) return this.refuse(conn, 'taken');
     }
     const player: Player = { id: this.players.reduce((max, p) => Math.max(max, p.id), 0) + 1, name, token: newToken() };
@@ -302,7 +328,8 @@ export class Room extends DurableObject<Env> {
 
   /** Says why not. The connection stays open, so choosing another name needs no new one. */
   private refuse(conn: Conn, why: string): void {
-    this.send(conn, { t: 'no', why });
+    this.send(conn, { t: 'no', why, ...(this.game?.settings.names === 'given' ? { given: true } : {}) });
+    if (conn.seat?.role === 'new') conn.sit({ ...conn.seat, at: Date.now() + NAMING_MS });
   }
 
   private sit(conn: Conn, room: string, player: Player): void {
@@ -310,6 +337,7 @@ export class Room extends DurableObject<Env> {
     for (const other of this.conns()) {
       if (other.self !== conn.self && other.seat?.role === 'student' && other.seat.id === player.id) other.close(4001, 'opened elsewhere');
     }
+    this.away.delete(player.id);
     conn.sit({ room, role: 'student', id: player.id } satisfies Seat);
     this.send(conn, { t: 'in', id: player.id, token: player.token });
     const table = this.table();
@@ -327,7 +355,13 @@ export class Room extends DurableObject<Env> {
 
   private async left(conn: Conn): Promise<void> {
     if (!this.game || conn.seat?.role !== 'student') return;
-    if (!(await this.closeIfAllIn(conn.self))) this.tell(false, conn.self);
+    const { id } = conn.seat;
+    // The same phone may already be back on a newer connection.
+    if (!this.online(conn.self).has(id)) {
+      this.away.set(id, Date.now());
+      if (this.game.phase === 'open') await this.arm(this.game);
+    }
+    this.tell(false, conn.self);
   }
 
   // ---------------------------------------------------------------- playing
@@ -355,13 +389,15 @@ export class Room extends DurableObject<Env> {
     if (!(await this.closeIfAllIn())) this.tell(false);
   }
 
-  /** Nobody waits for a clock once everyone still connected has answered. */
-  private async closeIfAllIn(leaving?: object): Promise<boolean> {
+  /** Nobody waits for a clock once everyone here, or gone only a moment, has answered. */
+  private async closeIfAllIn(): Promise<boolean> {
     const { game } = this;
     if (game?.phase !== 'open') return false;
     const done = new Set(this.answers.filter((a) => a.q === game.index).map((a) => a.player));
-    const here = [...this.online(leaving)];
-    if (done.size === 0 || here.length === 0 || !here.every((id) => done.has(id))) return false;
+    const here = this.online();
+    if (here.size === 0) return false;
+    for (const [id, since] of this.away) if (Date.now() - since < AWAY_MS) here.add(id); else this.away.delete(id);
+    if (done.size === 0 || ![...here].every((id) => done.has(id))) return false;
     await this.go('closed');
     return true;
   }
@@ -389,6 +425,7 @@ export class Room extends DurableObject<Env> {
         // cannot skip a question.
         if (message.from !== `${game.phase}:${game.index}`) return this.tell(false);
         if (game.phase === 'lobby') return this.players.length ? this.go('ready', 0) : undefined;
+        if (Date.now() - game.phaseAt < TWICE_MS) return;
         if (game.phase === 'ready') return this.go('open');
         if (game.phase === 'open') return this.go('closed');
         if (game.phase === 'closed') return this.go(last ? 'final' : 'board');
@@ -415,13 +452,23 @@ export class Room extends DurableObject<Env> {
       case 'lock':
         await this.save({ ...game, locked: message.on === true, expiresAt: Math.max(game.expiresAt, Date.now() + AFTER_FINAL_MS) });
         return this.tell(false);
+      case 'lend':
+        for (const conn of this.conns()) {
+          if (conn.seat?.role === 'new' && conn.seat.ask && conn.seat.ask === message.ticket) this.send(conn, typeof message.key === 'string' ? { t: 'lent', key: message.key } : { t: 'no', why: 'used' });
+        }
+        return;
       case 'remove': return this.remove(message.id);
       case 'finish': return this.clear();
     }
   }
 
   private async remove(id: unknown): Promise<void> {
-    if (!this.players.some((p) => p.id === id)) return;
+    const { game } = this;
+    const gone = this.players.find((p) => p.id === id);
+    if (!game || !gone) return;
+    // A name the game itself gave out may be given again.
+    if (game.settings.names === 'typed') await this.save({ ...game, removed: [...game.removed, nameCore(gone.name)] });
+    this.away.delete(gone.id);
     this.players = this.players.filter((p) => p.id !== id);
     this.answers = this.answers.filter((a) => a.player !== id);
     this.ctx.storage.sql.exec('DELETE FROM players WHERE id = ?', id as number);
@@ -429,8 +476,8 @@ export class Room extends DurableObject<Env> {
     for (const conn of this.conns()) {
       const { seat } = conn;
       if (seat?.role !== 'student' || seat.id !== id) continue;
-      this.send(conn, { t: 'no', why: 'removed' });
       conn.sit({ room: seat.room, role: 'new', at: Date.now() });
+      this.refuse(conn, 'removed');
     }
     if (!(await this.closeIfAllIn())) this.tell(false);
   }
@@ -441,6 +488,7 @@ export class Room extends DurableObject<Env> {
     const now = Date.now();
     if (game.endsAt && now >= game.endsAt) return this.go(game.phase === 'ready' ? 'open' : 'closed');
     if (now >= game.expiresAt) return this.clear();
-    await this.save(game);
+    if (await this.closeIfAllIn()) return;
+    await this.arm(game);
   }
 }

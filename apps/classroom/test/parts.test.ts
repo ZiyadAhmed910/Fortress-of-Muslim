@@ -3,8 +3,9 @@ import { catalogue, cleanSettings, pick } from '../src/bank';
 import type { Bank } from '../src/bank';
 import { listed, policyFor, sameOrigin, whoIs } from '../src/http';
 import { HOST_KEY, SHORT_KEY, newCode, newHostKey, roomIdOf, roomIdOfHost, viewKeyOf } from '../src/keys';
-import { MAX_NAME, cleanName, friendlyName, nameKey } from '../src/names';
+import { MAX_NAME, cleanName, friendlyName, nameCore, nameKey } from '../src/names';
 import { manifestFor } from '../src/powerpoint';
+import { isRude } from '../src/rude';
 
 const question = (id: string, topic: string, ages: string[], extra = {}) => ({
   id, topic, ages, prompt: `${id}?`, options: [{ id: 'a', text: 'right' }, { id: 'b', text: 'x' }, { id: 'c', text: 'y' }], answer: 'a', explain: 'because', sources: [{ label: 'Source' }], ...extra,
@@ -73,7 +74,24 @@ describe('names', () => {
     expect(cleanName('عائشة')).toBe('عائشة');
     expect(cleanName('a\u202Eb\u200Bc\n')).toBe('abc');
     expect([...cleanName('x'.repeat(60))!]).toHaveLength(MAX_NAME);
-    for (const bad of ['', '   ', '...', '\u200B', 7, null, 'x'.repeat(500)]) expect(cleanName(bad)).toBeNull();
+    for (const bad of ['', '   ', '...', '\u200B', 7, null, 'x'.repeat(500), '\u3164', '\u115F', '\u3164\u3164']) expect(cleanName(bad)).toBeNull();
+  });
+  it('keeps swear words off the wall, however they are spelled', () => {
+    for (const name of ['shit', 'SHIT', 'sh1t', '$h!t', 's h i t', 's.h.i.t', 'sh*t', 'shiiit', 'shít', 'bullshit', 'Ali shit', 'fu ck', 'f_u_c_k', 'fvck',
+      'ｆｕｃｋ', 'fuсk', 'fuck123', 'ass', 'Ass!', 'a55', 'a s s', 'dick', 'cunt', 'b1tch', 'n1gger', 'chutiya', 'madarchod', 'bhenchod', 'gandu', 'sharmouta', 'siktir',
+      'كس', 'كُس', 'شرموطة', 'شـرمـوطة', 'ك س', 'كلب', 'چوتیا', 'گانڈو', 'حرامی', 'رنڈی', 'चूतिया', 'Allah', 'اللہ']) expect(isRude(cleanName(name)!), name).toBe(true);
+  });
+  it('lets real names in', () => {
+    for (const name of ['Muhammad', 'Fatimah', 'Aisha', 'Hamza', 'Assad', 'Asad', 'Hassan', 'Shittu', 'Dikshit', 'Harshita', 'Cockburn', 'Hancock', "Nu'man", 'Abdul-Rahman', 'Abdullah', 'Abd Allah',
+      'Ana L', 'Dope Nis', 'Azz Eddin', 'Titus', 'Kutty', 'Butt', 'Sami1', 'Ali 455', 'Umm Kulthum', 'Bashir', 'Yusuf A', 'Nick', 'Gandhi', 'Cassie', 'Sussex', 'Essex', 'Lawdan',
+      'محمد', 'عائشة', 'فاطمہ', 'أبو بكر', 'حمزة', 'نور', 'عبد الله', 'عبدالله', 'خولة', 'زبيدة', 'زبير', 'كسرى', 'رحمت اللہ', 'مریم', 'आयशा', 'Мухаммад', 'Аиша']) expect(isRude(cleanName(name)!), name).toBe(false);
+    const taken = new Set<string>();
+    for (let i = 0; i < 400; i += 1) { const name = friendlyName(taken); taken.add(nameKey(name)); expect(isRude(name), name).toBe(false); }
+  });
+  it('knows a removed name in a thin disguise', () => {
+    expect(nameCore('Zay.d!')).toBe(nameCore('zayd'));
+    expect(nameCore('محمّد')).toBe(nameCore('محمد'));
+    expect(nameCore('Zayd B')).not.toBe(nameCore('Zayd'));
   });
   it('hands out a different friendly name to a full room', () => {
     const taken = new Set<string>();

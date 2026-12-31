@@ -56,6 +56,7 @@ apps/
   mcp/          MCP (Model Context Protocol) gateway Worker — OAuth-protected agent tool execution
   classroom/    Live classroom quiz Worker — one Durable Object per room, served at /class
   media/        Media Worker — serves self-hosted audio from R2 (bucket fortress-media) and counts plays
+  pdf/          PDF Worker — lays out the PDF of a dua, surah or hadith for the PWA Worker; no address of its own
   status/       Static status dashboard — client-side probes of every service
 packages/
   contracts/    Shared Zod schemas, TypeScript types, PLATFORM_VERSION
@@ -140,7 +141,9 @@ ranges honoured, and only prefixes in `PUBLIC_PREFIXES` are served: `duas/`, and
 here from everyayah.com and audio.qurancdn.com on the owner's decision, laid out as those hosts had
 it. Only `duas/` is counted (`COUNTED_PREFIXES`). It exists mainly for counting: each play (a request for the start of a file) and each offline download
 (`?intent=download`) is tallied into `media_daily_stats` in that environment's content D1, which the
-Admin console's Audio usage page reports on (`GET /v1/admin/media-stats`, CSV export). Plays from a
+Admin console's Audio usage page reports on (`GET /v1/admin/media-stats`, CSV export). A recording
+the app fetches early, so that play starts at once (`?intent=ahead`, `js/on-demand/sound.js`), is not
+counted; `?intent=play` counts it when it is played. Plays from a
 copy saved on the phone are not counted. The dua recordings are used under a written agreement
 whose provider must not be named in this repo; `tools/verify-public-canonical-boundary.mjs` fails
 the check if any tracked file does. The private tooling that matched and uploaded them lives outside
@@ -160,13 +163,33 @@ through the PWA Worker's `CLASSROOM` service binding; the app holds only a small
 - `/class/board` is the way that needs no student devices and no room: questions and answers for a
   smart board. `public/static/slides.js` writes the same quiz as a .pptx file in the browser.
 - `/class/sizes` (test site only) shows any class page at phone widths side by side.
-- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses.
+- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses. A right code
+  is answered with the room and a pass, and the room wants both, so it cannot be tried directly.
+- `src/rude.ts` refuses swear words as nicknames, in the languages these classes speak. Its test holds
+  the real names it must let in: add to that list before adding a word.
+- A round closes when everyone has answered, but waits 8 seconds for a phone that dropped out.
 - No accounts. `src/keys.ts` explains the three keys (teacher, big screen, room).
 - Children give a nickname and nothing else. A room deletes itself 30 minutes after a game ends, two
   hours after the teacher's last action, or when it is closed. Nothing is kept elsewhere.
 - `/class/powerpoint.xml` is a PowerPoint content add-in that shows the big screen on a slide.
 - `npm run simulate --workspace @fortress/classroom -- https://test.fortressofmuslim.org` plays a
   whole class of 40 against a running site and checks the rules hold.
+
+### `apps/pdf` — PDFs of the pages
+`/hisn/chapter41.pdf`, `/quran/93.pdf`, `/bukhari/book1/1.pdf`: the page's own address with `.pdf` after
+it. `pwa-website/edge/pdf.js` finds the entry and hands it to this Worker over the `PDF` service binding,
+so the fonts and the text shaper (HarfBuzz, compiled to WebAssembly) are never loaded by an ordinary
+visit. The PWA Worker caches each file until the next deploy, or for a day.
+
+- `src/documents.js` says what goes on the page, `src/layout.js` breaks lines and orders right-to-left
+  text, `src/writer.js` writes the file.
+- Arabic is drawn as shapes, with the same words as hidden text under each line. PDF readers put
+  ordinary Arabic text back together in the wrong order; this way search and copy give the exact words.
+- `node apps/pdf/tools/make-samples.mjs <folder>` writes sample files without a server.
+- `src/books.js` sets the whole Quran and the whole of Hisn al-Muslim. They are not made by the Worker:
+  `pwa-website/tools/build-dist.mjs` runs `tools/make-books.mjs`, which writes `dist/books/` on every
+  deploy and refuses a Quran whose ayahs do not all read back as the data has them.
+- Deploy it before the PWA: the PWA Worker's binding needs it to exist. Both workflows do.
 
 ### `apps/status` — Status Portal
 Client-side, on-page-load probes of every service (API, D1, Ask readiness, Auth, MCP, PWA,
@@ -266,8 +289,8 @@ What it actually contains today:
 - **Others** — a sixth tab holding a menu of extra features (`js/others-registry.js`), each fetched
   only when it is opened, plus shortcuts to the prayer tools. The rule that keeps the PWA light:
   nothing of a feature is in the first load or the install precache (`test/others.test.js`).
-  How to pray (`js/others/how-to-pray.js`) teaches wudu and the prayer step by step, from a data file
-  that names a source for every step.
+  How to pray (`js/others/how-to-pray.js`) teaches wudu and the prayer step by step, from a data file.
+  `docs/how-to-pray-sources.json` names the source of every step.
 - **Arabic-only reading** — "Show translation" in Settings > Quran, on by default. Off, each ayah keeps
   its own row with only the Arabic and its buttons.
 - **Quiz** — `/others/quiz`: five questions a day, practice by topic, and quicker games, for four age

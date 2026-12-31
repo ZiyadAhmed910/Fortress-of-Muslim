@@ -107,8 +107,11 @@ function write(method, entry, path) {
   setCanonical();
 }
 
-// `over` is the tab underneath: whether going back leads to the list this was opened from.
-const pushRecord = (path) => write('pushState', { opened: true, over: history.state?.screen ?? null }, path);
+// `over` is the tab underneath: whether going back leads to the list this was opened from. `linked` is
+// something opened from inside something else, as from a link in a dua or in one of the Others, which is where Back then leads.
+const pushRecord = (path) => write('pushState', {
+  opened: true, over: history.state?.screen ?? null, linked: cleanPath(location.pathname) !== '/',
+}, path);
 
 /** Makes the address match what is open. Safe to call after anything that may have changed it. */
 export function syncAddress() {
@@ -142,10 +145,21 @@ export function arriveAt(path) {
   if (cleanPath(location.pathname) !== path) pushRecord(path);
 }
 
+window.addEventListener('popstate', () => { leaving = false; });
+
+/** Which part of a long dua is showing, kept with its history entry so that Back returns to that part. */
+export const keptPart = () => history.state?.part ?? 0;
+export function keepPart(part) {
+  if (kindOf(cleanPath(location.pathname)) === 'duas' && keptPart() !== part) write('replaceState', { ...history.state, part }, location.href);
+}
+
+/** The full link to what is open, for sharing. */
+export const recordLink = () => location.origin + (openRecordPath() ?? '/');
+
 /** The app's own Back button on something that is open: `close` shows the list it belongs to. */
 export function leaveRecord(close) {
   if (leaving) return;
-  if (history.state?.opened && history.state.over === state.contentMode) {
+  if (history.state?.opened && (history.state.linked || history.state.over === state.contentMode)) {
     // js/app.js does the closing. A second press before it has happened must not go back twice.
     leaving = true;
     setTimeout(() => { leaving = false; }, 400);

@@ -10,14 +10,29 @@ export function shuffled(list, random = Math.random) {
   return copy;
 }
 
-// Rules that are worth telling apart: the wrong options come from the same family.
-export const FAMILIES = [
-  ['izhar', 'idgham-with-ghunnah', 'idgham-without-ghunnah', 'iqlab', 'ikhfa'],
-  ['izhar-shafawi', 'ikhfa-shafawi', 'idgham-shafawi', 'ghunnah'],
-  ['natural-madd', 'madd-arid', 'madd-muttasil', 'madd-munfasil', 'madd-lazim'],
-  ['hamzat-wasl', 'sun-letters', 'silent-letters', 'close-letters'],
-  ['qalqalah', 'ghunnah', 'izhar', 'close-letters'],
-];
+// The wrong options for each rule. They are worth telling apart from it, and none of them is also true of its
+// letters: the ل of a sun letter is written but not said, so "silent letters" is never offered beside it.
+export const WRONG = {
+  ghunnah: ['izhar-shafawi', 'ikhfa-shafawi', 'qalqalah', 'izhar'],
+  izhar: ['idgham-with-ghunnah', 'idgham-without-ghunnah', 'iqlab', 'ikhfa'],
+  'idgham-with-ghunnah': ['izhar', 'idgham-without-ghunnah', 'iqlab', 'ikhfa'],
+  'idgham-without-ghunnah': ['izhar', 'idgham-with-ghunnah', 'iqlab', 'ikhfa'],
+  iqlab: ['izhar', 'idgham-with-ghunnah', 'idgham-without-ghunnah', 'ikhfa'],
+  ikhfa: ['izhar', 'idgham-with-ghunnah', 'idgham-without-ghunnah', 'iqlab'],
+  'izhar-shafawi': ['ikhfa-shafawi', 'idgham-shafawi', 'ghunnah'],
+  'ikhfa-shafawi': ['izhar-shafawi', 'idgham-shafawi', 'ghunnah'],
+  'idgham-shafawi': ['izhar-shafawi', 'ikhfa-shafawi', 'iqlab'],
+  'close-letters': ['qalqalah', 'sun-letters', 'izhar'],
+  qalqalah: ['ghunnah', 'izhar', 'close-letters', 'silent-letters'],
+  'natural-madd': ['madd-arid', 'madd-muttasil', 'madd-munfasil', 'madd-lazim'],
+  'madd-arid': ['natural-madd', 'madd-muttasil', 'madd-munfasil', 'madd-lazim'],
+  'madd-muttasil': ['natural-madd', 'madd-arid', 'madd-munfasil', 'madd-lazim'],
+  'madd-munfasil': ['natural-madd', 'madd-arid', 'madd-muttasil', 'madd-lazim'],
+  'madd-lazim': ['natural-madd', 'madd-arid', 'madd-muttasil', 'madd-munfasil'],
+  'hamzat-wasl': ['sun-letters', 'qalqalah', 'natural-madd'],
+  'sun-letters': ['hamzat-wasl', 'qalqalah', 'izhar'],
+  'silent-letters': ['hamzat-wasl', 'sun-letters', 'qalqalah'],
+};
 
 const lessonFor = (guide, rule) => guide.lessons.find((lesson) => lesson.rules.includes(rule));
 
@@ -30,10 +45,11 @@ export function explain(guide, example) {
   return cause + lesson.short;
 }
 
-function nameQuestion(guide, example, random) {
+// `with` is a rule that has to be among the choices: the one being practised.
+function nameQuestion(guide, example, random, { with: always } = {}) {
   const lesson = lessonFor(guide, example.r);
-  const family = shuffled(FAMILIES.filter((ids) => ids.includes(lesson.id)), random)[0];
-  const others = shuffled(family.filter((id) => id !== lesson.id), random).slice(0, 3);
+  const wrong = shuffled(WRONG[lesson.id], random).sort((x, y) => (y === always) - (x === always));
+  const others = wrong.slice(0, 3);
   const options = shuffled([lesson.id, ...others], random).map((id) => {
     const { name, term } = guide.lessons.find((entry) => entry.id === id);
     return { id, text: name, small: term };
@@ -55,7 +71,7 @@ function lengthQuestion(guide, example) {
     rule: example.r, example, answer: lesson.length.label,
     options: LENGTHS.map((text) => ({ id: text, text })),
     prompt: 'How long do you hold the marked sound?',
-    note: example.z ? 'You stop at the end of this word.' : 'You read on to the next word.',
+    note: example.z ? 'You stop at the end of this word.' : 'You read on without stopping.',
     explain: `${lesson.name}: ${lesson.length.label}. ${lesson.short}`,
   };
 }
@@ -110,16 +126,7 @@ export function askFind(guide, { count = 6, random = Math.random } = {}) {
 export function mixFor(guide, lesson, { random = Math.random } = {}) {
   const find = shuffled(guide.find.filter((entry) => lesson.rules.includes(entry.r)), random).slice(0, 1).map((entry) => findQuestion(guide, entry));
   const own = shuffled(pool(guide, lesson.rules), random).slice(0, find.length ? 2 : 3);
-  const family = FAMILIES.find((ids) => ids.includes(lesson.id));
-  const near = spread(guide.lessons.filter((other) => other !== lesson && family.includes(other.id)).map((other) => pool(guide, other.rules)), 2, random);
-  const names = shuffled([...own, ...near], random).map((example) => {
-    const question = nameQuestion(guide, example, random);
-    // The rule being practised is always one of the choices.
-    if (!question.options.some((option) => option.id === lesson.id)) {
-      const swap = question.options.findIndex((option) => option.id !== question.answer);
-      question.options[swap] = { id: lesson.id, text: lesson.name, small: lesson.term };
-    }
-    return question;
-  });
+  const near = spread(guide.lessons.filter((other) => WRONG[other.id].includes(lesson.id)).map((other) => pool(guide, other.rules)), 2, random);
+  const names = shuffled([...own, ...near], random).map((example) => nameQuestion(guide, example, random, { with: lesson.id }));
   return [...names, ...find];
 }

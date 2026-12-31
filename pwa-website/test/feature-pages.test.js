@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import worker from '../edge/worker.js';
-import { FEATURES, FILE_PAGES, NOT_PAGES, OTHER_WORKERS, pagesOf, sitemapPages } from '../edge/feature-pages.js';
+import { BOOKS, FEATURES, FILE_PAGES, NOT_PAGES, OTHER_WORKERS, pagesOf, sitemapPages } from '../edge/feature-pages.js';
 import { OTHERS, readyOthers } from '../js/others-registry.js';
 import { isPublished } from '../tools/build-dist.mjs';
 import { featureSitemap } from '../tools/sitemap-lib.mjs';
@@ -16,6 +16,8 @@ const ORIGIN = 'https://fortressofmuslim.org';
 const load = async (path) => JSON.parse(readFileSync(resolve(ROOT, `.${path}`), 'utf8'));
 const file = async (request) => {
   const { pathname } = new URL(request.url);
+  // The books are made when the site is built; apps/pdf/test/books.test.js reads the files themselves.
+  if (BOOKS.some(({ path }) => path === pathname)) return new Response('%PDF-1.7');
   const path = resolve(ROOT, `.${pathname}`);
   if (pathname === '/' || !path.startsWith(ROOT) || !isPublished(pathname.slice(1)) || !existsSync(path)) return new Response('Not found', { status: 404 });
   return new Response(readFileSync(path));

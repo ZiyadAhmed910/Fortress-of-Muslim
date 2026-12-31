@@ -66,6 +66,7 @@ covering favourites, settings, tasbih, layout and Quran preferences.
 │   ├── developers/       Developer documentation and API explorer
 │   ├── mcp/              MCP gateway for agents
 │   ├── media/            Audio from R2 (media.fortressofmuslim.org), with play and download counts
+│   ├── pdf/              Makes the PDF of a dua, surah or hadith (the page's address with .pdf)
 │   └── status/           Live service status dashboard
 ├── packages/
 │   ├── contracts/        Shared runtime schemas and TypeScript types
@@ -1821,6 +1822,44 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — The walkthrough covers the new features
+
+- The first-run walkthrough has a step for Others, which draws the menu's own tiles from `js/others-registry.js`, so
+  a feature that is not ready never appears in it. Its other steps now mention reading only the Arabic, the Uthmani
+  and IndoPak writing styles, and the PDFs.
+- Its first step said the whole Quran and the recitations are on the device from the start. A surah is saved when
+  it is opened, and a recitation when it is downloaded, so it no longer claims that.
+- Its version is still 2: people who have seen a walkthrough are not shown it again, and can replay it from Settings.
+- A step taller than the screen, as with very large text, now scrolls inside its card. On a sideways phone its buttons
+  stay in view.
+- It moved to `js/on-demand/walkthrough.js` and is fetched only when it is shown, so what every visitor downloads
+  is 7 KB lighter than before instead of over its 500 KB budget. `js/onboarding.js` decides when to show it.
+
+### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
+
+- Others > PDF books: the Quran in Arabic (723 pages, 6.4 MB), the Quran with the
+  Saheeh International English (1,206 pages, 10.8 MB) and all of Hisn al-Muslim (193 pages, 1.7 MB),
+  each with a cover, a list of contents to press, and bookmarks. The Quran's pages name their surah and juz.
+- `apps/pdf/tools/make-books.mjs` makes them on every deploy from the data being deployed, and nothing is
+  kept in the repository, so a correction to a dua or an ayah cannot miss them. The build reads the finished
+  Quran back and stops unless every ayah is there, letter for letter and in order.
+- Both files and their page are in the sitemap (`BOOKS` in `edge/feature-pages.js`).
+
+### Unreleased — A PDF of every dua, surah and hadith
+
+- Each dua, surah and hadith has a designed PDF at the page's own address with `.pdf` after it, such as
+  `/hisn/chapter41.pdf`, `/quran/93.pdf` and `/bukhari/book1/1.pdf`, with a button to it at the top, beside the
+  star. Links and a QR code back to the page, and Arabic that can be searched and copied. Android asks whether
+  to save the file or share it; the installed app on an iPhone opens the share sheet.
+- The page has the proportions of Letter paper, so it fills a Letter sheet from edge to edge and the width
+  of an A4 one, whatever the phone's print screen is set to.
+- Made when somebody asks, from the data the page itself uses, by a Worker of its own (`apps/pdf`), and kept
+  at the edge for a day or until the next deploy. The app gains one small file and no fonts.
+- A surah has the Saheeh International English under each ayah. With the translation hidden in the reader, the
+  button gives the Arabic only (`/quran/93-arabic.pdf`).
+- Search engines are pointed from each PDF to its page (a `Link` header), so the page is the one that ranks.
+- `apps/pdf/test` reads the Arabic back out of the finished files and compares it letter by letter.
+
 ### Unreleased — Every dua reads in one clear order
 
 - All 268 readings were read again beside their source. Each now shows, in this order: when and how to
@@ -1834,6 +1873,21 @@ uploading to Bluehost.
   the app's own Quran text, the project's own Word copy of the book, or the hadith itself.
 - Chapter and part numbers, addresses, favourites and recordings are unchanged. The format is in
   `docs/dua-data.md`; `test/reading-roles.test.js` holds it in place.
+
+### Unreleased — The Quran in the IndoPak writing style
+
+- Settings > Quran > Writing style switches the Arabic between Uthmani (the default, unchanged) and IndoPak,
+  the style printed in Pakistan, India and Bangladesh. It has its own text and its own font, by Ayman Siddiqui and
+  R. Siddiqua of QuranWBW.com; `pwa-website/data/quran/indopak-v1/NOTICE.txt` has their credit and terms.
+- Nobody who stays with Uthmani downloads any of it. Chosen, it is a 79 KB font and each surah's text as it is
+  opened, and "Offline Quran" saves the whole of it (about 1.7 MB more).
+- `test/quran-writing-style.test.js` holds the text to its makers' file, character for character, and its consonants
+  to the Uthmani text in all 6,236 ayahs.
+- The same tajweed colours, in about 57,300 of the 59,900 places the Uthmani text has them: a colour is kept only where the
+  site's own marking and DigitalKhatt's rules, read off the IndoPak text, agree on the letter. The rest are mostly
+  lengthenings that IndoPak writes with a full alif, or rules that its own pause sign ends. `tools/indopak-tajweed/`
+  makes them and `test/quran-indopak-tajweed.test.js` checks each one against the letters it stands on.
+- Word by word, search, copying and sharing stay in the Uthmani style.
 
 ### Unreleased — New features are found by search engines as they arrive
 
@@ -1869,6 +1923,39 @@ uploading to Bluehost.
   share them. Settings > Quran links to the guide under "Tajweed colouring".
 - Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
 
+### Unreleased — The tajweed guide, after its testers
+
+- "Name the rule" no longer offers a wrong answer that is also true: sun letters and the connecting alif came with "written but not said", and meem into meem
+  with "doubled meem". The wrong options for each rule are listed in `js/others/tajweed-practice.js`.
+- Words with ya or ha written onto a word that begins with a hamza (109:1) are left out of examples and questions until a teacher says how to teach them.
+- Large text: the answer sheet scrolls, a long word shrinks to stay inside its frame, and all of the guide follows the app's own text size buttons.
+- Screen readers hear which letters are marked, "Find the letters" shows a tick or a cross besides the colour, and small words are in ink.
+- Clear noon, clear meem and moon letters mark the letter they are about; short vowels, alif and hamza are explained; a double tap no longer skips an answer.
+
+### Unreleased — The small alif in the Quran text
+
+- The coloured Quran text spelled the small alif of words like as-sirat (1:6) and dhalika (2:2) as U+0672, a letter that Android's Arabic font draws as an
+  alif with a hamza: 1,561 places in 1,268 ayahs. It is now U+0670, the standard sign. In 277 words after a lam, like al-akhirah (2:4), the long a was
+  spelled as a short one. Every changed word is, letter for letter, the word in the word-by-word copy of the text; `tools/tajweed/spelling.mjs` does it and
+  stops where they differ, and `build-quran-data.mjs` runs it on a fresh download.
+- A sign has no colour of its own in a browser, so the orange of a small alif is on the letter that carries it. On a waw that also merges (90 places) the
+  merge keeps its colour, and the silent waw of as-salat is orange for its long a. The IndoPak colours are the same as before.
+
+### Unreleased — A stray vowel sign in 5:3
+
+- Al-Ma'idah 5:3 showed a kasra and a double kasra under one hamza (li-ithm). The source of the coloured text has it;
+  the plain text, the word data and Quran.com's mushaf have one kasra, and now this one does too.
+- A test checks that no letter in the coloured text carries two vowel signs. No other ayah had one.
+
+### Unreleased — Tajweed colours corrected in 53 ayahs
+
+- In 53 ayahs a colour in the Quran reader taught a wrong sound or was missing, such as the spoken lam of "iltaqa"
+  shown as silent (3:155), or a doubled meem without the colour of its hum (2:18). Each was checked against a second coloured mushaf and a tajweed text; `tools/tajweed/corrections.mjs` holds
+  the word, the colour before and after, the reason and the source. **A tajweed teacher still has to read the list.**
+- Only colours changed. The tool stops if a letter, vowel, sign or space would change, and `build-quran-data.mjs`
+  applies the same list to a fresh download.
+- A surah saved on a device before this gets the corrected colours too (`correctSavedQuran` in `sw.js`).
+
 ### Unreleased — The 99 Names of Allah
 
 - Others > 99 Names: every name drawn in Arabic calligraphy, with its meaning, where it is found, a
@@ -1886,11 +1973,13 @@ uploading to Bluehost.
 ### Unreleased — How to pray
 
 - Others has a How to pray guide: wudu in nine steps and the prayer in seventeen. Each step has a
-  drawing, what to do, what to say with its meaning and recording, where the schools of law differ,
-  and its sources. Each of the five prayers is laid out rak'ah by rak'ah.
+  drawing, what to do, and what to say with its meaning and recording. Each of the five prayers is laid
+  out rak'ah by rak'ah. The source of every step, and where the schools of law differ, are kept in
+  `docs/how-to-pray-sources.json` for whoever checks the guide, and are not on the page.
 - The words come from the app's own duas and Quran, so a correction there reaches the guide. The
   takbir, Ameen and the salam have no recording in the app and so have no Listen button.
-- About 300 KB, nearly all pictures, fetched when the guide is first opened and kept for offline use.
+- The pictures are drawn as SVG in one flat style, like the surah pictures: about 200 KB compressed for
+  all 19, fetched when the guide is first opened and kept for offline use.
 - Wudu, the prayer, each of the five prayers and "Before you pray" have their own search pages
   (`edge/others/how-to-pray.js`). A step's picture opens to the whole screen and zooms.
 - `test/others-how-to-pray.test.js` checks that every step names a source and every dua exists.

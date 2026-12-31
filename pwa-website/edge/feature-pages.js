@@ -27,6 +27,7 @@ import { links, para, summary } from './html.js';
 import * as names99 from './others/99-names.js';
 import * as classroom from './others/classroom.js';
 import * as howToPray from './others/how-to-pray.js';
+import * as pdfBooks from './others/pdf-books.js';
 import * as quiz from './others/quiz.js';
 import * as tajweed from './others/tajweed.js';
 
@@ -34,9 +35,18 @@ export const FEATURES = {
   '99-names': names99,
   classroom,
   'how-to-pray': howToPray,
+  'pdf-books': pdfBooks,
   quiz,
   tajweed,
 };
+
+// PDF books, made with the site from the data named here (apps/pdf/tools/make-books.mjs) and not kept in
+// the repository. tools/build-dist.mjs stops when one of these is not made.
+export const BOOKS = [
+  { path: '/books/quran-arabic.pdf', files: ['data/quran', '../apps/pdf/src'] },
+  { path: '/books/quran-arabic-english.pdf', files: ['data/quran', '../apps/pdf/src'] },
+  { path: '/books/hisn-al-muslim.pdf', files: ['data/duas.json', '../apps/pdf/src'] },
+];
 
 // Published files that are pages in their own right: an .html file at the top level, or a PDF.
 export const FILE_PAGES = ['/privacy.html'];
@@ -83,6 +93,7 @@ export async function featurePage({ id, parts }, load) {
 export async function sitemapPages(load) {
   const list = [
     ...FILE_PAGES.map((path) => ({ path, files: [path.slice(1)] })),
+    ...BOOKS,
     ...OTHER_WORKERS.map(({ path, file }) => ({ path, files: [file] })),
     { path: '/others', files: ['js/others-registry.js'] },
   ];

@@ -19,7 +19,7 @@ const surah = (number) => {
 };
 const fail = (message) => { throw new Error(`tajweed guide: ${message}`); };
 
-const UNSURE = /[\u0672\u06d6-\u06dc]/;   // left out of examples picked by the script: odd shapes in some fonts, and pauses
+const UNSURE = /[\u06d6-\u06dc]/;   // left out of examples picked by the script: pauses
 
 const read = new Map();
 /** One ayah: its text, its coloured stretches, and each rule found in it with the colour that agrees. */
@@ -126,7 +126,7 @@ function findable(rule) {
     if (ayah.words.length < 3 || ayah.words.length > 9 || UNSURE.test(ayah.plain) || /[\u06de\u06e9]/.test(ayah.plain)) continue;
     const mine = ayah.hits.filter((hit) => hit.rule === rule);
     if (!mine.length || mine.length > 3 || mine.some((hit) => hit.word !== hit.toWord || !confirmed(hit))) continue;
-    if (ayah.hits.some((hit) => hit.rule === 'name-of-allah') && rule === 'sun-lam') continue;
+    if (ayah.hits.some((hit) => hit.rule === 'madd-joined' || (hit.rule === 'name-of-allah' && rule === 'sun-lam'))) continue;
     const coloured = ayah.spans.filter((span) => span.cls === CLASS_OF[rule]);
     if (coloured.some((span) => !mine.some((hit) => hit.span === span))) continue;
     const words = [...new Set(mine.map((hit) => hit.word))];

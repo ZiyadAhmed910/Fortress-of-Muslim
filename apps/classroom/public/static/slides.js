@@ -4,6 +4,8 @@
 // A .pptx is a zip of XML files. The few parts PowerPoint needs are written out here, which is a
 // hundredth of the size of a library that can write any presentation.
 
+import { saw, seen } from './common.js';
+
 const W = 13.333;
 const H = 7.5;
 const NIGHT = '0B3139';
@@ -46,7 +48,7 @@ function questionSlide(q, n, total, answered) {
   const width = q.image ? 8.9 : W - 1.2;
   add(shape, 'Number', { x: 0.6, y: 0.3, w: 5, h: 0.45 }, { text: [{ text: `Question ${n} of ${total}`, size: 16, color: GOLD, bold: true }], inset: [0, 0, 0, 0] });
   add(shape, 'Question', { x: 0.6, y: 0.8, w: width, h: q.arabic ? 1.15 : 2.2 }, { text: [{ text: q.prompt, size: q.prompt.length > 75 ? 30 : 38, color: 'FFFFFF', bold: true }], inset: [0, 0, 0, 0] });
-  if (q.arabic) add(shape, 'Arabic', { x: 0.6, y: 1.95, w: width, h: 1.15 }, { text: [{ text: q.arabic.text, size: q.arabic.text.length > 60 ? 32 : 44, color: GLOW, align: 'ctr', arabic: true }], inset: [0, 0, 0, 0] });
+  if (q.arabic) add(shape, 'Arabic', { x: 0.6, y: 1.95, w: width, h: 1.15 }, { text: [{ text: q.arabic, size: q.arabic.length > 60 ? 32 : 44, color: GLOW, align: 'ctr', arabic: true }], inset: [0, 0, 0, 0] });
   if (q.image) add(picture, q.image.alt, { x: W - 3.35, y: 0.4, w: 2.75, h: 2.75 });
   q.options.forEach((text, i) => {
     const box = { x: i % 2 ? 6.78 : 0.6, y: i < 2 ? 3.35 : 4.8, w: 5.95, h: 1.25 };
@@ -173,7 +175,7 @@ export function zip(files) {
 // ---------------------------------------------------------------- asked for by the setup page
 
 export async function download(settings, topics) {
-  const reply = await fetch('/class/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings, seen: [] }) });
+  const reply = await fetch('/class/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings, seen: seen() }) });
   const { questions } = await reply.json();
   if (!questions?.length) throw new Error('no questions');
   const pictures = new Map();
@@ -188,6 +190,7 @@ export async function download(settings, topics) {
   link.download = `Class quiz${topics.length === 1 ? ` - ${topics[0]}` : ''}.pptx`;
   document.body.append(link);
   link.click();
+  saw(...questions.map((q) => q.id));
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }

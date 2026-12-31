@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FAMILIES, askFind, askLength, askName, mixFor } from '../js/others/tajweed-practice.js';
+import { WRONG, askFind, askLength, askName, mixFor } from '../js/others/tajweed-practice.js';
 import { findRules, readMarkup } from '../tools/tajweed/rules.mjs';
 
 // The guide teaches how to recite the Quran, so a wrong example teaches a mistake. These hold every word of
@@ -18,7 +18,7 @@ const ayah = (key) => {
 
 document.body.innerHTML = file('index.html')
   .replace(/[\s\S]*<body[^>]*>/, '').replace(/<\/body>[\s\S]*/, '').replace(/<script[\s\S]*?<\/script>/g, '');
-const { mount } = await import('../js/others/tajweed.js');
+const { markedHtml, mount } = await import('../js/others/tajweed.js');
 
 // Always the same "random" numbers, so that a failure can be repeated.
 const seeded = (seed) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
@@ -78,12 +78,29 @@ describe('practice', () => {
 
   it('asks about the rule being practised, and offers it each time', () => {
     for (const lesson of guide.lessons) {
-      expect(FAMILIES.some((ids) => ids.includes(lesson.id)), lesson.id).toBe(true);
+      expect(WRONG[lesson.id].length, lesson.id).toBeGreaterThan(2);
       const questions = mixFor(guide, lesson, { random: seeded(7) });
       expect(questions, lesson.id).toHaveLength(5);
       expect(questions.filter((question) => lesson.rules.includes(question.rule)).length, lesson.id).toBeGreaterThan(1);
       for (const question of questions.filter((entry) => entry.options)) expect(question.options.map((option) => option.id), lesson.id).toContain(lesson.id);
     }
+  });
+
+  it('never offers a wrong option that is also true of the marked letters', () => {
+    // The ل of a sun letter and a connecting alif are written but not said; a meem into a meem is one doubled meem.
+    const alsoTrue = [['sun-letters', 'silent-letters'], ['hamzat-wasl', 'silent-letters'], ['close-letters', 'silent-letters'], ['sun-letters', 'close-letters'], ['idgham-shafawi', 'ghunnah'], ['idgham-with-ghunnah', 'ghunnah']];
+    for (const [rule, other] of alsoTrue) expect(WRONG[rule], rule).not.toContain(other);
+    for (const [rule, ids] of Object.entries(WRONG)) for (const id of [rule, ...ids]) expect(guide.lessons.some((lesson) => lesson.id === id), id).toBe(true);
+  });
+
+  it('leaves out the words teachers count differently, like the first of 109:1, until one is asked', () => {
+    const hits = findRules(ayah('109:1').plain);
+    expect(hits.some((hit) => hit.rule === 'madd-joined')).toBe(true);
+    for (const { k } of guide.find) expect(findRules(ayah(k).plain).some((hit) => hit.rule === 'madd-joined'), k).toBe(false);
+    expect(guide.ex.some((example) => example.r === 'madd-joined')).toBe(false);
+    // Inside a true single word nothing changes: the second long sound of haa'ulaa'i, and jaa'a.
+    expect(findRules(ayah('2:31').plain).filter((hit) => hit.rule === 'madd-connected').length).toBeGreaterThan(0);
+    expect(findRules(ayah('110:1').plain).some((hit) => hit.rule === 'madd-connected')).toBe(true);
   });
 
   it('asks to find only what is there, all of it', () => {
@@ -97,6 +114,7 @@ describe('practice', () => {
 describe('the screens', () => {
   let root;
   let instance;
+  let clock = 0;
   const ctx = {
     route: { parts: [] },
     signal: new AbortController().signal,
@@ -107,6 +125,7 @@ describe('the screens', () => {
   };
   beforeEach(async () => {
     window.scrollTo = vi.fn();
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
     HTMLMediaElement.prototype.pause = vi.fn();
     HTMLMediaElement.prototype.load = vi.fn();
     HTMLMediaElement.prototype.play = vi.fn(async () => {});
@@ -153,9 +172,33 @@ describe('the screens', () => {
       if (option) option.click();
       else { root.querySelector('[data-word-at]').click(); root.querySelector('.tjg-check').click(); }
       expect(root.querySelector('.tjg-sheet').hidden).toBe(false);
+      // The second half of a double tap lands on Next, and must not skip the answer.
+      root.querySelector('[data-next]').click();
+      expect(root.querySelector('.tjg-sheet').hidden).toBe(false);
+      clock += 1000;
       root.querySelector('[data-next]').click();
     }
     expect(root.querySelector('.tjg-score').textContent).toMatch(/^\d of 5$/);
+  });
+
+  it('say in words what a colour or a gold patch shows', () => {
+    ctx.navigate('ghunnah');
+    expect(root.querySelector('.tjg-stage .visually-hidden').textContent).toMatch(/^Marked: (noon|meem) with shaddah\.$/);
+    for (const example of guide.ex) expect(markedHtml(example), `${example.k} ${example.r}`).toMatch(/Marked: [a-z, ]+\./);
+    ctx.navigate('practice/name');
+    expect(root.querySelector('.tjg-shown .visually-hidden').textContent).toMatch(/^Marked: /);
+    ctx.navigate('practice/find');
+    root.querySelector('[data-word-at]').click();
+    root.querySelector('.tjg-check').click();
+    for (const word of root.querySelectorAll('.tjg-search .is-right, .tjg-search .is-wrong')) {
+      expect(word.querySelector('svg')).toBeTruthy();
+      expect(word.querySelector('.visually-hidden').textContent).toMatch(/^(Right|You missed this one|Not this one)$/);
+    }
+  });
+
+  it('mark the letter in the rules that have no colour', () => {
+    ctx.navigate('izhar');
+    expect(root.querySelector('.tjg-big .tjg-target').className).toContain('is-asked');
   });
 
   it('send an address that is not there back to the start', () => {

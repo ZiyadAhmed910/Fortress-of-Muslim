@@ -17,6 +17,8 @@ const SHAPES = [
   ['#5a4889', '<circle cx="50" cy="50" r="46"/>'],
   ['#7d6015', '<path d="M50 3L92 26V74L50 97 8 74V26Z"/>'],
 ];
+/** The letter on an answer's badge, for screen readers: the badge itself is a picture. */
+export const letter = (i) => `<b class="sr">${'ABCD'[i]}.</b>`;
 export const badge = (i) => `<svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><g fill="${SHAPES[i][0]}">${SHAPES[i][1]}</g><text x="50" y="${i === 1 ? 74 : 66}" text-anchor="middle" font-size="${i ? 46 : 42}" font-weight="800" fill="#fff">${'ABCD'[i]}</text></svg>`;
 
 export const lantern = (cls = '') => `<svg class="lantern ${cls}" viewBox="0 0 60 80" aria-hidden="true"><path class="l-hang" d="M30 1V11"/><path class="l-cap" d="M17 24C19 16 27 16 30 11C33 16 41 16 43 24Z"/><path class="l-glass" d="M17 24H43L50 36V58L43 69H17L10 58V36Z"/><path class="l-bars" d="M22 36V58M38 36V58"/><path class="l-flame" d="M30 35C37 45 39 50 36 56C34 61 26 61 24 56C21 50 27 46 30 35Z"/><path class="l-cap" d="M20 69H40L38 76H22Z"/></svg>`;
@@ -26,6 +28,15 @@ export function runBar(bar, left, span) {
   if (!bar || !span) return;
   bar.style.transition = 'none';
   bar.style.transform = `scaleX(${Math.max(0, left / span)})`;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    // No sliding: the bar steps down once a second instead.
+    const end = performance.now() + left;
+    const step = setInterval(() => {
+      if (!bar.isConnected) { clearInterval(step); return; }
+      bar.style.transform = `scaleX(${Math.max(0, (end - performance.now()) / span)})`;
+    }, 1000);
+    return;
+  }
   bar.getBoundingClientRect();
   bar.style.transition = `transform ${left}ms linear`;
   bar.style.transform = 'scaleX(0)';
@@ -35,9 +46,10 @@ export function runBar(bar, left, span) {
 export class Line {
   constructor(room, hello, onMessage, onState) {
     Object.assign(this, { room, hello, onMessage, onState, pipe: null, up: false, tries: 0, ended: false, waiting: 0 });
-    this.beat = setInterval(() => this.check(), 20000);
+    this.beat = setInterval(() => this.check(), 10000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.check(); });
-    window.addEventListener('online', () => { this.open(); });
+    window.addEventListener('offline', () => { this.pipe?.close(); });
+    window.addEventListener('online', () => { this.tries = 0; this.open(); });
     this.open();
   }
 
@@ -79,7 +91,7 @@ export class Line {
     if (!this.up || this.waiting) return;
     this.waiting = Date.now();
     this.pipe.send('ping');
-    setTimeout(() => { if (this.waiting) this.pipe?.close(); }, 8500);
+    setTimeout(() => { if (this.waiting) this.pipe?.close(); }, 5000);
   }
 
   end() {
@@ -88,6 +100,12 @@ export class Line {
     this.pipe?.close();
   }
 }
+
+// Which questions this teacher's classes have had, so that the next quiz brings others. Kept in this
+// browser only.
+const SEEN = 'classSeen';
+export const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]'); } catch { return []; } };
+export const saw = (...ids) => { try { localStorage.setItem(SEEN, JSON.stringify([...seen().filter((x) => !ids.includes(x)), ...ids].slice(-400))); } catch { /* private browsing */ } };
 
 /** The room a big screen's key belongs to; the same steps as src/keys.ts. */
 export async function roomFor(viewKey) {

@@ -1,10 +1,10 @@
+import { pdfIcon } from './pdf.js';
 import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
-import { searchVerses, versePrompt } from './quran-verse-search.js';
 import { state } from './state.js';
 import { escapeHtml, toast } from './utils.js';
 import { setFontScale } from './settings.js';
-import { CACHES, formatBytes } from './storage.js';
+import { formatBytes } from './storage.js';
 import {
   completeSurahs,
   estimateDownloadBytes,
@@ -13,6 +13,7 @@ import {
   savedRecitation,
 } from './offline-library.js';
 import {
+  forgetWords,
   initQuranAudio,
   isWordMode,
   loadWords,
@@ -48,14 +49,16 @@ import {
 const INDEX_URL = './data/quran/index.json';
 const surahUrl = (number) => `./data/quran/surah-${number}.json`;
 const wordsUrl = (number) => `./data/quran/words-${number}.json`;
-// How many surah files the offline download keeps in flight -- the same reasoning as the audio
-// download's window, over 114 static files instead of one surah's ayahs.
-const SURAH_CONCURRENCY = 5;
 const STORAGE_KEY = 'fortress_quran';
 const PAGE_SIZE = 20;
 
 let index = null;
 const loaded = new Map();
+// The IndoPak writing style, fetched only for someone who has chosen it: js/on-demand/quran-indopak.js.
+let indopak = null;
+// Counts every surah opened and every return to the list, so work that waited on the network can tell that
+// something newer has been asked for since.
+let visit = 0;
 let prefs = loadPrefs();
 let page = 0;
 // Set when a surah ended while the screen was off: the recitation moved on, the page has not yet.
@@ -70,7 +73,7 @@ let followWhenVisible = false;
 // default to new installs. Either way a stored preference is an answer someone gave, and changing the
 // default must not overwrite it.
 export function loadPrefs() {
-  const fallback = { favouriteSurahs: [], favouriteAyahs: [], lastRead: null, tajweed: true, translation: true, paginated: false, browseMode: 'surah' };
+  const fallback = { favouriteSurahs: [], favouriteAyahs: [], lastRead: null, tajweed: true, translation: true, script: 'uthmani', paginated: false, browseMode: 'surah' };
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!parsed || typeof parsed !== 'object') return fallback;
@@ -80,6 +83,7 @@ export function loadPrefs() {
       lastRead: parsed.lastRead && Number.isInteger(parsed.lastRead.surah) ? parsed.lastRead : null,
       tajweed: parsed.tajweed !== false,
       translation: parsed.translation !== false,
+      script: parsed.script === 'indopak' ? 'indopak' : 'uthmani',
       paginated: parsed.paginated === true,
       browseMode: parsed.browseMode === 'juz' ? 'juz' : 'surah',
     };
@@ -118,17 +122,18 @@ export function writeQuranStorage(raw) {
   if (!raw || typeof raw !== 'object') return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
   prefs = loadPrefs();
+  if (!els.app) return;
+  syncQuranSettingsControls();
+  syncBrowseModeControls();
+  if (state.quranSurah) rerenderOpenSurah();
+  else if (state.contentMode === 'quran') showSurahList();
 }
 
-// One word in the source, in 32:3, had lost its opening tag and showed a bare ">" in the ayah. The data
-// file is corrected, but a surah someone has already saved keeps the copy it was saved with, so the
-// same correction is made here to what they see.
-const mended = (markup) => markup.replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>');
-
-// Strips tajweed spans and the ornate ayah-end numeral so copy/share yields clean Arabic. Mirrors
+// Strips tajweed spans and the ornate ayah-end numeral so copy/share yields clean Arabic, in either
+// writing style: the IndoPak text holds characters only its own font can show. Mirrors
 // stripTajweed() in tools/build-quran-data.mjs -- both must agree on what "plain" means.
 function stripTajweed(markup) {
-  return mended(markup)
+  return markup
     .replace(/<span class=end>.*?<\/span>/g, '')
     .replace(/<\/?tajweed[^>]*>/g, '')
     .replace(/\s+/g, ' ')
@@ -138,13 +143,28 @@ function stripTajweed(markup) {
 // The tajweed text is upstream markup, not user input, but it still goes through innerHTML -- so
 // only the exact tag shapes we expect are allowed through and everything else is escaped.
 function tajweedHtml(markup) {
-  return escapeHtml(mended(markup))
+  return escapeHtml(markup)
     .replace(/&lt;tajweed class=([a-z_]+)&gt;/g, '<span class="tj tj-$1">')
     .replace(/&lt;\/tajweed&gt;/g, '</span>')
     .replace(/&lt;span class=end&gt;(.*?)&lt;\/span&gt;/g, '<span class="ayah-end">$1</span>');
 }
 
+// False when the style cannot be had, and the surah is then shown in the Uthmani one.
+async function loadIndopak(number) {
+  try {
+    indopak ??= await import('./on-demand/quran-indopak.js');
+    await indopak.loadSurah(number);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const indopakSurah = (number) => (prefs.script === 'indopak' && indopak?.surahText(number)) || null;
+
 export function initQuran() {
+  // Fetched again after an update while there is a connection, so that a saved Quran still opens in this style.
+  if (prefs.script === 'indopak') import('./on-demand/quran-indopak.js').then((module) => { indopak = module; }, () => {});
   els.quranSearch.addEventListener('input', renderQuranList);
   els.quranClearSearch.addEventListener('click', () => {
     els.quranSearch.value = '';
@@ -176,6 +196,12 @@ export function initQuran() {
     const row = event.target.closest('[data-surah]');
     if (row) openSurah(Number(row.dataset.surah));
   });
+  // The rows are divs that hold buttons of their own, so they need a button's keys.
+  els.quranBrowse.addEventListener('keydown', (event) => {
+    if (!['Enter', ' '].includes(event.key) || !event.target.matches('[role="button"]')) return;
+    event.preventDefault();
+    event.target.click();
+  });
   els.quranBrowse.addEventListener('click', (event) => {
     const resume = event.target.closest('[data-resume]');
     if (resume) return openSurah(prefs.lastRead.surah, prefs.lastRead.ayah);
@@ -192,7 +218,9 @@ export function initQuran() {
     if (promptButton) {
       els.quranList.innerHTML = '';
       els.quranCount.textContent = '';
-      searchVerses(promptButton.dataset.verseSearch, els.quranVerseResults, loadSurahData);
+      import('./on-demand/quran-verse-search.js')
+        .then(({ searchVerses }) => searchVerses(promptButton.dataset.verseSearch, els.quranVerseResults, loadSurahData))
+        .catch(() => { els.quranVerseResults.innerHTML = '<div class="empty-state">Verse search needs a connection. Surah browsing works offline.</div>'; });
     }
     const verse = event.target.closest('.verse-result[data-surah]');
     if (verse) openSurah(Number(verse.dataset.surah), Number(verse.dataset.ayah));
@@ -327,6 +355,43 @@ function onReaderClick(event) {
 
 }
 
+// Draws the open surah again with the ayah being read still in the middle: the layouts are very different
+// heights, and the old scroll position would land somewhere else.
+function redrawSurah() {
+  const reading = nearestAyahToCentre();
+  renderSurah(loaded.get(state.quranSurah));
+  if (reading) document.getElementById(`ayah-${state.quranSurah}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
+/**
+ * Saved Quran files have just been replaced by corrected ones (correctSavedQuran in sw.js). What was read
+ * from the old ones is dropped, and a surah that is open is drawn again from the new.
+ */
+export async function useCorrectedFiles(files) {
+  const open = state.quranSurah;
+  const numbers = new Set(files.map((file) => Number(/(\d+)\.json$/.exec(file)?.[1])));
+  for (const number of numbers) {
+    forgetWords(number);
+    indopak?.forgetSurah(number);
+    if (number !== open) loaded.delete(number); // the open one stays until its replacement is here
+  }
+  if (!open || !numbers.has(open)) return;
+  let surah;
+  try {
+    surah = await fetchJson(surahUrl(open));
+    if (prefs.script === 'indopak') await loadIndopak(open);
+    if (isWordMode()) await loadWords(open);
+    loaded.set(open, surah);
+  } catch {
+    return; // not to hand right now: the next launch opens it from the corrected copy
+  }
+  if (state.quranSurah !== open) return;
+  // The same layout with a word or a colour put right, so the page stays exactly where it was.
+  const top = window.scrollY;
+  renderSurah(surah);
+  window.scrollTo({ top, behavior: 'instant' });
+}
+
 /**
  * Re-renders whatever surah is open. Turning word mode on needs the words file for that surah, so
  * this fetches it first -- otherwise the toggle would appear to do nothing until the next surah.
@@ -334,6 +399,7 @@ function onReaderClick(event) {
 export async function rerenderOpenSurah() {
   const surah = loaded.get(state.quranSurah);
   if (!surah) return;
+  if (prefs.script === 'indopak') await loadIndopak(surah.number);
   if (isWordMode()) {
     try {
       await loadWords(surah.number);
@@ -356,12 +422,24 @@ export function initQuranSettings() {
   els.quranTranslationToggle.addEventListener('change', () => {
     prefs.translation = els.quranTranslationToggle.checked;
     savePrefs();
-    if (!state.quranSurah) return showSurahList();
-    // The two layouts are very different heights, so the page is put back at the ayah being read
-    // rather than wherever the old scroll position happens to land.
-    const reading = nearestAyahToCentre();
-    renderSurah(loaded.get(state.quranSurah));
-    if (reading) document.getElementById(`ayah-${state.quranSurah}-${reading}`)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (!state.quranSurah) {
+      // Any other tab keeps its own name; the Quran list says the new setting when it is next shown.
+      if (state.contentMode === 'quran') showSurahList();
+      return;
+    }
+    redrawSurah();
+  });
+  els.quranScriptOptions.addEventListener('change', async (event) => {
+    prefs.script = event.target.value === 'indopak' ? 'indopak' : 'uthmani';
+    savePrefs();
+    syncQuranSettingsControls();
+    showWhatIsSaved();
+    const number = state.quranSurah;
+    if (prefs.script === 'indopak' && !(await loadIndopak(number || 1))) {
+      toast('The IndoPak style needs a connection the first time. Until then the Quran stays in the Uthmani style.');
+    }
+    if (!number || number !== state.quranSurah) return;
+    redrawSurah();
   });
   els.quranReadingModeSelect.addEventListener('change', () => {
     prefs.paginated = els.quranReadingModeSelect.value === 'pages';
@@ -387,6 +465,8 @@ export function syncQuranSettingsControls() {
   els.quranTajweedToggle.checked = prefs.tajweed;
   els.quranTranslationToggle.checked = prefs.translation;
   els.quranReadingModeSelect.value = prefs.paginated ? 'pages' : 'scroll';
+  for (const option of els.quranScriptOptions.querySelectorAll('input')) option.checked = option.value === prefs.script;
+  els.quranScriptNote.hidden = prefs.script !== 'indopak';
 }
 
 function toggleSurahFavourite(number) {
@@ -416,9 +496,9 @@ function ayahPlainText(key) {
   return [stripTajweed(ayah.tj), ...(prefs.translation ? [ayah.en] : []), `— ${surah.nameSimple} ${key}`].join('\n\n');
 }
 
-async function copyAyah(key) {
+async function copyAyah(key, text = ayahPlainText(key)) {
   try {
-    await navigator.clipboard.writeText(ayahPlainText(key));
+    await navigator.clipboard.writeText(text);
     toast('Ayah copied.');
   } catch {
     toast('Could not copy this ayah.');
@@ -438,16 +518,17 @@ ${location.origin}/quran/${number}/1`;
 }
 
 async function shareAyah(key) {
-  const text = ayahPlainText(key);
+  const text = `${ayahPlainText(key)}\n${location.origin}/quran/${key.replace(':', '/')}`;
   if (navigator.share) {
     try { await navigator.share({ text }); } catch { /* user dismissed the sheet */ }
     return;
   }
-  copyAyah(key);
+  copyAyah(key, text);
 }
 
 export async function activateQuran() {
   if (!index) {
+    const mine = visit;
     els.quranList.innerHTML = '<div class="empty-state">Loading surahs...</div>';
     try {
       index = await fetchJson(INDEX_URL);
@@ -455,8 +536,11 @@ export async function activateQuran() {
       els.quranList.innerHTML = '<div class="empty-state">The Quran index could not be loaded. Check your connection and try again.</div>';
       return;
     }
+    // A link opens its own ayah while the list is still loading, and someone may have gone to another tab.
+    if (visit !== mine || state.contentMode !== 'quran') return;
   }
-  if (state.quranSurah) openSurah(state.quranSurah);
+  // Back to a surah that was left open: at the ayah it was left at, not its first.
+  if (state.quranSurah) openSurah(state.quranSurah, state.quranAyah > 1 ? state.quranAyah : null);
   else showSurahList();
 }
 
@@ -467,6 +551,7 @@ async function fetchJson(url) {
 }
 
 export function showSurahList() {
+  visit += 1;
   stopObservingReadingPosition();
   if (isPlaying()) stopPlayback();
   state.quranSurah = null;
@@ -582,6 +667,17 @@ async function renderJuzList() {
     : '<div class="empty-state">No juz matched that search.</div>';
 }
 
+function versePrompt(query) {
+  const trimmed = query.trim();
+  if (trimmed.length < 3) return '';
+  return `
+    <button class="verse-search-prompt" type="button" data-verse-search="${escapeHtml(trimmed)}">
+      <span aria-hidden="true">&#9906;</span>
+      <span>Search all verses for <strong>${escapeHtml(trimmed)}</strong></span>
+    </button>
+  `;
+}
+
 function renderSurahList() {
   if (!index) return;
   const query = els.quranSearch.value.trim().toLocaleLowerCase();
@@ -629,7 +725,7 @@ function renderSavedAyahs() {
     return `
       <button class="saved-ayah" type="button" data-open-ayah="${entry.k}">
         <span class="saved-ayah-ref">${escapeHtml(meta ? meta.nameSimple : '')} ${escapeHtml(entry.k)}</span>
-        ${entry.p ? `<span class="saved-ayah-text">${escapeHtml(entry.p)}</span>` : ''}
+        ${entry.p && prefs.translation ? `<span class="saved-ayah-text">${escapeHtml(entry.p)}</span>` : ''}
       </button>
     `;
   }).join('');
@@ -660,19 +756,28 @@ async function loadSurahData(number) {
     return null;
   }
 }
+
 export async function openSurah(number, scrollToAyah = null) {
+  const mine = visit += 1;
   // The index is normally loaded by opening the Quran tab, but a citation can arrive here without
   // that having happened -- and returning silently made "Open in the Quran" do nothing at all.
   if (!index) {
+    // Named before it is here, so that Back can leave it and the address keeps it if this fails.
+    state.quranSurah = number;
+    state.quranAyah = scrollToAyah || 1;
     try {
       index = await fetchJson(INDEX_URL);
     } catch {
       toast('The Quran index could not be loaded. Check your connection and try again.');
       return;
     }
+    if (visit !== mine) return;
   }
   const meta = index?.surahs.find((surah) => surah.number === number);
-  if (!meta) return;
+  if (!meta) {
+    state.quranSurah = null;
+    return;
+  }
   state.quranSurah = number;
   state.quranAyah = scrollToAyah || 1;
   scrolledByHand = false;
@@ -691,11 +796,17 @@ export async function openSurah(number, scrollToAyah = null) {
       surah = await fetchJson(surahUrl(number));
       loaded.set(number, surah);
     } catch {
+      if (visit !== mine) return;
       els.quranReader.innerHTML = `<div class="empty-state">This surah is not downloaded and could not be fetched. Connect to the internet, or download the full Quran from Settings.</div>`;
       return;
     }
   }
-  if (state.quranSurah !== number) return; // user navigated away while it loaded
+  if (visit !== mine) return; // user navigated away while it loaded
+
+  if (prefs.script === 'indopak') {
+    if (!(await loadIndopak(number))) toast('This surah is not saved in the IndoPak style yet, so it is shown in the Uthmani style.');
+    if (visit !== mine) return;
+  }
 
   // Word data is a separate ~25KB-to-200KB file per surah, fetched only when word mode is on. A
   // failure here degrades to the ordinary flowing text rather than blocking the surah from opening:
@@ -706,7 +817,7 @@ export async function openSurah(number, scrollToAyah = null) {
     } catch {
       toast('Word-by-word data could not be loaded for this surah.');
     }
-    if (state.quranSurah !== number) return;
+    if (visit !== mine) return;
   }
   // The surah file, not the index, says whether the Bismillah opens it; without it the player never
   // recited the Bismillah when a surah was started from the page.
@@ -902,6 +1013,7 @@ function stopObservingReadingPosition() {
 function renderSurah(surah) {
   if (!surah) return;
   const faved = prefs.favouriteSurahs.includes(surah.number);
+  const inIndopak = indopakSurah(surah.number);
   const totalPages = Math.ceil(surah.ayahs.length / PAGE_SIZE);
   const visible = prefs.paginated
     ? surah.ayahs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
@@ -912,13 +1024,14 @@ function renderSurah(surah) {
     <header class="surah-header">
       <h2>${escapeHtml(surah.nameSimple)} <span dir="rtl" lang="ar">${escapeHtml(surah.nameArabic)}</span></h2>
       <p>${escapeHtml(surah.nameEnglish)} &middot; ${surah.ayahCount} ayahs &middot; ${surah.revelationPlace === 'makkah' ? 'Meccan' : 'Medinan'}</p>
-
+      ${pdfIcon(`/quran/${surah.number}${prefs.translation ? '' : '-arabic'}`, 'surah')}
     </header>
     ${surah.bismillahPre ? `
       <div class="surah-bismillah" id="bismillah-${surah.number}">
-        <p class="surah-bismillah-text" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <p class="surah-bismillah-text${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar">${inIndopak ? escapeHtml(inIndopak.bismillah) : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'}</p>
         <button class="ayah-action" type="button" data-play-bismillah="${surah.number}" aria-label="Play the Bismillah, then the surah">▶ Play</button>
       </div>` : ''}
+    ${inIndopak ? indopak.surahNote(surah.number) : ''}
     <ol class="ayah-list${prefs.translation ? '' : ' is-arabic-only'}">
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>
@@ -1050,14 +1163,16 @@ function renderAyah(surah, ayah) {
   // its markup spans word boundaries and would have to be cut mid-rule. Settings says so plainly
   // rather than letting the colouring vanish unexplained.
   const words = isWordMode() ? renderAyahWords(surah.number, ayah.n) : '';
-  const arabic = prefs.tajweed ? tajweedHtml(ayah.tj) : escapeHtml(stripTajweed(ayah.tj));
+  const inIndopak = Boolean(indopakSurah(surah.number));
+  const uthmani = () => (prefs.tajweed ? tajweedHtml(ayah.tj) : escapeHtml(stripTajweed(ayah.tj)));
+  const arabic = inIndopak ? indopak.ayahHtml(surah.number, ayah.n, prefs) : uthmani();
   return `
     <li class="ayah${ayah.sajdah ? ' has-sajdah' : ''}${faved ? ' is-favourite' : ''}" id="ayah-${surah.number}-${ayah.n}">
       <div class="ayah-head">
         <span class="ayah-number">${key}</span>
         ${ayah.sajdah ? '<span class="sajdah-mark" title="Verse of prostration (sajdah)">۩ Sajdah</span>' : ''}
       </div>
-      ${words || `<p class="ayah-arabic" dir="rtl" lang="ar">${arabic}</p>`}
+      ${words || `<p class="ayah-arabic${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar">${arabic}</p>`}
       ${prefs.translation ? `<p class="ayah-english" lang="en">${escapeHtml(ayah.en)}</p>` : ''}
       <div class="ayah-actions">
         <button class="ayah-action" type="button" data-play-ayah="${key}" aria-label="Play ayah ${key}">▶ Play</button>
@@ -1120,127 +1235,17 @@ function renderPager(current, total) {
   `;
 }
 
-// Rendered once into Settings > About rather than under every surah: CC BY still requires the
-// credit, but repeating four lines of licensing under each reading session was visual noise.
-// The same name sw.js stores surahs under. Taken from storage.js, whose list test/storage.test.js
-// checks against sw.js, so the download and the worker cannot drift apart.
-const QURAN_TEXT_CACHE = CACHES.find((cache) => cache.key === 'quranText').name;
-const absoluteUrl = (path) => new URL(path, document.baseURI).href;
-
-/**
- * Which surahs are already stored for offline reading.
- *
- * Read straight from the cache rather than from anything remembered, because the cache is what
- * actually opens a surah offline -- and Settings > Data or the browser can clear it at any time.
- */
-export async function savedSurahNumbers({ withWords = false } = {}) {
-  if (typeof caches === 'undefined' || !(await caches.has(QURAN_TEXT_CACHE))) return new Set();
-  const cache = await caches.open(QURAN_TEXT_CACHE);
-  const text = new Set();
-  const words = new Set();
-  for (const request of await cache.keys()) {
-    const match = /\/data\/quran\/(surah|words)-(\d+)\.json$/.exec(new URL(request.url).pathname);
-    if (match) (match[1] === 'surah' ? text : words).add(Number(match[2]));
-  }
-  return withWords ? new Set([...text].filter((number) => words.has(number))) : text;
-}
-
-/**
- * Saves every surah so the whole Quran is readable offline. Reports progress as it goes.
- *
- * Each file is written to the Quran cache here, rather than fetched and left for the service worker
- * to store on the way past. That left the download depending on the page being controlled by the
- * worker: after a hard reload, or on the very first visit before the worker took over, every surah
- * was fetched, "Saved" was shown, and nothing was kept. It also kept all 114 parsed surahs (~9MB)
- * in memory for the rest of the session, which nothing needed.
- *
- * Surahs already stored are skipped, so pressing it again after a dropped connection finishes the
- * rest instead of starting over, and costs nothing once everything is saved.
- *
- * The word-by-word files come too (2.9MB for all 114, next to 5.9MB of text). They were only ever
- * stored as a surah was opened in word mode, so someone who had "downloaded the full Quran" found
- * word mode empty the first time they tried it offline. A surah counts as saved once both its files
- * are; one saved before this change only fetches its word file.
- */
-export async function downloadFullQuran(onProgress) {
-  if (typeof caches === 'undefined') throw new Error('This browser cannot store the Quran offline.');
-  if (!index) index = await fetchJson(INDEX_URL);
-  const surahs = index.surahs;
-  const total = surahs.length;
-  const cache = await caches.open(QURAN_TEXT_CACHE);
-  const [text, complete] = await Promise.all([savedSurahNumbers(), savedSurahNumbers({ withWords: true })]);
-  const pending = surahs.filter((surah) => !complete.has(surah.number));
-  let done = total - pending.length;
-  let failed = 0;
-  let quotaExceeded = false;
-  let next = 0;
-  onProgress?.(done, total, failed);
-  // A few at a time, rather than one at a time or all 114 at once. All 114 would stall a phone on a
-  // weak connection and make the progress readout meaningless, which is why this was sequential;
-  // sequential then spent 114 round trips of latency to move 8.8MB of JSON, most of it waiting.
-  await Promise.all(Array.from({ length: Math.min(SURAH_CONCURRENCY, pending.length) }, async () => {
-    while (next < pending.length && !quotaExceeded) {
-      const surah = pending[next++];
-      const paths = text.has(surah.number) ? [wordsUrl(surah.number)] : [surahUrl(surah.number), wordsUrl(surah.number)];
-      try {
-        for (const path of paths) {
-          const url = absoluteUrl(path);
-          const response = await fetch(url);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          await cache.put(url, response);
-        }
-      } catch (error) {
-        failed += 1;
-        if (error?.name === 'QuotaExceededError') quotaExceeded = true;
-      }
-      done += 1;
-      onProgress?.(done, total, failed);
-    }
-  }));
-  return { total, failed, skipped: total - pending.length, quotaExceeded };
-}
-
-/** Sets the Settings button from what is actually stored. Run when the Quran section is opened. */
-export async function syncQuranDownloadButton() {
-  const button = els.quranDownloadButton;
-  if (!button || button.dataset.busy) return;
-  try {
-    const saved = (await savedSurahNumbers({ withWords: true })).size;
-    const total = index?.surahs.length ?? 114;
-    button.textContent = saved >= total ? 'Saved' : saved > 0 ? `Download (${saved}/${total} saved)` : 'Download';
-    button.title = saved >= total ? 'Every surah is saved on this device. Press to check again.' : '';
-  } catch {
-    // Best-effort: the button still works without the count.
-  }
-}
+// Saving the whole Quran for offline reading: js/on-demand/quran-offline.js, fetched when it is wanted.
+const offlineQuran = () => import('./on-demand/quran-offline.js');
+const showWhatIsSaved = () => offlineQuran().then((offline) => offline.syncDownloadButton()).catch(() => {});
 
 export function initQuranDownload() {
   // Opening Settings > Quran shows whether the Quran is already saved, rather than a bare Download
   // that looks the same on a phone holding all 114 surahs as on one holding none.
   els.settingsCategoryList?.addEventListener('click', (event) => {
-    if (event.target.closest('[data-settings-toggle="quran"]')) syncQuranDownloadButton();
+    if (event.target.closest('[data-settings-toggle="quran"]')) showWhatIsSaved();
   });
-  els.quranDownloadButton.addEventListener('click', async () => {
-    const button = els.quranDownloadButton;
-    if (button.dataset.busy) return;
-    button.dataset.busy = '1';
-    button.disabled = true;
-    const original = button.textContent;
-    try {
-      const { total, failed, skipped, quotaExceeded } = await downloadFullQuran((done, count) => {
-        button.textContent = `${done}/${count}`;
-      });
-      button.textContent = failed ? `${total - failed}/${total} saved` : 'Saved';
-      if (!quotaExceeded && total - failed > 0) keepDownloads();
-      if (quotaExceeded) toast('Not enough space on this device to save the whole Quran.');
-      else if (failed) toast(`${failed} surah${failed === 1 ? '' : 's'} could not be downloaded. Press again to finish.`);
-      else toast(skipped === total ? 'The whole Quran is already saved on this device.' : 'Full Quran saved for offline reading.');
-    } catch {
-      button.textContent = original;
-      toast('The Quran could not be downloaded.');
-    } finally {
-      delete button.dataset.busy;
-      button.disabled = false;
-    }
+  els.quranDownloadButton.addEventListener('click', () => {
+    offlineQuran().then((offline) => offline.pressDownload()).catch(() => toast('The Quran could not be downloaded.'));
   });
 }

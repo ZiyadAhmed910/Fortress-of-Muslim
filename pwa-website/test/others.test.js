@@ -130,8 +130,4 @@ describe('the classroom address', () => {
     const post = new Request('https://fortressofmuslim.org/', { method: 'POST', body: '' });
     expect((await worker.fetch(post, { ASSETS, CLASSROOM })).status).toBe(405);
   });
-
-  it('is left alone by the service worker', () => {
-    expect(SW).toContain('if (/^\\/class(\\/|$)/.test(url.pathname)) return;');
-  });
 });

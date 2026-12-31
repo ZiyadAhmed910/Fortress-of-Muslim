@@ -5,10 +5,11 @@
 // surah's picture is fetched the first time it plays, or when its audio is downloaded, and kept in
 // its own cache that survives updates, so after that it shows offline too.
 //
-// Until a surah's picture has arrived, and whenever it cannot be fetched, the lock screen shows the
-// surah's name card instead: its Arabic name in a gold frame, drawn here on a canvas, so there is
-// nothing to download. Where there is no canvas, or the surah's name is not known yet, the app icon
-// is shown.
+// When a surah's picture cannot be had, the lock screen shows the surah's name card instead: its
+// Arabic name in a gold frame, drawn here on a canvas, so there is nothing to download. It is drawn
+// only then, because drawing Arabic for the first time can hold a phone up just as the recitation is
+// starting. For the moment before the picture arrives, where there is no canvas, or while the
+// surah's name is not known, the app icon is shown.
 const appIcon = () => [
   { src: 'icons/icon-192.png?v=build-dev', sizes: '192x192', type: 'image/png' },
   { src: 'icons/icon-512.png?v=build-dev', sizes: '512x512', type: 'image/png' },
@@ -142,8 +143,11 @@ function toDataUrl(blob) {
  */
 export async function saveSurahPicture(number) {
   if (!Number.isInteger(number) || number < 1 || number > 114) return null;
+  return savePicture(surahPictureUrl(number));
+}
+
+async function savePicture(url) {
   if (typeof caches === 'undefined') return null;
-  const url = surahPictureUrl(number);
   const cache = await caches.open(SURAH_ART_CACHE);
   const saved = await cache.match(url);
   if (saved) return saved;
@@ -158,40 +162,52 @@ export async function saveSurahPicture(number) {
  * cannot be had now. Asking again while a fetch is under way waits for that same fetch.
  */
 export function loadSurahPicture(number) {
-  if (pictures.has(number)) return Promise.resolve(true);
-  if (loading.has(number)) return loading.get(number);
+  return loadPicture(number, () => saveSurahPicture(number));
+}
+
+// `key` is a surah's number, or the address of any other picture.
+function loadPicture(key, save) {
+  if (pictures.has(key)) return Promise.resolve(true);
+  if (loading.has(key)) return loading.get(key);
   const attempt = (async () => {
     try {
-      const response = await saveSurahPicture(number);
+      const response = await save();
       if (!response) throw new Error('not available');
-      remember(pictures, number, await toDataUrl(await response.blob()));
-      failedAt.delete(number);
+      remember(pictures, key, await toDataUrl(await response.blob()));
+      failedAt.delete(key);
       return true;
     } catch {
-      failedAt.set(number, Date.now());
+      failedAt.set(key, Date.now());
       return false;
     } finally {
-      loading.delete(number);
+      loading.delete(key);
     }
   })();
-  loading.set(number, attempt);
+  loading.set(key, attempt);
   return attempt;
 }
 
+function readyPicture(key, save, onReady) {
+  if (pictures.has(key)) return [{ src: pictures.get(key), sizes: `${PICTURE_SIZE}x${PICTURE_SIZE}`, type: 'image/jpeg' }];
+  if (!loading.has(key) && Date.now() - (failedAt.get(key) ?? -Infinity) >= RETRY_AFTER_MS) {
+    loadPicture(key, save).then(() => onReady?.(key));
+  }
+  return null;
+}
+
+/** Any other picture of the app's for the lock screen, kept with the surahs' own: the app icon until it is here. onReady is called once it is, or cannot be had. */
+export const pictureOr = (url, onReady) => (url && readyPicture(url, () => savePicture(url), onReady)) || appIcon();
+
 /**
- * What MediaMetadata.artwork should be for this surah: its picture where it is ready, otherwise the
- * name card. When the picture is not ready, it is fetched, and onPictureReady is called once it is,
- * so the player can show it.
+ * What MediaMetadata.artwork should be for this surah: its picture where it is ready, the app icon
+ * while it is being fetched, and its name card when it cannot be had. onPictureReady is called when
+ * the fetch is over, either way, so the player can ask again.
  */
 export function artworkFor(surah, doc, onPictureReady) {
   const number = surah?.number;
-  if (number && pictures.has(number)) {
-    return [{ src: pictures.get(number), sizes: `${PICTURE_SIZE}x${PICTURE_SIZE}`, type: 'image/jpeg' }];
-  }
-  if (number && !loading.has(number) && Date.now() - (failedAt.get(number) ?? -Infinity) >= RETRY_AFTER_MS) {
-    loadSurahPicture(number).then((ready) => { if (ready) onPictureReady?.(number); });
-  }
-  if (!number || !surah.nameArabic) return appIcon();
+  const picture = number && readyPicture(number, () => saveSurahPicture(number), onPictureReady);
+  if (picture) return picture;
+  if (!number || !surah.nameArabic || loading.has(number)) return appIcon();
   if (!cards.has(number)) remember(cards, number, drawNameCard(surah, doc));
   const card = cards.get(number);
   if (!card) return appIcon();

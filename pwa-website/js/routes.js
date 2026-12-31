@@ -3,7 +3,7 @@ import { openEntry } from './reader.js';
 import { activateHadith, openCanonicalHadith } from './hadith.js';
 import { setContentMode } from './modes.js';
 import { openSurah } from './quran.js';
-import { arriveAt, setCanonical, whileRouting } from './seo.js';
+import { arriveAt, keptPart, setCanonical, whileRouting } from './seo.js';
 import { openOther } from './others.js';
 import { parseOthersPath } from './others-registry.js';
 
@@ -25,7 +25,10 @@ export function shortcutScreen(search = location.search) {
  * Forward, and by a citation, whose paths are identical and so need no second implementation.
  */
 export function openCanonicalRoute(pathname = location.pathname) {
-  const path = decodeURI(pathname).replace(/\/+$/, '') || '/';
+  let path = pathname;
+  try { path = decodeURI(pathname); } catch { /* a broken % code names nothing this app has */ }
+  // A surah's PDF is /quran/93.pdf, so /quran/93 is an address people will try: it is the surah's first ayah.
+  path = path.replace(/\/+$/, '').replace(/^\/quran\/\d+$/, '$&/1') || '/';
   return whileRouting(path, () => openPath(path));
 }
 
@@ -50,12 +53,15 @@ async function openPath(path) {
   const dua = path.match(/^\/hisn\/chapter(\d+)$/i);
   if (dua) {
     const sequence = Number(dua[1]);
-    state.filtered = state.entries;
-    const index = state.filtered.findIndex((entry) => Number(entry.sequence ?? entry.number) === sequence);
+    const find = (list) => list.findIndex((entry) => Number(entry.sequence ?? entry.number) === sequence);
+    // Forward reopens a dua over the list it came from, and Next goes on through that list. A dua that is
+    // not in it, as from a link, is read among all of them.
+    if (find(state.filtered) < 0) state.filtered = state.entries;
+    const index = find(state.filtered);
     if (index >= 0) {
       arriveAt(path);
       setContentMode('duas');
-      openEntry(index);
+      openEntry(index, keptPart());
       return true;
     }
   }

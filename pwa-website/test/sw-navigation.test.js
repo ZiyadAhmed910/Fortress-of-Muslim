@@ -18,7 +18,9 @@ function loadWorker({ cached = {} } = {}) {
       const key = new URL(typeof request === 'string' ? request : request.url, `${ORIGIN}/`).href;
       return store.has(key) ? new Response(store.get(key)) : undefined;
     },
-    put: async () => {},
+    put: async (request, response) => {
+      store.set(new URL(typeof request === 'string' ? request : request.url, `${ORIGIN}/`).href, await response.text());
+    },
   };
   const network = vi.fn(async () => new Response('from network'));
   const self = {
@@ -65,5 +67,24 @@ describe('opening the app', () => {
     const worker = loadWorker({ cached: { './index.html': 'cached shell' } });
     expect(await worker.navigate('/reset.html')).toBe('from network');
     expect(worker.network).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps such a page under its own address, so the app does not open to it afterwards', async () => {
+    const worker = loadWorker({ cached: { './index.html': 'cached shell' } });
+    expect(await worker.navigate('/privacy.html')).toBe('from network');
+    await new Promise((done) => setTimeout(done, 5));
+    expect(await worker.navigate('/')).toBe('cached shell');
+    worker.network.mockRejectedValue(new TypeError('offline'));
+    expect(await worker.navigate('/privacy.html')).toBe('from network');
+    expect(await worker.navigate('/reset.html')).toContain('needs an internet connection');
+  });
+});
+
+describe('the class quiz', () => {
+  it('comes from the network, and says so plainly when there is none', async () => {
+    const worker = loadWorker({ cached: { './index.html': 'cached shell' } });
+    expect(await worker.navigate('/class')).toBe('from network');
+    worker.network.mockRejectedValue(new TypeError('offline'));
+    expect(await worker.navigate('/class')).toContain('Class quiz needs an internet connection.');
   });
 });

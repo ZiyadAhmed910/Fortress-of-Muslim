@@ -99,10 +99,17 @@ export function dailyQuestions(bank, age, key = dayKey()) {
     taken.set(q.topic, n + 1);
     return n < perTopic;
   });
-  const order = interleave(pool, (q) => q.topic, seed);
-  const days = Math.max(1, Math.floor(order.length / DAILY_COUNT));
-  const start = (dayNumber(key) % days) * DAILY_COUNT;
-  return order.slice(start, start + DAILY_COUNT);
+  // Each day takes one question from the five topics with the most left, which spreads the big topics
+  // over the whole run and never leaves a day short of five. Then the days are shuffled.
+  const topics = new Map();
+  for (const question of pool) topics.set(question.topic, [...(topics.get(question.topic) ?? []), question]);
+  const days = [];
+  for (;;) {
+    const fullest = [...topics.values()].filter((left) => left.length).sort((a, b) => b.length - a.length).slice(0, DAILY_COUNT);
+    if (fullest.length < DAILY_COUNT) break;
+    days.push(shuffled(fullest.map((left) => left.pop()), `${seed}-${days.length}`));
+  }
+  return shuffled(days, seed)[dayNumber(key) % days.length];
 }
 
 /** How many days in a row end today, or yesterday if today is still to come. */

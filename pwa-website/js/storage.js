@@ -1,17 +1,12 @@
 // What this app keeps on the device, and a way to give some of it back.
 //
-// The service worker fills several caches and nothing ever showed what was in them. Someone who
-// downloaded a few reciters' full mushaf for offline listening could be holding hundreds of
-// megabytes with no way to see it, and the only way to free it was to clear all site data from the
-// browser -- which also wipes favourites, settings and reading position, none of which had anything
-// to do with the audio. So each cache is listed on its own, measured on its own, and cleared on its
-// own. There is deliberately no "clear everything" button: the same philosophy as the per-surah
-// download, specific actions that say what they will do.
+// Downloaded recitations can reach hundreds of megabytes, and clearing the browser's site data would
+// also wipe favourites, settings and reading position. So each cache is listed, measured and cleared on
+// its own, and there is deliberately no "clear everything" button.
 //
 // The names here must match sw.js exactly. The worker is a classic script and cannot import this
-// module, so the names are written twice; test/storage.test.js reads sw.js and fails if they drift.
-// A name that drifts is not a cosmetic bug -- sw.js deletes every cache it does not recognise on
-// activate, so a mismatch would mean downloads silently vanish on the next deploy.
+// module, so they are written twice; test/storage.test.js fails if they drift. sw.js deletes every cache
+// it does not recognise on activate, so a mismatch would make downloads vanish on the next deploy.
 
 export const CACHES = [
   {

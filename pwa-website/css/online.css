@@ -29,7 +29,7 @@
   white-space: nowrap;
 }
 
-.content-mode-switch button.active { color: white; background: var(--accent-strong); }
+.content-mode-switch button.active { color: var(--on-accent); background: var(--accent-strong); }
 
 .content-mode-switch svg,
 .online-search svg,
@@ -93,7 +93,7 @@
 
 .online-search > svg { justify-self: center; color: var(--accent-strong); }
 .online-search input { min-width: 0; min-height: 3rem; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 1rem; }
-.online-search button { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border: 0; border-radius: 50%; color: white; background: var(--accent-strong); }
+.online-search button { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border: 0; border-radius: 50%; color: var(--on-accent); background: var(--accent-strong); }
 .online-filter-strip { display: flex; gap: 0.45rem; overflow-x: auto; padding: 0.7rem 0; scrollbar-width: none; }
 
 .online-filter {
@@ -111,7 +111,7 @@
 
 .online-filter small { font-size: 0.68rem; opacity: 0.75; }
 .online-filter.active { border-color: var(--accent-strong); color: var(--accent-strong); }
-.online-indicator { color: #1a7650; font-size: 0.76rem; font-weight: 800; }
+.online-indicator { color: var(--good); font-size: 0.76rem; font-weight: 800; }
 .online-indicator::before { display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.3rem; border-radius: 50%; background: currentColor; content: ''; }
 .hadith-list { display: grid; gap: 0.55rem; }
 
@@ -142,6 +142,12 @@
 .hadith-metadata dt { color: var(--muted); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
 .hadith-metadata dd { margin: 0.18rem 0 0; font-size: 0.85rem; }
 .hadith-text { padding: 0.45rem 0; }
+/* The PDF of the dua, surah or hadith on screen (js/pdf.js), at the top of each. */
+.pdf-button[aria-busy="true"] { opacity: 0.55; }
+.hadith-detail header { display: flex; gap: 0.7rem; align-items: start; justify-content: space-between; }
+.hadith-detail header .pdf-button, .surah-header .pdf-button { flex: none; }
+.pdf-dialog-choices { display: grid; gap: 0.6rem; }
+.pdf-dialog-choices > * { padding: 0.8rem; text-align: center; text-decoration: none; }
 .source-link { display: inline-flex; margin-top: 0.5rem; color: var(--accent-strong); font-weight: 800; }
 /* Ask reads bottom-up like every other chat, the composer pinned beneath the conversation. With it
    above, the answer was off-screen on a phone and Ask looked broken. */
@@ -208,7 +214,7 @@
 }
 .assistant-bar-controls { display: flex; align-items: center; gap: 0.5rem; }
 .assistant-bar-controls .assistant-hint { flex: 1; margin: 0; text-align: right; }
-.primary-action { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 2.5rem; padding: 0 0.9rem; border: 0; border-radius: 0.7rem; color: white; background: var(--accent-strong); font-weight: 850; }
+.primary-action { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; min-width: 5.5rem; min-height: 2.5rem; padding: 0 0.9rem; border: 0; border-radius: 0.7rem; color: var(--on-accent); background: var(--accent-strong); font-weight: 850; }
 .primary-action:disabled { opacity: 0.55; }
 .assistant-note, .assistant-remaining, .assistant-hint { color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
 .assistant-bar select {
@@ -399,7 +405,7 @@
   font-weight: 750;
   white-space: nowrap;
 }
-.tasbih-preset-tab.active { border-color: var(--accent-strong); color: white; background: var(--accent-strong); }
+.tasbih-preset-tab.active { border-color: var(--accent-strong); color: var(--on-accent); background: var(--accent-strong); }
 
 .tasbih-tap-area {
   display: grid;
@@ -485,7 +491,7 @@
   padding: 0.8rem 1rem;
   border: 0;
   border-radius: 0.8rem;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
   text-align: left;
 }
@@ -557,7 +563,8 @@
 
 .star-toggle.active { color: #d0a215; }
 
-.surah-header { margin: 0.9rem 0; text-align: center; }
+.surah-header { position: relative; margin: 0.9rem 0; padding: 0 3rem; text-align: center; }
+.surah-header .pdf-button { position: absolute; top: 0; right: 0; }
 .surah-header h2 { margin: 0; font-size: 1.28rem; }
 
 .surah-header h2 span {
@@ -569,6 +576,7 @@
 
 .surah-bismillah {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0.5rem;
   margin: 0 0 1.3rem;
@@ -587,6 +595,9 @@
 
 .ayah {
   display: grid;
+  /* With very large text one long Arabic word can be wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
   gap: 0.5rem;
   padding: 1.1rem 0.2rem;
   border-bottom: 1px solid var(--line);
@@ -616,7 +627,7 @@
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
   background: var(--accent-strong);
-  color: white;
+  color: var(--on-accent);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -629,6 +640,20 @@
   text-align: right;
 }
 
+/* The IndoPak writing style, drawn by js/on-demand/quran-indopak.js. Its font's private letters count as
+   left-to-right to a browser, which then swaps two that stand together (53:37), hence the override. */
+.is-indopak {
+  direction: rtl;
+  unicode-bidi: bidi-override;
+  font-family: "AlQuran IndoPak";
+  font-size: calc(1.75rem * var(--font-scale) * var(--arabic-scale));
+  line-height: 2.3;
+}
+.is-indopak .with-sign { white-space: nowrap; }
+/* Not a real feature: it stops the font joining a coloured letter to a plain one in a single shape. */
+.is-indopak .tj { font-feature-settings: "tj00"; }
+.indopak-numbering { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.84rem; text-align: center; }
+
 .ayah-english {
   margin: 0;
   color: color-mix(in srgb, var(--ink) 88%, var(--muted));
@@ -636,7 +661,7 @@
   line-height: 1.6;
 }
 
-.ayah-actions { display: flex; gap: 0.4rem; }
+.ayah-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .ayah-action {
   padding: 0.3rem 0.65rem;
@@ -774,7 +799,7 @@
 
 .surah-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
   margin-top: 1.4rem;
   padding-top: 1rem;
@@ -858,7 +883,7 @@
 
 .worship-subnav button.active {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* Content clears the floating bar in the modes that show it. */
@@ -999,7 +1024,9 @@
 /* With the translation hidden each ayah still has its own row. Its buttons move up beside its number,
    into the space the English left, so more of the surah fits on the screen. */
 .is-arabic-only .ayah {
-  grid-template-columns: auto 1fr;
+  /* minmax(0, ...): the buttons must never be what sets the width. With large text they are wider than a
+     phone together, and the row grew past its edge, taking the start of each Arabic line with it. */
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 0.15rem 0.6rem;
   align-items: center;
   padding-block: 0.75rem 0.6rem;
@@ -1007,7 +1034,7 @@
 
 .is-arabic-only .ayah-arabic,
 .is-arabic-only .ayah-words { grid-row: 2; grid-column: 1 / -1; }
-.is-arabic-only .ayah-actions { grid-row: 1; grid-column: 2; justify-content: flex-end; }
+.is-arabic-only .ayah-actions { grid-row: 1; grid-column: 2; flex-wrap: wrap; justify-content: flex-end; }
 .is-arabic-only .ayah-action { white-space: nowrap; }
 
 @media (max-width: 390px) {
@@ -1078,7 +1105,7 @@
 
 .quran-player-toggle {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.9rem;
 }
 
@@ -1244,7 +1271,7 @@ body.has-player .reader-controls {
   justify-items: center;
   padding: 1.4rem 1rem;
   border-radius: 0.9rem;
-  color: white;
+  color: var(--on-accent);
   background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   text-align: center;
 }

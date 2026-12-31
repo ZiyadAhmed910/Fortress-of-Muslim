@@ -18,9 +18,9 @@
 
 .reader-heading {
   display: grid;
-  grid-template-columns: 1fr 2.55rem;
-  gap: 0.7rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
   border-bottom: 1px solid var(--line);
   padding-bottom: 0.65rem;
 }
@@ -29,7 +29,9 @@
   margin: 0;
   font-size: calc(1.18rem * var(--font-scale));
   line-height: 1.28;
-  text-align: center;
+  text-align: start;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .star-button {
@@ -199,7 +201,7 @@
   bottom: max(0.7rem, env(safe-area-inset-bottom));
   z-index: 20;
   display: grid;
-  grid-template-columns: repeat(6, 2.65rem);
+  grid-template-columns: repeat(6, minmax(0, 2.65rem));
   gap: 0.42rem;
   justify-content: center;
   width: min(100% - 1rem, 28rem);
@@ -217,7 +219,8 @@
   font-weight: 800;
 }
 
-.tool-button svg {
+.tool-button svg,
+.pdf-button svg {
   width: 1.35rem;
   height: 1.35rem;
   fill: none;
@@ -421,7 +424,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.5rem 0.9rem;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
   font-weight: 700;
   font-size: 0.88rem;
@@ -519,9 +522,12 @@
 .quran-controls {
   /* Play and download joined the strip, so it carries eight buttons rather than six. They are
      narrower to keep the bar inside a 360px screen without wrapping. */
-  grid-template-columns: repeat(8, 2.1rem);
-  gap: 0.3rem;
+  grid-template-columns: repeat(8, minmax(0, 2.2rem));
+  gap: min(0.3rem, 1vw);
 }
+
+/* With large text the buttons share the width there is. */
+.reader-controls .tool-button { width: 100%; }
 
 .quran-controls .tool-button.active {
   color: #d0a215;
@@ -554,3 +560,36 @@
 .storage-surah { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .storage-surah small { color: var(--muted); font-size: 0.74rem; }
 .storage-surah button { flex: none; }
+
+/* Writing style: two samples side by side, the chosen one ringed. */
+.quran-script-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; }
+.quran-script-choice {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding: 0.7rem 0.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.8rem;
+  text-align: center;
+  cursor: pointer;
+}
+.quran-script-choice:has(input:checked) { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.quran-script-choice:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.quran-script-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.quran-script-sample {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 3.2rem;
+  overflow: hidden;
+  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-size: 1.12rem;
+  line-height: 1.5;
+}
+/* A small drawing of the words, so that showing the style does not fetch its font. */
+.quran-script-sample.is-picture {
+  background: currentColor;
+  -webkit-mask: url("../assets/quran-indopak-sample.svg") center / contain no-repeat;
+  mask: url("../assets/quran-indopak-sample.svg") center / contain no-repeat;
+}
+.quran-script-name { font-size: 0.86rem; font-weight: 700; }

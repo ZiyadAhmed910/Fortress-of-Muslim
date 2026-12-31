@@ -1,0 +1,22 @@
+.others-feature[data-feature="pdf-books"] { display: grid; gap: 1rem; max-width: 36rem; margin: 0 auto; }
+.others-feature[data-feature="pdf-books"] .pdf-book { display: grid; grid-template-columns: 7rem 1fr; gap: 1.1rem; align-items: center; padding: 1.1rem; }
+.others-feature[data-feature="pdf-books"] h2 { margin: 0; font-size: 1.2rem; }
+.others-feature[data-feature="pdf-books"] p { margin: 0.35rem 0 0.9rem; color: var(--muted); line-height: 1.5; }
+.others-feature[data-feature="pdf-books"] .o-button { display: inline-flex; align-items: center; text-decoration: none; }
+.others-feature[data-feature="pdf-books"] [aria-busy="true"] { opacity: 0.55; }
+/* The cover of the book itself, whatever the theme. */
+.others-feature[data-feature="pdf-books"] .pdf-book-cover {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  aspect-ratio: 148 / 210;
+  border-radius: 0.4rem;
+  color: #eccf92;
+  background: #0f3b42;
+  box-shadow: inset 0 0 0 5px #0f3b42, inset 0 0 0 6px #c39a52, 0 6px 16px rgb(0 0 0 / 0.22);
+  text-align: center;
+}
+.others-feature[data-feature="pdf-books"] .pdf-book-cover span { font-family: var(--arabic-font, inherit); font-size: 1.35rem; line-height: 1.7; }
+.others-feature[data-feature="pdf-books"] .pdf-book-cover small { color: #fff; font-size: 0.72rem; font-weight: 700; }
+.others-feature[data-feature="pdf-books"] .pdf-book-size { margin-left: 0.6rem; color: var(--muted); font-size: 0.87rem; }
+.others-feature[data-feature="pdf-books"] .pdf-book-note { margin: 0; text-align: center; font-size: 0.92rem; }

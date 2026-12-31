@@ -1,3 +1,4 @@
+import { bindPdfLinks } from './pdf.js';
 import { state } from './state.js';
 import { els } from './dom.js';
 import { loadDuas } from './data.js';
@@ -20,7 +21,7 @@ import { exportUserData, importUserDataFile } from './userData.js';
 import { initAssistant } from './assistant.js';
 import { closeHadith, initHadith, isHadithOpen } from './hadith.js';
 import { leaveRecord, syncAddress } from './seo.js';
-import { initQuran, initQuranDownload, initQuranSettings, isSurahOpen, showSurahList, rerenderOpenSurah } from './quran.js';
+import { initQuran, initQuranDownload, initQuranSettings, isSurahOpen, showSurahList, rerenderOpenSurah, useCorrectedFiles } from './quran.js';
 import { initQuranAudioSettings } from './quran-audio.js';
 import { initDuaAudio, initDuaAudioDownload } from './dua-audio.js';
 import { refreshAppConfig } from './app-config.js';
@@ -86,6 +87,8 @@ async function init() {
     state.entries = data.entries;
     state.filtered = state.entries;
     filterList();
+    // Before the address is opened: Back must work while its surah is still on the way.
+    window.addEventListener('popstate', followHistory);
     await openCanonicalRoute();
     openAdhkarFromNotificationUrl();
     openScreenFromShortcutUrl();
@@ -105,14 +108,15 @@ async function init() {
     console.error(error);
   }
 
-  setupServiceWorker();
-  window.addEventListener('popstate', async (event) => {
-    if (await openCanonicalRoute()) return;
-    // A plain "/": whatever was open closes, and the tab this entry was made on comes back.
-    closeOpenRecord();
-    const mode = event.state?.screen ?? (state.contentMode === 'others' ? state.modeBeforeOthers : state.contentMode);
-    if (mode !== state.contentMode) setContentMode(mode);
-  });
+  setupServiceWorker({ onQuranCorrected: useCorrectedFiles });
+}
+
+async function followHistory(event) {
+  if (await openCanonicalRoute()) return;
+  // A plain "/": whatever was open closes, and the tab this entry was made on comes back.
+  closeOpenRecord();
+  const mode = event.state?.screen ?? (state.contentMode === 'others' ? state.modeBeforeOthers : state.contentMode);
+  if (mode !== state.contentMode) setContentMode(mode);
 }
 
 function closeOpenRecord() {
@@ -243,9 +247,11 @@ function bindEvents() {
 
   bindSwipe();
   bindDuaLinks(openCanonicalRoute);
+  bindPdfLinks();
 
   document.addEventListener('keydown', (event) => {
-    if (!els.app.classList.contains('is-reader')) return;
+    // A dialog or the walkthrough over the dua takes the key for itself.
+    if (!isDuaOpen() || !els.onboarding.hidden || document.querySelector('dialog[open]')) return;
     if (event.key === 'ArrowRight') previousPart();
     if (event.key === 'ArrowLeft') nextPart();
     if (event.key === 'Escape') leaveRecord(showHome);

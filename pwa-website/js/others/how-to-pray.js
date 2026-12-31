@@ -1,14 +1,18 @@
 import { loadDuas } from '../data.js';
-import { loadDuaAudio, trackUrl, tracksFor } from '../dua-audio.js';
-import { ayahAudioUrl, currentReciter } from '../quran-audio.js';
+import { duaReciter, duaSound, loadDuaAudio, tracksFor } from '../dua-audio.js';
+import { duaPictureUrl } from '../on-demand/dua-artwork.js';
+import { createPlayer, warm } from '../on-demand/sound.js';
+import { pictureOr } from '../player-artwork.js';
+import { ayahAudioUrl, currentReciter, otherSourceUrl } from '../quran-audio.js';
 import { state } from '../state.js';
 import { escapeHtml, toast } from '../utils.js';
-import { duaWords, prayerPlan } from './how-to-pray-words.js';
+import { duaWords, isAloud, prayerPlan, prayerWalk, surahReading } from './how-to-pray-words.js';
 import { openPicture, pictureTookBack } from './shared-picture-viewer.js';
 
 // How to pray: wudu, then the prayer one step at a time, then what each of the five prayers is made of.
 //
-// The steps, their sources and where the schools of law differ are data/others/how-to-pray/guide.json.
+// The steps are data/others/how-to-pray/guide.json. Where each comes from, and what the schools of law
+// say differently, is kept for whoever checks it in docs/how-to-pray-sources.json, not on the page.
 // The words themselves are not in there: a step names a dua (uid and part) or a surah, and the text
 // comes from the same files the rest of the app shows. A correction made there reaches this guide too.
 // Only three phrases the app has nowhere else (the takbir, Ameen and the salam) are written in the guide.
@@ -17,7 +21,7 @@ import { openPicture, pictureTookBack } from './shared-picture-viewer.js';
 // they have no button.
 
 const DATA = 'data/others/how-to-pray/guide.json';
-const picture = (name) => `data/others/how-to-pray/pictures/${name}.webp`;
+const picture = (name) => `data/others/how-to-pray/pictures/${name}.svg`;
 const FLOWS = {
   wudu: { title: 'Wudu', subtitle: 'Washing before the prayer' },
   prayer: { title: 'The prayer', subtitle: 'One step at a time' },
@@ -38,9 +42,11 @@ export async function mount(root, ctx) {
   ]);
   const surahs = new Map();
   const sound = createSound(root, ctx.signal);
+  const awake = keepAwake(ctx.signal);
   // Al-Fatihah is part of every prayer, so it is fetched now and is there when offline.
   loadSurah(1).catch(() => {});
-  loadSurah(112).catch(() => {});
+  // The short surahs are a few hundred bytes each, and are said to work offline too.
+  Object.keys(SHORT_SURAHS).forEach((number) => loadSurah(Number(number)).catch(() => {}));
 
   function loadSurah(number) {
     if (!surahs.has(number)) {
@@ -57,19 +63,7 @@ export async function mount(root, ctx) {
 
   // ---- Pieces ----
 
-  const image = (name, alt, extra = '') => `<img src="${ctx.url(picture(name))}" alt="${escapeHtml(alt)}" width="840" height="630" decoding="async" ${extra}>`;
-
-  const sources = (keys) => `
-    <details class="pray-sources">
-      <summary>Sources</summary>
-      <ul>${keys.map((key) => {
-        const [label, href] = guide.sources[key];
-        // Collections the app doesn't carry are named without a link.
-        if (!href) return `<li>${escapeHtml(label)}</li>`;
-        const outside = href.startsWith('https:');
-        return `<li><a href="${escapeHtml(href)}"${outside ? ' target="_blank" rel="noopener"' : ''}>${escapeHtml(label)}</a></li>`;
-      }).join('')}</ul>
-    </details>`;
+  const image = (name, alt, extra = '') => `<img src="${ctx.url(picture(name))}" alt="${escapeHtml(alt)}" width="800" height="600" decoding="async" ${extra}>`;
 
   const listen = (key, { seconds, by } = {}) => `
     <button class="dua-audio-button pray-listen" type="button" data-sound="${key}" aria-pressed="false">
@@ -78,16 +72,24 @@ export async function mount(root, ctx) {
       <small>${escapeHtml(by ?? `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`)}</small>
     </button>`;
 
-  function wordsCard({ arabic, transliteration, meaning }, { label, times, button = '' } = {}) {
+  // A reading of several pieces ("... 3 times. Then say: ...") shows each with its own count.
+  function wordsCard(words, { label, times, button = '' } = {}) {
+    const pieces = words.pieces?.length > 1 ? words.pieces : [{ ...words, label, times }];
     return `
       <article class="o-card pray-words">
-        ${label || times ? `<p class="pray-words-head">${label ? `<span>${escapeHtml(label)}</span>` : ''}${times ? `<b>${escapeHtml(times)}</b>` : ''}</p>` : ''}
-        <p class="o-arabic" dir="rtl" lang="ar">${escapeHtml(arabic)}</p>
-        ${transliteration ? `<p class="pray-translit">${escapeHtml(transliteration)}</p>` : ''}
-        <p class="pray-meaning">${escapeHtml(meaning)}</p>
+        ${pieces.map((piece) => `
+        ${piece.label || piece.times ? `<p class="pray-words-head">${piece.label ? `<span>${escapeHtml(piece.label)}</span>` : ''}${piece.times ? `<b>${escapeHtml(piece.times)}</b>` : ''}</p>` : ''}
+        <p class="o-arabic" dir="rtl" lang="ar">${escapeHtml(piece.arabic)}</p>
+        ${piece.transliteration ? `<p class="pray-translit">${escapeHtml(piece.transliteration)}</p>` : ''}
+        <p class="pray-meaning">${escapeHtml(piece.meaning)}</p>`).join('')}
         ${button}
       </article>`;
   }
+
+  const duaAbout = (uid) => ({
+    title: entries.find((entry) => entry.uid === uid)?.title ?? 'How to pray', artist: duaReciter(), album: 'How to pray',
+    artwork: (refresh) => pictureOr(duaPictureUrl(uid), refresh),
+  });
 
   function sayCard(item) {
     if (item.phrase) return wordsCard(guide.phrases[item.phrase], item);
@@ -95,7 +97,7 @@ export async function mount(root, ctx) {
       const words = duaWords(entries, item.dua, item.part);
       if (!words) return '';
       const track = tracksFor(item.dua, item.part - 1)[0];
-      const button = track ? listen(sound.add(`${item.dua}-${item.part}`, [trackUrl(track)]), { seconds: track.seconds }) : '';
+      const button = track ? listen(sound.add(`${item.dua}-${item.part}`, [duaSound(track)], duaAbout(item.dua)), { seconds: track.seconds }) : '';
       return wordsCard(words, { ...item, button });
     }
     if (item.surah) return `<div data-surah="${item.surah}"></div>`;
@@ -112,21 +114,26 @@ export async function mount(root, ctx) {
       const surah = await loadSurah(number);
       if (!place.isConnected || Number(place.dataset.surah) !== number) return;
       const reciter = currentReciter();
-      const key = sound.add(`surah-${number}`, surah.ayahs.map((ayah) => ayahAudioUrl(reciter.id, number, ayah.n)));
+      const key = sound.add(`surah-${number}`, surah.ayahs.map((ayah) => ayahAudioUrl(reciter.id, number, ayah.n)),
+        (index) => ({ surah: number, ayah: surah.ayahs[index].n, artist: reciter.name, album: 'How to pray' }));
+      const reading = surahReading(entries, number, surah.ayahs.length);
+      const translit = (line) => (reading ? `<p class="pray-translit">${escapeHtml(reading[line])}</p>` : '');
       place.innerHTML = `
         <article class="o-card pray-words">
           <p class="pray-words-head"><span>${escapeHtml(surah.nameSimple)}</span><b>${surah.ayahCount} ayahs</b></p>
           <ol class="pray-ayahs">
-            ${surah.bismillahPre ? `<li class="is-bismillah"><p class="o-arabic" dir="rtl" lang="ar">${escapeHtml(BISMILLAH)}</p></li>` : ''}
+            ${surah.bismillahPre ? `<li class="is-bismillah"><p class="o-arabic" dir="rtl" lang="ar">${escapeHtml(BISMILLAH)}</p>${translit(0)}</li>` : ''}
             ${surah.ayahs.map((ayah, index) => `
             <li data-sound-part="${key}:${index}">
               <p class="o-arabic" dir="rtl" lang="ar">${escapeHtml(ayah.ar)}</p>
+              ${translit(index + 1)}
               <p class="pray-meaning">${escapeHtml(ayah.en)}</p>
             </li>`).join('')}
           </ol>
           ${listen(key, { by: reciter.name })}
         </article>`;
       sound.refresh();
+      sound.warm();
     } catch {
       if (place.isConnected) place.innerHTML = '<p class="o-note">This surah is not saved on this device yet. Open it once with a connection.</p>';
     }
@@ -149,13 +156,14 @@ export async function mount(root, ctx) {
             <li><button class="pray-row" type="button" data-go="times/${prayer.id}">
               <span class="pray-row-text"><strong>${prayer.name}</strong><small>${prayer.time}</small></span>
               <span class="pray-dots" aria-hidden="true">${dots(prayer)}</span>
+              <span class="visually-hidden">${aloudText(prayer)}.</span>
               <span class="pray-row-count">${prayer.rakahs} rak‘ahs</span>
               ${icon('next')}
             </button></li>`).join('')}
           </ul>
           <p class="pray-legend"><span class="pray-dots" aria-hidden="true"><i class="is-aloud"></i></span> Recited aloud <span class="pray-dots" aria-hidden="true"><i></i></span> Recited quietly</p>
+          <p class="pray-small">${escapeHtml(guide.rakah)}</p>
           <p class="pray-small">${escapeHtml(guide.prayersNote)}</p>
-          ${sources(guide.prayersSources)}
         </section>
         <section>
           <h2>Good to know</h2>
@@ -176,18 +184,50 @@ export async function mount(root, ctx) {
       <span class="pray-door-text"><strong>${title}</strong><small>${text}</small></span>
     </button>`;
 
-  const dots = (prayer) => Array.from({ length: prayer.rakahs }, (_, index) => `<i${index < prayer.aloud ? ' class="is-aloud"' : ''}></i>`).join('');
+  const dots = (prayer) => Array.from({ length: prayer.rakahs }, (_, index) => `<i${isAloud(prayer, index + 1) ? ' class="is-aloud"' : ''}></i>`).join('');
+  const aloudText = ({ aloud, rakahs }) => (aloud === 0 ? 'Recited quietly' : aloud === rakahs ? 'Recited aloud' : `First ${numberWord(aloud)} rak‘ahs aloud`);
 
   const stage = (name, alt, extra) => `<button class="pray-stage" type="button" data-enlarge title="Open the picture">${image(name, alt, extra)}</button>`;
 
-  function step(kind, id) {
-    const flow = guide[kind];
-    const index = Math.max(0, flow.findIndex((candidate) => candidate.id === id));
+  // Wudu, or the steps of the prayer. After wudu comes the prayer.
+  function flowStep(kind, id) {
+    const flow = guide[kind].map((item) => ({ ...item, address: `${kind}/${item.id}` }));
+    const index = id ? flow.findIndex((item) => item.id === id) : 0;
+    if (index < 0) return ctx.navigate(kind, { replace: true });
+    ctx.setTitle(FLOWS[kind].title, `Step ${index + 1} of ${flow.length}`);
+    step(flow, index, {
+      done: kind === 'wudu' ? 'prayer' : '',
+      nearby: `<h3>All steps</h3><ol>${flow.map((entry, position) => thumb(entry, position + 1, position === index)).join('')}</ol>${id ? '' : inWords(flow)}`,
+    });
+  }
+
+  // One of the five prayers from beginning to end, along its plan.
+  function walkStep(prayer, rakah, id) {
+    const flow = prayerWalk(guide, prayer);
+    const index = flow.findIndex((item) => String(item.rakah) === rakah && item.id === id);
+    if (index < 0) return ctx.navigate(`times/${prayer.id}`, { replace: true });
+    const item = flow[index];
+    const place = item.isAfter ? 'After the prayer' : `Rak‘ah ${item.rakah} of ${prayer.rakahs}`;
+    ctx.setTitle(prayer.name, place);
+    step(flow, index, {
+      done: `times/${prayer.id}`,
+      place: `${prayer.name}, ${place.toLowerCase()}`,
+      nearby: `<h3>Rak‘ah ${item.rakah}</h3><ol>${flow.filter((entry) => entry.rakah === item.rakah).map((entry) => thumb(entry, '', entry === item)).join('')}</ol>`,
+    });
+  }
+
+  // On the first screen of wudu and of the prayer, which is the page a search engine lists.
+  const inWords = (flow) => `
+    <details class="pray-in-words">
+      <summary>All steps in words</summary>
+      <ol>${flow.map((item) => `<li><strong>${escapeHtml(item.title)}</strong>${item.times ? ` (${escapeHtml(item.times.toLowerCase())})` : ''}${item.do.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</li>`).join('')}</ol>
+    </details>`;
+
+  function step(flow, index, { done, nearby, place = '' }) {
     const item = flow[index];
     const last = index === flow.length - 1;
-    ctx.setTitle(FLOWS[kind].title, `Step ${index + 1} of ${flow.length}`);
     root.innerHTML = `
-      <div class="pray-step" data-kind="${kind}">
+      <div class="pray-step">
         <div class="o-progress" role="progressbar" aria-valuemin="1" aria-valuemax="${flow.length}" aria-valuenow="${index + 1}" aria-label="Step ${index + 1} of ${flow.length}" style="--value: ${((index + 1) / flow.length) * 100}%"></div>
         <div class="pray-step-body">
           <figure class="pray-figure${item.picture2 ? ' is-pair' : ''}">
@@ -195,47 +235,35 @@ export async function mount(root, ctx) {
             ${item.picture2 ? stage(item.picture2, item.alt2) : ''}
           </figure>
           <div class="pray-text">
+            ${place ? `<p class="pray-place">${escapeHtml(place)}</p>` : ''}
             <h2 tabindex="-1">${escapeHtml(item.title)}</h2>
             ${item.times ? `<p class="pray-times">${escapeHtml(item.times)}</p>` : ''}
             ${item.do.map((line) => `<p class="pray-do">${escapeHtml(line)}</p>`).join('')}
             ${item.say ? `<h3>What to say</h3>${item.say.map(sayCard).join('')}` : ''}
             ${item.note ? `<p class="o-note">${escapeHtml(item.note)}</p>` : ''}
             ${item.link ? `<p><a class="pray-link" href="${item.link.href}">${escapeHtml(item.link.text)}</a></p>` : ''}
-            ${item.differ || item.women ? `
-            <details class="pray-differ">
-              <summary>Where the schools differ</summary>
-              <dl>
-                ${(item.differ ?? []).map((entry) => `<div><dt>${escapeHtml(entry.topic)}</dt><dd>${escapeHtml(entry.text)}</dd></div>`).join('')}
-                ${item.women ? `<div><dt>For women</dt><dd>${escapeHtml(item.women)}</dd></div>` : ''}
-              </dl>
-            </details>` : ''}
-            ${sources(item.sources)}
           </div>
         </div>
-        <nav class="pray-steps" aria-label="All steps">
-          <h3>All steps</h3>
-          <ol>${flow.map((entry, position) => thumb(kind, entry, position + 1, position === index)).join('')}</ol>
-        </nav>
+        <nav class="pray-steps" aria-label="Steps">${nearby}</nav>
         <div class="pray-bar">
-          <button class="o-button is-quiet" type="button" data-move="${index ? flow[index - 1].id : ''}" ${index ? '' : 'disabled'}>${icon('back')}<span>Back</span></button>
-          <button class="o-button" type="button" data-move="${last ? 'done' : flow[index + 1].id}"><span>${last ? 'Finish' : 'Next'}</span>${icon(last ? 'check' : 'next')}</button>
+          <button class="o-button is-quiet" type="button" data-move="${index ? flow[index - 1].address : ''}" ${index ? '' : 'disabled'}>${icon('back')}<span>Back</span></button>
+          <button class="o-button" type="button" data-move="${last ? done : flow[index + 1].address}"><span>${last ? 'Finish' : 'Next'}</span>${icon(last ? 'check' : 'next')}</button>
         </div>
       </div>`;
     root.querySelectorAll('[data-surah]').forEach(fillSurah);
+    sound.warm();
     // The next picture is asked for early, so moving on does not show an empty stage.
     if (!last) new Image().src = ctx.url(picture(flow[index + 1].picture));
   }
 
-  const thumb = (kind, entry, label, active = false) => `
-    <li><button class="pray-thumb${active ? ' is-active' : ''}" type="button" data-step="${kind}/${entry.id}" ${active ? 'aria-current="step"' : ''}>
+  const thumb = (entry, label, active = false) => `
+    <li><button class="pray-thumb${active ? ' is-active' : ''}" type="button" data-step="${entry.address}" ${active ? 'aria-current="step"' : ''}>
       <span class="pray-stage">${image(entry.picture, '', 'loading="lazy"')}</span>
       <span>${label ? `<b>${label}</b> ` : ''}${escapeHtml(entry.short ?? entry.title.replace(/^(Wash|Rinse|Wipe) your /, '$1 '))}</span>
     </button></li>`;
 
-  function plan(id) {
-    const prayer = guide.prayers.find((candidate) => candidate.id === id) ?? guide.prayers[0];
-    const byId = new Map(guide.prayer.map((entry) => [entry.id, entry]));
-    const aloud = prayer.aloud === 0 ? 'Recited quietly' : prayer.aloud === prayer.rakahs ? 'Recited aloud' : `First ${numberWord(prayer.aloud)} rak‘ahs aloud`;
+  function plan(prayer) {
+    const walk = prayerWalk(guide, prayer);
     const sunnah = [prayer.before && `${prayer.before} before`, prayer.after && `${prayer.after} after`].filter(Boolean).join(', ');
     ctx.setTitle(prayer.name, prayer.time);
     root.innerHTML = `
@@ -245,16 +273,15 @@ export async function mount(root, ctx) {
         </div>
         <dl class="pray-facts">
           <div><dt>Rak‘ahs</dt><dd>${prayer.rakahs}</dd></div>
-          <div><dt>Recitation</dt><dd>${aloud}</dd></div>
+          <div><dt>Recitation</dt><dd>${aloudText(prayer)}</dd></div>
           <div><dt>Sunnah prayers</dt><dd>${sunnah || 'None regular'}</dd></div>
         </dl>
-        ${prayerPlan(prayer.rakahs).map(({ rakah, steps }) => `
+        ${prayerPlan(prayer.rakahs).map(({ rakah }) => `
         <section class="o-card pray-rakah">
           <h2>Rak‘ah ${rakah}</h2>
-          <ol>${steps.map((stepId) => thumb('prayer', byId.get(stepId))).join('')}</ol>
+          <ol>${walk.filter((item) => item.rakah === rakah && !item.isAfter).map((item) => thumb(item)).join('')}</ol>
         </section>`).join('')}
-        <p class="pray-small">Tap a picture to open that step.</p>
-        ${sources(guide.prayersSources)}
+        <p class="pray-small">Tap a picture to start there. Next then follows this plan to the end.</p>
       </div>`;
   }
 
@@ -269,29 +296,28 @@ export async function mount(root, ctx) {
             <li>${item.lead ? `<strong>${escapeHtml(item.lead)}</strong>` : ''}<span>${escapeHtml(item.text)}${item.link ? ` <a class="pray-link" href="${item.link.href}">${escapeHtml(item.link.text)}</a>` : ''}</span></li>`).join('')}
           </ul>
           ${section.note ? `<p class="pray-small">${escapeHtml(section.note)}</p>` : ''}
-          ${sources(section.sources)}
         </section>`).join('')}
       </div>`;
   }
 
   function show({ parts }) {
     sound.stop();
-    const [screen, id] = parts;
-    if (FLOWS[screen]) step(screen, id);
-    else if (screen === 'times') plan(id);
+    const [screen, id, rakah, stepId] = parts;
+    const prayer = screen === 'times' ? guide.prayers.find((candidate) => candidate.id === id) : null;
+    if (FLOWS[screen]) flowStep(screen, id);
+    else if (prayer && rakah) walkStep(prayer, rakah, stepId);
+    else if (prayer) plan(prayer);
     else if (screen === 'before') before();
+    else if (screen) ctx.navigate('', { replace: true }); // An address with nothing at it.
     else home();
+    awake.want(Boolean(root.querySelector('.pray-step')));
   }
 
   // ---- Moving about ----
 
   // Steps replace each other in the history: Back leaves the lesson instead of replaying it.
-  function move(id) {
-    if (!id) return;
-    const kind = root.querySelector('.pray-step')?.dataset.kind;
-    if (id !== 'done') ctx.navigate(`${kind}/${id}`, { replace: true });
-    else if (kind === 'wudu') ctx.navigate('prayer', { replace: true });
-    else ctx.navigate('', { replace: true });
+  function move(address) {
+    ctx.navigate(address, { replace: true });
     root.querySelector('.pray-text h2')?.focus({ preventScroll: true });
   }
 
@@ -318,7 +344,7 @@ export async function mount(root, ctx) {
   }, { signal: ctx.signal });
 
   document.addEventListener('keydown', (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input, textarea, select')) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest?.('input, textarea, select')) return;
     const side = { ArrowRight: 1, ArrowLeft: 0 }[event.key];
     if (side !== undefined) root.querySelectorAll('.pray-bar button')[side]?.click();
   }, { signal: ctx.signal });
@@ -344,76 +370,66 @@ export async function mount(root, ctx) {
 const BISMILLAH = 'بِسمِ اللَّهِ الرَّحمٰنِ الرَّحيمِ';
 const SHORT_SURAHS = { 103: 'Al-Asr', 108: 'Al-Kawthar', 112: 'Al-Ikhlas', 113: 'Al-Falaq', 114: 'An-Nas' };
 
-// One player for the guide. A sound is a list of files played in order: one for a dua, one per ayah
-// for a surah, whose ayah on the page is marked as it is heard.
+// Someone following a step on a mat has no hand free to wake the phone. Where a browser cannot keep the
+// screen on, or battery saver refuses, it sleeps as usual.
+function keepAwake(signal) {
+  let wanted = false;
+  let lock = null;
+  async function sync() {
+    if (wanted && !lock && !document.hidden && navigator.wakeLock) {
+      const asked = navigator.wakeLock.request('screen').catch(() => null);
+      lock = asked;
+      const granted = await asked;
+      // A hidden page loses its lock, so it is asked for again on the way back.
+      if (granted) granted.addEventListener('release', () => { if (lock === asked) lock = null; });
+      else if (lock === asked) lock = null;
+    } else if (!wanted && lock) {
+      const held = lock;
+      lock = null;
+      (await held)?.release().catch(() => {});
+    }
+  }
+  document.addEventListener('visibilitychange', sync, { signal });
+  signal.addEventListener('abort', () => { wanted = false; sync(); });
+  return { want(on) { wanted = on; sync(); } };
+}
+
+// The guide's sounds, by name. A sound is a list of files played in order: one for a dua, one per ayah
+// for a surah, whose ayah on the page is marked as it is heard. `about` is what the lock screen says.
 function createSound(root, signal) {
-  const lists = new Map();
-  const audio = new Audio();
-  audio.preload = 'none';
-  let key = null;
-  let index = 0;
+  const sounds = new Map();
+  const player = createPlayer({ signal, onState: refresh, onFail: () => toast(navigator.onLine === false ? 'Recitation needs a connection unless it has been downloaded.' : 'This recitation could not be played.') });
 
   function refresh() {
-    const on = key !== null && !audio.paused;
+    const { key, state, index } = player;
     root.querySelectorAll('[data-sound]').forEach((button) => {
-      const active = on && button.dataset.sound === key;
+      const mine = button.dataset.sound === key;
+      const active = mine && (state === 'playing' || state === 'loading');
       button.classList.toggle('is-playing', active);
+      button.classList.toggle('is-loading', mine && state === 'loading');
       button.setAttribute('aria-pressed', String(active));
     });
     root.querySelectorAll('[data-sound-part]').forEach((part) => part.classList.toggle('is-heard', key !== null && part.dataset.soundPart === `${key}:${index}`));
   }
-  function play() {
-    audio.src = lists.get(key)[index];
-    audio.play().catch(() => {});
-  }
-  function stop() {
-    if (key === null) return;
-    key = null;
-    index = 0;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-    refresh();
-  }
-
-  audio.addEventListener('play', () => {
-    // One recitation at a time across the app; js/quran-audio.js and js/dua-audio.js listen too.
-    document.dispatchEvent(new CustomEvent('fortress:audio-start', { detail: 'how-to-pray' }));
-    refresh();
-  });
-  document.addEventListener('fortress:audio-start', (event) => {
-    if (event.detail !== 'how-to-pray') audio.pause();
-  }, { signal });
-  audio.addEventListener('pause', refresh);
-  audio.addEventListener('ended', () => {
-    if (key === null) return;
-    if (index + 1 < lists.get(key).length) {
-      index += 1;
-      play();
-    } else stop();
-  });
-  audio.addEventListener('error', () => {
-    if (key === null) return;
-    stop();
-    toast(navigator.onLine === false ? 'Recitation needs a connection unless it has been downloaded.' : 'This recitation could not be played.');
-  });
 
   return {
-    add(name, urls) {
-      lists.set(name, urls);
+    add(name, files, about) {
+      sounds.set(name, { files, about });
       return name;
     },
     toggle(name) {
-      if (key === name) {
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
-        return;
-      }
-      key = name;
-      index = 0;
-      play();
+      if (player.key !== name) {
+        const { files, about } = sounds.get(name);
+        player.play(name, files, { about, otherSource: otherSourceUrl });
+      } else if (player.state === 'paused') player.resume();
+      else player.pause();
     },
-    stop,
+    /** The sounds of the buttons on the page, the first file of each and then the second of the first. */
+    warm() {
+      const shown = [...root.querySelectorAll('[data-sound]')].map((button) => sounds.get(button.dataset.sound).files);
+      if (shown.length && player.key === null) warm([...shown.map((files) => files[0]), shown[0][1]]);
+    },
+    stop: () => player.stop(),
     refresh,
   };
 }

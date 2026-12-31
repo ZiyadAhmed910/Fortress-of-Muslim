@@ -130,7 +130,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 1.1rem;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent-strong);
   box-shadow: 0 12px 34px rgba(3, 57, 93, 0.34);
   transform: translateX(-50%);
@@ -210,4 +210,26 @@
 
 .dua-audio-button.is-playing {
   border-color: var(--accent);
+}
+
+/* Pressed, and the recording is still on its way: a ring turns where the symbol was. */
+.dua-audio-button.is-loading svg {
+  border: 2.5px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: dua-audio-wait 800ms linear infinite;
+}
+
+.dua-audio-button.is-loading svg path {
+  visibility: hidden;
+}
+
+@keyframes dua-audio-wait {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dua-audio-button.is-loading svg {
+    animation-duration: 3s;
+  }
 }

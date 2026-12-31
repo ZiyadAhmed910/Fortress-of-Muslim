@@ -9,6 +9,7 @@
 //      /hisn/chapter<n>           a dua
 //      /<collection>/book<b>/<n>  a hadith
 //      /others/<feature>/...      the Others menu and what it holds
+//    A dua, surah or hadith address with .pdf after it is that page as a file (edge/pdf.js).
 //    Anything else that is not a real file is a 404, not the app shell. A catch-all would answer
 //    every URL ever guessed at with 200 and a page -- a soft 404 that search engines index as
 //    empty duplicates of the site.
@@ -28,6 +29,7 @@
 
 import { parseOthersPath } from '../js/others-registry.js';
 import { applyPage, pageFor } from './pages.js';
+import { isPdfRoute, pdfResponse } from './pdf.js';
 
 // Parsed data files, kept for the life of the isolate: duas.json is read on every dua page, and
 // these files only change with a deploy, which starts new isolates.
@@ -122,7 +124,8 @@ export function canonicalRedirect(url) {
   const target = new URL(url);
   if (target.protocol === 'http:') target.protocol = 'https:';
   if (target.hostname.startsWith('www.')) target.hostname = target.hostname.slice(4);
-  if (target.pathname.length > 1 && target.pathname.endsWith('/') && isAppRoute(target.pathname)) {
+  if (target.pathname.length > 1 && target.pathname.endsWith('/')
+    && (isAppRoute(target.pathname) || /^\/class\/+(about\/+)?$/.test(target.pathname))) {
     target.pathname = target.pathname.replace(/\/+$/, '');
   }
   return target.href === url.href ? null : target.href;
@@ -143,8 +146,48 @@ export function cacheControlFor(url) {
   return 'no-cache';
 }
 
+/** A page as a PDF (edge/pdf.js), kept at the edge under this version of the site. */
+async function servePdf(request, env, url, context) {
+  const cache = globalThis.caches?.default;
+  const key = new Request(`${url.origin}${url.pathname}?version=${env.VERSION?.id ?? ''}`);
+  let response = await cache?.match(key);
+  if (!response) {
+    try {
+      response = await pdfResponse(url, {
+        engine: env.PDF,
+        load: (path) => loadJson(env, url, path),
+        loadBytes: async (path) => {
+          const file = await env.ASSETS.fetch(new Request(new URL(path, url)));
+          return file.ok ? new Uint8Array(await file.arrayBuffer()) : null;
+        },
+        fetchHadith: (...parts) => fetchHadith(url, ...parts),
+      });
+    } catch (error) {
+      console.error(JSON.stringify({ event: 'pdf_failed', path: url.pathname, message: String(error) }));
+    }
+    if (response === null) return notFound();
+    if (!response) {
+      return new Response('This PDF could not be made just now. Please try again in a minute.', {
+        status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '60' },
+      });
+    }
+    if (cache) {
+      const stored = response.clone();
+      stored.headers.set('cache-control', 'public, max-age=86400');
+      const saved = cache.put(key, stored);
+      if (context?.waitUntil) context.waitUntil(saved);
+      else await saved;
+    }
+  }
+  const headers = new Headers(response.headers);
+  headers.set('cache-control', 'public, max-age=3600');
+  headers.set('x-content-type-options', 'nosniff');
+  if (url.hostname !== INDEXED_HOST) headers.set('x-robots-tag', 'noindex, nofollow');
+  return new Response(request.method === 'HEAD' ? null : response.body, { headers });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const url = new URL(request.url);
     // The live classroom quiz is its own Worker, on this domain at /class. It takes POSTs and
     // sockets, so it is asked before the rule below that this site only answers GET and HEAD.
@@ -153,9 +196,12 @@ export default {
     if (!isClassroom && request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
+    // A broken % code, as in /bukhari/book1/%, names nothing and cannot be read further on.
+    try { decodeURIComponent(url.pathname); } catch { return notFound(); }
     const canonical = canonicalRedirect(url);
     if (canonical) return Response.redirect(canonical, 301);
     if (isClassroom) return env.CLASSROOM.fetch(request);
+    if (env.PDF && isPdfRoute(url.pathname)) return servePdf(request, env, url, context);
     let response = await env.ASSETS.fetch(request);
     let body = response.body;
     if (response.status === 404 && isAppRoute(url.pathname)) {

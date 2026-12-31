@@ -1,14 +1,14 @@
 import { state } from './state.js';
-import { setScreen, syncAddress } from './seo.js';
+import { keepPart, recordLink, setScreen, syncAddress } from './seo.js';
 import { els } from './dom.js';
 import { partHtml, partText } from './dua-layout.js';
 import { toast } from './utils.js';
 import { applyAdvancedTitle, filterList, showAdvancedDashboard } from './home.js';
 import { renderDuaAudio, stopDuaAudio } from './dua-audio.js';
 
-export function openEntry(index) {
+export function openEntry(index, part = 0) {
   state.currentIndex = index;
-  state.currentPart = 0;
+  state.currentPart = Math.min(part, currentEntry().parts.length - 1);
   els.app.classList.add('is-reader');
   renderReader();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -43,6 +43,7 @@ export function renderReader() {
   els.partCount.textContent = `${state.currentPart + 1}/${entry.parts.length}`;
   els.readerFavouriteButton.textContent = state.favourites.has(entry.uid) ? '★' : '☆';
   els.readerFavouriteButton.classList.toggle('active', state.favourites.has(entry.uid));
+  els.readerPdfButton.href = `/hisn/chapter${Number(entry.sequence ?? entry.id)}.pdf`;
   els.previousButton.disabled = state.currentIndex === 0 && state.currentPart === 0;
   els.nextButton.disabled = state.currentIndex === state.filtered.length - 1 && state.currentPart === entry.parts.length - 1;
   const role = entry.partRoles?.[state.currentPart] || 'supplication';
@@ -54,6 +55,7 @@ export function renderReader() {
     : '')
     + partHtml(part, role);
   syncAddress();
+  keepPart(state.currentPart);
 }
 
 /** The two kinds of reading with no words to recite say so first (js/dua-layout.js lays out the rest). */
@@ -97,7 +99,7 @@ export function entryText(entry) {
 
 export async function shareCurrentEntry() {
   const entry = currentEntry();
-  const text = entryText(entry);
+  const text = `${entryText(entry)}\n\n${recordLink()}`;
   if (navigator.share) {
     try {
       await navigator.share({ title: entry.title, text });

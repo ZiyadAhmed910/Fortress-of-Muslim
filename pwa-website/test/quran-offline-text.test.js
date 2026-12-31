@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { downloadFullQuran, savedSurahNumbers } from '../js/quran.js';
+import { downloadFullQuran, savedSurahNumbers } from '../js/on-demand/quran-offline.js';
+import { writeQuranStorage } from '../js/quran.js';
 
 // "Download the full Quran" used to fetch every surah and rely on the service worker to store each
 // one on the way past. With no worker in control -- a hard reload, or the first visit before it took
@@ -107,6 +108,20 @@ describe('downloading the whole Quran for offline reading', () => {
     expect(result).toMatchObject({ failed: 0, skipped: 0 });
     expect(surahRequests()).toEqual([]);
     expect(requested.filter((url) => /words-\d+\.json$/.test(url))).toHaveLength(SURAHS);
+  });
+
+  it('saves the IndoPak text and its font too, when that is the writing style chosen', async () => {
+    await downloadFullQuran();
+    expect([...stores.get('fortress-quran-v1').keys()].join()).not.toMatch(/indopak/);
+    writeQuranStorage({ script: 'indopak' });
+    requested = [];
+    expect(await downloadFullQuran()).toMatchObject({ failed: 0, skipped: 0 });
+    expect(surahRequests()).toEqual([]);
+    const keys = [...stores.get('fortress-quran-v1').keys()];
+    expect(keys.filter((key) => /indopak-v1\/\d+\.json$/.test(key))).toHaveLength(SURAHS);
+    expect(requested.filter((url) => /indopak-v1\/font\.woff2$/.test(url))).toHaveLength(1);
+    expect((await downloadFullQuran()).skipped).toBe(SURAHS);
+    writeQuranStorage({ script: 'uthmani' });
   });
 
   it('reports nothing saved when the cache does not exist, without creating it', async () => {
