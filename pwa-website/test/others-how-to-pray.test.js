@@ -34,8 +34,9 @@ describe('the guide', () => {
       expect(words.meaning).toBeTruthy();
     }
     expect(duaWords(duas, 'dua-017', 1).arabic).not.toContain('(');
-    expect(duaWords(duas, 'dua-017', 1).meaning).toBe('Glory to my Lord the Exalted');
+    expect(duaWords(duas, 'dua-017', 1).meaning).toBe('Glory to my Lord the Exalted.');
     expect(duaWords(duas, 'dua-019', 1).meaning).toBe('Glory is to my Lord, the Most High.');
+    expect(duaWords(duas, 'dua-025', 1).meaning).toMatch(/^I seek the forgiveness of Allah\. \(Say it 3 times\)\nThen say:\nO Allah/);
     expect(duaWords(duas, 'no-such-dua', 1)).toBeNull();
   });
 

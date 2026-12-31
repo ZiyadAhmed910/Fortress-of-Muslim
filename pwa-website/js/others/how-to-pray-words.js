@@ -15,16 +15,21 @@ export function prayerPlan(rakahs) {
   });
 }
 
-// The dua texts carry how often to say them, "(three times in Arabic)". The step says that itself.
-const withoutCount = (text) => text
-  .replace(/\s*\((?:This is said )?three times[^)]*\)\.?/gi, '')
-  .replace(/\s*\(ثلاث مرات\)/g, '')
-  .trim();
-
-/** The words of one reading, by kind, from the app's own dua data. */
+/**
+ * The words of one reading, by kind, from the app's own dua data (docs/dua-data.md). A step says
+ * itself how often to say its words; a reading with several blocks says it between them.
+ */
 export function duaWords(entries, uid, part) {
   const segments = entries.find((entry) => entry.uid === uid)?.parts?.[part - 1];
   if (!segments) return null;
-  const pick = (kind) => withoutCount(segments.filter((segment) => segment.kind === kind).map((segment) => segment.text).join('\n'));
-  return { arabic: pick('arabic'), transliteration: pick('transliteration'), meaning: pick('translation') };
+  const pick = (kind) => segments.filter((segment) => segment.kind === kind).map((segment) => segment.text).join('\n');
+  const meaning = segments.filter((segment) => segment.kind === 'arabic').length > 1
+    ? segments.map((segment, index) => {
+      if (segment.kind === 'context' && index) return segment.text;
+      if (segment.kind !== 'translation') return '';
+      const count = segments.slice(0, index).findLast((earlier) => earlier.kind === 'arabic' || earlier.kind === 'count');
+      return count.kind === 'count' ? `${segment.text} (${count.text})` : segment.text;
+    }).filter(Boolean).join('\n')
+    : pick('translation');
+  return { arabic: pick('arabic'), transliteration: pick('transliteration'), meaning };
 }
