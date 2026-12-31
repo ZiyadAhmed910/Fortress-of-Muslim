@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { findOther } from '../js/others-registry.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { findOther, readyOthers } from '../js/others-registry.js';
 
 // Two things a reader can see but a unit test usually cannot: the first-run guide pointing at a
 // control that does not look like the real one, and a confirmation dialog standing between someone
 // and a counter they reset constantly. Both were reported from the phone, so both get held here.
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const html = read('index.html');
-const onboarding = read('js/onboarding.js');
+const onboarding = read('js/on-demand/walkthrough.js');
 const tasbih = read('js/tasbih.js');
 
 describe('first-run guide', () => {
@@ -91,8 +91,61 @@ describe('first-run guide, against the app it describes', () => {
 
   it('is not forced again on people who have already seen a tour', () => {
     // The owner's decision for the 0.50.2 rewrite: new installs see it; anyone else can replay it.
-    expect(Number(onboarding.match(/const VERSION = (\d+);/)[1])).toBe(2);
+    expect(Number(read('js/onboarding.js').match(/const VERSION = (\d+);/)[1])).toBe(2);
     expect(read('index.html')).toContain('id="replayOnboardingButton"');
+  });
+});
+
+describe('first-run guide, when it is shown', () => {
+  const SEEN = 'fortress_onboarding_seen';
+  const at = (id) => document.getElementById(id);
+  const settle = () => vi.waitFor(() => expect(at('onboarding').hidden).toBe(false));
+  let goTo;
+  let guide;
+
+  beforeEach(async () => {
+    vi.resetModules();
+    localStorage.clear();
+    document.documentElement.innerHTML = html.slice(html.indexOf('<head'), html.indexOf('</html>')).replace(/<script[\s\S]*?<\/script>/g, '');
+    goTo = vi.fn();
+    guide = await import('../js/onboarding.js');
+    guide.initOnboarding({ goTo });
+  });
+
+  it('is fetched only when it is shown, and is not part of the app every visitor downloads', () => {
+    expect(read('js/onboarding.js')).not.toMatch(/^import .*on-demand/m);
+    expect(html).not.toContain('walkthrough.js');
+    expect(read('sw.js')).not.toContain('walkthrough.js');
+  });
+
+  it('opens on a first run and counts as seen once it is closed', async () => {
+    guide.maybeShowOnboarding();
+    await settle();
+    expect(localStorage.getItem(SEEN)).toBeNull();
+    document.querySelector('[data-onboarding-skip]').click();
+    expect(at('onboarding').hidden).toBe(true);
+    expect(localStorage.getItem(SEEN)).toBe('2');
+  });
+
+  it('stays closed for someone who has seen it, until they ask for it', async () => {
+    localStorage.setItem(SEEN, '2');
+    guide.maybeShowOnboarding();
+    await new Promise((done) => setTimeout(done, 20));
+    expect(at('onboarding').hidden).toBe(true);
+    guide.replayOnboarding();
+    await settle();
+  });
+
+  it('shows every ready Others tile, says their names, and opens the menu', async () => {
+    guide.replayOnboarding();
+    await settle();
+    while (at('onboardingAction').textContent !== 'Open Others') at('onboardingNext').click();
+    const names = [...document.querySelectorAll('.onboarding-tiles li')].map((tile) => tile.textContent.trim());
+    expect(names).toEqual(readyOthers().map((entry) => entry.name));
+    expect(at('onboardingVisual').getAttribute('aria-hidden')).toBe('false');
+    at('onboardingAction').click();
+    expect(goTo).toHaveBeenCalledWith('others');
+    expect(at('onboarding').hidden).toBe(true);
   });
 });
 

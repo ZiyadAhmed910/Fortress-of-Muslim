@@ -1830,7 +1830,9 @@ uploading to Bluehost.
 - Its first step said the whole Quran and the recitations are on the device from the start. A surah is saved when
   it is opened, and a recitation when it is downloaded, so it no longer claims that.
 - Its version is still 2: people who have seen a walkthrough are not shown it again, and can replay it from Settings.
-- A step taller than the phone, as with very large text, now scrolls inside its card.
+- A step taller than the screen, as with very large text, now scrolls inside its card, with its buttons in view.
+- It moved to `js/on-demand/walkthrough.js` and is fetched only when it is shown, so what every visitor downloads
+  is 7 KB lighter than before instead of over its 500 KB budget. `js/onboarding.js` decides when to show it.
 
 ### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
 
