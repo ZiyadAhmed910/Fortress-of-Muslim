@@ -45,7 +45,7 @@ export const OTHERS = [
     id: 'quiz',
     name: 'Quiz',
     summary: 'A few questions every day, and topics to practise',
-    ready: false,
+    ready: true,
     online: true,
     css: true,
     files: [],
