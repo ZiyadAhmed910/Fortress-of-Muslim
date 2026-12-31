@@ -42,3 +42,10 @@ common to all readings (a narration there is a `comment`). Bringing it in line m
 for each changed reading, with `context`, `heading`, `count`, `note`, `virtue` and `link` either added
 to its kinds or folded into `comment`, roles for 31:2, 125:1 and 131:1 set to `instruction`, and those
 readings embedded again for Ask. That is an editorial release and is not part of this change.
+
+## Morning and evening
+
+Every part of chapter 27 opens with a `context` that says when it is for: in the morning, in the evening,
+both, or during the day. That comes from the book: from its bracketed words ("إذا أصبح"), and otherwise from the
+chapter's title. Where the evening words differ, the part holds two complete blocks under the headings
+"Morning" and "Evening", never one block and a note on what to swap.
