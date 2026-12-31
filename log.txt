@@ -1,0 +1,27 @@
+start Whose land had two gardens, on the right and the left, until the dam flooded?
+back: Whose land had two gardens, on the right and the left, until the dam flooded? / 1 of 10
+escape: Whose land had two gardens, on the right and the left, until the dam flooded? / 1 of 10
+button: Whose land had two gardens, on the right and the left, until the dam flooded? / 1 of 10
+back: Whose land had two gardens, on the right and the left, until the dam flooded? / 1 of 10
+escape: Whose land had two gardens, on the right and the left, until the dam flooded? / 1 of 10
+
+53 page start navigate
+590 listen popstate capture=undefined
+1151 pushState http://127.0.0.1:8000/others/quiz/topic/places at /shared-picture-viewer.js:261:13 < at new Promise (<anonymous>)
+1153 listen popstate capture=undefined
+1886 popstate null /others/quiz/topic/places
+2820 pushState http://127.0.0.1:8000/others/quiz/topic/places at /shared-picture-viewer.js:261:13 < at new Promise (<anonymous>)
+2821 listen popstate capture=undefined
+3529 back  at close (/shared-picture-viewer.js:136:28) < at HTMLDialogElement.<anonymous> (/shared-picture-viewer.js:256:7)
+3532 popstate null /others/quiz/topic/places
+4453 pushState http://127.0.0.1:8000/others/quiz/topic/places at /shared-picture-viewer.js:261:13 < at new Promise (<anonymous>)
+4454 listen popstate capture=undefined
+5171 back  at close (/shared-picture-viewer.js:136:28) < at HTMLButtonElement.<anonymous> (/shared-picture-viewer.js:258:71)
+5173 popstate null /others/quiz/topic/places
+6104 pushState http://127.0.0.1:8000/others/quiz/topic/places at /shared-picture-viewer.js:261:13 < at new Promise (<anonymous>)
+6104 listen popstate capture=undefined
+6813 popstate null /others/quiz/topic/places
+7737 pushState http://127.0.0.1:8000/others/quiz/topic/places at /shared-picture-viewer.js:261:13 < at new Promise (<anonymous>)
+7738 listen popstate capture=undefined
+8445 back  at close (/shared-picture-viewer.js:136:28) < at HTMLDialogElement.<anonymous> (/shared-picture-viewer.js:256:7)
+8449 popstate null /others/quiz/topic/places
