@@ -102,6 +102,8 @@ export const els = {
   quranCount: document.getElementById('quranCount'),
   quranDownloadButton: document.getElementById('quranDownloadButton'),
   quranTranslationToggle: document.getElementById('quranTranslationToggle'),
+  quranScriptOptions: document.getElementById('quranScriptOptions'),
+  quranScriptNote: document.getElementById('quranScriptNote'),
   quranTajweedToggle: document.getElementById('quranTajweedToggle'),
   quranReadingModeSelect: document.getElementById('quranReadingModeSelect'),
   quranReciterSelect: document.getElementById('quranReciterSelect'),

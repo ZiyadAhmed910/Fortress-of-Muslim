@@ -31,7 +31,9 @@ const legacyQuranUrl = (url) => {
   return rest.startsWith('wbw/') ? `https://audio.qurancdn.com/${rest}` : `https://everyayah.com/data/${rest}`;
 };
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
-  || url.pathname.includes('/data/quran/words-');
+  || url.pathname.includes('/data/quran/words-')
+  // The IndoPak writing style: its text and font, fetched only once someone chooses it.
+  || url.pathname.includes('/data/quran/indopak-');
 const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
 // Each surah's lock-screen picture (js/player-artwork.js), saved by the page the first time the
 // surah plays or when its audio is downloaded. Its own cache, kept across deploys like the audio.

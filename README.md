@@ -1848,6 +1848,17 @@ uploading to Bluehost.
 - Chapter and part numbers, addresses, favourites and recordings are unchanged. The format is in
   `docs/dua-data.md`; `test/reading-roles.test.js` holds it in place.
 
+### Unreleased — The Quran in the IndoPak writing style
+
+- Settings > Quran > Writing style switches the Arabic between Uthmani (the default, unchanged) and IndoPak,
+  the style printed in Pakistan, India and Bangladesh. It has its own text and its own font, by Ayman Siddiqui and
+  R. Siddiqua of QuranWBW.com; `pwa-website/data/quran/indopak-v1/NOTICE.txt` has their credit and terms.
+- Nobody who stays with Uthmani downloads any of it. Chosen, it is a 79 KB font and each surah's text as it is
+  opened, and "Offline Quran" saves the whole of it (about 1.7 MB more).
+- `test/quran-writing-style.test.js` holds the text to its makers' file, character for character, and its consonants
+  to the Uthmani text in all 6,236 ayahs.
+- Tajweed colours, word by word, search, copying and sharing stay in the Uthmani style.
+
 ### Unreleased — New features are found by search engines as they arrive
 
 - Each feature in Others is listed once, in `pwa-website/edge/feature-pages.js`, and gets from that its
