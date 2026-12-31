@@ -3,6 +3,9 @@
 //
 // Opened by the Others shell (js/others.js). The questions are built and checked by tools/quiz.
 import { escapeHtml } from '../utils.js';
+import { LISTENING_PICTURE } from '../on-demand/dua-artwork.js';
+import { createPlayer, warm } from '../on-demand/sound.js';
+import { pictureOr } from '../player-artwork.js';
 import { ayahAudioUrl, currentReciter, otherSourceUrl, stopPlayback } from '../quran-audio.js';
 import { dailyQuestions, dayKey, dayNumber, displayOptions, pairsFor, selectQuestions, shuffled, streakOf } from './quiz-bank.js';
 
@@ -244,43 +247,38 @@ export async function mount(root, ctx) {
     });
   }
 
-  /** The ayah as a clue. Falls back to the other audio host once, like the reader's own player. */
-  function ayahPlayer(button, { surah, ayah }) {
-    const audio = new Audio();
-    let tried = false;
-    const label = button.querySelector('.qz-play-label');
-    const state = (name, text) => {
-      button.dataset.state = name;
-      button.querySelector('.qz-play-icon').innerHTML = name === 'playing' ? ICONS.stop : ICONS.play;
-      label.textContent = text;
+  /** The ayah as a clue. The lock screen doesn't name the surah: that is the question. */
+  const QUESTION = { title: 'Which surah is this?', album: 'Quiz', artwork: (refresh) => pictureOr(LISTENING_PICTURE, refresh) };
+  const fileOf = ({ surah, ayah }) => ayahAudioUrl(currentReciter().id, surah, ayah);
+  function ayahPlayer(button, sound) {
+    let answered = false;
+    const { surah, ayah } = sound;
+    const about = () => (answered ? { surah, ayah, artist: currentReciter().name, album: 'Quiz' } : { ...QUESTION, artist: currentReciter().name });
+    const words = { loading: 'Loading the ayah', playing: 'Playing', '': 'Play it again' };
+    const show = (state, text = words[state]) => {
+      button.dataset.state = state || 'ready';
+      button.querySelector('.qz-play-icon').innerHTML = state === 'playing' ? ICONS.stop : ICONS.play;
+      button.querySelector('.qz-play-label').textContent = text;
     };
-    const play = () => {
+    const player = createPlayer({
+      signal: ctx.signal,
+      onState: (key, state) => (state === 'paused' ? player.stop() : show(state)),
+      onFail: () => show('failed', 'It did not load. Try again'),
+    });
+    const toggle = () => {
+      if (player.key) return player.stop();
       stopPlayback();
-      state('loading', 'Loading the ayah');
-      audio.play().then(() => state('playing', 'Playing'), () => { if (button.dataset.state === 'loading' && tried) state('failed', 'It did not load. Try again'); });
+      return player.play('ayah', fileOf(sound), { about, otherSource: otherSourceUrl });
     };
-    audio.addEventListener('ended', () => state('ready', 'Play it again'));
-    audio.addEventListener('error', () => {
-      const other = tried ? null : otherSourceUrl(audio.src);
-      tried = true;
-      if (!other) return state('failed', 'It did not load. Try again');
-      audio.src = other;
-      return play();
-    });
-    button.addEventListener('click', () => {
-      if (button.dataset.state === 'playing') {
-        audio.pause();
-        audio.currentTime = 0;
-        state('ready', 'Play it again');
-        return;
-      }
-      if (button.dataset.state === 'failed' || !audio.src) {
-        tried = false;
-        audio.src = ayahAudioUrl(currentReciter().id, surah, ayah);
-      }
-      play();
-    });
-    return { play: () => button.click(), stop: () => { audio.pause(); audio.removeAttribute('src'); } };
+    button.addEventListener('click', toggle);
+    return {
+      play: toggle,
+      stop: () => player.stop(),
+      answered() {
+        answered = true;
+        player.describe(about());
+      },
+    };
   }
 
   function bindPicture(question, { button = $('.qz-picture'), onOpen, onClose } = {}) {
@@ -330,6 +328,7 @@ export async function mount(root, ctx) {
         remember(question, right);
         markOptions(question, id);
         changedAt = performance.now();
+        sound?.answered();
         $('.qz-trail').innerHTML = trail(at);
         const last = at === questions.length - 1;
         const sheet = $('.qz-sheet');
@@ -367,6 +366,7 @@ export async function mount(root, ctx) {
       bindPicture(question);
       connection(ctx.online?.() ?? true);
       if (question.audio) sound = ayahPlayer($('.qz-play'), question.audio);
+      warm(questions.slice(at, at + 3).filter((each) => each.audio).map((each) => fileOf(each.audio)));
       if (at) $('.qz-prompt').focus({ preventScroll: true });
       const upcoming = questions[at + 1]?.image;
       if (upcoming) new Image().src = upcoming.src;

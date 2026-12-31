@@ -42,6 +42,9 @@ export type Kind = 'play' | 'download';
  * Whether a request should be counted, and as what. Null means "not counted".
  *
  * An offline download is marked by the app (?intent=download) and is always a whole-file fetch.
+ * ?intent=ahead is a file fetched before anyone pressed play, so that it starts at once if they do:
+ * nobody has heard it, so it is not counted. When they do press play the app asks for ?intent=play,
+ * which counts that play and sends no audio, because the phone already has it.
  * Anything else is a play, and a play counts only when it asks for the start of the file: players
  * fetch in ranges and ask again on every seek, so counting every request would turn one listen into
  * a dozen. HEAD requests and ranges starting past byte 0 are not counted at all.
@@ -49,7 +52,10 @@ export type Kind = 'play' | 'download';
 export function countAs(request: Request): Kind | null {
   if (request.method !== 'GET') return null;
   const url = new URL(request.url);
-  if (url.searchParams.get('intent') === 'download') return 'download';
+  const intent = url.searchParams.get('intent');
+  if (intent === 'download') return 'download';
+  if (intent === 'ahead') return null;
+  if (intent === 'play') return 'play';
   const range = request.headers.get('range');
   if (!range) return 'play';
   const start = /^bytes=(\d*)-/.exec(range.trim())?.[1];
@@ -108,6 +114,13 @@ export default {
       const head = await env.MEDIA.head(key);
       if (!head) return new Response('Not found', { status: 404, headers: CORS });
       return new Response(null, { headers: headersFor(head, { 'content-length': String(head.size) }) });
+    }
+
+    // Only for a file that exists, so that a made-up address cannot fill the report.
+    if (url.searchParams.get('intent') === 'play') {
+      if (!(await env.MEDIA.head(key))) return new Response('Not found', { status: 404, headers: CORS });
+      if (isCounted(key)) ctx.waitUntil(tally(env.CONTENT_DB, key, 'play'));
+      return new Response(null, { status: 204, headers: { ...CORS, 'cache-control': 'no-store' } });
     }
 
     const object = await env.MEDIA.get(key, { range: request.headers, onlyIf: request.headers });

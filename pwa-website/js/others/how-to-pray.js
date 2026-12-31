@@ -1,6 +1,9 @@
 import { loadDuas } from '../data.js';
-import { loadDuaAudio, trackUrl, tracksFor } from '../dua-audio.js';
-import { ayahAudioUrl, currentReciter } from '../quran-audio.js';
+import { duaReciter, duaSound, loadDuaAudio, tracksFor } from '../dua-audio.js';
+import { duaPictureUrl } from '../on-demand/dua-artwork.js';
+import { createPlayer, warm } from '../on-demand/sound.js';
+import { pictureOr } from '../player-artwork.js';
+import { ayahAudioUrl, currentReciter, otherSourceUrl } from '../quran-audio.js';
 import { state } from '../state.js';
 import { escapeHtml, toast } from '../utils.js';
 import { duaWords, isAloud, prayerPlan, prayerWalk, surahReading } from './how-to-pray-words.js';
@@ -83,13 +86,18 @@ export async function mount(root, ctx) {
       </article>`;
   }
 
+  const duaAbout = (uid) => ({
+    title: entries.find((entry) => entry.uid === uid)?.title ?? 'How to pray', artist: duaReciter(), album: 'How to pray',
+    artwork: (refresh) => pictureOr(duaPictureUrl(uid), refresh),
+  });
+
   function sayCard(item) {
     if (item.phrase) return wordsCard(guide.phrases[item.phrase], item);
     if (item.dua) {
       const words = duaWords(entries, item.dua, item.part);
       if (!words) return '';
       const track = tracksFor(item.dua, item.part - 1)[0];
-      const button = track ? listen(sound.add(`${item.dua}-${item.part}`, [trackUrl(track)]), { seconds: track.seconds }) : '';
+      const button = track ? listen(sound.add(`${item.dua}-${item.part}`, [duaSound(track)], duaAbout(item.dua)), { seconds: track.seconds }) : '';
       return wordsCard(words, { ...item, button });
     }
     if (item.surah) return `<div data-surah="${item.surah}"></div>`;
@@ -106,7 +114,8 @@ export async function mount(root, ctx) {
       const surah = await loadSurah(number);
       if (!place.isConnected || Number(place.dataset.surah) !== number) return;
       const reciter = currentReciter();
-      const key = sound.add(`surah-${number}`, surah.ayahs.map((ayah) => ayahAudioUrl(reciter.id, number, ayah.n)));
+      const key = sound.add(`surah-${number}`, surah.ayahs.map((ayah) => ayahAudioUrl(reciter.id, number, ayah.n)),
+        (index) => ({ surah: number, ayah: surah.ayahs[index].n, artist: reciter.name, album: 'How to pray' }));
       const reading = surahReading(entries, number, surah.ayahs.length);
       const translit = (line) => (reading ? `<p class="pray-translit">${escapeHtml(reading[line])}</p>` : '');
       place.innerHTML = `
@@ -124,6 +133,7 @@ export async function mount(root, ctx) {
           ${listen(key, { by: reciter.name })}
         </article>`;
       sound.refresh();
+      sound.warm();
     } catch {
       if (place.isConnected) place.innerHTML = '<p class="o-note">This surah is not saved on this device yet. Open it once with a connection.</p>';
     }
@@ -241,6 +251,7 @@ export async function mount(root, ctx) {
         </div>
       </div>`;
     root.querySelectorAll('[data-surah]').forEach(fillSurah);
+    sound.warm();
     // The next picture is asked for early, so moving on does not show an empty stage.
     if (!last) new Image().src = ctx.url(picture(flow[index + 1].picture));
   }
@@ -383,76 +394,42 @@ function keepAwake(signal) {
   return { want(on) { wanted = on; sync(); } };
 }
 
-// One player for the guide. A sound is a list of files played in order: one for a dua, one per ayah
-// for a surah, whose ayah on the page is marked as it is heard.
+// The guide's sounds, by name. A sound is a list of files played in order: one for a dua, one per ayah
+// for a surah, whose ayah on the page is marked as it is heard. `about` is what the lock screen says.
 function createSound(root, signal) {
-  const lists = new Map();
-  const audio = new Audio();
-  audio.preload = 'none';
-  let key = null;
-  let index = 0;
+  const sounds = new Map();
+  const player = createPlayer({ signal, onState: refresh, onFail: () => toast(navigator.onLine === false ? 'Recitation needs a connection unless it has been downloaded.' : 'This recitation could not be played.') });
 
   function refresh() {
-    const on = key !== null && !audio.paused;
+    const { key, state, index } = player;
     root.querySelectorAll('[data-sound]').forEach((button) => {
-      const active = on && button.dataset.sound === key;
+      const mine = button.dataset.sound === key;
+      const active = mine && (state === 'playing' || state === 'loading');
       button.classList.toggle('is-playing', active);
+      button.classList.toggle('is-loading', mine && state === 'loading');
       button.setAttribute('aria-pressed', String(active));
     });
     root.querySelectorAll('[data-sound-part]').forEach((part) => part.classList.toggle('is-heard', key !== null && part.dataset.soundPart === `${key}:${index}`));
   }
-  function play() {
-    audio.src = lists.get(key)[index];
-    audio.play().catch(() => {});
-  }
-  function stop() {
-    if (key === null) return;
-    key = null;
-    index = 0;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-    refresh();
-  }
-
-  audio.addEventListener('play', () => {
-    // One recitation at a time across the app; js/quran-audio.js and js/dua-audio.js listen too.
-    document.dispatchEvent(new CustomEvent('fortress:audio-start', { detail: 'how-to-pray' }));
-    refresh();
-  });
-  document.addEventListener('fortress:audio-start', (event) => {
-    if (event.detail !== 'how-to-pray') audio.pause();
-  }, { signal });
-  audio.addEventListener('pause', refresh);
-  audio.addEventListener('ended', () => {
-    if (key === null) return;
-    if (index + 1 < lists.get(key).length) {
-      index += 1;
-      play();
-    } else stop();
-  });
-  audio.addEventListener('error', () => {
-    if (key === null) return;
-    stop();
-    toast(navigator.onLine === false ? 'Recitation needs a connection unless it has been downloaded.' : 'This recitation could not be played.');
-  });
 
   return {
-    add(name, urls) {
-      lists.set(name, urls);
+    add(name, files, about) {
+      sounds.set(name, { files, about });
       return name;
     },
     toggle(name) {
-      if (key === name) {
-        if (audio.paused) audio.play().catch(() => {});
-        else audio.pause();
-        return;
-      }
-      key = name;
-      index = 0;
-      play();
+      if (player.key !== name) {
+        const { files, about } = sounds.get(name);
+        player.play(name, files, { about, otherSource: otherSourceUrl });
+      } else if (player.state === 'paused') player.resume();
+      else player.pause();
     },
-    stop,
+    /** The sounds of the buttons on the page, the first file of each and then the second of the first. */
+    warm() {
+      const shown = [...root.querySelectorAll('[data-sound]')].map((button) => sounds.get(button.dataset.sound).files);
+      if (shown.length && player.key === null) warm([...shown.map((files) => files[0]), shown[0][1]]);
+    },
+    stop: () => player.stop(),
     refresh,
   };
 }

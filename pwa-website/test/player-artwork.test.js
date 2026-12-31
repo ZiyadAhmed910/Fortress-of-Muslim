@@ -31,9 +31,15 @@ function fakeDocument() {
 }
 
 describe('the lock-screen picture', () => {
-  it('draws a name card for every surah', () => {
+  // Without a Cache API, as here, no picture can be had, which is when the card is drawn.
+  const noPicture = (surah) => loadSurahPicture(surah.number);
+
+  it('draws a name card for a surah whose picture cannot be had', async () => {
     for (const surah of [fatihah, baqarah, imran, ikhlas]) {
       const { doc, drawn } = fakeDocument();
+      expect(artworkFor(surah, doc)[0].src).toBe('icons/icon-192.png?v=build-dev');
+      expect(drawn).toEqual([]);
+      await noPicture(surah);
       const [art] = artworkFor(surah, doc);
       expect(art.src).toMatch(/^data:image\/jpeg/);
       expect(art.sizes).toBe('512x512');
@@ -42,8 +48,9 @@ describe('the lock-screen picture', () => {
     }
   });
 
-  it('draws each card once and reuses it', () => {
+  it('draws each card once and reuses it', async () => {
     const { doc, drawn } = fakeDocument();
+    await noPicture({ number: 50 });
     const first = artworkFor({ number: 50, nameArabic: 'ق' }, doc);
     const again = artworkFor({ number: 50, nameArabic: 'ق' }, doc);
     expect(again).toEqual(first);
@@ -106,18 +113,29 @@ describe('each surah\'s own picture', () => {
     expect(surahPictureUrl(114)).toBe('assets/surah-art/114.jpg?v=1');
   });
 
-  it('shows the name card first, then the picture once it has arrived', async () => {
+  it('shows the app icon first, then the picture once it has arrived', async () => {
     const { stored } = fakeStorage();
-    const { doc } = fakeDocument();
+    const { doc, drawn } = fakeDocument();
     const ready = vi.fn();
     const [first] = artworkFor({ number: 113, nameArabic: 'الفلق' }, doc, ready);
-    expect(first.src).toBe('data:image/jpeg;base64,AAAA');
+    // Drawing the name takes a phone's whole attention just as the recitation is starting, so it waits.
+    expect(first.src).toBe('icons/icon-192.png?v=build-dev');
+    expect(drawn).toEqual([]);
     await vi.waitFor(() => expect(ready).toHaveBeenCalledWith(113));
     const [picture] = artworkFor({ number: 113, nameArabic: 'الفلق' }, doc, ready);
     expect(picture.src).toMatch(/^data:image\/jpeg;base64,/);
     expect(picture.src).not.toBe(first.src);
     expect(picture.sizes).toBe('512x512');
     expect([...stored.keys()]).toEqual(['assets/surah-art/113.jpg?v=1']);
+  });
+
+  it('says so when the picture cannot be fetched, so that the name card takes its place', async () => {
+    fakeStorage({ online: false });
+    const { doc } = fakeDocument();
+    const over = vi.fn();
+    artworkFor({ number: 98, nameArabic: 'البينة' }, doc, over);
+    await vi.waitFor(() => expect(over).toHaveBeenCalledWith(98));
+    expect(artworkFor({ number: 98, nameArabic: 'البينة' }, doc, over)[0].src).toBe('data:image/jpeg;base64,AAAA');
   });
 
   it('keeps the name card when the picture cannot be fetched, and does not ask again at every ayah', async () => {

@@ -4,6 +4,7 @@
 // come from the reader's own classes (.tj-* in css/online.css), so the guide can never teach a different one.
 // It plays a reciter, never a made-up voice, and it does not listen to the person or judge them.
 import { escapeHtml, toast } from '../utils.js';
+import { createPlayer, warm } from '../on-demand/sound.js';
 import { ayahAudioUrl, currentReciter, otherSourceUrl, stopPlayback, wordAudioUrl } from '../quran-audio.js';
 import { askFind, askLength, askName, mixFor } from './tajweed-practice.js';
 
@@ -68,45 +69,40 @@ export async function mount(root, ctx) {
   let keys = null;       // what the number keys do on this screen
 
   // ---- Hearing it --------------------------------------------------------------------------------------
-  const audio = new Audio();
+  // Pressed again, a sound stops: these are a few words long, so there is nothing to come back to.
   let playButton = null;
-  let triedOther = false;
-  const setPlaying = (button, state) => {
-    if (!button) return;
-    button.dataset.state = state;
-    button.querySelector('.tjg-play-icon').innerHTML = state === 'playing' ? ICONS.stop : ICONS.play;
-    button.lastElementChild.textContent = state === 'playing' ? 'Stop' : button.dataset.word ? 'Hear the word' : 'Hear the ayah';
-  };
-  const quiet = () => {
-    audio.pause();
-    setPlaying(playButton, '');
-    playButton = null;
-  };
-  const couldNot = () => {
-    quiet();
-    toast(ctx.online() ? 'The recitation did not load. Try again.' : 'You need a connection to hear the recitation.');
-  };
-  audio.addEventListener('ended', quiet);
-  audio.addEventListener('playing', () => setPlaying(playButton, 'playing'));
-  audio.addEventListener('error', () => {
-    if (!playButton) return;
-    const other = triedOther ? null : otherSourceUrl(audio.src);
-    triedOther = true;
-    if (!other) return couldNot();
-    audio.src = other;
-    audio.play().catch(() => {});
+  const player = createPlayer({
+    signal: ctx.signal,
+    onState(button, state) {
+      button.dataset.state = state;
+      button.querySelector('.tjg-play-icon').innerHTML = state === 'playing' ? ICONS.stop : ICONS.play;
+      button.lastElementChild.textContent = state === 'playing' ? 'Stop' : button.dataset.word ? 'Hear the word' : 'Hear the ayah';
+      if (state === 'paused') player.stop();
+      if (state === 'playing') getReady({ heard: button });
+      if (!state) playButton = null;
+    },
+    onFail: () => toast(ctx.online() ? 'The recitation did not load. Try again.' : 'You need a connection to hear the recitation.'),
   });
+  const quiet = () => player.stop();
+  const fileOf = (key, word) => {
+    const [s, a] = key.split(':').map(Number);
+    return word ? wordAudioUrl(s, a, Number(word)) : ayahAudioUrl(currentReciter().id, s, a);
+  };
+  const soundOf = ({ k, h, w }) => fileOf(k, h ? w : null);
   function hear(button) {
     const again = button === playButton;
     quiet();
     if (again) return;
     stopPlayback();
-    const [s, a] = button.dataset.hear.split(':').map(Number);
     playButton = button;
-    triedOther = false;
-    setPlaying(button, 'loading');
-    audio.src = button.dataset.word ? wordAudioUrl(s, a, Number(button.dataset.word)) : ayahAudioUrl(currentReciter().id, s, a);
-    audio.play().catch(() => {});
+    const [surah, ayah] = button.dataset.hear.split(':').map(Number);
+    const about = button.dataset.word ? { surah, ayah, part: 'one word', album: 'Tajweed' } : { surah, ayah, artist: currentReciter().name, album: 'Tajweed' };
+    player.play(button, fileOf(button.dataset.hear, button.dataset.word), { about, otherSource: otherSourceUrl });
+  }
+  /** Gets the sounds on this screen ready, from the one after `heard` on, and then any others given. */
+  function getReady({ heard = null, others = [] } = {}) {
+    const buttons = [...root.querySelectorAll('[data-hear]')];
+    warm([...buttons.slice(buttons.indexOf(heard) + 1).map(({ dataset }) => fileOf(dataset.hear, dataset.word)), ...others.map(soundOf)]);
   }
   const hearButton = ({ k, h, w }, { label = true } = {}) => `<button class="tjg-play" type="button" data-hear="${k}"${h ? ` data-word="${w}"` : ''}>
     <span class="tjg-play-icon">${ICONS.play}</span><span class="${label ? '' : 'visually-hidden'}">${h ? 'Hear the word' : 'Hear the ayah'}</span></button>`;
@@ -163,6 +159,7 @@ export async function mount(root, ctx) {
         <button class="tjg-other" type="button" data-other-ayah>Another ayah ${ICONS.next}</button>
       </div>`;
     choose(0);
+    getReady({ others: [guide.show[(showing + 1) % guide.show.length]] });
     if (focus) $(focus)?.focus({ preventScroll: true });
   }
 
@@ -278,6 +275,7 @@ export async function mount(root, ctx) {
         <nav class="tjg-steps" aria-label="Other rules">${step(lessons[at - 1], 'previous')}${step(lessons[at + 1], 'next')}</nav>
       </div>
     </article>`, { title: lesson.name, subtitle: lesson.term });
+    getReady();
     $('h2').focus({ preventScroll: true });
   }
 
@@ -289,6 +287,7 @@ export async function mount(root, ctx) {
     const group = section.dataset.group;
     const n = group === 'pairs' ? Number(button.dataset.pair) : lesson[group].by[button.dataset.letter];
     section.querySelector('.tjg-examples').innerHTML = exampleCard(guide.ex[n], group === 'more' ? { cls: [] } : lesson);
+    getReady();
   }
 
   const basicsPage = () => show(`<article class="tjg tjg-text">
@@ -325,6 +324,8 @@ export async function mount(root, ctx) {
              <div class="tjg-options">${question.options.map((option, i) => `<button type="button" data-option="${escapeHtml(option.id)}"><span class="tjg-key" aria-hidden="true">${'ABCD'[i]}</span><span><strong>${escapeHtml(option.text)}</strong>${option.small ? `<small>${escapeHtml(option.small)}</small>` : ''}</span><span class="tjg-mark"></span></button>`).join('')}</div>`}
         <div class="tjg-sheet" role="status" hidden></div>
       </div>`, { title, subtitle: 'Practice', next: { keys: question.find ? null : (n) => question.options[n] && answer(question.options[n].id) } });
+      // The sound is offered with the answer, so there is time to fetch it, and the next question's.
+      getReady({ others: [question, questions[at + 1]].filter(Boolean).map((each) => each.find ?? each.example) });
       if (at) $('.tjg-ask').focus({ preventScroll: true });
 
       function finish(right, wrongText) {
@@ -467,9 +468,7 @@ export async function mount(root, ctx) {
   return {
     onRoute: route,
     unmount() {
-      playButton = null;
-      audio.pause();
-      audio.removeAttribute('src');
+      player.stop();
     },
   };
 }
