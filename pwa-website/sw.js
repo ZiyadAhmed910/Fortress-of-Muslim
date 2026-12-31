@@ -37,6 +37,8 @@ const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
 // surah plays or when its audio is downloaded. Its own cache, kept across deploys like the audio.
 const SURAH_ART_CACHE = 'fortress-surah-art-v1';
 const isSurahArt = (url) => url.pathname.includes('/assets/surah-art/');
+// Everything the app needs to start. A module that js/app.js reaches and this list does not is missing
+// after an update until the next connection, and without it nothing starts (test/sw-shell.test.js).
 const ASSETS = [
   './',
   './index.html',
@@ -70,6 +72,7 @@ const ASSETS = [
   `./js/prayer.js?v=${APP_VERSION}`,
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
+  `./js/quran-juz.js?v=${APP_VERSION}`,
   `./js/player-artwork.js?v=${APP_VERSION}`,
   `./js/quran-verse-search.js?v=${APP_VERSION}`,
   `./js/onboarding.js?v=${APP_VERSION}`,
@@ -78,7 +81,9 @@ const ASSETS = [
   `./js/reminders.js?v=${APP_VERSION}`,
   `./js/reader.js?v=${APP_VERSION}`,
   `./js/routes.js?v=${APP_VERSION}`,
+  `./js/seo.js?v=${APP_VERSION}`,
   `./js/settings.js?v=${APP_VERSION}`,
+  `./js/sky.js?v=${APP_VERSION}`,
   `./js/state.js?v=${APP_VERSION}`,
   `./js/storage.js?v=${APP_VERSION}`,
   `./js/tasbih.js?v=${APP_VERSION}`,

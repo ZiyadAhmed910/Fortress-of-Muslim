@@ -166,7 +166,7 @@
     <script src="js/splash.js?v=build-dev"></script>
     <div id="bootFallback" hidden style="position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:1.5rem;background:rgba(20,20,18,0.72);font-family:system-ui,sans-serif;">
       <div style="max-width:22rem;padding:1.5rem;border-radius:0.9rem;background:#fff;color:#1a1a18;text-align:center;box-shadow:0 1rem 2.5rem rgba(0,0,0,0.35);">
-        <p style="margin:0 0 0.9rem;font-size:1rem;line-height:1.5;">This app didn't finish loading properly -- this can happen right after an update. Reloading with a fresh copy usually fixes it.</p>
+        <p id="bootFallbackText" role="status" style="margin:0 0 0.9rem;font-size:1rem;line-height:1.5;">This app didn't finish loading properly -- this can happen right after an update. Reloading with a fresh copy usually fixes it.</p>
         <button id="bootFallbackReload" type="button" style="width:100%;padding:0.75rem 1rem;border:0;border-radius:0.6rem;background:#0b6f73;color:#fff;font-size:1rem;font-weight:700;">Reload app</button>
         <details style="margin-top:0.9rem;text-align:left;">
           <summary style="cursor:pointer;font-size:0.85rem;color:#5a5a54;">What went wrong?</summary>
@@ -248,6 +248,23 @@
           if (!button) return;
           button.disabled = true;
           button.textContent = 'Reloading...';
+          // Nothing is taken away until a fresh copy is known to be within reach: without a connection this
+          // used to leave a phone with no app at all. The question is asked past every cache, and the answer
+          // read, because a hotel's sign-in page answers too.
+          var asked = fetch('sw.js?reset=' + Date.now(), { cache: 'no-store' }).then(function (response) {
+            return response.ok ? response.text() : '';
+          }).then(function (text) {
+            if (text.indexOf('APP_VERSION') < 0) throw new Error('not the app');
+          });
+          var tooLong = new Promise(function (_, reject) { setTimeout(reject, 15000); });
+          Promise.race([asked, tooLong]).then(startClean, function () {
+            document.getElementById('bootFallbackText').textContent = 'The app could not be reached, so nothing was changed, and everything saved on this device is still here. Check the connection, then press Reload app again.';
+            button.disabled = false;
+            button.textContent = 'Reload app';
+          });
+        });
+
+        function startClean() {
           var cleanup = [];
           if ('serviceWorker' in navigator) {
             cleanup.push(navigator.serviceWorker.getRegistrations()
@@ -255,8 +272,13 @@
               .catch(function () {}));
           }
           if ('caches' in window) {
+            // Only the app's own files, one cache for each build (sw.js). The saved Quran, recitations and
+            // pictures are in caches of their own, and nothing in them can stop the app from opening.
             cleanup.push(caches.keys()
-              .then(function (keys) { return Promise.all(keys.map(function (key) { return caches.delete(key); })); })
+              .then(function (keys) {
+                return Promise.all(keys.filter(function (key) { return key.indexOf('fortress-of-muslim-') === 0; })
+                  .map(function (key) { return caches.delete(key); }));
+              })
               .catch(function () {}));
           }
           // Unregistering the worker and clearing CacheStorage leaves the browser HTTP cache
@@ -268,7 +290,7 @@
           Promise.all(cleanup)
             .then(function () { return fetch(escapeUrl, { cache: 'reload' }).catch(function () {}); })
             .finally(function () { location.replace(escapeUrl); });
-        });
+        }
       })();
     </script>
     <div id="app" class="app-shell">
