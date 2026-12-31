@@ -18,7 +18,7 @@ export function screenView(stage) {
   const words = (q) => `<p class="ask${long(q)}" dir="auto">${esc(q.prompt)}</p>`;
   const arabic = (q) => (q.arabic ? `<p class="ar" dir="rtl" lang="ar">${esc(q.arabic)}</p>` : '');
   const picture = (q) => (q.image ? `<img class="pic" src="/${esc(q.image.src.replace(/^\/+/, ''))}" alt="${esc(q.image.alt)}">` : '');
-  const top = (v) => `<div class="top"><span>Question <b>${v.n}</b> of ${v.total}</span>${v.locked || v.solo ? '' : `<span>Join late: ${esc(location.host)}/class <b>${spaced(v.code)}</b></span>`}</div>`;
+  const top = (v) => `<div class="top"><span>Question <b>${v.n}</b> of ${v.total}</span>${v.locked || v.solo ? '' : `<span><i>Join late: ${esc(location.host)}/class</i> <em>Code</em> <b>${spaced(v.code)}</b></span>`}</div>`;
   const show = (key, html) => {
     const fresh = key !== drawn;
     drawn = key;
