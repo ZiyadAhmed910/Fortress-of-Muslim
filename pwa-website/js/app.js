@@ -29,6 +29,7 @@ import { initReminders, openAdhkarFromNotification } from './reminders.js';
 import { initTasbih } from './tasbih.js';
 import { openCanonicalRoute, shortcutScreen } from './routes.js';
 import { activateCalendar } from './calendar.js';
+import { backFromOther, initOthers, isOtherOpen } from './others.js';
 
 init();
 
@@ -51,6 +52,7 @@ async function init() {
   initPrayer();
   initReminders();
   initTasbih();
+  initOthers({ goTo: setContentMode });
   initContentModes();
   initOnboarding({
     goTo: setContentMode,
@@ -101,7 +103,11 @@ async function init() {
   }
 
   setupServiceWorker();
-  window.addEventListener('popstate', () => openCanonicalRoute());
+  window.addEventListener('popstate', async () => {
+    const handled = await openCanonicalRoute();
+    // Others is the one tab with an address of its own, so Back out of it arrives at a plain "/".
+    if (!handled && state.contentMode === 'others') setContentMode(state.modeBeforeOthers);
+  });
 }
 
 // The boot fallback's recovery lands on ?reset=<timestamp> so the request cannot match any cache
@@ -169,9 +175,10 @@ function bindEvents() {
     filterList();
   });
 
-  // One back button serves both readers: the Quran reader opens over the Quran tab rather than the
+  // One back button serves both readers and the Others features: the Quran reader opens over the Quran tab rather than the
   // shared reader view, so it closes itself before falling through to the dua reader's own handling.
   els.backButton.addEventListener('click', () => {
+    if (isOtherOpen()) return backFromOther();
     if (isSurahOpen()) return showSurahList();
     showHome();
   });

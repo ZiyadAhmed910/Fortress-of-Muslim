@@ -27,6 +27,7 @@ const ICONS = {
   hadith: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   ask: '<path d="M12 3a7 7 0 0 0-4 12.7V20l4-2 4 2v-4.3A7 7 0 0 0 12 3Z"/><path d="M9.5 10a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.7 1.1-1.7 2.2M12 16h.01"/>',
   prayer: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/>',
+  others: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><circle cx="16.75" cy="16.75" r="3.25"/>',
   qibla: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
   tasbih: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/>',
   play: '<path d="M8 5v14l11-7z"/>',
@@ -43,7 +44,7 @@ const icon = (name, className = '') => `<svg class="onboarding-glyph ${className
 // already seen before you go looking for it.
 const navStrip = (active) => `
   <div class="onboarding-nav" aria-hidden="true">
-    ${[['duas', 'Duas'], ['quran', 'Quran'], ['hadith', 'Hadith'], ['ask', 'Ask'], ['prayer', 'Prayer']]
+    ${[['duas', 'Duas'], ['quran', 'Quran'], ['hadith', 'Hadith'], ['ask', 'Ask'], ['prayer', 'Prayer'], ['others', 'Others']]
       .map(([key, label]) => `
         <span class="onboarding-tab${key === active ? ' is-active' : ''}">
           ${icon(key)}<small>${label}</small>
@@ -69,7 +70,7 @@ const STEPS = [
   },
   {
     title: 'Everything sits on one bar',
-    body: 'These five tabs are the whole app. Prayer holds prayer times, qibla, the tasbih counter and the Islamic calendar.',
+    body: 'These tabs are the whole app. Prayer holds prayer times, qibla, the tasbih counter and the Islamic calendar. Others is a menu of things to learn and quick tools.',
     visual: () => navStrip('prayer'),
   },
   {

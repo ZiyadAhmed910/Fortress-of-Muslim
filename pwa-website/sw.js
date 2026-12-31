@@ -48,6 +48,7 @@ const ASSETS = [
   `./css/settings.css?v=${APP_VERSION}`,
   `./css/feedback.css?v=${APP_VERSION}`,
   `./css/online.css?v=${APP_VERSION}`,
+  `./css/others.css?v=${APP_VERSION}`,
   `./css/responsive.css?v=${APP_VERSION}`,
   `./js/app.js?v=${APP_VERSION}`,
   `./js/app-config.js?v=${APP_VERSION}`,
@@ -67,6 +68,10 @@ const ASSETS = [
   `./js/layout.js?v=${APP_VERSION}`,
   `./js/modes.js?v=${APP_VERSION}`,
   `./js/online.js?v=${APP_VERSION}`,
+  // The Others menu itself. The features in it are deliberately not here: each is fetched, and kept,
+  // the first time someone opens it (js/others.js).
+  `./js/others.js?v=${APP_VERSION}`,
+  `./js/others-registry.js?v=${APP_VERSION}`,
   `./js/prayer.js?v=${APP_VERSION}`,
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
@@ -224,6 +229,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+  // The live classroom quiz is a separate Worker's pages, not this app's shell.
+  if (/^\/class(\/|$)/.test(url.pathname)) return;
   // A surah's picture comes from its saved copy, else the network. The page does the saving, so a
   // picture fetched only to look at is not stored twice, in this build's cache as well.
   if (isSurahArt(url)) {

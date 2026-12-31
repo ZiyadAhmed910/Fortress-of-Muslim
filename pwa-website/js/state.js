@@ -25,6 +25,8 @@ export const state = {
   waitingWorker: null,
   refreshing: false,
   contentMode: 'duas',
+  // Where the browser's Back goes from the Others menu.
+  modeBeforeOthers: 'duas',
   quranSurah: null,
   // The juz being read, once one has been opened from the Juz list. Null while browsing by surah,
   // which is what keeps the reader's juz strip out of the way of anyone who never asked for it.

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:44:01.773Z",
+  "generatedAt": "2026-12-31T17:14:45.106Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -937,7 +937,7 @@
     },
     {
       "path": "pwa-website/edge/pages.js",
-      "lines": 150,
+      "lines": 176,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -945,7 +945,7 @@
     },
     {
       "path": "pwa-website/edge/worker.js",
-      "lines": 174,
+      "lines": 181,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -961,7 +961,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 232,
+      "lines": 239,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1001,7 +1001,7 @@
     },
     {
       "path": "pwa-website/js/constants.js",
-      "lines": 3,
+      "lines": 4,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1017,7 +1017,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 185,
+      "lines": 188,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1073,7 +1073,7 @@
     },
     {
       "path": "pwa-website/js/modes.js",
-      "lines": 85,
+      "lines": 91,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "pwa-website/js/onboarding.js",
-      "lines": 202,
+      "lines": 203,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1098,6 +1098,22 @@
     {
       "path": "pwa-website/js/online.js",
       "lines": 22,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/others-registry.js",
+      "lines": 73,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/others.js",
+      "lines": 332,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1185,7 +1201,7 @@
     },
     {
       "path": "pwa-website/js/routes.js",
-      "lines": 63,
+      "lines": 72,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1216,8 +1232,16 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/splash.js",
+      "lines": 197,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/state.js",
-      "lines": 48,
+      "lines": 50,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1257,7 +1281,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 326,
+      "lines": 334,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1362,6 +1386,14 @@
     {
       "path": "pwa-website/test/offline-library.test.js",
       "lines": 126,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/others.test.js",
+      "lines": 138,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1506,6 +1538,14 @@
     {
       "path": "pwa-website/test/sky.test.js",
       "lines": 232,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/splash.test.js",
+      "lines": 95,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2990,6 +3030,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "pwa-website/js/others.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/seo.js"
       ]
@@ -3140,6 +3181,14 @@
         "apps/auth/src/admin-plane.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/src/index.ts"
+      ]
+    },
+    {
+      "name": "automated",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/splash.test.js"
       ]
     },
     {
@@ -3639,6 +3688,14 @@
       ],
       "referencedBy": [
         "apps/auth/src/admin-plane.ts"
+      ]
+    },
+    {
+      "name": "does",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/others.test.js"
       ]
     },
     {
@@ -4418,7 +4475,8 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/src/lib/hisn-chapters.ts",
-        "apps/api/src/repositories/d1-content-repository.ts"
+        "apps/api/src/repositories/d1-content-repository.ts",
+        "pwa-website/js/others-registry.js"
       ]
     },
     {
@@ -4782,6 +4840,14 @@
       ]
     },
     {
+      "name": "starts",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others.js"
+      ]
+    },
+    {
       "name": "storage",
       "kind": "unknown",
       "definedIn": [],
@@ -4880,6 +4946,7 @@
         "pwa-website/js/hijri.js",
         "pwa-website/js/offline-library.js",
         "pwa-website/js/onboarding.js",
+        "pwa-website/js/others.js",
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
@@ -4887,6 +4954,7 @@
         "pwa-website/js/quran.js",
         "pwa-website/js/seo.js",
         "pwa-website/js/sky.js",
+        "pwa-website/js/splash.js",
         "pwa-website/js/state.js",
         "pwa-website/js/storage.js",
         "pwa-website/sw.js",
@@ -4898,6 +4966,7 @@
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/hijri.test.js",
         "pwa-website/test/offline-library.test.js",
+        "pwa-website/test/others.test.js",
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",
         "pwa-website/test/quran-audio-host.test.js",
