@@ -10,7 +10,7 @@
 //   /class/screen/<view key>      the big screen
 //   /class/powerpoint             the big screen as a PowerPoint add-in, and /class/powerpoint.xml
 //   /class/api/...                opening a room, looking up a code
-//   /class/live/<room id>         the WebSocket
+//   /class/live/<room id>         the WebSocket, and /poll under it for networks that block sockets
 
 import { catalogue } from './bank';
 import type { Env } from './env';
@@ -30,7 +30,12 @@ async function page(request: Request, env: Env, name: Page): Promise<Response> {
   if (!file.ok) return new Response('Not found', { status: 404 });
   const nonce = crypto.randomUUID().replaceAll('-', '');
   let html = await file.text();
-  if (name === 'student') html = html.replaceAll('__NONCE__', nonce);
+  if (name === 'student') {
+    // Its connection code is the same file the other pages load, written in so that nothing else has
+    // to be fetched. A function, because a plain replacement would read "$'" in the code as a command.
+    const pipe = await (await env.ASSETS.fetch(new Request(new URL('/static/pipe.js', url)))).text();
+    html = html.replaceAll('__NONCE__', nonce).replace('__PIPE__', () => pipe.replace(/^\/\/.*\n/gm, '').replace('export function', 'function'));
+  }
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
@@ -72,6 +77,13 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/class/, '').replace(/\/+$/, '');
     if (path === '/api/rooms') return request.method === 'POST' ? openRoom(request, env) : json({ error: 'method' }, 405);
+    // The same conversation as the socket, for networks that block those (public/static/pipe.js).
+    const asking = /^\/live\/([a-z2-9]{20})\/poll$/.exec(path)?.[1];
+    if (asking) {
+      if (request.method !== 'POST') return json({ error: 'method' }, 405);
+      if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
+      return env.ROOMS.getByName(asking).fetch(request);
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
 
     const live = /^\/live\/([a-z2-9]{20})$/.exec(path)?.[1];

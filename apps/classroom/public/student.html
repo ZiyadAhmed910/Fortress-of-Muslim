@@ -70,8 +70,9 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
 <script nonce="__NONCE__">
 (function () {
   'use strict';
+__PIPE__
   var app = document.getElementById('app'), net = document.getElementById('net');
-  var KEY = 'halaqa', me = null, ws = null, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '';
+  var KEY = 'halaqa', me = null, pipe = null, up = false, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '';
   try { me = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { me = null; }
   function keep() { try { me ? sessionStorage.setItem(KEY, JSON.stringify(me)) : sessionStorage.removeItem(KEY); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -115,7 +116,7 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
     offline: 'No connection. Check your internet and try again.'
   };
   function askCode(why, code) {
-    quit = true; if (ws) ws.close(); ws = null; me = null; keep(); net.hidden = true; drawn = '';
+    quit = true; drop(); me = null; keep(); net.hidden = true; drawn = '';
     show(MARK + '<h1>Join your class</h1><p class="sub">Type the six numbers on the big screen.</p>'
       + '<form id="f"><input id="code" inputmode="numeric" autocomplete="off" pattern="[0-9 ]*" maxlength="7" aria-label="Class code" placeholder="000000" value="' + esc(code || '') + '">'
       + '<button class="go">Join</button></form><p class="err" role="alert">' + esc(WHY[why] || '') + '</p>', true);
@@ -141,39 +142,40 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
     $('#pick').onclick = function () { say({ t: 'join', code: me.code, pick: true }); };
     if (!why) $('#name').focus();
   }
-  function say(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+  function say(m) { if (up) pipe.send(JSON.stringify(m)); }
+  function drop() { var p = pipe; pipe = null; up = false; if (p) p.close(); }
 
   function connect() {
     quit = false;
-    var s = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/class/live/' + me.room);
-    s.onopen = function () {
-      if (s !== ws) return;
-      tries = 0; pingAt = 0; net.hidden = true;
-      if (me.token) say({ t: 'join', code: me.code, id: me.id, token: me.token });
-      else if (drawn !== 'name') say({ t: 'join', code: me.code, knock: true });
-    };
-    s.onmessage = function (e) {
-      if (s !== ws) return;
-      if (e.data === 'pong') { pingAt = 0; return; }
-      hear(JSON.parse(e.data));
-    };
-    s.onclose = function (e) {
-      if (s !== ws || quit) return;
-      ws = null;
-      if (e.code === 4001) return over('You opened this quiz somewhere else.', 'This page has stopped so that you play in one place.');
-      net.hidden = false;
-      setTimeout(function () { if (!quit && !ws && me) connect(); }, Math.min(5000, 400 * Math.pow(1.7, tries++)) * (.7 + Math.random() * .6));
-    };
+    var mine = pipe = openPipe(me.room, {
+      open: function () {
+        if (quit) return;
+        up = true; tries = 0; pingAt = 0; net.hidden = true;
+        if (me.token) say({ t: 'join', code: me.code, id: me.id, token: me.token });
+        else if (drawn !== 'name') say({ t: 'join', code: me.code, knock: true });
+      },
+      message: function (text) {
+        if (mine !== pipe) return;
+        if (text === 'pong') { pingAt = 0; return; }
+        hear(JSON.parse(text));
+      },
+      close: function (code) {
+        if (mine !== pipe || quit) return;
+        pipe = null; up = false;
+        if (code === 4001) return over('You opened this quiz somewhere else.', 'This page has stopped so that you play in one place.');
+        net.hidden = false;
+        setTimeout(function () { if (!quit && !pipe && me) connect(); }, Math.min(5000, 400 * Math.pow(1.7, tries++)) * (.7 + Math.random() * .6));
+      }
+    });
   }
   // A phone that slept can hold a dead connection that never says so.
-  setInterval(function () {
-    if (!ws || ws.readyState !== 1) return;
-    if (pingAt && Date.now() - pingAt > 8000) { pingAt = 0; return ws.close(); }
-    if (!pingAt) { pingAt = Date.now(); ws.send('ping'); }
-  }, 20000);
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && ws && ws.readyState === 1) { pingAt = Date.now(); ws.send('ping'); setTimeout(function () { if (pingAt && ws) { pingAt = 0; ws.close(); } }, 3000); }
-  });
+  function check(wait) {
+    if (!up || pingAt) return;
+    pingAt = Date.now(); pipe.send('ping');
+    setTimeout(function () { if (pingAt && pipe) { pingAt = 0; pipe.close(); } }, wait);
+  }
+  setInterval(function () { check(8000); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(3000); });
 
   function hear(m) {
     if (m.t === 'in') { me.id = m.id; me.token = m.token; keep(); }
@@ -188,7 +190,7 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
     else if (m.t === 'you') { view = m; view.at = Date.now(); draw(); }
   }
   function over(title, text) {
-    quit = true; me = null; keep(); net.hidden = true; drawn = 'over';
+    quit = true; drop(); me = null; keep(); net.hidden = true; drawn = 'over';
     show(MARK + '<h1>' + esc(title) + '</h1><p class="sub">' + esc(text) + '</p><form id="f"><button class="go">Join another class</button></form>', true);
     $('#f').onsubmit = function (e) { e.preventDefault(); askCode(); };
   }
@@ -239,7 +241,7 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
   }
   function tap(i) {
     if (!view || view.phase !== 'open' || view.choice != null || sent) return;
-    if (!ws || ws.readyState !== 1) return;
+    if (!up) return;
     sent = i + 1; say({ t: 'answer', n: view.n, choice: i });
     if (navigator.vibrate) navigator.vibrate(18);
     paint();

@@ -23,11 +23,41 @@ const HELLO_MS = 15_000;
 
 type Seat = { room: string; role: 'new'; at: number } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
 
+/** Someone connected, by a socket or by asking. */
+interface Conn {
+  /** The same object for as long as this connection lasts. */
+  self: object;
+  seat: Seat | null;
+  sit(seat: Seat): void;
+  send(text: string): void;
+  close(code: number, reason: string): void;
+}
+
+// A page that cannot hold a socket asks for news and is kept waiting until there is some. These are
+// in memory only: the waiting request keeps this object alive, and a page whose place is lost all
+// the same is told so, and introduces itself again.
+const ASK_MS = 20_000;
+const GONE_MS = 12_000;
+class Asker implements Conn {
+  self = this;
+  seat: Seat | null;
+  queue: string[] = [];
+  shut = 0;
+  seen = Date.now();
+  wake: (() => void) | null = null;
+  constructor(seat: Seat) { this.seat = seat; }
+  sit(seat: Seat) { this.seat = seat; }
+  send(text: string) { this.queue.push(text); this.wake?.(); }
+  close(code: number) { this.shut = code; this.seat = null; this.wake?.(); }
+  get gone() { return !this.wake && Date.now() - this.seen > GONE_MS; }
+}
+
 export class Room extends DurableObject<Env> {
   private game: Game | null = null;
   private players: Player[] = [];
   private answers: Answer[] = [];
-  private chatter = new WeakMap<WebSocket, { n: number; until: number }>();
+  private askers = new Map<string, Asker>();
+  private chatter = new WeakMap<object, { n: number; until: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -82,13 +112,12 @@ export class Room extends DurableObject<Env> {
     this.answers = [];
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
-    for (const ws of this.ctx.getWebSockets()) {
-      const seat = this.seat(ws);
-      if (seat?.role === 'student') {
-        this.send(ws, { t: 'over' });
-        this.hangUp(ws, 4003, 'room closed');
-      } else if (seat && seat.role !== 'new') {
-        this.send(ws, { t: 'empty' });
+    for (const conn of this.conns()) {
+      if (conn.seat?.role === 'student') {
+        this.send(conn, { t: 'over' });
+        conn.close(4003, 'room closed');
+      } else if (conn.seat && conn.seat.role !== 'new') {
+        this.send(conn, { t: 'empty' });
       }
     }
     if (game) await this.env.DIRECTORY.getByName('codes').release(game.code, game.room);
@@ -96,165 +125,211 @@ export class Room extends DurableObject<Env> {
 
   // ---------------------------------------------------------------- connections
 
+  private wrap(ws: WebSocket): Conn {
+    return {
+      self: ws,
+      seat: ws.readyState === WebSocket.OPEN ? (ws.deserializeAttachment() as Seat | null) : null,
+      sit(seat) { this.seat = seat; ws.serializeAttachment(seat); },
+      send(text) { try { ws.send(text); } catch { /* it went away; its close event follows */ } },
+      close(code, reason) { try { ws.close(code, reason); } catch { /* already closed */ } },
+    };
+  }
+
+  private conns(): Conn[] {
+    for (const [sid, asker] of this.askers) if (asker.gone) this.askers.delete(sid);
+    return [...this.ctx.getWebSockets().map((ws) => this.wrap(ws)), ...this.askers.values()];
+  }
+
   override async fetch(request: Request): Promise<Response> {
+    const path = new URL(request.url).pathname.split('/');
+    if (path.at(-1) === 'poll') return this.asked(request, path.at(-2) ?? '');
     if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
-    const room = new URL(request.url).pathname.split('/').pop() ?? '';
-    const now = Date.now();
-    const open = this.ctx.getWebSockets();
-    // Somebody who connects and never says who they are is not left holding a place.
-    for (const ws of open) {
-      const seat = this.seat(ws);
-      if (seat?.role === 'new' && now - seat.at > HELLO_MS) this.hangUp(ws, 4008, 'no introduction');
-    }
-    if (open.length >= MAX_SOCKETS) return new Response('This room is full', { status: 503 });
+    if (!this.hasRoom()) return new Response('This room is full', { status: 503 });
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    pair[1].serializeAttachment({ room, role: 'new', at: now } satisfies Seat);
+    pair[1].serializeAttachment({ room: path.at(-1) ?? '', role: 'new', at: Date.now() } satisfies Seat);
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
-  private seat(ws: WebSocket): Seat | null {
-    return ws.readyState === WebSocket.OPEN ? (ws.deserializeAttachment() as Seat | null) : null;
+  private hasRoom(): boolean {
+    const now = Date.now();
+    const open = this.conns();
+    // Somebody who connects and never says who they are is not left holding a place.
+    for (const conn of open) if (conn.seat?.role === 'new' && now - conn.seat.at > HELLO_MS) conn.close(4008, 'no introduction');
+    return open.length < MAX_SOCKETS;
   }
 
-  private send(ws: WebSocket, message: unknown): void {
-    try { ws.send(JSON.stringify(message)); } catch { /* it went away; its close event follows */ }
-  }
-
-  private hangUp(ws: WebSocket, code: number, reason: string): void {
-    try { ws.close(code, reason); } catch { /* already closed */ }
-  }
-
-  private online(leaving?: WebSocket): Set<number> {
-    const ids = new Set<number>();
-    for (const ws of this.ctx.getWebSockets()) {
-      const seat = ws === leaving ? null : this.seat(ws);
-      if (seat?.role === 'student') ids.add(seat.id);
+  private async asked(request: Request, room: string): Promise<Response> {
+    const text = await request.text();
+    let body: { open?: unknown; sid?: unknown; say?: unknown; bye?: unknown };
+    try {
+      body = JSON.parse(text.length > 3000 ? '' : text) as typeof body;
+    } catch { return Response.json({ error: 'not json' }, { status: 400 }); }
+    if (body.open === true) {
+      if (!this.hasRoom()) return Response.json({ error: 'full' }, { status: 503 });
+      const sid = newToken();
+      this.askers.set(sid, new Asker({ room, role: 'new', at: Date.now() }));
+      return Response.json({ sid });
     }
+    const asker = typeof body.sid === 'string' ? this.askers.get(body.sid) : undefined;
+    if (!asker) return Response.json({ error: 'gone' }, { status: 410 });
+    asker.seen = Date.now();
+    if (body.bye) {
+      this.askers.delete(body.sid as string);
+      asker.wake?.();
+      await this.left(asker);
+      return Response.json({});
+    }
+    if (typeof body.say === 'string') {
+      await this.heard(asker, body.say);
+      return Response.json({});
+    }
+    asker.wake?.();
+    if (asker.queue.length === 0 && !asker.shut) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, ASK_MS);
+        asker.wake = () => { clearTimeout(timer); resolve(); };
+      });
+      asker.wake = null;
+      asker.seen = Date.now();
+    }
+    if (asker.shut) this.askers.delete(body.sid as string);
+    return Response.json({ hear: asker.queue.splice(0), ...(asker.shut ? { shut: asker.shut } : {}) }, { headers: { 'cache-control': 'no-store' } });
+  }
+
+  private send(conn: Conn, message: unknown): void {
+    conn.send(JSON.stringify(message));
+  }
+
+  private online(leaving?: object): Set<number> {
+    const ids = new Set<number>();
+    for (const { self, seat } of this.conns()) if (self !== leaving && seat?.role === 'student') ids.add(seat.id);
     return ids;
   }
 
-  private table(leaving?: WebSocket): Table | null {
+  private table(leaving?: object): Table | null {
     return this.game && { game: this.game, players: this.players, answers: this.answers, online: this.online(leaving), now: Date.now() };
   }
 
   /** Brings the teacher and the big screen up to date; with `everyone`, each student as well. */
-  private tell(everyone: boolean, leaving?: WebSocket): void {
+  private tell(everyone: boolean, leaving?: object): void {
     const table = this.table(leaving);
     if (!table) return;
     const host = JSON.stringify({ t: 'host', ...hostView(table) });
     const screen = JSON.stringify({ t: 'screen', ...screenView(table) });
     const byId = new Map(this.players.map((p) => [p.id, p]));
-    for (const ws of this.ctx.getWebSockets()) {
-      const seat = ws === leaving ? null : this.seat(ws);
+    for (const conn of this.conns()) {
+      const seat = conn.self === leaving ? null : conn.seat;
       if (!seat || seat.role === 'new') continue;
       if (seat.role === 'student') {
         const player = everyone && byId.get(seat.id);
-        if (player) this.send(ws, { t: 'you', ...studentView(table, player) });
+        if (player) this.send(conn, { t: 'you', ...studentView(table, player) });
         continue;
       }
-      try { ws.send(seat.role === 'host' ? host : screen); } catch { /* as in send() */ }
+      conn.send(seat.role === 'host' ? host : screen);
     }
   }
 
   private tellAll = () => this.tell(true);
 
   override async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
-    const seat = this.seat(ws);
+    await this.heard(this.wrap(ws), raw);
+  }
+
+  private async heard(conn: Conn, raw: string | ArrayBuffer): Promise<void> {
+    const { seat } = conn;
     if (!seat) return;
     const now = Date.now();
-    let chatter = this.chatter.get(ws);
-    if (!chatter || chatter.until < now) this.chatter.set(ws, (chatter = { n: 0, until: now + 10_000 }));
+    let chatter = this.chatter.get(conn.self);
+    if (!chatter || chatter.until < now) this.chatter.set(conn.self, (chatter = { n: 0, until: now + 10_000 }));
     chatter.n += 1;
-    if (typeof raw !== 'string' || raw.length > 1500 || chatter.n > 40) return this.hangUp(ws, 4008, 'too much');
+    if (typeof raw !== 'string' || raw.length > 1500 || chatter.n > 40) return conn.close(4008, 'too much');
     let message: Record<string, unknown>;
     try {
       message = JSON.parse(raw) as Record<string, unknown>;
     } catch { return; }
     if (!message || typeof message !== 'object') return;
-    if (seat.role === 'new') return this.introduce(ws, seat.room, message);
+    if (seat.role === 'new') return this.introduce(conn, seat.room, message);
     if (seat.role === 'host') return this.command(message);
-    if (seat.role === 'student' && message.t === 'answer') return this.answer(ws, seat.id, message);
+    if (seat.role === 'student' && message.t === 'answer') return this.answer(conn, seat.id, message);
   }
 
-  private async introduce(ws: WebSocket, room: string, message: Record<string, unknown>): Promise<void> {
+  private async introduce(conn: Conn, room: string, message: Record<string, unknown>): Promise<void> {
     const { t, key } = message;
     if (t === 'host' && typeof key === 'string' && HOST_KEY.test(key) && (await roomIdOfHost(key)) === room) {
-      ws.serializeAttachment({ room, role: 'host' } satisfies Seat);
+      conn.sit({ room, role: 'host' } satisfies Seat);
       const table = this.table();
-      return this.send(ws, table ? { t: 'host', ...hostView(table) } : { t: 'empty' });
+      return this.send(conn, table ? { t: 'host', ...hostView(table) } : { t: 'empty' });
     }
     if (t === 'screen' && typeof key === 'string' && SHORT_KEY.test(key) && (await roomIdOf(key)) === room) {
-      ws.serializeAttachment({ room, role: 'screen' } satisfies Seat);
+      conn.sit({ room, role: 'screen' } satisfies Seat);
       const table = this.table();
-      return this.send(ws, table ? { t: 'screen', ...screenView(table) } : { t: 'empty' });
+      return this.send(conn, table ? { t: 'screen', ...screenView(table) } : { t: 'empty' });
     }
-    if (t === 'join') return this.join(ws, room, message);
-    this.hangUp(ws, 4004, 'not known');
+    if (t === 'join') return this.join(conn, room, message);
+    conn.close(4004, 'not known');
   }
 
-  private join(ws: WebSocket, room: string, message: Record<string, unknown>): void {
+  private join(conn: Conn, room: string, message: Record<string, unknown>): void {
     const { game } = this;
     // The code is checked here too: knowing which room it was last week does not let you in today.
-    if (!game || message.code !== game.code) return this.refuse(ws, 'closed');
+    if (!game || message.code !== game.code) return this.refuse(conn, 'closed');
     const back = this.players.find((p) => p.id === message.id && p.token === message.token);
-    if (back) return this.sit(ws, room, back);
+    if (back) return this.sit(conn, room, back);
     // A phone that remembers a place it no longer has (the teacher removed it) starts at the name.
-    if (message.token) return this.refuse(ws, 'removed');
-    if (game.phase === 'final') return this.refuse(ws, 'finished');
-    if (game.locked) return this.refuse(ws, 'locked');
-    if (this.players.length >= MAX_PLAYERS) return this.refuse(ws, 'full');
+    if (message.token) return this.refuse(conn, 'removed');
+    if (game.phase === 'final') return this.refuse(conn, 'finished');
+    if (game.locked) return this.refuse(conn, 'locked');
+    if (this.players.length >= MAX_PLAYERS) return this.refuse(conn, 'full');
     const taken = new Set(this.players.map((p) => nameKey(p.name)));
     let name: string | null;
     if (game.settings.names === 'given' || message.pick === true) name = friendlyName(taken);
     else {
       // A phone knocks before asking for a name, so nobody types one for a door that is closed.
-      if (message.knock === true) return this.refuse(ws, 'ask');
+      if (message.knock === true) return this.refuse(conn, 'ask');
       name = cleanName(message.name);
-      if (!name) return this.refuse(ws, 'name');
-      if (taken.has(nameKey(name))) return this.refuse(ws, 'taken');
+      if (!name) return this.refuse(conn, 'name');
+      if (taken.has(nameKey(name))) return this.refuse(conn, 'taken');
     }
     const player: Player = { id: this.players.reduce((max, p) => Math.max(max, p.id), 0) + 1, name, token: newToken() };
     this.ctx.storage.sql.exec('INSERT INTO players (id, name, token) VALUES (?, ?, ?)', player.id, player.name, player.token);
     this.players.push(player);
-    this.sit(ws, room, player);
+    this.sit(conn, room, player);
   }
 
   /** Says why not. The connection stays open, so choosing another name needs no new one. */
-  private refuse(ws: WebSocket, why: string): void {
-    this.send(ws, { t: 'no', why });
+  private refuse(conn: Conn, why: string): void {
+    this.send(conn, { t: 'no', why });
   }
 
-  private sit(ws: WebSocket, room: string, player: Player): void {
+  private sit(conn: Conn, room: string, player: Player): void {
     // One phone per place: joining again from another tab moves the place there.
-    for (const other of this.ctx.getWebSockets()) {
-      const seat = this.seat(other);
-      if (other !== ws && seat?.role === 'student' && seat.id === player.id) this.hangUp(other, 4001, 'opened elsewhere');
+    for (const other of this.conns()) {
+      if (other.self !== conn.self && other.seat?.role === 'student' && other.seat.id === player.id) other.close(4001, 'opened elsewhere');
     }
-    ws.serializeAttachment({ room, role: 'student', id: player.id } satisfies Seat);
-    this.send(ws, { t: 'in', id: player.id, token: player.token });
+    conn.sit({ room, role: 'student', id: player.id } satisfies Seat);
+    this.send(conn, { t: 'in', id: player.id, token: player.token });
     const table = this.table();
-    if (table) this.send(ws, { t: 'you', ...studentView(table, player) });
+    if (table) this.send(conn, { t: 'you', ...studentView(table, player) });
     this.tell(false);
   }
 
   override async webSocketClose(ws: WebSocket): Promise<void> {
-    await this.left(ws);
+    await this.left({ ...this.wrap(ws), seat: ws.deserializeAttachment() as Seat | null });
   }
 
   override async webSocketError(ws: WebSocket): Promise<void> {
-    await this.left(ws);
+    await this.webSocketClose(ws);
   }
 
-  private async left(ws: WebSocket): Promise<void> {
-    const seat = ws.deserializeAttachment() as Seat | null;
-    if (!this.game || seat?.role !== 'student') return;
-    if (!(await this.closeIfAllIn(ws))) this.tell(false, ws);
+  private async left(conn: Conn): Promise<void> {
+    if (!this.game || conn.seat?.role !== 'student') return;
+    if (!(await this.closeIfAllIn(conn.self))) this.tell(false, conn.self);
   }
 
   // ---------------------------------------------------------------- playing
 
-  private async answer(ws: WebSocket, id: number, message: Record<string, unknown>): Promise<void> {
+  private async answer(conn: Conn, id: number, message: Record<string, unknown>): Promise<void> {
     const { game } = this;
     const now = Date.now();
     const question = game?.questions[game.index];
@@ -266,19 +341,19 @@ export class Room extends DurableObject<Env> {
       || this.answers.some((a) => a.q === game.index && a.player === id)) {
       const table = this.table();
       const player = this.players.find((p) => p.id === id);
-      if (table && player) this.send(ws, { t: 'you', ...studentView(table, player) });
+      if (table && player) this.send(conn, { t: 'you', ...studentView(table, player) });
       return;
     }
     const ms = Math.min(now - game.phaseAt, game.settings.secs * 1000);
     const answer: Answer = { q: game.index, player: id, choice, ms, points: pointsFor(choice === question.answer, ms, game.settings) };
     this.ctx.storage.sql.exec('INSERT INTO answers (q, player, choice, ms, points) VALUES (?, ?, ?, ?, ?)', answer.q, id, choice, ms, answer.points);
     this.answers.push(answer);
-    this.send(ws, { t: 'got', n: message.n, choice });
+    this.send(conn, { t: 'got', n: message.n, choice });
     if (!(await this.closeIfAllIn())) this.tell(false);
   }
 
   /** Nobody waits for a clock once everyone still connected has answered. */
-  private async closeIfAllIn(leaving?: WebSocket): Promise<boolean> {
+  private async closeIfAllIn(leaving?: object): Promise<boolean> {
     const { game } = this;
     if (game?.phase !== 'open') return false;
     const done = new Set(this.answers.filter((a) => a.q === game.index).map((a) => a.player));
@@ -348,11 +423,11 @@ export class Room extends DurableObject<Env> {
     this.answers = this.answers.filter((a) => a.player !== id);
     this.ctx.storage.sql.exec('DELETE FROM players WHERE id = ?', id as number);
     this.ctx.storage.sql.exec('DELETE FROM answers WHERE player = ?', id as number);
-    for (const ws of this.ctx.getWebSockets()) {
-      const seat = this.seat(ws);
+    for (const conn of this.conns()) {
+      const { seat } = conn;
       if (seat?.role !== 'student' || seat.id !== id) continue;
-      this.send(ws, { t: 'no', why: 'removed' });
-      ws.serializeAttachment({ room: seat.room, role: 'new', at: Date.now() } satisfies Seat);
+      this.send(conn, { t: 'no', why: 'removed' });
+      conn.sit({ room: seat.room, role: 'new', at: Date.now() });
     }
     if (!(await this.closeIfAllIn())) this.tell(false);
   }
