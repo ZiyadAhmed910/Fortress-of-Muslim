@@ -1,19 +1,11 @@
 import { els } from '../dom.js';
 import { readyOthers } from '../others-registry.js';
 
-// The first-run walkthrough, skippable from every step. js/onboarding.js decides when it is shown.
-// It exists because the app's most useful properties are invisible on arrival: nearly everything works offline, the duas can be heard as
-// well as read, and the things worth setting up -- a reciter, reminders, offline downloads -- are
-// behind Settings, where nobody looks first.
-//
-// Each step shows the actual control it is describing -- the same icons, at the same weight, that
-// the app uses -- and offers to take you straight there. A tour that only describes things in prose
-// leaves the reader to go and find them afterwards, by which point they have forgotten which icon
-// was which.
+// The first-run walkthrough. js/onboarding.js decides when it is shown. It exists because the most useful
+// things here are invisible on arrival: what works offline, that duas can be heard, what Settings holds.
+// Each step shows the real control it describes, and offers to go there, so nobody has to look for it later.
 
-// Traced from the real navigation and control markup so the tour and the app cannot drift apart
-// visually. Kept here rather than cloned from the DOM at runtime: the nav is re-rendered by the
-// layout config, and cloning would sometimes catch it mid-update or with tabs already hidden.
+// Traced from the real markup. Not cloned from the page, where the layout config may have hidden a tab.
 const ICONS = {
   duas: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z"/>',
   quran: '<path d="M12 6.5S9.5 4 6 4a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2c3.5 0 6 2.5 6 2.5"/><path d="M12 6.5S14.5 4 18 4a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2c-3.5 0-6 2.5-6 2.5"/><path d="M12 6.5V17"/>',
@@ -21,8 +13,6 @@ const ICONS = {
   ask: '<path d="M12 3a7 7 0 0 0-4 12.7V20l4-2 4 2v-4.3A7 7 0 0 0 12 3Z"/><path d="M9.5 10a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.7 1.1-1.7 2.2M12 16h.01"/>',
   prayer: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/>',
   others: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><circle cx="16.75" cy="16.75" r="3.25"/>',
-  qibla: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
-  tasbih: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/>',
   play: '<path d="M8 5v14l11-7z"/>',
   offline: '<path d="M3 15a4 4 0 0 1 3.6-4 6 6 0 0 1 11.6 1.2A3.5 3.5 0 0 1 17.5 19H7a4 4 0 0 1-4-4Z"/><path d="m9 12 2 2 4-4"/>',
   // The Calendar tab's own icon (index.html), so the tour shows the button it is talking about.
@@ -33,8 +23,7 @@ const ICONS = {
 
 const icon = (name, className = '') => `<svg class="onboarding-glyph ${className}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
-// A miniature of the real tab bar, with one tab lit, so "the Quran tab" is something you have
-// already seen before you go looking for it.
+// A miniature of the real tab bar, with one tab lit.
 const navStrip = (active) => `
   <div class="onboarding-nav" aria-hidden="true">
     ${[['duas', 'Duas'], ['quran', 'Quran'], ['hadith', 'Hadith'], ['ask', 'Ask'], ['prayer', 'Prayer'], ['others', 'Others']]
@@ -46,9 +35,7 @@ const navStrip = (active) => `
   </div>
 `;
 
-// Settings is a text glyph in a round button, not an SVG like the nav icons, so the tour shows that
-// same glyph in the same chrome rather than a drawing of a gear. The drawn one looked nothing like
-// the control it was pointing at, which is the whole thing this tour is supposed to avoid.
+// Settings is a text glyph in a round button, so the tour shows that glyph and not a drawing of a gear.
 const settingsControl = () => `
   <div class="onboarding-hero">
     <span class="icon-button onboarding-control" aria-hidden="true">⚙</span>
