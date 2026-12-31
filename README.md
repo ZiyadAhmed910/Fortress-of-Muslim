@@ -1857,7 +1857,7 @@ uploading to Bluehost.
 
 - Others > 99 Names: every name drawn in Arabic calligraphy, with its meaning, where it is found, a
   dua from the Quran or the Sunnah with its source, and a suggestion in our own words that is marked
-  as not narrated. Names can be searched or narrowed by topic. `/others/99-names/<number>` opens one.
+  as not narrated. Names can be searched or narrowed by topic. `/others/99-names/ar-rahman` opens one.
 - Each name says how it is established: 66 are named in the Quran, 5 in authentic hadith, and 28 come
   from the list in Jami at-Tirmidhi 3507, whose listing hadith scholars discuss. "About this list"
   explains this. The text still needs a review by a knowledgeable person before it goes to production.
