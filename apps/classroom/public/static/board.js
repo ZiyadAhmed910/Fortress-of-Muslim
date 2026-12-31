@@ -1,6 +1,7 @@
 // The smart board only: a teacher shows the questions, the class guesses out loud, and the teacher
 // shows the answer. Nobody joins, so there is no room, no code and nothing to delete. What to ask is
 // in this page's address, so a link on a slide opens the same kind of quiz every time.
+import { saw, seen } from './common.js';
 import { screenView } from './screen-view.js';
 
 const byId = (id) => document.getElementById(id);
@@ -9,11 +10,6 @@ const view = screenView(byId('stage'));
 const query = new URLSearchParams(location.search);
 const secs = [10, 20, 30, 45].includes(Number(query.get('secs'))) ? Number(query.get('secs')) : 0;
 const settings = { topics: (query.get('topics') ?? '').split(',').filter(Boolean), age: query.get('age') ?? 'any', count: Number(query.get('count')) || 10 };
-
-// Which questions this class has had, so that the next quiz brings others. Kept in this browser only.
-const SEEN = 'classSeen';
-const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]'); } catch { return []; } };
-const saw = (id) => { try { localStorage.setItem(SEEN, JSON.stringify([...seen().filter((x) => x !== id), id].slice(-400))); } catch { /* private browsing */ } };
 
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -24,6 +20,8 @@ const ICON = {
 let questions = [];
 let step = 0; // two for each question: asking, then answered
 let picked = null;
+let pictures = []; // held on to, so that they show even if the connection goes
+let movedAt = 0;
 
 // A page reloaded in the middle of a lesson goes back to the question it was on. Opened again from
 // the set up page, it starts a new quiz.
@@ -70,12 +68,25 @@ async function load() {
   }
   step = 0;
   picked = null;
+  getPictures();
   draw();
+}
+
+function getPictures() {
+  pictures = questions.filter((q) => q.image).map((q) => Object.assign(new Image(), { src: `/${q.image.src.replace(/^\/+/, '')}` }));
+}
+
+/** Whether to move on. A second tap within a moment is a double tap, and would skip the answer. */
+function moving() {
+  const now = performance.now();
+  if (now - movedAt < 700) return false;
+  movedAt = now;
+  return true;
 }
 
 const actions = {
   next() {
-    if (!questions.length) return;
+    if (!questions.length || !moving()) return;
     if (step >= questions.length * 2) { load(); return; }
     step += 1;
     if (step % 2 === 0) picked = null;
@@ -93,7 +104,7 @@ document.addEventListener('click', ({ target }) => {
   const button = target.closest('button');
   if (!button) return;
   // Someone who came up to the board and tapped an answer.
-  if (button.dataset.pick) { picked = Number(button.dataset.pick); step += 1; draw(); return; }
+  if (button.dataset.pick) { if (!moving()) return; picked = Number(button.dataset.pick); step += 1; draw(); return; }
   actions[button.dataset.do]?.();
 });
 document.addEventListener('keydown', (event) => {
@@ -107,4 +118,4 @@ const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});
 stayAwake();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) stayAwake(); });
 
-if (resume()) draw(); else load();
+if (resume()) { getPictures(); draw(); } else load();

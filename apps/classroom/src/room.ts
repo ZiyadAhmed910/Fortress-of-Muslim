@@ -24,7 +24,7 @@ const HELLO_MS = 15_000;
 // A child who has knocked and is thinking of a name gets longer than a stranger who says nothing.
 const NAMING_MS = 10 * 60_000;
 
-type Seat = { room: string; role: 'new'; at: number } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
+type Seat = { room: string; role: 'new'; at: number; ask?: string } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
 
 /** Someone connected, by a socket or by asking. */
 interface Conn {
@@ -85,9 +85,9 @@ export class Room extends DurableObject<Env> {
   // ---------------------------------------------------------------- opening and closing the room
 
   /** Starts a new room under this code, replacing any game still open here. */
-  async open(room: string, code: string, pass: string, wanted: unknown): Promise<{ ok: boolean }> {
+  async open(room: string, code: string, pass: string, wanted: unknown, seen: string[]): Promise<{ ok: boolean }> {
     const settings = cleanSettings(wanted);
-    const questions = pick(settings, []);
+    const questions = pick(settings, seen);
     if (questions.length === 0) return { ok: false };
     if (this.game) await this.clear();
     const { sql } = this.ctx.storage;
@@ -97,7 +97,7 @@ export class Room extends DurableObject<Env> {
     const now = Date.now();
     await this.save({
       room, code, pass, removed: [], phase: 'lobby', index: 0, phaseAt: now, endsAt: 0, locked: false, settings, questions,
-      used: questions.map((q) => q.id), createdAt: now, expiresAt: now + IDLE_MS,
+      used: [...new Set([...seen, ...questions.map((q) => q.id)])], createdAt: now, expiresAt: now + IDLE_MS,
     });
     this.tellAll();
     return { ok: true };
@@ -282,6 +282,13 @@ export class Room extends DurableObject<Env> {
       const table = this.table();
       return this.send(conn, table ? { t: 'screen', ...screenView(table) } : { t: 'empty' });
     }
+    // The teacher's phone asking to be the remote. The room only passes this on: the teacher's page made
+    // the ticket, knows whether it is still good, and asks the teacher before it lends its key.
+    if (t === 'borrow' && this.game && typeof message.ticket === 'string' && SHORT_KEY.test(message.ticket)) {
+      conn.sit({ room, role: 'new', at: Date.now() + NAMING_MS, ask: message.ticket });
+      for (const other of this.conns()) if (other.seat?.role === 'host') this.send(other, { t: 'borrow', ticket: message.ticket });
+      return;
+    }
     if (t === 'join') return this.join(conn, room, message);
     conn.close(4004, 'not known');
   }
@@ -445,6 +452,11 @@ export class Room extends DurableObject<Env> {
       case 'lock':
         await this.save({ ...game, locked: message.on === true, expiresAt: Math.max(game.expiresAt, Date.now() + AFTER_FINAL_MS) });
         return this.tell(false);
+      case 'lend':
+        for (const conn of this.conns()) {
+          if (conn.seat?.role === 'new' && conn.seat.ask && conn.seat.ask === message.ticket) this.send(conn, typeof message.key === 'string' ? { t: 'lent', key: message.key } : { t: 'no', why: 'used' });
+        }
+        return;
       case 'remove': return this.remove(message.id);
       case 'finish': return this.clear();
     }

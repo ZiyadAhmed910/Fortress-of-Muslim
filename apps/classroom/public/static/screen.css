@@ -193,4 +193,9 @@ h1,h2,p{margin:0}
   .ask-code h1{font-size:3.2rem}
   .net{font-size:1.8rem}
 }
+/* A tablet held upright is short for its width: a smaller QR code leaves room for the names. */
+@media (max-aspect-ratio:1/1) and (min-aspect-ratio:3/5){
+  .lobby{gap:1rem}
+  .qr{width:21rem;height:21rem}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.opt,.opt .fill,.rows .grow{transition:none!important}}

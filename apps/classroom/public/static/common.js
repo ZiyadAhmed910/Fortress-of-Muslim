@@ -101,6 +101,12 @@ export class Line {
   }
 }
 
+// Which questions this teacher's classes have had, so that the next quiz brings others. Kept in this
+// browser only.
+const SEEN = 'classSeen';
+export const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]'); } catch { return []; } };
+export const saw = (...ids) => { try { localStorage.setItem(SEEN, JSON.stringify([...seen().filter((x) => !ids.includes(x)), ...ids].slice(-400))); } catch { /* private browsing */ } };
+
 /** The room a big screen's key belongs to; the same steps as src/keys.ts. */
 export async function roomFor(viewKey) {
   const letters = 'abcdefghijkmnpqrstuvwxyz23456789';

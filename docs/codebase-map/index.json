@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:53:58.323Z",
+  "generatedAt": "2026-12-31T18:56:48.704Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -841,7 +841,7 @@
     },
     {
       "path": "apps/classroom/src/game.ts",
-      "lines": 218,
+      "lines": 219,
       "language": "ts",
       "exports": [
         "type Phase",
@@ -883,7 +883,7 @@
     },
     {
       "path": "apps/classroom/src/index.ts",
-      "lines": 143,
+      "lines": 144,
       "language": "ts",
       "exports": [
         "default export"
@@ -945,7 +945,7 @@
     },
     {
       "path": "apps/classroom/src/room.ts",
-      "lines": 483,
+      "lines": 495,
       "language": "ts",
       "exports": [
         "class Room"
@@ -1099,7 +1099,7 @@
     },
     {
       "path": "apps/classroom/public/static/board.js",
-      "lines": 111,
+      "lines": 122,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1107,7 +1107,7 @@
     },
     {
       "path": "apps/classroom/public/static/common.js",
-      "lines": 115,
+      "lines": 121,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1171,7 +1171,7 @@
     },
     {
       "path": "apps/classroom/public/static/slides.js",
-      "lines": 194,
+      "lines": 197,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 426,
+      "lines": 467,
       "language": "js",
       "exports": [],
       "imports": [],

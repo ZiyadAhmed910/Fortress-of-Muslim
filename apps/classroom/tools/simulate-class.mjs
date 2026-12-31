@@ -85,6 +85,12 @@ check((await lastWeek.closed) === 4004, 'and not without having looked the code 
 const intruder = new Client(opened.room, { t: 'host', key: '0'.repeat(40) });
 check((await intruder.closed) === 4004, 'a made-up teacher key is turned away');
 
+const phone = new Client(opened.room, { t: 'borrow', ticket: 'abcdefghijkmnpqrstuv' });
+check((await teacher.until((m) => m.t === 'borrow', 'the phone asking')).ticket === 'abcdefghijkmnpqrstuv', 'a phone asks the teacher\'s page before it can be the remote');
+check(!phone.last, 'and is told nothing until the teacher agrees');
+teacher.say({ t: 'lend', ticket: 'abcdefghijkmnpqrstuv', key: opened.key });
+check((await phone.until((m) => m.t === 'lent', 'the key')).key === opened.key && !screen.all.some((m) => m.raw.includes(opened.key)), 'only that phone is lent the key');
+
 let started = performance.now();
 const students = Array.from({ length: COUNT }, (_, i) => new Client(opened.room, { t: 'join', ...door, name: `Student ${i + 1}` }, i % 4 === 3));
 await Promise.all(students.map((s) => s.until((m) => m.t === 'you', 'a seat')));
