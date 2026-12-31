@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:22:30.936Z",
+  "generatedAt": "2026-12-31T18:26:12.210Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1112,6 +1112,14 @@
       "routeCount": 0
     },
     {
+      "path": "apps/classroom/public/static/pretend.js",
+      "lines": 46,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "apps/classroom/public/static/qr.js",
       "lines": 174,
       "language": "js",
@@ -1137,7 +1145,7 @@
     },
     {
       "path": "apps/classroom/public/static/sizes.js",
-      "lines": 17,
+      "lines": 33,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1161,7 +1169,7 @@
     },
     {
       "path": "apps/classroom/public/static/try.js",
-      "lines": 57,
+      "lines": 18,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1297,7 +1305,7 @@
     },
     {
       "path": "pwa-website/edge/pages.js",
-      "lines": 156,
+      "lines": 166,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1321,7 +1329,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 252,
+      "lines": 254,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1353,7 +1361,7 @@
     },
     {
       "path": "pwa-website/js/categories.js",
-      "lines": 150,
+      "lines": 148,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1386,6 +1394,14 @@
     {
       "path": "pwa-website/js/dua-audio.js",
       "lines": 291,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/dua-layout.js",
+      "lines": 77,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1481,7 +1497,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray-words.js",
-      "lines": 31,
+      "lines": 36,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1617,7 +1633,7 @@
     },
     {
       "path": "pwa-website/js/reader.js",
-      "lines": 149,
+      "lines": 145,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1713,7 +1729,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 334,
+      "lines": 335,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1849,7 +1865,7 @@
     },
     {
       "path": "pwa-website/test/others-how-to-pray.test.js",
-      "lines": 144,
+      "lines": 145,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2001,7 +2017,7 @@
     },
     {
       "path": "pwa-website/test/reading-roles.test.js",
-      "lines": 101,
+      "lines": 167,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4516,8 +4532,8 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/pretend.js",
         "apps/classroom/public/static/teach.js",
-        "apps/classroom/public/static/try.js",
         "pwa-website/js/prayer-times.js",
         "pwa-website/test/quran-arabic-only.test.js"
       ]
@@ -5745,7 +5761,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "apps/classroom/public/static/try.js"
+        "apps/classroom/public/static/pretend.js"
       ]
     },
     {
@@ -5764,6 +5780,7 @@
       "definedIn": [],
       "referencedBy": [
         "apps/auth/src/editorial-plane.ts",
+        "apps/classroom/public/static/pretend.js",
         "apps/classroom/public/static/try.js",
         "apps/status/public/app.js",
         "pwa-website/js/calendar.js",
@@ -5799,6 +5816,14 @@
       "referencedBy": [
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js"
+      ]
+    },
+    {
+      "name": "two",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/dua-layout.js"
       ]
     },
     {

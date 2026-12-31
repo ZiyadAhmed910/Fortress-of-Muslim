@@ -159,6 +159,9 @@ dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1r
   fieldset{margin-bottom:1.2rem}
   .chips{gap:.5rem}
   .chip span{min-height:2.75rem;padding:.35rem .85rem;font-size:.97rem}
+  #topics{display:grid;grid-template-columns:1fr 1fr}
+  #topics .chip span{height:100%;justify-content:space-between;padding-inline:.75rem .65rem;font-size:.92rem;line-height:1.2}
+  #topics small{font-size:.8rem}
   .setup .start .go{width:100%}
   .setup .start{gap:.5rem 1rem;justify-content:center;text-align:center}
   .stagebox{padding:1.1rem 1rem}
@@ -171,3 +174,4 @@ dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1r
 @media (max-width:860px){.live{grid-template-columns:1fr}.people ul{max-height:none}.stagebox{min-height:0}.keys{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.bar i{transition:none}}
 .setup p a{color:var(--gold);font-weight:650}
+.boarding{overflow:hidden}
