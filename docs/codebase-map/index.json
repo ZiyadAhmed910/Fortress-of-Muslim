@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:09:19.941Z",
+  "generatedAt": "2026-12-31T18:12:04.817Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -794,7 +794,7 @@
     },
     {
       "path": "apps/classroom/src/bank.ts",
-      "lines": 113,
+      "lines": 112,
       "language": "ts",
       "exports": [
         "interface Bank",
