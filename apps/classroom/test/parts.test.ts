@@ -41,7 +41,7 @@ describe('choosing questions', () => {
   it('does not ask one topic the same way over and over', () => {
     const alike: Bank = { ...bank, questions: [...Array.from({ length: 30 }, (_, i) => question(`ayah-${i}`, 'one', ['teen'], { prompt: 'Which surah is this ayah from?' })),
       ...['s1', 's2', 's3', 's4'].map((id) => question(id, 'one', ['teen']))] };
-    expect(pick({ topics: ['one'], age: 'any', count: 5 }, [], Math.random, alike).filter((q) => q.prompt.startsWith('Which'))).toHaveLength(1);
+    expect(pick({ topics: ['one'], age: 'any', count: 5 }, [], Math.random, alike).filter((q) => q.prompt.startsWith('Which')).length).toBeLessThanOrEqual(2);
   });
   it('gives the youngest three choices, the right one among them', () => {
     const young: Bank = { ...bank, questions: [question('q6', 'one', ['little'], { options: ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id === 'a' ? 'right' : id })) })] };

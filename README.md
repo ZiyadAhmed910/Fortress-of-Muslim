@@ -1853,6 +1853,22 @@ uploading to Bluehost.
   hadith. Back closes it and returns to the list, however many surahs or duas were read through.
 - Sharing a surah shares its own link. It used to share whatever the address bar said, often the home page.
 
+### Unreleased — A tajweed guide in Others
+
+- Others > Tajweed explains what every colour in the Quran reader means. It opens on a coloured ayah whose
+  letters can be tapped, then has nineteen short lessons grouped by colour: what happens, how to say it, which
+  letters set it off with an example for each, and examples with the reciter's recording of the word or ayah.
+- Practice: name the rule, find the letters in an ayah, and how long to hold a long sound. Five questions a
+  rule. Nothing is recorded or judged; what was practised stays on the device.
+- Hafs from Asim, by the way of ash-Shatibiyyah. Each lesson names its sources and says where they differ. **A
+  tajweed teacher still has to check it before it goes to production.**
+- `tools/tajweed/build-tajweed.mjs` copies every example from `data/quran`, and accepts it only where the
+  site's colouring and `tools/tajweed/rules.mjs`, which works from the letters alone, agree.
+  `--review <folder>` writes the list for the teacher.
+- The tajweed colours are now CSS variables in `css/online.css`, with the same values, so the reader and the guide
+  share them. Settings > Quran links to the guide under "Tajweed colouring".
+- Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
+
 ### Unreleased — The 99 Names of Allah
 
 - Others > 99 Names: every name drawn in Arabic calligraphy, with its meaning, where it is found, a

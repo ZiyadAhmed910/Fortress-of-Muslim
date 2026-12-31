@@ -39,6 +39,17 @@ export function initOthers({ goTo: openMode } = {}) {
     const tool = event.target.closest('[data-tool]');
     if (tool) goTo(tool.dataset.tool);
   });
+  // A link to a feature from somewhere else in the app, such as Settings: shown once that feature is ready.
+  document.querySelectorAll('[data-open-other]').forEach((link) => {
+    link.hidden = !findOther(link.dataset.openOther);
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      link.closest('dialog')?.close();
+      history.pushState({ others: true }, '', link.getAttribute('href'));
+      goTo('others');
+      openOther(link.dataset.openOther);
+    });
+  });
   refreshSavedFeatures();
 }
 

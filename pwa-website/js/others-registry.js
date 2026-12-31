@@ -65,6 +65,17 @@ export const OTHERS = [
     icon: '<path d="M6 4.5h12v15H6z"/><path d="M8.8 16.5v-5.2c0-1.9 1.7-2.5 3.2-4 1.5 1.5 3.2 2.1 3.2 4v5.2Z"/><path d="M7.5 2.5v2M10.5 2.5v2M13.5 2.5v2M16.5 2.5v2M7.5 19.5v2M10.5 19.5v2M13.5 19.5v2M16.5 19.5v2"/>',
   },
   {
+    id: 'tajweed',
+    name: 'Tajweed',
+    summary: 'What each colour in the Quran means, with practice',
+    ready: true,
+    online: false,
+    css: true,
+    files: ['js/others/tajweed-practice.js', 'data/others/tajweed/guide.json'],
+    tint: 'green',
+    icon: '<path d="M12 6.8C9.8 5 6.9 4.5 3.5 5v13.2c3.4-.5 6.3 0 8.5 1.8 2.2-1.8 5.1-2.3 8.5-1.8V5c-3.4-.5-6.3 0-8.5 1.8Z"/><path d="M12 6.8V20"/><path d="M6.3 9.3c1.2 0 2.2.2 3.2.7M6.3 12.8c1.2 0 2.2.2 3.2.7"/><circle cx="16" cy="11.5" r="1.9"/>',
+  },
+  {
     id: 'quiz',
     name: 'Quiz',
     summary: 'A few questions every day, and topics to practise',

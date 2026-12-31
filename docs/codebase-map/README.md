@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T18:09:19.941Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T18:12:04.817Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -146,7 +146,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen.js` | js | 23 |  |  |
 | `apps/classroom/public/static/teach.js` | js | 303 |  |  |
 | `apps/classroom/public/static/try.js` | js | 58 |  |  |
-| `apps/classroom/src/bank.ts` | ts | 113 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
+| `apps/classroom/src/bank.ts` | ts | 112 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
 | `apps/classroom/src/directory.ts` | ts | 71 |  | const MAX_WRONG, const MAX_NEW_ROOMS, type Lookup, class Directory |
 | `apps/classroom/src/env.ts` | ts | 9 |  | interface Env |
 | `apps/classroom/src/game.ts` | ts | 203 |  | type Phase, interface Question, interface Settings, interface Game, interface Player, interface Answer, +11 more |
