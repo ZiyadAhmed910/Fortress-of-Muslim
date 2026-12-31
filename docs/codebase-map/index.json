@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:56:48.704Z",
+  "generatedAt": "2026-12-31T19:00:53.728Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1163,7 +1163,7 @@
     },
     {
       "path": "apps/classroom/public/static/sizes.js",
-      "lines": 33,
+      "lines": 41,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1251,7 +1251,7 @@
     },
     {
       "path": "apps/pdf/src/books.js",
-      "lines": 241,
+      "lines": 245,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1259,7 +1259,7 @@
     },
     {
       "path": "apps/pdf/src/documents.js",
-      "lines": 460,
+      "lines": 463,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1291,7 +1291,7 @@
     },
     {
       "path": "apps/pdf/src/layout.js",
-      "lines": 262,
+      "lines": 268,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1307,7 +1307,7 @@
     },
     {
       "path": "apps/pdf/src/writer.js",
-      "lines": 464,
+      "lines": 478,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1315,7 +1315,7 @@
     },
     {
       "path": "apps/pdf/test/books.test.js",
-      "lines": 58,
+      "lines": 64,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1355,7 +1355,7 @@
     },
     {
       "path": "pwa-website/edge/feature-pages.js",
-      "lines": 105,
+      "lines": 106,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1427,7 +1427,7 @@
     },
     {
       "path": "pwa-website/edge/pdf.js",
-      "lines": 84,
+      "lines": 85,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1659,7 +1659,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-books.js",
-      "lines": 34,
+      "lines": 35,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1979,7 +1979,7 @@
     },
     {
       "path": "pwa-website/test/edge-pdf.test.js",
-      "lines": 80,
+      "lines": 84,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3643,7 +3643,7 @@
       "path": "pattern",
       "matchKind": "pattern",
       "file": "pwa-website/edge/pdf.js",
-      "line": 68
+      "line": 69
     },
     {
       "style": "manual",

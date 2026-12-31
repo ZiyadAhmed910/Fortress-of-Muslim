@@ -8,6 +8,14 @@ const h = Math.min(1200, Number(query.get('h')) || 780);
 const pages = query.getAll('at').filter((at) => /^(teacher|student|board)$|^\/class(\/|$|\?)/.test(at));
 const widths = (query.get('w') ?? '360,390,412').split(',').map(Number).filter((n) => n >= 200 && n <= 2000);
 
+// Another page beside these: what a phone would open after scanning a code in one of them.
+const more = document.getElementById('more');
+more.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const at = more.elements.at.value.replace(location.origin, '');
+  if (/^\/class(\/|$|\?|#)/.test(at)) { pages.splice(0, pages.length, at); show({}); }
+});
+
 function show(where) {
   for (const at of pages.length ? pages : ['/class/teach']) {
     for (const w of widths) {

@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T18:56:48.704Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T19:00:53.728Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -146,7 +146,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/qr.js` | js | 174 |  |  |
 | `apps/classroom/public/static/screen-view.js` | js | 140 |  |  |
 | `apps/classroom/public/static/screen.js` | js | 68 |  |  |
-| `apps/classroom/public/static/sizes.js` | js | 33 |  |  |
+| `apps/classroom/public/static/sizes.js` | js | 41 |  |  |
 | `apps/classroom/public/static/slides.js` | js | 197 |  |  |
 | `apps/classroom/public/static/teach.js` | js | 467 |  |  |
 | `apps/classroom/public/static/try.js` | js | 18 |  |  |
@@ -173,21 +173,21 @@ Not all of these are bugs; verify before assuming.
 | `apps/media/src/index.ts` | ts | 137 | 1 | interface Env, const isCounted, type Kind, function countAs, function keyFor, function tally, +1 more |
 | `apps/media/test/media.test.ts` | ts | 156 |  |  |
 | `apps/pdf/src/art.js` | js | 50 |  |  |
-| `apps/pdf/src/books.js` | js | 241 |  |  |
-| `apps/pdf/src/documents.js` | js | 460 |  |  |
+| `apps/pdf/src/books.js` | js | 245 |  |  |
+| `apps/pdf/src/documents.js` | js | 463 |  |  |
 | `apps/pdf/src/fonts.js` | js | 26 |  |  |
 | `apps/pdf/src/hb.js` | js | 123 |  |  |
 | `apps/pdf/src/index.js` | js | 46 |  |  |
-| `apps/pdf/src/layout.js` | js | 262 |  |  |
+| `apps/pdf/src/layout.js` | js | 268 |  |  |
 | `apps/pdf/src/outlines.js` | js | 122 |  |  |
-| `apps/pdf/src/writer.js` | js | 464 |  |  |
-| `apps/pdf/test/books.test.js` | js | 58 |  |  |
+| `apps/pdf/src/writer.js` | js | 478 |  |  |
+| `apps/pdf/test/books.test.js` | js | 64 |  |  |
 | `apps/pdf/test/text.test.js` | js | 77 |  |  |
 | `apps/status/public/app.js` | js | 131 |  |  |
 | `packages/contracts/src/index.ts` | ts | 165 |  | const API_VERSION, const PLATFORM_NAME, const PLATFORM_VERSION, const CURRENT_DATASET_ID, const contentSegmentSchema, const editorialWorkflowStateSchema, +31 more |
 | `packages/portal-ui/assets/portal.js` | js | 42 |  |  |
 | `pwa-website/edge/dua-search.js` | js | 189 |  |  |
-| `pwa-website/edge/feature-pages.js` | js | 105 |  |  |
+| `pwa-website/edge/feature-pages.js` | js | 106 |  |  |
 | `pwa-website/edge/html.js` | js | 21 |  |  |
 | `pwa-website/edge/others/99-names.js` | js | 82 |  |  |
 | `pwa-website/edge/others/classroom.js` | js | 23 |  |  |
@@ -196,7 +196,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/edge/others/quiz.js` | js | 119 |  |  |
 | `pwa-website/edge/others/tajweed.js` | js | 70 |  |  |
 | `pwa-website/edge/pages.js` | js | 166 |  |  |
-| `pwa-website/edge/pdf.js` | js | 84 | 1 |  |
+| `pwa-website/edge/pdf.js` | js | 85 | 1 |  |
 | `pwa-website/edge/worker.js` | js | 229 |  |  |
 | `pwa-website/js/app-config.js` | js | 54 |  |  |
 | `pwa-website/js/app.js` | js | 256 |  |  |
@@ -227,7 +227,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/others/classroom.js` | js | 36 |  |  |
 | `pwa-website/js/others/how-to-pray-words.js` | js | 36 |  |  |
 | `pwa-website/js/others/how-to-pray.js` | js | 397 |  |  |
-| `pwa-website/js/others/pdf-books.js` | js | 34 |  |  |
+| `pwa-website/js/others/pdf-books.js` | js | 35 |  |  |
 | `pwa-website/js/others/pdf-share.js` | js | 21 |  |  |
 | `pwa-website/js/others/quiz-bank.js` | js | 130 |  |  |
 | `pwa-website/js/others/quiz.js` | js | 538 |  |  |
@@ -265,7 +265,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/deep-links.test.js` | js | 55 |  |  |
 | `pwa-website/test/dua-audio.test.js` | js | 134 |  |  |
 | `pwa-website/test/edge-pages.test.js` | js | 215 |  |  |
-| `pwa-website/test/edge-pdf.test.js` | js | 80 |  |  |
+| `pwa-website/test/edge-pdf.test.js` | js | 84 |  |  |
 | `pwa-website/test/edge-worker.test.js` | js | 174 |  |  |
 | `pwa-website/test/feature-pages.test.js` | js | 143 |  |  |
 | `pwa-website/test/guide-and-tasbih.test.js` | js | 103 |  |  |
@@ -441,7 +441,7 @@ Not all of these are bugs; verify before assuming.
 | USE | `/v1/queries/*` | hono | `apps/api/src/app.ts:109` |
 | GET | `/v1/quran/search` | hono | `apps/api/src/app.ts:500` |
 | GET | `/v1/quran/status` | hono | `apps/api/src/app.ts:524` |
-| (any) | `pattern` | manual (pattern) | `pwa-website/edge/pdf.js:68` |
+| (any) | `pattern` | manual (pattern) | `pwa-website/edge/pdf.js:69` |
 
 ## Schema (tables/views -> referencing files)
 
