@@ -81,12 +81,14 @@
 .n99-count:empty { min-height: 0; margin: 0.35rem 0 0.5rem; }
 
 .n99-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
-.n99-grid li { display: grid; }
+.n99-grid li { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 
 .n99-tile {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 6.2rem auto 1fr;
+  overflow-wrap: anywhere;
   justify-items: center;
   gap: 0.2rem;
   min-height: 11.5rem;
