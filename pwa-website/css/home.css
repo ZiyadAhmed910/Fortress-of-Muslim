@@ -45,6 +45,8 @@
   border-radius: 0.95rem;
   padding: 0;
   aspect-ratio: 1.65 / 1;
+  /* Nothing at the normal text size. With larger text the tile grows, or its title runs into the count. */
+  min-height: calc(8.5rem - 40px);
   background: var(--paper-strong);
   box-shadow: 0 10px 22px rgba(55, 58, 55, 0.13);
 }

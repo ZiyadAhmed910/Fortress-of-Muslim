@@ -109,10 +109,8 @@
   font-weight: 750;
 }
 
-.online-filter small { font-size: 0.68rem; opacity: 0.75; }
+.online-filter small { font-size: 0.68rem; }
 .online-filter.active { border-color: var(--accent-strong); color: var(--accent-strong); }
-.online-indicator { color: var(--good); font-size: 0.76rem; font-weight: 800; }
-.online-indicator::before { display: inline-block; width: 0.45rem; height: 0.45rem; margin-right: 0.3rem; border-radius: 50%; background: currentColor; content: ''; }
 .hadith-list { display: grid; gap: 0.55rem; }
 
 .hadith-row {
@@ -353,7 +351,8 @@
 }
 .prayer-row-label { font-weight: 750; }
 .prayer-row-time { color: var(--muted); font-variant-numeric: tabular-nums; }
-.prayer-row-sunrise { opacity: 0.75; border-style: dashed; }
+.prayer-row-sunrise { border-style: dashed; }
+.prayer-row-sunrise .prayer-row-label { color: var(--muted); font-weight: 400; }
 .prayer-row-active { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-strong) 10%, var(--paper-strong)); }
 .prayer-row-active .prayer-row-time { color: var(--accent-strong); font-weight: 800; }
 
@@ -446,6 +445,15 @@
 }
 .tasbih-count-display strong { font-size: 2.6rem; }
 .tasbih-count-display span { color: var(--muted); font-size: 1rem; }
+
+/* A phone held sideways: the ring and the phrase side by side, so the count is clear of the bottom bar. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .tasbih-tap-area { grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 1.5rem; align-content: center; justify-items: start; min-height: 0; padding: 0.6rem 1.5rem; text-align: start; }
+  .tasbih-progress-ring { grid-row: 1 / span 4; width: 7rem; height: 7rem; }
+  .tasbih-count-display strong { font-size: 1.9rem; }
+  .tasbih-home { gap: 0.5rem; }
+  .tasbih-actions { order: 1; margin: 0; }
+}
 
 .tasbih-arabic { margin: 0; font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif; font-size: calc(1.6rem * var(--arabic-scale)); line-height: 1.6; }
 .tasbih-label { margin: 0; font-size: 1.15rem; font-weight: 800; }
@@ -561,7 +569,7 @@
   line-height: 1;
 }
 
-.star-toggle.active { color: #d0a215; }
+.star-toggle.active { color: var(--star); }
 
 .surah-header { position: relative; margin: 0.9rem 0; padding: 0 3rem; text-align: center; }
 .surah-header .pdf-button { position: absolute; top: 0; right: 0; }
@@ -673,7 +681,7 @@
   font-weight: 600;
 }
 
-.ayah-action.active { border-color: #d0a215; color: #d0a215; }
+.ayah-action.active { border-color: var(--star); color: var(--star); }
 
 .ayah-pager {
   display: flex;
