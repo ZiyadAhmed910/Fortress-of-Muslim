@@ -80,4 +80,17 @@ describe('what each screen is told', () => {
     const view = screenView(table('board', [ok(2, 500)])) as { top: { name: string }[] };
     expect(view.top.map((p) => p.name)).toEqual(['Bilal']);
   });
+
+  it('leaves nobody off without saying so when places are shared', () => {
+    const crowd: Player[] = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `P${i + 1}`, token: '' }));
+    const flat = (count: number, phase: Phase) => {
+      const t = table(phase, crowd.slice(0, count).map((p) => ({ ...ok(p.id, 900 * p.id), points: 100 })));
+      return screenView({ ...t, players: crowd, game: { ...t.game, settings: { ...settings, speed: false } } }) as { top: unknown[]; more?: { n: number; rank: number }; tied?: string[] };
+    };
+    expect(flat(10, 'final')).toMatchObject({ more: { n: 7, rank: 1 } });
+    expect(flat(10, 'final').tied).toHaveLength(10);
+    expect(flat(10, 'board').more).toEqual({ n: 5, rank: 1 });
+    expect(flat(3, 'final').more).toBeUndefined();
+    expect(flat(3, 'final').tied).toBeUndefined();
+  });
 });

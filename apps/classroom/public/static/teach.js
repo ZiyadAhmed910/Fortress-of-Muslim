@@ -302,7 +302,8 @@ function draw() {
   if (list) list.innerHTML = people(s);
   const onBoard = s.phase === 'lobby' || (wanted.show === 'here' && !aside);
   boarding(onBoard);
-  tell.hidden = !onBoard || s.phase !== 'lobby' || wanted.show === 'here';
+  // Not on a phone that has just become the remote: the board is already up somewhere.
+  tell.hidden = !onBoard || s.phase !== 'lobby' || wanted.show === 'here' || Boolean(borrowing);
   if (!tell.hidden) {
     tell.innerHTML = wanted.show === 'ppt' ? 'To show this to the class, open the board link on your slide.'
       : `On the board's computer, open <b>${esc(location.host)}/class/screen</b> and type <b>${spaced(s.code)}</b>`;
