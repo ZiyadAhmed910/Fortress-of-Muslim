@@ -143,20 +143,13 @@
 .hadith-metadata dd { margin: 0.18rem 0 0; font-size: 0.85rem; }
 .hadith-text { padding: 0.45rem 0; }
 .source-link { display: inline-flex; margin-top: 0.5rem; color: var(--accent-strong); font-weight: 800; }
-/* Ask reads bottom-up like every other chat: the conversation above, the composer pinned beneath
-   it. The old layout put a four-row textarea and its filters above the answer, which pushed the
-   answer 150px below the fold on a phone -- and with the keyboard open it was off-screen entirely.
-   People asked a question, saw nothing happen, and concluded it was broken. It was not; it was
-   just below where they could see. */
+/* Ask reads bottom-up like every other chat, the composer pinned beneath the conversation. With it
+   above, the answer was off-screen on a phone and Ask looked broken. */
 /* The thread scrolls, not the page, and the composer never leaves the screen. Anchoring the whole
    column to the viewport is what stops the answer being pushed below the fold: on a phone the old
    layout put the answer 519px down and 151px past the bottom, which read as "nothing happened". */
-/* Pinned to the viewport rather than sized inside the page. Sizing it in flow meant competing with
-   the shell's 100vh floor, its padding and the view's own height, and every correction left either
-   a strip of dead space under the composer or a page that could still scroll it out of reach.
-   Fixed, the composer is on the bottom edge by construction and the thread takes what is left.
-   --ask-top is measured (see fitAssistantHeight) because the header and tabs above are not a
-   constant between phone and desktop. */
+/* Pinned to the viewport: in flow it fought the shell's 100vh floor and left dead space or scrolled
+   out of reach. --ask-top is measured (fitAssistantHeight), as the header differs by device. */
 .mode-ask .assistant-home {
   position: fixed;
   left: 0; right: 0;
@@ -168,11 +161,8 @@
   flex-direction: column;
   padding: 0 0.75rem env(safe-area-inset-bottom);
 }
-/* No scroll-behavior: smooth here. The only thing that scrolls this element from script is the
-   pin to the newest turn, and smooth turned that one assignment into an animation -- which the
-   next word of the answer interrupted, and which reported its own intermediate positions back as
-   if the reader had scrolled up. The thread ended up at the top of a long conversation instead of
-   at the answer. See pinToLatest() in assistant.js. */
+/* No scroll-behavior: smooth. pinToLatest() in assistant.js sets the position, and an animation is
+   interrupted by the next word and reads as the reader scrolling up. */
 .assistant-result { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 0.15rem; }
 /* No gap under the composer: it sits on the bottom edge of the column, which is the bottom of the
    screen. A margin there reads as the bar floating above a strip of nothing. */
@@ -576,14 +566,6 @@
 }
 
 .surah-header p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.86rem; }
-
-.surah-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  justify-content: center;
-  margin-top: 0.75rem;
-}
 
 .surah-bismillah {
   display: grid;

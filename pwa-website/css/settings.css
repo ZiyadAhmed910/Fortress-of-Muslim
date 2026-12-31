@@ -1,7 +1,3 @@
-.settings-dialog {
-  background: var(--paper-strong);
-}
-
 :root.dark .reader-card {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 12rem),
@@ -14,10 +10,6 @@
 
 :root.dark .segment.translation {
   color: #eee7dc;
-}
-
-:root.dark .segment.comment {
-  color: #d0c8ba;
 }
 
 .reader-heading {
@@ -74,14 +66,6 @@
 
 .segment.transliteration {
   font-weight: 600;
-}
-
-.segment.comment {
-  border-left: 3px solid var(--accent);
-  padding-left: 0.85rem;
-  color: var(--muted);
-  font-size: calc(1.03rem * var(--font-scale));
-  font-style: italic;
 }
 
 .segment.translation {
@@ -276,11 +260,7 @@
   font-size: 1.2rem;
 }
 
-/* Settings reads as grouped cards rather than hairline-separated text rows. The previous version
-   drew only a 1px top border on transparent rows inside a rounded dialog, which left dangling lines
-   with no surface behind them and no press feedback -- the "weird border" look.
-   One rounded surface per group; children are separated by inset hairlines that stop short of the
-   rounded corners instead of running edge to edge. */
+/* One rounded surface per group; inset hairlines between rows stop short of its corners. */
 .settings-category-list {
   display: grid;
   overflow: hidden;
@@ -483,10 +463,6 @@
   color: var(--accent-strong);
 }
 
-.settings-group.is-open > .settings-category-row strong {
-  color: var(--accent-strong);
-}
-
 /* Panels are nested inside the list card, so they carry no card of their own. */
 .settings-panel {
   display: grid;
@@ -502,10 +478,6 @@
 .settings-panel > .setting-row + .setting-row,
 .settings-panel > .reminder-note + .setting-row {
   box-shadow: inset 0 1px 0 var(--line);
-}
-
-.settings-panel > .settings-version {
-  padding: 1rem;
 }
 
 /* Quran reader chrome. A dedicated class rather than reusing .is-reader, because every content-mode
