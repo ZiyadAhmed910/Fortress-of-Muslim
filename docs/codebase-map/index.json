@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:49:30.651Z",
+  "generatedAt": "2026-12-31T17:53:55.086Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -805,7 +805,7 @@
       ],
       "imports": [
         "./game",
-        "./questions.json"
+        "../../../pwa-website/data/others/quiz/questions.json"
       ],
       "routeCount": 0
     },
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "pwa-website/edge/feature-pages.js",
-      "lines": 89,
+      "lines": 91,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1234,6 +1234,14 @@
     {
       "path": "pwa-website/edge/others/classroom.js",
       "lines": 22,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/edge/others/quiz.js",
+      "lines": 119,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1418,6 +1426,30 @@
     {
       "path": "pwa-website/js/others/classroom.js",
       "lines": 30,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/others/quiz-bank.js",
+      "lines": 130,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/others/quiz.js",
+      "lines": 538,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/others/shared-picture-viewer.js",
+      "lines": 283,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1730,6 +1762,14 @@
     {
       "path": "pwa-website/test/others-99-names.test.js",
       "lines": 175,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/others-quiz.test.js",
+      "lines": 233,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3331,6 +3371,7 @@
         "pwa-website/js/dua-audio.js",
         "pwa-website/js/layout.js",
         "pwa-website/js/others/99-names.js",
+        "pwa-website/js/others/shared-picture-viewer.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/reminders.js",
@@ -3361,6 +3402,14 @@
         "apps/auth/migrations/0001_identity.sql"
       ],
       "referencedBy": []
+    },
+    {
+      "name": "Adam",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/edge/others/quiz.js"
+      ]
     },
     {
       "name": "admin",
@@ -3600,6 +3649,14 @@
         "apps/api/src/rag.ts",
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/userData.js"
+      ]
+    },
+    {
+      "name": "being",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/shared-picture-viewer.js"
       ]
     },
     {
@@ -4105,7 +4162,8 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/test/ask-policy.test.ts",
-        "apps/classroom/src/bank.ts"
+        "apps/classroom/src/bank.ts",
+        "pwa-website/js/others/quiz-bank.js"
       ]
     },
     {
@@ -4279,6 +4337,15 @@
       ]
     },
     {
+      "name": "five",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/quiz-bank.js",
+        "pwa-website/js/others/quiz.js"
+      ]
+    },
+    {
       "name": "for",
       "kind": "unknown",
       "definedIn": [],
@@ -4421,6 +4488,7 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/src/index.ts",
+        "pwa-website/js/others/shared-picture-viewer.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/sw.js",
         "pwa-website/test/preload.test.js",
@@ -4518,6 +4586,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/src/rag.ts"
+      ]
+    },
+    {
+      "name": "Makkah",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/edge/others/quiz.js"
       ]
     },
     {
@@ -5057,6 +5133,14 @@
       ]
     },
     {
+      "name": "rather",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/quiz-bank.js"
+      ]
+    },
+    {
       "name": "reading",
       "kind": "unknown",
       "definedIn": [],
@@ -5409,6 +5493,14 @@
       ]
     },
     {
+      "name": "ten",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/quiz-bank.js"
+      ]
+    },
+    {
       "name": "text",
       "kind": "unknown",
       "definedIn": [],
@@ -5459,6 +5551,7 @@
         "pwa-website/edge/dua-search.js",
         "pwa-website/edge/feature-pages.js",
         "pwa-website/edge/others/99-names.js",
+        "pwa-website/edge/others/quiz.js",
         "pwa-website/edge/pages.js",
         "pwa-website/edge/worker.js",
         "pwa-website/js/app-config.js",
@@ -5472,6 +5565,7 @@
         "pwa-website/js/onboarding.js",
         "pwa-website/js/others.js",
         "pwa-website/js/others/99-names.js",
+        "pwa-website/js/others/shared-picture-viewer.js",
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",

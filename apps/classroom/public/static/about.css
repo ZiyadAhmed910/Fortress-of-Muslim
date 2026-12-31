@@ -14,7 +14,7 @@ a{color:var(--gold)}
 .btn:hover{background:rgba(255,255,255,.12)}
 .go{min-height:3.4rem;padding-inline:1.7rem;color:#1d2a20;background:linear-gradient(180deg,#f6dfa9,var(--gold));font-weight:750;box-shadow:0 .25rem 0 rgba(3,18,23,.5)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem}
-section{padding-block:clamp(2rem,5vw,3.2rem)}
+section{padding-block:clamp(1.6rem,3.5vw,2.4rem)}
 h1{font-size:clamp(2.1rem,6vw,3.3rem);line-height:1.08;letter-spacing:-.025em;color:var(--glow);text-wrap:balance}
 h2{margin-bottom:1rem;font-size:clamp(1.4rem,3.4vw,1.8rem);line-height:1.2;color:var(--glow)}
 h3{font-size:1.08rem;line-height:1.35}
