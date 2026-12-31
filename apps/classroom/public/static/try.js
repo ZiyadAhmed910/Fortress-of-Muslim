@@ -1,4 +1,4 @@
-// All three pages side by side with a pretend class, so one person can see a whole lesson. The
+// The teacher's screen and a student's phone side by side, with a pretend class, so one person can see a whole lesson. The
 // pretend students are real connections from this page to a real room: nothing here is a mock-up.
 import { Line } from './common.js';
 
@@ -43,7 +43,6 @@ async function start() {
     if (m.t === 'empty') { if (!left) say('That room is closed. Reload the page to try again.'); return; }
     if (m.q && 'answer' in m.q) right = { n: m.n, answer: m.q.answer };
   }, () => {});
-  byId('screen').src = `/class/screen/${room.view}`;
   byId('teacher').src = `/class/teach#try=${room.key}`;
   byId('phone').src = `/class/${room.code}`;
   const crowd = [];
@@ -52,6 +51,6 @@ async function start() {
     crowd.push(pretend(room.room, room.code, 0.35 + Math.random() * 0.6));
     await new Promise((resolve) => { setTimeout(resolve, 120 + Math.random() * 260); });
   }
-  say(`${PRETEND} pretend students are in. Type a name on the phone to join them, then press Start.`);
+  say(`${PRETEND} pretend students are in. Join them on the student's phone, then press Start.`);
 }
 start();

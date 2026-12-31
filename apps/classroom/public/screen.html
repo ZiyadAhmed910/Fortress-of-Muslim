@@ -10,6 +10,13 @@
 </head>
 <body>
 <main id="stage" class="stage" aria-live="polite"></main>
+<form id="ask" class="ask-code" hidden>
+  <h1>Show the class quiz here</h1>
+  <label for="code">Type the code from the teacher's screen</label>
+  <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000">
+  <button>Show the board</button>
+  <p id="why" role="alert"></p>
+</form>
 <p id="net" class="net" hidden>Reconnecting...</p>
 <script type="module" src="/class/static/screen.js"></script>
 </body>

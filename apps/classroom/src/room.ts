@@ -261,7 +261,10 @@ export class Room extends DurableObject<Env> {
       const table = this.table();
       return this.send(conn, table ? { t: 'host', ...hostView(table) } : { t: 'empty' });
     }
-    if (t === 'screen' && typeof key === 'string' && SHORT_KEY.test(key) && (await roomIdOf(key)) === room) {
+    // A smart board has no link to paste, so it may use today's code instead. That shows this lesson
+    // and no other, where the key in a big screen's address is the teacher's for good.
+    const byCode = t === 'screen' && typeof message.code === 'string' && message.code === this.game?.code;
+    if (byCode || (t === 'screen' && typeof key === 'string' && SHORT_KEY.test(key) && (await roomIdOf(key)) === room)) {
       conn.sit({ room, role: 'screen' } satisfies Seat);
       const table = this.table();
       return this.send(conn, table ? { t: 'screen', ...screenView(table) } : { t: 'empty' });

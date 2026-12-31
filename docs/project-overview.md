@@ -155,6 +155,11 @@ through the PWA Worker's `CLASSROOM` service binding; the app holds only a small
 - `src/room.ts`: one Durable Object per classroom, using hibernating WebSockets and a single alarm.
   It keeps the clock and the score. `src/game.ts` holds the rules and decides what each kind of
   screen is told; the right answer leaves the server only when the round closes.
+- The teacher sets everything up on one screen, then shares a lobby with a QR code. A smart board can
+  open `/class/screen` and type the class code to show the same thing.
+- `/class/board` is the way that needs no student devices and no room: questions and answers for a
+  smart board. `public/static/slides.js` writes the same quiz as a .pptx file in the browser.
+- `/class/sizes` (test site only) shows any class page at phone widths side by side.
 - `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses.
 - No accounts. `src/keys.ts` explains the three keys (teacher, big screen, room).
 - Children give a nickname and nothing else. A room deletes itself 30 minutes after a game ends, two
