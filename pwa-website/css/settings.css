@@ -20,7 +20,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 0.5rem;
-  align-items: start;
+  align-items: center;
   border-bottom: 1px solid var(--line);
   padding-bottom: 0.65rem;
 }
@@ -29,7 +29,7 @@
   margin: 0;
   font-size: calc(1.18rem * var(--font-scale));
   line-height: 1.28;
-  text-align: center;
+  text-align: start;
 }
 
 .star-button {
