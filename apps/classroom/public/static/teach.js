@@ -48,7 +48,7 @@ function fitting() {
 
 async function setup(error = '') {
   editing = Boolean(error && error.again);
-  if (!editing) state = null;
+  if (editing) Object.assign(wanted, state.settings); else state = null;
   shown = 'setup';
   sheet.close();
   if (!catalogue) {
