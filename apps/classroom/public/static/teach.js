@@ -235,7 +235,7 @@ async function connect() {
 }
 
 const NEXT = {
-  ready: () => 'Show the answers now', open: () => 'Stop and show the answer',
+  ready: () => 'Show the answers now', open: () => 'Show the answer',
   closed: (s) => (s.n === s.total ? 'Show the final results' : 'Show the leaders'), board: () => 'Next question',
 };
 

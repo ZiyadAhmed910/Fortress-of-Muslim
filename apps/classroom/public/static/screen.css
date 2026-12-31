@@ -53,6 +53,7 @@ h1,h2,p{margin:0}
 /* question */
 .top{display:flex;align-items:center;justify-content:space-between;font-size:1.6rem;font-weight:650;color:var(--soft)}
 .top b{color:var(--gold)}
+.top span{white-space:nowrap}.top i,.top em{font-style:normal}.top em{display:none}
 .bar{height:.7rem;margin-top:1.1rem;border-radius:1rem;background:rgba(255,255,255,.12);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:1rem;background:linear-gradient(90deg,#bd8c4e,var(--glow));transform-origin:0 50%}
 .askrow{display:flex;gap:3rem;align-items:center;justify-content:space-between;min-height:12.5rem;padding:1.4rem 0}
@@ -142,6 +143,7 @@ h1,h2,p{margin:0}
 @media (max-aspect-ratio:1/1){
   html{font-size:min(2.1739vw,1.7vh)}
   .docked{font-size:min(2.1739vw,calc((100dvh - 78px)*.017))}
+  html{scrollbar-width:none}
   body{overflow-y:auto}
   .stage{width:46rem;height:100%;padding:2.6rem 2.4rem 2.2rem}
   .center h1{font-size:3.4rem;text-wrap:balance}
@@ -157,7 +159,7 @@ h1,h2,p{margin:0}
   .rope .count{font-size:2.05rem}
   .names li{font-size:2rem}.names.many li{font-size:1.8rem}.names.crowd li{font-size:1.6rem}
   .top{font-size:1.9rem}
-  .top span+span{font-size:1.6rem;text-align:right}
+  .top i{display:none}.top em{display:inline}
   .askrow{flex-direction:column;align-items:stretch;gap:1.4rem;min-height:0;padding:1.8rem 0}
   .askrow .pic{align-self:center;width:22rem}
   .clock{display:none}
