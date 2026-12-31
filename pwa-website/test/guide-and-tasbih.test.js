@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { findOther } from '../js/others-registry.js';
 
 // Two things a reader can see but a unit test usually cannot: the first-run guide pointing at a
 // control that does not look like the real one, and a confirmation dialog standing between someone
@@ -54,6 +55,33 @@ describe('first-run guide, against the app it describes', () => {
   it('tells people the duas can be heard and the recitation saved offline', () => {
     expect(bodies).toMatch(/Listen/);
     expect(bodies).toMatch(/offline listening/);
+  });
+
+  it('says only what is true about working without a connection', () => {
+    const first = steps.match(/body: '([^']*)'/)[1];
+    // A surah is saved when it is opened, not with the app, so the whole Quran is not there from the start.
+    expect(read('sw.js')).not.toContain("'./data/quran/surah-");
+    expect(first).toMatch(/Each surah is kept once you open it/);
+    expect(first).toMatch(/Hadith, Ask, PDFs and anything marked Online need the internet/);
+  });
+
+  it('shows the Others menu from its own list, so nothing unfinished appears', () => {
+    expect(onboarding).toContain('readyOthers().map(');
+    expect(steps).toMatch(/visual: othersTiles,[\s\S]*?mode: 'others'/);
+    // What the step says in words has to be ready as well.
+    for (const id of ['99-names', 'how-to-pray', 'quiz', 'classroom', 'pdf-books']) expect(findOther(id), id).toBeTruthy();
+  });
+
+  it('names the Quran and PDF choices the app really has', () => {
+    expect(bodies).toMatch(/turn the translation off/);
+    expect(html).toContain('id="quranTranslationToggle"');
+    for (const [style, words] of [['uthmani', 'Uthmani'], ['indopak', 'IndoPak']]) {
+      expect(html).toContain(`name="quranScript" value="${style}"`);
+      expect(bodies).toContain(words);
+    }
+    for (const [file, what] of [['js/reader.js', 'dua'], ['js/quran.js', 'surah'], ['js/hadith.js', 'hadith']]) {
+      expect(read(file), what).toMatch(new RegExp(`pdfLink\\(.*'${what}'\\)`));
+    }
   });
 
   it('promises shortcuts only where they exist', () => {

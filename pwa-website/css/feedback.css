@@ -116,6 +116,10 @@ body:has(#onboarding:not([hidden])) #installBanner {
   display: grid;
   gap: 0.75rem;
   width: min(100%, 22rem);
+  /* With large text a step can be taller than the phone, and its buttons still have to be reachable. */
+  max-height: calc(100vh - 2.5rem);
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
   padding: 1.5rem 1.35rem 1.15rem;
   border: 1px solid var(--line);
   border-radius: 1.1rem;
@@ -272,6 +276,46 @@ body:has(#onboarding:not([hidden])) #installBanner {
   background: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--accent-strong);
   font-weight: 700;
+}
+
+/* The Others menu in small: its tiles (css/others.css), three across. Shown, not pressed. */
+.onboarding-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: 0.45rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-tiles .others-tile {
+  grid-template-rows: auto auto;
+  gap: 0.35rem;
+  align-content: center;
+  justify-items: center;
+  min-height: 4.6rem;
+  padding: 0.55rem 0.3rem;
+  border-radius: 0.7rem;
+  box-shadow: none;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+
+.onboarding-tiles .others-tile::before,
+.onboarding-tiles .others-tile::after { width: 4rem; height: 4rem; }
+
+.onboarding-tiles svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The offer to jump straight to the feature. Prominent enough to be the obvious thing to do, but

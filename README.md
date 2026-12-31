@@ -1822,6 +1822,16 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — The walkthrough covers the new features
+
+- The first-run walkthrough has a step for Others, which draws the menu's own tiles from `js/others-registry.js`, so
+  a feature that is not ready never appears in it. Its other steps now mention reading only the Arabic, the Uthmani
+  and IndoPak writing styles, and the PDFs.
+- Its first step said the whole Quran and the recitations are on the device from the start. A surah is saved when
+  it is opened, and a recitation when it is downloaded, so it no longer claims that.
+- Its version is still 2: people who have seen a walkthrough are not shown it again, and can replay it from Settings.
+- A step taller than the phone, as with very large text, now scrolls inside its card.
+
 ### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
 
 - Others > PDF books: the Quran in Arabic (717 A5 pages, 6.4 MB) and all of Hisn al-Muslim (197 pages, 1.9 MB),

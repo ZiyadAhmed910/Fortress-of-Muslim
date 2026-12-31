@@ -1,4 +1,5 @@
 import { els } from './dom.js';
+import { readyOthers } from './others-registry.js';
 
 // Shown once, on first run, and skippable from every step. It exists because the app's most useful
 // properties are invisible on arrival: nearly everything works offline, the duas can be heard as
@@ -62,26 +63,39 @@ const settingsControl = () => `
   </div>
 `;
 
+// The Others tiles as the menu draws them (js/others.js), read from the same list, so a feature that is not
+// ready is never shown here. Their names are the content of that step, so a screen reader hears them too.
+const othersTiles = () => `
+  <ul class="onboarding-tiles">
+    ${readyOthers().map((entry) => `
+      <li class="others-tile" data-tint="${entry.tint}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">${entry.icon}</svg>
+        <span>${entry.name}</span>
+      </li>
+    `).join('')}
+  </ul>
+`;
+
 const STEPS = [
   {
     title: 'Works without a connection',
-    body: 'Duas and their recitation, the whole Quran, prayer times, qibla, the tasbih counter and the Islamic calendar all run on your device. Only Hadith, Ask and anything marked Online need the internet.',
+    body: 'Duas, prayer times, qibla, the tasbih counter and the Islamic calendar all run on your device. Each surah is kept once you open it, and Settings can save the whole Quran. Hadith, Ask, PDFs and anything marked Online need the internet.',
     visual: () => `<div class="onboarding-hero">${icon('offline', 'is-large')}</div>`,
   },
   {
     title: 'Everything sits on one bar',
-    body: 'These tabs are the whole app. Prayer holds prayer times, qibla, the tasbih counter and the Islamic calendar. Others is a menu of things to learn and quick tools.',
+    body: 'These tabs are the whole app. Prayer holds prayer times, qibla, the tasbih counter and the Islamic calendar. Others is a menu of more to learn.',
     visual: () => navStrip('prayer'),
   },
   {
     title: 'Read and listen to the duas',
-    body: 'Hisn al-Muslim, with Arabic, transliteration and translation. Tap Listen on a dua to hear it recited -- morning and evening wordings each have their own. Star the ones you return to.',
+    body: 'Hisn al-Muslim, with Arabic, transliteration and translation. Tap Listen on a dua to hear it recited. Star the ones you return to, or share one. Every dua, surah and hadith can also be opened as a PDF.',
     visual: () => `<div class="onboarding-hero">${icon('duas', 'is-large')}<span class="onboarding-plus">+</span>${icon('listen', 'is-large')}</div>`,
     action: { label: 'Open the duas', mode: 'duas' },
   },
   {
     title: 'Read and listen to the Quran',
-    body: 'All 114 surahs with English translation and tajweed colouring. Tap play on any ayah and the recitation carries on through the surah.',
+    body: 'All 114 surahs with English translation and tajweed colouring. Tap play on any ayah and the recitation carries on through the surah. In Settings you can turn the translation off to read only the Arabic, and choose the Uthmani or IndoPak writing style.',
     visual: () => `<div class="onboarding-hero">${icon('quran', 'is-large')}<span class="onboarding-plus">+</span>${icon('play', 'is-large')}</div>`,
     action: { label: 'Open the Quran', mode: 'quran' },
   },
@@ -90,6 +104,13 @@ const STEPS = [
     body: 'Worked out from your location, which never leaves your device -- or type coordinates in by hand. The Islamic calendar follows the moon-sighting practice where you are, and you can move it a day to match your local announcement.',
     visual: () => `<div class="onboarding-hero">${icon('prayer', 'is-large')}<span class="onboarding-plus">+</span>${icon('calendar', 'is-large')}</div>`,
     action: { label: 'Show prayer times', mode: 'prayerTimes' },
+  },
+  {
+    title: 'More to learn in Others',
+    body: 'Guides to learn from, quizzes for yourself or a whole class, and books to save or print. Tap Others on the bar to find them.',
+    visual: othersTiles,
+    spoken: true,
+    action: { label: 'Open Others', mode: 'others' },
   },
   {
     title: 'Make it yours',
@@ -182,6 +203,9 @@ function render() {
   const current = STEPS[step];
   const last = step === STEPS.length - 1;
   els.onboardingVisual.innerHTML = current.visual();
+  // The other steps' pictures only repeat their words.
+  els.onboardingVisual.setAttribute('aria-hidden', String(!current.spoken));
+  els.onboarding.firstElementChild.scrollTop = 0;
   els.onboardingTitle.textContent = current.title;
   els.onboardingBody.textContent = current.body;
   els.onboardingBack.hidden = step === 0;
