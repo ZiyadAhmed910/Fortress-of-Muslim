@@ -75,6 +75,10 @@ check((await fetch(`${origin}/class/api/code/${opened.code === '100000' ? '10000
 const teacher = new Client(opened.room, { t: 'host', key: opened.key });
 const screen = new Client(opened.room, { t: 'screen', key: opened.view });
 await Promise.all([teacher.opened, screen.opened]);
+const smartboard = new Client(opened.room, { t: 'screen', code: opened.code });
+check((await smartboard.until((m) => m.t === 'screen', 'the board by code')).code === opened.code, 'a smart board can show the class with only the code');
+const lastWeek = new Client(opened.room, { t: 'screen', code: '111111' });
+check((await lastWeek.closed) === 4004, 'and not with another code');
 const intruder = new Client(opened.room, { t: 'host', key: '0'.repeat(40) });
 check((await intruder.closed) === 4004, 'a made-up teacher key is turned away');
 

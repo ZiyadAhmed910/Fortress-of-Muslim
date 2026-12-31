@@ -1,0 +1,9 @@
+/* The teacher's controls under the board. In pixels, because on the board's own page a rem is a
+   hundredth of the picture above them. */
+.dock{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));box-sizing:content-box;height:60px;background:#061f27;border-top:1px solid rgba(231,197,129,.26);font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fbf4e3}
+.dock button,.dock a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:52px;padding:0 16px;border:1px solid rgba(231,197,129,.26);border-radius:14px;color:inherit;background:rgba(255,255,255,.06);font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer}
+.dock .main{flex:1 1 auto;max-width:420px;min-width:0;border:0;color:#1d2a20;background:linear-gradient(180deg,#f6dfa9,#e7c581);font-size:18px;font-weight:750}
+.dock button:disabled{opacity:.45;cursor:default}
+.dock :focus-visible{outline:3px solid #fff0c5;outline-offset:2px}
+.dock svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){.dock{gap:8px;padding-inline:10px}.dock .word{display:none}.dock button:not(.main),.dock a{padding:0 12px}.dock .main{font-size:17px;padding:0 10px}}

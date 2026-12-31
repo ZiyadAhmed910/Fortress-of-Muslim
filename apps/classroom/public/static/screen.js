@@ -1,15 +1,50 @@
 import { Line, roomFor } from './common.js';
 import { screenView } from './screen-view.js';
 
-const key = location.pathname.split('/').filter(Boolean).pop();
-const net = document.getElementById('net');
-const view = screenView(document.getElementById('stage'));
-view.waiting();
+const byId = (id) => document.getElementById(id);
+const last = location.pathname.split('/').filter(Boolean).pop();
+const view = screenView(byId('stage'));
 
-const room = await roomFor(key);
-new Line(room, { t: 'screen', key },
-  (message) => (message.t === 'screen' ? view.draw(message) : view.waiting()),
-  (up) => { net.hidden = up; });
+function watch(room, hello, nothing) {
+  return new Line(room, hello,
+    (message) => (message.t === 'screen' ? view.draw(message) : nothing()),
+    (up) => { byId('net').hidden = up; });
+}
+
+if (last === 'screen') {
+  // A smart board, where nobody wants to type a long link: today's code does.
+  const form = byId('ask');
+  const code = byId('code');
+  let line = null;
+  const ask = (why = '') => {
+    line?.end();
+    line = null;
+    byId('net').hidden = true;
+    byId('stage').hidden = true;
+    form.hidden = false;
+    byId('why').textContent = why;
+    code.focus();
+  };
+  const find = async (typed) => {
+    let found = { error: 'offline' };
+    try { found = await (await fetch(`/class/api/code/${typed}`)).json(); } catch { /* said below */ }
+    if (!found.room) {
+      return ask({ slow: 'Too many tries. Wait a few minutes.', offline: 'No connection. Try again.' }[found.error] ?? 'No class has that code. Check it and try again.');
+    }
+    form.hidden = true;
+    byId('stage').hidden = false;
+    line = watch(found.room, { t: 'screen', code: typed }, () => { code.value = ''; ask('That class has finished.'); });
+  };
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const typed = code.value.replace(/\D/g, '');
+    if (typed.length === 6) find(typed); else ask('The code has six numbers.');
+  });
+  ask();
+} else {
+  view.waiting();
+  watch(await roomFor(last), { t: 'screen', key: last }, () => view.waiting());
+}
 
 // A projector that dims in the middle of a question helps nobody.
 const stayAwake = () => navigator.wakeLock?.request('screen').catch(() => {});

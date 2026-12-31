@@ -11,7 +11,7 @@ const TEST_ID = 'b7e1f0b2-20c5-4c57-8a0c-8f6de6c5a911';
 export function manifestFor(origin: string): string {
   const host = new URL(origin).hostname;
   const test = !(host in IDS);
-  const name = test ? 'Halaqa classroom quiz (test)' : 'Halaqa classroom quiz';
+  const name = test ? 'Class quiz (test)' : 'Class quiz';
   return `<?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ContentApp">
   <Id>${IDS[host] ?? TEST_ID}</Id>
@@ -39,7 +39,7 @@ export function manifestFor(origin: string): string {
 export const powerpointManifest = (origin: string) => new Response(manifestFor(origin), {
   headers: {
     'content-type': 'application/xml; charset=utf-8',
-    'content-disposition': 'attachment; filename="halaqa-powerpoint.xml"',
+    'content-disposition': 'attachment; filename="class-quiz-powerpoint.xml"',
     'cache-control': 'no-cache',
     'x-content-type-options': 'nosniff',
   },

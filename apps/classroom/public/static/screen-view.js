@@ -1,9 +1,13 @@
-// Draws the big screen from what the room says. Used by the page itself and by the PowerPoint box.
+// Draws the board. The big screen and the PowerPoint box draw what the room says; the smart board only
+// page (board.js) has no room and draws its own questions, marked `solo`.
 import { MARK, badge, esc, lantern, nth, runBar, seconds, spaced } from './common.js';
 import { qrSvg } from './qr.js';
 
 const STAR = '<svg viewBox="-3 -3 106 106" aria-hidden="true"><path stroke-linejoin="round" d="M50 3L61.5 22.2 83.2 16.8 77.8 38.5 97 50 77.8 61.5 83.2 83.2 61.5 77.8 50 97 38.5 77.8 16.8 83.2 22.2 61.5 3 50 22.2 38.5 16.8 16.8 38.5 22.2Z"/></svg>';
 const ARCH = '<svg viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M2 160V52C2 26 36 24 50 3C64 24 98 26 98 52V160" fill="rgba(231,197,129,.13)" stroke="#e7c581" stroke-width="2.5"/></svg>';
+
+const TICK = '<svg class="mark2" viewBox="0 0 24 24" role="img" aria-label="Right"><path d="M4 13l5 5L20 6"/></svg>';
+const CROSS = '<svg class="mark2" viewBox="0 0 24 24" role="img" aria-label="Not this one"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 export function screenView(stage) {
   let drawn = '';
@@ -14,7 +18,7 @@ export function screenView(stage) {
   const words = (q) => `<p class="ask${long(q)}" dir="auto">${esc(q.prompt)}</p>`;
   const arabic = (q) => (q.arabic ? `<p class="ar" dir="rtl" lang="ar">${esc(q.arabic)}</p>` : '');
   const picture = (q) => (q.image ? `<img class="pic" src="/${esc(q.image.src.replace(/^\/+/, ''))}" alt="${esc(q.image.alt)}">` : '');
-  const top = (v) => `<div class="top"><span>Question <b>${v.n}</b> of ${v.total}</span>${v.locked ? '' : `<span>Join late: ${esc(location.host)}/class <b>${spaced(v.code)}</b></span>`}</div>`;
+  const top = (v) => `<div class="top"><span>Question <b>${v.n}</b> of ${v.total}</span>${v.locked || v.solo ? '' : `<span>Join late: ${esc(location.host)}/class <b>${spaced(v.code)}</b></span>`}</div>`;
   const show = (key, html) => {
     const fresh = key !== drawn;
     drawn = key;
@@ -27,9 +31,10 @@ export function screenView(stage) {
   function lobby(v) {
     const list = v.names ?? [];
     const size = list.length > 60 ? ' crowd' : list.length > 22 ? ' many' : '';
-    show('lobby', `<div class="lobby"><div><h1>Join at <b>${esc(location.host)}/class</b></h1><p class="code">${spaced(v.code)}</p></div>
-      <div>${qrSvg(`${location.origin}/class/${v.code}`, 'QR code to join')}<p class="scan">or scan with a camera</p></div></div>
-      <div class="rope"><p class="count">${list.length === 0 ? 'Waiting for the first lantern' : `${list.length} here`}</p>
+    const digits = (part) => `<span>${[...part].map((d) => `<i>${d}</i>`).join('')}</span>`;
+    show('lobby', `<div class="lobby"><div class="scan">${qrSvg(`${location.origin}/class/${v.code}`, 'QR code to join')}<p>Scan to join</p></div>
+      <div class="type"><p>Or go to</p><h1>${esc(location.host)}/class</h1><p>and type this code</p><p class="code" aria-label="${v.code}">${digits(v.code.slice(0, 3))}${digits(v.code.slice(3))}</p></div></div>
+      <div class="rope"><p class="count">${list.length === 0 ? 'Names appear here as students join' : `${list.length} joined`}</p>
       <ul class="names${size}">${list.map((name) => `<li class="${names.has(name) ? '' : 'new'}">${lantern()}<span dir="auto">${esc(name)}</span></li>`).join('')}</ul></div>`);
     names = new Set(list);
   }
@@ -52,13 +57,14 @@ export function screenView(stage) {
   function open(v) {
     if (drawn !== `open${v.n}`) {
       const { all } = lamps(v);
-      show(`open${v.n}`, `${top(v)}<div class="bar"><i></i></div>
-        <div class="askrow">${picture(v.q)}<div class="ask-wrap">${words(v.q)}${arabic(v.q)}</div><div class="clock">${STAR}<b></b></div></div>
-        ${options(v, (i, inner, cls) => `<div class="opt${cls}">${inner}</div>`)}
-        <div class="foot"><div class="lamps">${lantern('dim').repeat(all)}</div><p class="say"></p></div>`);
+      show(`open${v.n}`, `${top(v)}<div class="bar${v.span ? '' : ' still'}"><i></i></div>
+        <div class="askrow">${picture(v.q)}<div class="ask-wrap">${words(v.q)}${arabic(v.q)}</div>${v.span ? `<div class="clock">${STAR}<b></b></div>` : ''}</div>
+        ${options(v, (i, inner, cls) => (v.solo ? `<button class="opt${cls}" data-pick="${i}">${inner}</button>` : `<div class="opt${cls}">${inner}</div>`))}
+        ${v.solo ? '' : `<div class="foot"><div class="lamps">${lantern('dim').repeat(all)}</div><p class="say"></p></div>`}`);
       runBar(stage.querySelector('.bar i'), v.left, v.span);
       const end = performance.now() + v.left;
       clearInterval(ticking);
+      if (!v.span) return;
       const tick = () => {
         const clock = stage.querySelector('.clock');
         if (!clock) { clearInterval(ticking); return; }
@@ -69,6 +75,7 @@ export function screenView(stage) {
       tick();
       ticking = setInterval(tick, 200);
     }
+    if (v.solo) return;
     const { all, lit } = lamps(v);
     const row = stage.querySelector('.lamps');
     while (row.children.length < all) row.insertAdjacentHTML('beforeend', lantern('dim'));
@@ -81,9 +88,10 @@ export function screenView(stage) {
   }
 
   function closed(v) {
-    const most = Math.max(1, ...v.counts);
+    const most = Math.max(1, ...(v.counts ?? []));
+    clearInterval(ticking);
     show(`closed${v.n}`, `${top(v)}<div class="askrow">${picture(v.q)}<div class="ask-wrap">${words(v.q)}${arabic(v.q)}</div></div>
-      ${options(v, (i, inner, cls) => `<div class="opt${cls} ${i === v.q.answer ? 'yes' : 'no'}"><i class="fill"></i>${inner}<em>${v.counts[i]}</em></div>`)}
+      ${options(v, (i, inner, cls) => `<div class="opt${cls} ${i === v.q.answer ? 'yes' : 'no'}${i === v.picked ? ' picked' : ''}">${v.counts ? '<i class="fill"></i>' : ''}${inner}${v.counts ? `<em>${v.counts[i]}</em>` : i === v.q.answer ? TICK : i === v.picked ? CROSS : ''}</div>`)}
       <div class="foot"><p class="know" dir="auto">${esc(v.q.explain)}${v.q.source ? `<small>${esc(v.q.source)}</small>` : ''}</p>${v.fastest ? `<p class="fast">Fastest right answer<b>${esc(v.fastest.name)}, ${seconds(v.fastest.ms)}</b></p>` : ''}</div>`);
     requestAnimationFrame(() => stage.querySelectorAll('.fill').forEach((el, i) => { el.style.transform = `scaleX(${v.counts[i] / most})`; }));
   }
@@ -98,6 +106,10 @@ export function screenView(stage) {
   }
 
   function final(v) {
+    if (v.solo) {
+      show('final', `<div class="center">${MARK}<h1>Ma sha Allah, well done everyone</h1><p>That was the last question.</p></div>`);
+      return;
+    }
     const [one, two, three] = v.top;
     const arch = (p, cls) => (p ? `<div class="arch ${cls}">${ARCH}${lantern()}<b dir="auto">${esc(p.name)}</b><i>${nth(p.rank)}, ${p.score} points</i></div>` : '');
     show('final', `<div class="end"><h1>Ma sha Allah, well done everyone</h1></div>

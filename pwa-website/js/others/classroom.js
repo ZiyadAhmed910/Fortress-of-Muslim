@@ -14,8 +14,8 @@ export async function mount(root, ctx) {
     </form>
     <section class="classroom-teach o-card">
       <h2>Teaching a class?</h2>
-      <p>Pick topics and an age, put the questions on a big screen or beside your PowerPoint, and let everyone answer on their phones. The quickest right answers lead the board.</p>
-      <a class="o-button is-quiet" href="/class/teach">Start a class quiz</a>
+      <p>Let students join on their phones with a code, or just show the questions on a smart board or in PowerPoint and let the class guess. You pick the topics and the age.</p>
+      <a class="o-button is-quiet" href="/class/teach">Set up a class quiz</a>
       <p class="classroom-small">No accounts. Students give only a nickname, and it is deleted after the quiz. <a href="/class/about">How it works</a></p>
     </section>`;
   const input = root.querySelector('input');

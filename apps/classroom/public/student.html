@@ -79,7 +79,7 @@ header b{overflow:hidden;color:var(--cream);white-space:nowrap;text-overflow:ell
   'use strict';
 __PIPE__
   var app = document.getElementById('app'), net = document.getElementById('net');
-  var KEY = 'halaqa', me = null, pipe = null, up = false, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '';
+  var KEY = 'classSeat', me = null, pipe = null, up = false, view = null, tries = 0, quit = false, sent = 0, pingAt = 0, drawn = '';
   try { me = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { me = null; }
   function keep() { try { me ? sessionStorage.setItem(KEY, JSON.stringify(me)) : sessionStorage.removeItem(KEY); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
