@@ -1023,7 +1023,7 @@ function renderSurah(surah) {
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>
     ${prefs.paginated ? renderPager(page, totalPages) : ''}
-    ${pdfLink(`/quran/${surah.number}`, 'surah')}
+    ${pdfLink(`/quran/${surah.number}${prefs.translation ? '' : '-arabic'}`, 'surah')}
     ${renderSurahNav(surah.number)}
     ${renderUtilityBar(surah, faved)}
   `;

@@ -142,33 +142,47 @@ export class PdfDocument {
   }
 
   /**
-   * One shaped word of Latin text. `glyphs` are in visual order with the letters each stands for (see
-   * layout.js), and x, y its left end on the baseline.
+   * Shaped words of Latin text in one font, side by side on a baseline: [{ x, glyphs }], the glyphs in
+   * visual order with the letters each stands for (see layout.js). A line is one piece of text in the
+   * file and not one for each word, which makes a book of it a third smaller.
    */
-  word({ fontName, font, glyphs, size, fill, x, y }) {
+  words({ fontName, font, words, size, fill, y }) {
     const pdfFont = this.pdfFont(fontName, font);
     const unit = size / font.upem;
     const thousand = 1000 / font.upem;
+    const [{ x }] = words;
     this.op(`BT /${pdfFont.resource} ${num(size)} Tf ${color(fill)} rg 1 0 0 1 ${num(x)} ${num(this.y(y))} Tm`);
-    let pen = 0; // where the word has got to, in font units
-    let drawn = 0; // where the PDF thinks it is
+    let drawn = 0; // where the PDF has got to, in font units
     let rise = 0;
     let array = [];
+    let codes = '';
+    const close = () => {
+      if (codes) array.push(`<${codes}>`);
+      codes = '';
+    };
     const flush = () => {
+      close();
       if (array.length) this.op(`[${array.join('')}] TJ`);
       array = [];
     };
-    for (const glyph of glyphs) {
-      if (glyph.dy !== rise) {
-        flush();
-        rise = glyph.dy;
-        this.op(`${num(rise * unit)} Ts`);
+    for (const word of words) {
+      let pen = (word.x - x) / unit;
+      for (const glyph of word.glyphs) {
+        if (glyph.dy !== rise) {
+          flush();
+          rise = glyph.dy;
+          this.op(`${num(rise * unit)} Ts`);
+        }
+        const shift = Math.round((pen + glyph.dx - drawn) * thousand);
+        if (shift) {
+          close();
+          array.push(num(-shift));
+          drawn += shift / thousand;
+        }
+        codes += hex4(pdfFont.code(glyph.glyph, glyph.text));
+        drawn += font.advance(glyph.glyph);
+        pen += glyph.advance;
       }
-      const shift = pen + glyph.dx - drawn;
-      if (shift) array.push(num(-shift * thousand));
-      array.push(`<${hex4(pdfFont.code(glyph.glyph, glyph.text))}>`);
-      drawn = pen + glyph.dx + font.advance(glyph.glyph);
-      pen += glyph.advance;
     }
     flush();
     this.op(`${rise ? '0 Ts ' : ''}ET`);

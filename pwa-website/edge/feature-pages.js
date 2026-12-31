@@ -44,6 +44,7 @@ export const FEATURES = {
 // the repository. tools/build-dist.mjs stops when one of these is not made.
 export const BOOKS = [
   { path: '/books/quran-arabic.pdf', files: ['data/quran', '../apps/pdf/src'] },
+  { path: '/books/quran-arabic-english.pdf', files: ['data/quran', '../apps/pdf/src'] },
   { path: '/books/hisn-al-muslim.pdf', files: ['data/duas.json', '../apps/pdf/src'] },
 ];
 

@@ -1,6 +1,7 @@
 // The PDF of a page, at the page's own address with .pdf after it:
 //   /hisn/chapter41.pdf          a dua
-//   /quran/93.pdf                a surah in Arabic
+//   /quran/93.pdf                a surah in Arabic and English
+//   /quran/93-arabic.pdf         the same in Arabic only, for a reader who has the English hidden
 //   /bukhari/book1/1.pdf         a hadith
 //
 // Made when somebody asks, by the PDF Worker (apps/pdf), from the same data the page is made from, so a
@@ -16,7 +17,7 @@ const ORIGIN = 'https://fortressofmuslim.org';
 
 const ROUTES = [
   { pattern: /^\/hisn\/chapter([0-9]{1,4})\.pdf$/, make: dua },
-  { pattern: /^\/quran\/([0-9]{1,3})\.pdf$/, make: surah },
+  { pattern: /^\/quran\/([0-9]{1,3})(-arabic)?\.pdf$/, make: surah },
   { pattern: /^\/([a-z0-9-]+)\/book([^/]+)\/([^/]+)\.pdf$/, make: hadith },
 ];
 
@@ -34,7 +35,7 @@ async function dua([sequence], { load, engine }) {
   };
 }
 
-async function surah([number], { load, loadBytes, engine }) {
+async function surah([number, arabicOnly], { load, loadBytes, engine }) {
   const n = Number(number);
   if (n < 1 || n > 114) return null;
   // The words files hold the full Uthmani text, with every mark, as the ayahs' words.
@@ -46,12 +47,12 @@ async function surah([number], { load, loadBytes, engine }) {
   const facts = { ...data, ayahs: undefined };
   return {
     page: `/quran/${n}/1`,
-    name: `Surah ${n} - ${data.nameSimple}`,
+    name: `Surah ${n} - ${data.nameSimple}${arabicOnly ? ' (Arabic)' : ''}`,
     bytes: await engine.surah(facts, {
-      ayahs: own.ayahs.map((ayah, i) => ({ n: i + 1, text: text(ayah) })),
+      ayahs: own.ayahs.map((ayah, i) => ({ n: i + 1, text: text(ayah), ...(!arabicOnly && { translation: data.ayahs[i].en }) })),
       bismillah: text(opening.ayahs[0]),
       picture: art ? { name: String(n), bytes: art, alt: `Illustration for Surah ${data.nameSimple}` } : undefined,
-      credits: 'Arabic in the Uthmani script, via Quran.com.',
+      credits: `Arabic in the Uthmani script, via Quran.com.${arabicOnly ? '' : ' English: Saheeh International.'}`,
     }),
   };
 }

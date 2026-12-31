@@ -1824,7 +1824,8 @@ uploading to Bluehost.
 
 ### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
 
-- Others > PDF books: the Quran in Arabic (717 A5 pages, 6.4 MB) and all of Hisn al-Muslim (197 pages, 1.9 MB),
+- Others > PDF books: the Quran in Arabic (717 A5 pages, 6.4 MB), the Quran with the
+  Saheeh International English (1,184 pages, 10.7 MB) and all of Hisn al-Muslim (197 pages, 1.7 MB),
   each with a cover, a list of contents to press, and bookmarks. The Quran's pages name their surah and juz.
 - `apps/pdf/tools/make-books.mjs` makes them on every deploy from the data being deployed, and nothing is
   kept in the repository, so a correction to a dua or an ayah cannot miss them. The build reads the finished
@@ -1839,7 +1840,8 @@ uploading to Bluehost.
   installed app the button opens the phone's share sheet.
 - Made when somebody asks, from the data the page itself uses, by a Worker of its own (`apps/pdf`), and kept
   at the edge for a day or until the next deploy. The app gains one small file and no fonts.
-- The surah PDFs are the Arabic only. The English is left out until its permission is confirmed for downloads.
+- A surah has the Saheeh International English under each ayah. With the translation hidden in the reader, the
+  button gives the Arabic only (`/quran/93-arabic.pdf`).
 - Search engines are pointed from each PDF to its page (a `Link` header), so the page is the one that ranks.
 - `apps/pdf/test` reads the Arabic back out of the finished files and compares it letter by letter.
 

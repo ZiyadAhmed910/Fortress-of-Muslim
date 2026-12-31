@@ -405,23 +405,8 @@ function surahBook(surah, { harfbuzz, fonts, date, ayahs, bismillah, picture, cr
     book.flow({ text: bismillah, style: book.style('quran', book.d(20), TEAL) }, { rtl: true, align: 'center', lineHeight: book.d(42), baseline: 0.62, gap: 3 });
   }
   const marker = (n) => `\u06dd${arabicNumber(n)}`;
-  if (translated) {
-    for (const ayah of ayahs) {
-      const spans = [{ text: `${ayah.text} `, style: book.style('quran', d(19), INK) }, { text: marker(ayah.n), style: book.style('quran', d(19), GOLD) }];
-      const options = { rtl: true, align: 'justify', lastLine: 'start', lineHeight: d(39), baseline: 0.62 };
-      const english = { text: ayah.translation, style: book.style('serif', d(11.5), SOFT) };
-      const englishOptions = { lineHeight: d(16) };
-      const height = book.measure(spans, options) + book.measure(english, { ...englishOptions, width: INNER - 24 });
-      // An ayah and its meaning stay together unless they would not fit on any page.
-      if (height + 12 > book.room() && (height < BOTTOM - 70 || book.room() < 160)) book.newPage();
-      book.flow(spans, { ...options, gap: d(2) });
-      if (book.room() < Math.min(book.measure(english, { ...englishOptions, width: INNER - 24 }), d(32)) - 2) book.newPage();
-      book.text({ text: String(ayah.n), style: book.style('bold', 8.5, GOLD) }, MARGIN, book.y + 0.6, { width: 22, lineHeight: d(16) });
-      book.flow(english, { ...englishOptions, x: MARGIN + 24, width: INNER - 24, gap: d(9) });
-    }
-  } else {
-    mushaf(book, ayahs, marker, d);
-  }
+  if (translated) withMeaning(book, ayahs, marker, d);
+  else mushaf(book, ayahs, marker, d);
   book.flow({ text: credits, style: book.style('sans', 7.5, MUTED) }, { lineHeight: 11, gap: 10, align: 'center' });
   book.invitation({
     url,
@@ -430,6 +415,24 @@ function surahBook(surah, { harfbuzz, fonts, date, ayahs, bismillah, picture, cr
     button: 'Open this surah',
   });
   return book;
+}
+
+/** Each ayah with its English under it. */
+export function withMeaning(book, ayahs, marker, d, onBlock) {
+  for (const ayah of ayahs) {
+    const spans = [{ text: `${ayah.text} `, style: book.style('quran', d(19), INK) }, { text: marker(ayah.n), style: book.style('quran', d(19), GOLD) }];
+    const options = { rtl: true, align: 'justify', lastLine: 'start', lineHeight: d(39), baseline: 0.62 };
+    const english = { text: ayah.translation, style: book.style('serif', d(11.5), SOFT) };
+    const englishOptions = { lineHeight: d(16) };
+    const height = book.measure(spans, options) + book.measure(english, { ...englishOptions, width: INNER - 24 });
+    // An ayah and its meaning stay together unless they would not fit on any page.
+    if (height + 12 > book.room() && (height < BOTTOM - 70 || book.room() < 160)) book.newPage();
+    onBlock?.([ayah]);
+    book.flow(spans, { ...options, gap: d(2) });
+    if (book.room() < Math.min(book.measure(english, { ...englishOptions, width: INNER - 24 }), d(32)) - 2) book.newPage();
+    book.text({ text: String(ayah.n), style: book.style('bold', 8.5, GOLD) }, MARGIN, book.y + 0.6, { width: 22, lineHeight: d(16) });
+    book.flow(english, { ...englishOptions, x: MARGIN + 24, width: INNER - 24, gap: d(9) });
+  }
 }
 
 /** Running Arabic, page by page: a page ends where an ayah does whenever one ends near its foot. */
