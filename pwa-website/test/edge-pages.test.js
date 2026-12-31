@@ -127,7 +127,9 @@ describe('the sitemap index', () => {
     expect(index).toContain('<sitemapindex');
     expect(files).toContain('sitemap-pages.xml');
     expect(files.filter((file) => file.startsWith('sitemap-hadith-')).length).toBeGreaterThanOrEqual(3);
-    for (const file of files) expect(existsSync(resolve(ROOT, file)), file).toBe(true);
+    // Written by each deploy: test/feature-pages.test.js.
+    expect(files).toContain('sitemap-features.xml');
+    for (const file of files.filter((name) => name !== 'sitemap-features.xml')) expect(existsSync(resolve(ROOT, file)), file).toBe(true);
   });
 
   it('lists hadith at the URL shape the Worker renders, each with the date it was published', () => {

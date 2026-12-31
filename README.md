@@ -1821,6 +1821,13 @@ uploading to Bluehost.
 
 ## Release Notes
 
+### Unreleased — New features are found by search engines as they arrive
+
+- Each feature in Others is listed once, in `pwa-website/edge/feature-pages.js`, and gets from that its
+  own title, description, canonical and readable text in the first HTML, and its place in the sitemap.
+  The sitemap of these pages is written by each deploy, so it lists exactly what that deploy serves.
+- The privacy policy and the page where a class joins a quiz are in the sitemap too.
+
 ### Unreleased — Dua pages people can find, and an address bar you can copy from
 
 - Each of the 132 dua pages has a title and description written for search results, such as "Dua for

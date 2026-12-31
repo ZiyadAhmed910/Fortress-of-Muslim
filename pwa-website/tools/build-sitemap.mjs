@@ -5,6 +5,8 @@
 //
 // sitemap.xml is an index (robots.txt names it) of:
 //   sitemap-pages.xml               the home page, the 114 surahs and the 132 duas
+//   sitemap-features.xml            the Others features and every other page, from edge/feature-pages.js.
+//                                   Not made here: each deploy writes its own (tools/build-dist.mjs)
 //   sitemap-hadith-<collection>.xml every hadith in that collection, read from the production API
 //
 // Every one of these URLs is served with its own title, canonical and text before any JavaScript
@@ -18,35 +20,14 @@
 //
 // The hadith corpus is not in this repository, so building needs the network. Run it again after a
 // hadith publication, and commit the result.
-import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { FEATURE_SITEMAP, SITE as site, committed, urlset } from './sitemap-lib.mjs';
 
-const site = 'https://fortressofmuslim.org';
 const api = 'https://api.fortressofmuslim.org';
 const root = new URL('../', import.meta.url);
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 
-// The date (YYYY-MM-DD) of the last commit that touched a file, or undefined if git cannot say.
-function committed(path) {
-  try {
-    return execFileSync('git', ['log', '-1', '--format=%cs', '--', path], { cwd: fileURLToPath(root), encoding: 'utf8' }).trim() || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 const latest = (dates) => dates.filter(Boolean).sort().at(-1);
-
-function urlset(urls) {
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map(({ loc, lastmod }) => `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`),
-    '</urlset>',
-    '',
-  ].join('\n');
-}
 
 // The API answers the odd request with a 500 under a burst of 140 pages; a retry gets it.
 async function getJson(url) {
@@ -101,7 +82,7 @@ for (const collection of collections) {
 
 // A collection that is gone should not leave its old file behind, still listed nowhere.
 for (const name of readdirSync(root)) {
-  if (/^sitemap-.*\.xml$/.test(name) && !sitemaps.some(({ file }) => file === name)) unlinkSync(new URL(name, root));
+  if (/^sitemap-.*\.xml$/.test(name) && name !== FEATURE_SITEMAP && !sitemaps.some(({ file }) => file === name)) unlinkSync(new URL(name, root));
 }
 for (const { file, urls } of sitemaps) writeFileSync(new URL(file, root), urlset(urls));
 
@@ -112,6 +93,7 @@ writeFileSync(new URL('sitemap.xml', root), [
     const lastmod = latest(urls.map((url) => url.lastmod));
     return `  <sitemap><loc>${site}/${file}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</sitemap>`;
   }),
+  `  <sitemap><loc>${site}/${FEATURE_SITEMAP}</loc></sitemap>`,
   '</sitemapindex>',
   '',
 ].join('\n'));

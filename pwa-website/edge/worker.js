@@ -160,7 +160,12 @@ export default {
     let body = response.body;
     if (response.status === 404 && isAppRoute(url.pathname)) {
       const shell = await env.ASSETS.fetch(new Request(new URL('/index.html', url), { method: 'GET' }));
-      const page = await pageFor(url.pathname, (path) => loadJson(env, url, path), (...parts) => fetchHadith(url, ...parts));
+      const page = await pageFor(url.pathname, (path) => loadJson(env, url, path), (...parts) => fetchHadith(url, ...parts))
+        .catch((error) => {
+          // A page whose data could not be read is served as the plain app, like the ones below.
+          console.error(JSON.stringify({ event: 'page_failed', path: url.pathname, message: String(error) }));
+          return undefined;
+        });
       if (page === null) return notFound();
       response = shell;
       body = page ? withPage(await shell.text(), page, url) : shell.body;
