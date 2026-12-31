@@ -115,8 +115,8 @@ export function openWalkthrough({ goTo, canGoTo = () => true, openSettings, onFi
   render();
   els.onboarding.hidden = false;
   // Focus moves into the dialog so the tour is operable by keyboard and announced by a screen
-  // reader, rather than leaving focus on whatever was behind it.
-  els.onboardingNext.focus();
+  // reader, rather than leaving focus on whatever was behind it. A tall step still opens at its top.
+  els.onboardingNext.focus({ preventScroll: true });
 }
 
 function listen() {
