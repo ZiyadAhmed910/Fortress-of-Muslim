@@ -144,6 +144,7 @@ const PICTURED = [
   [46, 'TA', [54, 24, 16]], [51, 'TA', [68, 85, 95]], [53, 'JTA', [91, 57, 18]], [54, 'LJTA', [16, 95, 22]],
   [57, 'JTA', [54, 68, 99]], [68, 'LJTA', [13, 53, 105]], [85, 'TA', [46, 91, 24]], [89, 'JTA', [92, 57, 99]],
   [91, 'LJTA', [92, 54, 68]], [92, 'JTA', [91, 22, 95]], [95, 'JTA', [57, 53, 44]], [99, 'JTA', [24, 54, 91]],
+  [113, 'JTA', [92, 13, 46]],
 ];
 for (const [n, ages, wrong] of PICTURED) {
   const label = (x) => `${name(x)} (${meaning(x)})`;
@@ -161,12 +162,18 @@ const OPENINGS = [
   [107, 'TA', [102, 104, 109]], [108, 'JTA', [103, 110, 112]], [109, 'JTA', [112, 113, 114]], [110, 'JTA', [108, 111, 107]],
   [112, 'JTA', [109, 113, 114]], [113, 'JTA', [112, 114, 109]], [114, 'JTA', [113, 112, 109]],
 ];
+// An opening ayah often stops mid-sentence: say so, and close a quotation it leaves open.
+const meaningOf = (en) => {
+  const text = en.replace(/\s*—\s*|\s+-\s*$/g, '').replace(/[—–]/g, '-').trim();
+  const cut = /[,;]$/.test(text) ? `${text.slice(0, -1)}…` : text;
+  return (cut.split('"').length - 1) % 2 ? `${cut}"` : cut;
+};
 for (const [n, ages, wrong] of OPENINGS) {
   const verse = ayah(n, opening(n));
   const id = `surahs-${500 + n}`;
   if (texts.get(verse.ar).length !== 1) fail(id, `this ayah is found at ${texts.get(verse.ar)}`);
   add('surahs', 500 + n, ages, 'Which surah is this ayah from?', [name(n), ...wrong.map(name)],
-    `It means: ${verse.en.replace(/\s*—\s*|\s+-\s*$/g, '').replace(/[—–]/g, '-')}`, [`Q ${n}:${opening(n)} | ${verse.en.slice(0, 8)}`],
+    `It means: ${meaningOf(verse.en)}`, [`Q ${n}:${opening(n)} | ${verse.en.slice(0, 8)}`],
     { arabic: { text: verse.ar, ref: `${n}:${opening(n)}` } });
 }
 
