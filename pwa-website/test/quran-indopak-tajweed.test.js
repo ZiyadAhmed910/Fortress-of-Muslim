@@ -11,19 +11,25 @@ const numbers = Array.from({ length: 114 }, (_, i) => i + 1);
 const RULES = eval(/const RULES = (\[[\s\S]*?\]);/.exec(read('js/on-demand/quran-indopak.js'))[1]);
 
 const SHADDA = '\u0651';
+const LETTER = '[ء-ؿف-يٹ-ۓ\uf61f]';
+// A piece is whole letters: each with the signs on it, and lam with the alif joined to it.
+const lettersIn = (piece) => piece.replace(/ـ/g, '').match(new RegExp(`${LETTER}|[^\\s]`, 'g')).filter((char) => new RegExp(LETTER).test(char)).join('');
+const MADD_SIGN = /[\u0653\u06e4]/;
+const SMALL_VOWEL = /[\u0670\u0656\u0657\u06e7]/;
 const ofRule = {
-  // A bare alif, the lam before a sun letter, a letter with no vowel of its own.
+  // An alif with no vowel, the lam before a sun letter, a letter with no vowel of its own.
   ham_wasl: ({ piece }) => /^[ا\uf61f]$/.test(piece),
   laam_shamsiyah: ({ piece, next }) => piece === 'ل' && 'تثدذرزسشصضطظلن'.includes(next[0]) && next[1] === SHADDA,
-  slnt: ({ piece }) => /^[اویىئؤ]$/.test(piece),
-  madda_normal: ({ piece }) => /^[\u0670\u0656\u0657\u06e7ایو]/.test(piece) && !/[\u0653\u06e4]/.test(piece),
-  madda_permissible: ({ piece }) => /^[اویى\u0670\u0657\u0656]\u0652?$/.test(piece),
-  madda_obligatory: ({ piece }) => /[\u0653\u06e4]$/.test(piece),
-  madda_necessary: ({ piece }) => /[\u0653\u06e4]$/.test(piece),
-  ghunnah: ({ piece }) => /^[نم]\u0651$/.test(piece),
-  qalaqah: ({ piece, rest }) => /^[قطبجد]\u0652?$/.test(piece) && (piece.length === 2 || !/[ء-يٹ-ۓ]/.test(rest)),
-  idgham_mutajanisayn: ({ piece, next }) => /^[دتطذثب]\u0652?$/.test(piece) && next.includes(SHADDA),
-  idgham_mutaqaribayn: ({ piece, next }) => /^[لق]\u0652?$/.test(piece) && next.includes(SHADDA),
+  slnt: ({ piece }) => /^[اویىئؤ][^\u064b-\u0652]*$/.test(piece),
+  // A long letter, or a letter with a small standing vowel on it.
+  madda_normal: ({ piece }) => (SMALL_VOWEL.test(piece) || /^(لَ)?[ایو]/.test(piece)) && !MADD_SIGN.test(piece),
+  madda_permissible: ({ piece }) => /^(ل\u0651?َ)?[ایوى]\u0652?$/.test(piece) || SMALL_VOWEL.test(piece),
+  madda_obligatory: ({ piece }) => MADD_SIGN.test(piece),
+  madda_necessary: ({ piece }) => MADD_SIGN.test(piece),
+  ghunnah: ({ piece }) => /^[نم]\u0651/.test(piece),
+  qalaqah: ({ piece, rest }) => /^[قطبجد]\u0652/.test(piece) || (/^[قطبجد]/.test(piece) && !new RegExp(LETTER).test(rest)),
+  idgham_mutajanisayn: ({ piece, next }) => /^[دتطذثب]\u0652?/.test(piece) && next.includes(SHADDA),
+  idgham_mutaqaribayn: ({ piece, next }) => /^[لق]\u0652?/.test(piece) && next.includes(SHADDA),
 };
 // A noon, tanween or meem and the letter it meets, in one piece inside a word or two across words.
 const meets = {
@@ -34,6 +40,7 @@ const meets = {
   ikhafa_shafawi: 'ب',
   idgham_shafawi: 'م',
 };
+const TANWEEN = /[\u064b\u064c\u064d]/;
 
 describe('the tajweed colours of the IndoPak text', () => {
   it('stand on letters their rule applies to, all of them', () => {
@@ -49,24 +56,28 @@ describe('the tajweed colours of the IndoPak text', () => {
         for (let i = 0, at = 0; i < flat.length; i += 3) {
           const start = at + flat[i];
           at = start + flat[i + 1];
-          places.push({ rule: RULES[flat[i + 2]], piece: text.slice(start, at), next: text.slice(at, at + 3), rest: text.slice(at) });
+          places.push({ touches: flat[i] === 0, rule: RULES[flat[i + 2]], piece: text.slice(start, at), next: text.slice(at, at + 3), rest: text.slice(at) });
         }
         const say = (place, why) => wrong.push(`${number}:${index + 1} ${place.rule} "${place.piece}" ${why}`);
         for (let i = 0; i < places.length; i += 1) {
           const place = places[i];
           count += 1;
           if (/\s/.test(place.piece) || !place.piece) say(place, 'crosses a space');
+          if (!new RegExp(`^(ـ|${LETTER})`).test(place.piece)) say(place, 'begins with a sign, not a letter');
+          if (!new RegExp(`^(\\s|ـ|[\uf658\uf664-\uf669]|${LETTER}|$)`).test(place.rest.slice(0, 1))) say(place, 'leaves out a sign of its last letter');
+          if (/ل[\u064b-\u0652]*$/.test(place.piece) && /^ا/.test(place.rest)) say(place, 'cuts lam from its alif');
           if (ofRule[place.rule]) {
             if (!ofRule[place.rule](place)) say(place, `before ${place.next}`);
             continue;
           }
-          const inside = /^[نم][\u0652\u06e2\ue000-\uf8ff]*([ء-يٹ-ۓ])\u0651?$/.exec(place.piece);
-          if (inside) {
-            if (!meets[place.rule].includes(inside[1])) say(place, `meets ${inside[1]}`);
-            continue;
-          }
-          const starts = /shafawi/.test(place.rule) ? /^م\u0652?$/ : /^ن[\u0652\u06e2\ue000-\uf8ff]*$|[\u064b\u064c\u064d]/;
-          if (!starts.test(place.piece)) { say(place, 'is no noon, tanween or meem'); continue; }
+          const letters = lettersIn(place.piece);
+          if (/^ن/.test(letters) && letters.length > 1 && meets[place.rule].includes(letters[1])) continue;
+          // The tanween may stand on a letter that already shows its own rule. The alif or ya it is written on
+          // then shows this one.
+          const seat = /^[ای][^\u064b-\u0652]*$/.test(place.piece) && place.touches && TANWEEN.test(places[i - 1]?.piece);
+          if (!seat && meets[place.rule].includes(letters[0]) && TANWEEN.test(places[i - 1]?.piece)) continue;
+          const starts = /shafawi/.test(place.rule) ? /^م/ : /^ن\u0652?|[\u064b\u064c\u064d]/;
+          if (!seat && !starts.test(place.piece)) { say(place, 'is no noon, tanween or meem'); continue; }
           const other = places[i + 1];
           i += 1;
           count += 1;
@@ -112,7 +123,7 @@ describe('drawing them', () => {
     const css = read('css/online.css');
     for (const rule of RULES) expect(css).toContain(`.tj-${rule}`);
     const { draw } = await load(112);
-    expect([...draw(1).querySelectorAll('.tj')].map((mark) => [mark.className, mark.textContent])).toEqual([['tj tj-ham_wasl', 'ا'], ['tj tj-qalaqah', 'د']]);
+    expect([...draw(1).querySelectorAll('.tj')].map((mark) => [mark.className, mark.textContent])).toEqual([['tj tj-ham_wasl', 'ا'], ['tj tj-qalaqah', 'دٌ']]);
   });
 
   it('still shows the ayahs, plain, when the colours cannot be had', async () => {

@@ -176,8 +176,10 @@ def colour_ayah(text, words, colours, markup):
                 named = VOWELS if is_consonant(letter) else ''
                 kept.append((letter['at'], through(hit[0], SUKUN + SHADDA + MADDAH + SMALL_VOWELS + named), rule))
             else:
+                # A small sign on the letter (a standing alif), or on a joining line after it (al-aana, 2:71).
                 signs = [at for at, char in letter['marks'] if char in SMALL_VOWELS + MADDAH]
-                kept.append((signs[0], signs[-1] + 1, rule))
+                line = text.rfind('\u0640', letter['at'], signs[0])
+                kept.append((letter['at'] if line < 0 else line, signs[-1] + 1, rule))
         elif rule in AT_THE_LETTER:
             i = near[0]
             if indopak[i]['is'] != first['is'] or indopak[i]['colour'] not in AT_THE_LETTER[rule]:
@@ -202,6 +204,9 @@ def colour_ayah(text, words, colours, markup):
             i = next((i for i in grey if indopak[i]['is'] == first['is']), grey[0] if len(grey) == 1 else None)
             if i is None:
                 leave('the rules read off the IndoPak text do not give it here')
+                continue
+            if carries(indopak[i], VOWELS):
+                leave('the IndoPak text has a vowel sign on it')  # 27:21, the extra one asked about in the makers' file
                 continue
             used.add(i)
             kept.append((indopak[i]['at'], indopak[i]['at'] + 1, rule))
@@ -253,15 +258,34 @@ def colour_ayah(text, words, colours, markup):
                           for at in [x['at'], *(at for at, char in x['marks'] if '\u064b' <= char <= '\u0652' or char in MEEM_SIGNS + '\u0670')])
                 kept += [(letter['at'], end + 1, rule), (other['at'], through(j, SHADDA), rule)]
 
+    return whole_letters(text, indopak, kept, left), left
+
+
+def whole_letters(text, letters, kept, left):
+    """The places as a browser can draw them: from the start of a letter to the end of its signs.
+
+    A letter and its signs are one drawing, and so are lam and the alif after it. A colour that began or ended
+    inside one would not show, or would push a sign off its letter. A letter that two rules fall on keeps the first.
+    """
+    starts = [letter['at'] for letter in letters] + [at for at, char in enumerate(text) if char == '\u0640']
+    ends = sorted({*starts, *(at for at, char in enumerate(text) if char.isspace()), len(text)})
+    after_lam = {b['at']: a['at'] for a, b in zip(letters, letters[1:]) if a['is'] == 'ل' and b['is'] == 'ا' and a['word'] == b['word']}
+    lam = {a: b for b, a in after_lam.items()}
     result = []
     for start, stop, rule in sorted(kept):
-        if result and result[-1][1] < stop:
-            start = max(start, result[-1][1])  # a letter with two rules: the second takes the signs that are left
-        if result and start < result[-1][1]:
-            left.append((rule, f'{result[-1][2]} is on the same letter', text[start:stop]))
+        if start in after_lam and rule in ('ham_wasl', 'slnt'):
+            left.append((rule, 'IndoPak draws this alif as one with the lam before it, which is read', text[start:stop]))
+            continue
+        start = after_lam.get(start, start)
+        last = max(at for at in starts if at < stop)
+        stop = next(at for at in ends if at > lam.get(last, last))
+        if result:
+            start = max(start, result[-1][1])
+        if start >= stop:
+            left.append((rule, f'{result[-1][2]} is on the same letter', text[start - 1:stop]))
         else:
             result.append((start, stop, rule))
-    return result, left
+    return result
 
 
 def ayahs_of(run):
