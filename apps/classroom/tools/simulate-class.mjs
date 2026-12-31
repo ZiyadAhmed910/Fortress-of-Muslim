@@ -75,6 +75,8 @@ check((await fetch(`${origin}/class/api/code/${opened.code === '100000' ? '10000
 const teacher = new Client(opened.room, { t: 'host', key: opened.key });
 const screen = new Client(opened.room, { t: 'screen', key: opened.view });
 await Promise.all([teacher.opened, screen.opened]);
+const alone = await (await fetch(`${base}/class/api/questions`, { method: 'POST', body: JSON.stringify({ settings: { topics: ['surahs'], count: 20 } }) })).json();
+check(alone.questions.length === 20 && alone.questions.every((q) => !q.arabic || typeof q.arabic === 'string') && alone.questions.some((q) => q.arabic), 'questions for a smart board on its own, Arabic included');
 const smartboard = new Client(opened.room, { t: 'screen', code: opened.code });
 check((await smartboard.until((m) => m.t === 'screen', 'the board by code')).code === opened.code, 'a smart board can show the class with only the code');
 const lastWeek = new Client(opened.room, { t: 'screen', code: '111111' });

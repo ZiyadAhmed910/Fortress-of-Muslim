@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:26:12.210Z",
+  "generatedAt": "2026-12-31T18:28:01.541Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -881,7 +881,7 @@
     },
     {
       "path": "apps/classroom/src/index.ts",
-      "lines": 141,
+      "lines": 142,
       "language": "ts",
       "exports": [
         "default export"
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "apps/classroom/test/slides.test.js",
-      "lines": 45,
+      "lines": 46,
       "language": "js",
       "exports": [],
       "imports": [],

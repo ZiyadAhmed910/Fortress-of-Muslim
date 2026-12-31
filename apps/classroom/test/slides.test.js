@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pick } from '../src/bank';
 
 describe('the quiz as a PowerPoint file', () => {
-  const questions = pick({ topics: [], age: 'any', count: 20 }, []);
+  const questions = pick({ topics: ['surahs'], age: 'any', count: 20 }, []).map((q) => ({ ...q, arabic: q.arabic?.text }));
   const picture = Uint8Array.of(0xff, 0xd8, 0xff);
   const make = async (list = questions) => {
     const { parts } = await import('../public/static/slides.js');
@@ -21,6 +21,7 @@ describe('the quiz as a PowerPoint file', () => {
       // The answer's own outline is what marks it, and the question's slide has none.
       expect(files[`ppt/slides/slide${2 * i + 2}.xml`]).not.toContain('<a:ln w=');
       expect(files[`ppt/slides/slide${2 * i + 3}.xml`]).toContain('<a:ln w=');
+      if (q.arabic) expect(asked).toContain(q.arabic);
       expect(asked).toHaveLength(2 + (q.arabic ? 1 : 0) + 2 * q.options.length);
     });
   });

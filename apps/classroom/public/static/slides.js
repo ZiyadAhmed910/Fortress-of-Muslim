@@ -46,7 +46,7 @@ function questionSlide(q, n, total, answered) {
   const width = q.image ? 8.9 : W - 1.2;
   add(shape, 'Number', { x: 0.6, y: 0.3, w: 5, h: 0.45 }, { text: [{ text: `Question ${n} of ${total}`, size: 16, color: GOLD, bold: true }], inset: [0, 0, 0, 0] });
   add(shape, 'Question', { x: 0.6, y: 0.8, w: width, h: q.arabic ? 1.15 : 2.2 }, { text: [{ text: q.prompt, size: q.prompt.length > 75 ? 30 : 38, color: 'FFFFFF', bold: true }], inset: [0, 0, 0, 0] });
-  if (q.arabic) add(shape, 'Arabic', { x: 0.6, y: 1.95, w: width, h: 1.15 }, { text: [{ text: q.arabic.text, size: q.arabic.text.length > 60 ? 32 : 44, color: GLOW, align: 'ctr', arabic: true }], inset: [0, 0, 0, 0] });
+  if (q.arabic) add(shape, 'Arabic', { x: 0.6, y: 1.95, w: width, h: 1.15 }, { text: [{ text: q.arabic, size: q.arabic.length > 60 ? 32 : 44, color: GLOW, align: 'ctr', arabic: true }], inset: [0, 0, 0, 0] });
   if (q.image) add(picture, q.image.alt, { x: W - 3.35, y: 0.4, w: 2.75, h: 2.75 });
   q.options.forEach((text, i) => {
     const box = { x: i % 2 ? 6.78 : 0.6, y: i < 2 ? 3.35 : 4.8, w: 5.95, h: 1.25 };

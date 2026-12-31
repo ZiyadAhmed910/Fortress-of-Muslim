@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T18:26:12.210Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T18:28:01.541Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -155,7 +155,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/src/env.ts` | ts | 9 |  | interface Env |
 | `apps/classroom/src/game.ts` | ts | 203 |  | type Phase, interface Question, interface Settings, interface Game, interface Player, interface Answer, +11 more |
 | `apps/classroom/src/http.ts` | ts | 39 |  | function whoIs, function sameOrigin, const listed, type Page, function policyFor |
-| `apps/classroom/src/index.ts` | ts | 141 |  | default export |
+| `apps/classroom/src/index.ts` | ts | 142 |  | default export |
 | `apps/classroom/src/keys.ts` | ts | 40 |  | const HOST_KEY, const SHORT_KEY, function newHostKey, const viewKeyOf, const roomIdOf, const roomIdOfHost, +2 more |
 | `apps/classroom/src/names.ts` | ts | 36 |  | const MAX_NAME, function cleanName, const nameKey, function friendlyName |
 | `apps/classroom/src/powerpoint.ts` | ts | 47 |  | function manifestFor, const powerpointManifest |
@@ -163,7 +163,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/test/game.test.ts` | ts | 84 |  |  |
 | `apps/classroom/test/parts.test.ts` | ts | 148 |  |  |
 | `apps/classroom/test/qr.test.js` | js | 26 |  |  |
-| `apps/classroom/test/slides.test.js` | js | 45 |  |  |
+| `apps/classroom/test/slides.test.js` | js | 46 |  |  |
 | `apps/developers/public/app.js` | js | 63 |  |  |
 | `apps/developers/public/console.js` | js | 777 |  |  |
 | `apps/developers/public/device.js` | js | 6 |  |  |
