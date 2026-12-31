@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T19:08:05.138Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T19:11:01.063Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -148,7 +148,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen.js` | js | 68 |  |  |
 | `apps/classroom/public/static/sizes.js` | js | 42 |  |  |
 | `apps/classroom/public/static/slides.js` | js | 197 |  |  |
-| `apps/classroom/public/static/teach.js` | js | 468 |  |  |
+| `apps/classroom/public/static/teach.js` | js | 473 |  |  |
 | `apps/classroom/public/static/try.js` | js | 18 |  |  |
 | `apps/classroom/src/bank.ts` | ts | 112 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
 | `apps/classroom/src/directory.ts` | ts | 99 |  | const MAX_WRONG, const MAX_NEW_ROOMS, type Lookup, class Directory |
@@ -285,12 +285,12 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/preference-defaults.test.js` | js | 82 |  |  |
 | `pwa-website/test/preload.test.js` | js | 46 |  |  |
 | `pwa-website/test/qibla-compass.test.js` | js | 209 |  |  |
-| `pwa-website/test/quran-arabic-only.test.js` | js | 111 |  |  |
+| `pwa-website/test/quran-arabic-only.test.js` | js | 120 |  |  |
 | `pwa-website/test/quran-audio-host.test.js` | js | 186 |  |  |
 | `pwa-website/test/quran-background-playback.test.js` | js | 270 |  |  |
 | `pwa-website/test/quran-bismillah.test.js` | js | 41 |  |  |
 | `pwa-website/test/quran-download.test.js` | js | 157 |  |  |
-| `pwa-website/test/quran-indopak-tajweed.test.js` | js | 124 |  |  |
+| `pwa-website/test/quran-indopak-tajweed.test.js` | js | 135 |  |  |
 | `pwa-website/test/quran-juz.test.js` | js | 111 |  |  |
 | `pwa-website/test/quran-offline-text.test.js` | js | 132 |  |  |
 | `pwa-website/test/quran-repeat-range.test.js` | js | 178 |  |  |
@@ -563,7 +563,7 @@ Not all of these are bugs; verify before assuming.
 | invitation | table | `apps/auth/migrations/0001_identity.sql` | (none) |
 | is | unknown | `(not defined in scanned files)` | `apps/api/test/ask-policy.test.ts`, `pwa-website/sw.js` |
 | it | unknown | `(not defined in scanned files)` | `apps/classroom/src/index.ts`, `pwa-website/js/others/shared-picture-viewer.js`, `pwa-website/js/quran-audio.js`, `pwa-website/sw.js`, `pwa-website/test/preload.test.js`, `pwa-website/test/quran-audio-host.test.js` |
-| its | unknown | `(not defined in scanned files)` | `apps/auth/src/admin-plane.ts`, `apps/media/src/index.ts`, `pwa-website/js/assistant.js`, `pwa-website/js/player-artwork.js`, `pwa-website/js/quran-audio.js`, `pwa-website/js/seo.js`, `pwa-website/sw.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/categories.test.js`, `pwa-website/test/guide-and-tasbih.test.js`, `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/quran-bismillah.test.js`, `pwa-website/test/sw-quran-corrections.test.js` |
+| its | unknown | `(not defined in scanned files)` | `apps/auth/src/admin-plane.ts`, `apps/media/src/index.ts`, `pwa-website/js/assistant.js`, `pwa-website/js/player-artwork.js`, `pwa-website/js/quran-audio.js`, `pwa-website/js/seo.js`, `pwa-website/sw.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/categories.test.js`, `pwa-website/test/guide-and-tasbih.test.js`, `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/quran-bismillah.test.js`, `pwa-website/test/quran-indopak-tajweed.test.js`, `pwa-website/test/sw-quran-corrections.test.js` |
 | js | unknown | `(not defined in scanned files)` | `pwa-website/test/stamp.test.js` |
 | json_each | unknown | `(not defined in scanned files)` | `apps/auth/src/webhooks.ts` |
 | jwks | table | `apps/auth/migrations/0001_identity.sql` | (none) |
