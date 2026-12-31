@@ -230,7 +230,7 @@ __PIPE__
     }
     if (v.phase === 'board') return show(LAMP + '<h1>' + v.score + ' points</h1>' + place(v) + '<p class="note">Next question soon.</p>', true);
     show(MARK + '<h1>Well done, ' + esc(v.name) + '</h1>'
-      + '<div class="stats"><div><b>' + v.score + '</b>points</div><div><b>' + v.correct + '/' + v.total + '</b>correct</div>' + (near(v) ? '<div><b>' + nth(v.rank) + '</b>of ' + v.players + '</div>' : '') + '</div>'
+      + '<div class="stats"><div><b>' + v.score + '</b>points</div><div><b>' + v.correct + '/' + v.n + '</b>correct</div>' + (near(v) ? '<div><b>' + nth(v.rank) + '</b>of ' + v.players + '</div>' : '') + '</div>'
       + '<p class="sub">May Allah increase us in knowledge. Stay on this page if your class is playing again.</p>', true);
   }
   // A place is only mentioned when it is good news.

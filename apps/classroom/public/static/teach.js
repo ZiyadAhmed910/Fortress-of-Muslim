@@ -166,7 +166,7 @@ function stagebox(s) {
   const drive = `<div class="drive"><button class="go" data-do="next"${s.phase === 'lobby' && !s.players.length ? ' disabled' : ''}>${NEXT[s.phase](s)}</button><span class="hint keys">or press <kbd>Space</kbd></span></div>`;
   if (s.phase === 'lobby') {
     return `<div class="step"><span>${s.total} questions, ${s.secs} seconds each</span><button class="link" data-do="change">Change</button></div>
-      <p class="big"><b data-n>${s.players.length}</b><span data-w>${s.players.length === 1 ? 'student is in' : 'students are in'}</span></p>
+      <p class="big"><b data-n>${s.players.length}</b> <span data-w>${s.players.length === 1 ? 'student is in' : 'students are in'}</span></p>
       <p class="explain">1. Open the big screen and move it to the projector.<br>2. Students go to <b>${esc(location.host)}/class</b> and type the code, or scan it.<br>3. Start when everyone is in. Latecomers can still join.</p>
       <div><button class="btn" data-do="screen">Open the big screen</button> <button class="btn" data-do="help">PowerPoint and remote</button></div>${drive}`;
   }
@@ -181,7 +181,7 @@ function stagebox(s) {
 
 function results(s) {
   const hardest = s.review.length && s.players.length ? [...s.review].sort((a, b) => a.right - b.right)[0] : null;
-  return `<div class="results"><div class="panel"><h1>Quiz finished</h1><p class="big"><b>${s.share}%</b>of answers were right, across ${s.players.length} students.</p>
+  return `<div class="results"><div class="panel"><h1>Quiz finished</h1><p class="big"><b>${s.share}%</b> of answers were right, across ${s.players.length} students.</p>
     ${hardest ? `<p class="explain">Worth going over again: "${esc(hardest.prompt)}" The answer is ${esc(hardest.answer)}, and ${hardest.right} of ${s.players.length} knew it.</p>` : ''}
     <div class="start"><button class="go" data-do="again">Play again with this class</button><button class="btn" data-do="finish">Close the room and delete it</button></div>
     <p class="hint">Only you can see this page. Names and answers are deleted by themselves half an hour after the quiz ends.</p></div>

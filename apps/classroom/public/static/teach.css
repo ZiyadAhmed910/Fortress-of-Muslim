@@ -71,7 +71,7 @@ legend small{color:var(--soft);font-weight:500;font-size:.92rem}
 .explain{color:var(--soft)}
 .big{font-size:1.25rem;color:var(--soft)}
 .big b{color:var(--glow);font-size:2.4rem;line-height:1;margin-right:.35rem;font-variant-numeric:tabular-nums}
-.drive{position:sticky;bottom:0;display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 1.2rem;margin-top:auto;padding-top:.6rem}
+.drive{position:sticky;bottom:0;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:.8rem 1.2rem;margin:auto -1.4rem -1.4rem;padding:1.2rem 1.4rem 1.4rem;border-radius:0 0 1.2rem 1.2rem;background:linear-gradient(transparent,#08262e 28%)}
 .drive .go{flex:1 1 14rem;min-height:3.9rem;font-size:1.25rem}
 .drive kbd{padding:.1rem .5rem;border:1px solid var(--line);border-radius:.4rem;font:inherit;font-size:.85rem}
 .hint{color:var(--soft);font-size:.92rem}
@@ -90,6 +90,10 @@ legend small{color:var(--soft);font-weight:500;font-size:.92rem}
 .empty{padding:1rem .4rem;color:var(--soft)}
 .results{display:grid;gap:1.2rem}
 .results h1{font-size:1.9rem;color:var(--glow)}
+.results .big{margin:.3rem 0 .6rem}
+.results .hint{margin-top:1rem}
+.bar1 .switch{align-items:center;padding:0}
+.bar1 .switch input{margin:0}
 table{width:100%;border-collapse:collapse}
 th{padding:.4rem .5rem;text-align:left;color:var(--soft);font-weight:600;font-size:.92rem}
 td{padding:.55rem .5rem;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -104,9 +108,9 @@ dialog h2{font-size:1.4rem;color:var(--glow);padding-right:3rem}
 dialog h3{margin-top:1.3rem;font-size:1.08rem}
 dialog p,dialog li{margin-top:.4rem;color:#d5e4df}
 dialog ol{margin:.3rem 0 0;padding-left:1.3rem}
-dialog .btn{margin-top:.7rem}
+dialog .btn,dialog .go{margin:.9rem .4rem 0 0}
 dialog .x{position:absolute;top:1rem;right:1rem;width:2.75rem;height:2.75rem;border:0;border-radius:.8rem;background:rgba(255,255,255,.08);font-size:1.3rem}
 dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1rem}
-@media (max-width:860px){.live{grid-template-columns:1fr}.people ul{max-height:none}.stagebox{min-height:0}.bar1 .code{width:100%}.brand span{display:none}.drive{background:linear-gradient(transparent,#0a2c34 30%);margin:auto -1.4rem -1.4rem;padding:1rem 1.4rem 1.4rem;border-radius:0 0 1.2rem 1.2rem}.keys{display:none}}
+@media (max-width:860px){.live{grid-template-columns:1fr}.people ul{max-height:none}.stagebox{min-height:0}.bar1 .code{width:100%}.brand span{display:none}.keys{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.bar i{transition:none}}
 .setup p a{color:var(--gold);font-weight:650}

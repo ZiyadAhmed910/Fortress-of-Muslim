@@ -34,6 +34,14 @@ describe('choosing questions', () => {
   it('brings new questions before repeating any', () => {
     expect(pick({ topics: [], age: 'any', count: 2 }, ['q1', 'q3'], Math.random, bank).map((q) => q.id).sort()).toEqual(['q2', 'q5']);
   });
+  it('gives the youngest three choices, the right one among them', () => {
+    const young: Bank = { ...bank, questions: [question('q6', 'one', ['little'], { options: ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id === 'a' ? 'right' : id })) })] };
+    for (let i = 0; i < 30; i += 1) {
+      const [q] = pick({ topics: [], age: 'little', count: 1 }, [], Math.random, young);
+      expect(q!.options).toHaveLength(3);
+      expect(q!.options[q!.answer]).toBe('right');
+    }
+  });
   it('counts what a teacher can choose, and holds settings to what is offered', () => {
     expect(catalogue(bank).topics.find((t) => t.id === 'two')?.counts).toEqual({ any: 2, junior: 2, teen: 1 });
     expect(cleanSettings({ topics: ['one', 'made-up', 7], age: 'x', count: 9999, secs: 1, names: 'z' }, bank))
