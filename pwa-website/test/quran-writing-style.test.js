@@ -121,7 +121,7 @@ describe('choosing the writing style', () => {
     const source = json(`${DIR}114.json`);
     expect([...reader.querySelectorAll('.ayah-arabic.is-indopak')].map((line) => line.textContent)).toEqual(source.ayahs);
     expect(reader.querySelector('.surah-bismillah-text.is-indopak').textContent).toBe(source.bismillah);
-    expect(reader.querySelector('.tj')).toBeNull();
+    expect(reader.querySelector('.is-indopak .tj')).not.toBeNull();
     expect(document.getElementById('quranScriptNote').hidden).toBe(false);
     expect(loadPrefs().script).toBe('indopak');
 
@@ -135,7 +135,7 @@ describe('choosing the writing style', () => {
     const { quran, reader } = await openReader();
     await quran.openSurah(2);
     for (const line of reader.querySelectorAll('.ayah-arabic.is-indopak')) {
-      const loose = [...line.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join('');
+      const loose = [...line.childNodes].filter((node) => !node.classList?.contains('with-sign')).map((node) => node.textContent).join('');
       expect(loose.split(/\s+/).filter((part) => part && !/[\u0621-\u064a\u0671-\u06d3]/.test(part))).toEqual([]);
     }
   });
