@@ -25,7 +25,8 @@ export function shortcutScreen(search = location.search) {
  * Forward, and by a citation, whose paths are identical and so need no second implementation.
  */
 export function openCanonicalRoute(pathname = location.pathname) {
-  const path = decodeURI(pathname).replace(/\/+$/, '') || '/';
+  // A surah's PDF is /quran/93.pdf, so /quran/93 is an address people will try: it is the surah's first ayah.
+  const path = decodeURI(pathname).replace(/\/+$/, '').replace(/^\/quran\/\d+$/, '$&/1') || '/';
   return whileRouting(path, () => openPath(path));
 }
 

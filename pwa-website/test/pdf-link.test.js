@@ -126,3 +126,20 @@ describe('the PDF button on Android', () => {
     expect(asked).toBe(1);
   });
 });
+
+describe('a surah address without an ayah, like its PDF without .pdf', () => {
+  it('opens the surah at its first ayah, not the home page', async () => {
+    vi.resetModules();
+    const openSurah = vi.fn();
+    vi.doMock('../js/quran.js', () => ({ openSurah }));
+    for (const file of ['reader', 'modes', 'others']) vi.doMock(`../js/${file}.js`, () => ({ openEntry: vi.fn(), setContentMode: vi.fn(), openOther: vi.fn() }));
+    vi.doMock('../js/hadith.js', () => ({ activateHadith: vi.fn(), openCanonicalHadith: vi.fn() }));
+    vi.doMock('../js/seo.js', () => ({ arriveAt: vi.fn(), setCanonical: vi.fn(), whileRouting: (_path, open) => open() }));
+    const { openCanonicalRoute } = await import('../js/routes.js');
+    expect(await openCanonicalRoute('/quran/93')).toBe(true);
+    expect(openSurah).toHaveBeenCalledWith(93, 1);
+    await openCanonicalRoute('/quran/93/4');
+    expect(openSurah).toHaveBeenLastCalledWith(93, 4);
+    vi.doUnmock('../js/quran.js');
+  });
+});
