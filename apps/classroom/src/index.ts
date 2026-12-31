@@ -5,6 +5,7 @@
 // of the app's own download: the student's page is a single small file.
 //
 //   /class                        join (also /class/123456, which is what the QR code opens)
+//   /class/about                  what it is, for teachers; the one page here meant for search engines
 //   /class/teach                  the teacher's page
 //   /class/try                    all three side by side, with a pretend class
 //   /class/screen/<view key>      the big screen
@@ -14,7 +15,8 @@
 
 import { catalogue } from './bank';
 import type { Env } from './env';
-import { policyFor, sameOrigin, whoIs } from './http';
+import { MAX_PLAYERS } from './game';
+import { listed, policyFor, sameOrigin, whoIs } from './http';
 import type { Page } from './http';
 import { HOST_KEY, SHORT_KEY, newHostKey, roomIdOf, viewKeyOf } from './keys';
 import { powerpointManifest } from './powerpoint';
@@ -36,6 +38,10 @@ async function page(request: Request, env: Env, name: Page): Promise<Response> {
     const pipe = await (await env.ASSETS.fetch(new Request(new URL('/static/pipe.js', url)))).text();
     html = html.replaceAll('__NONCE__', nonce).replace('__PIPE__', () => pipe.replace(/^\/\/.*\n/gm, '').replace('export function', 'function'));
   }
+  if (name === 'about') {
+    const topics = catalogue().topics.map((topic) => `<li>${topic.name.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`)}</li>`).join('');
+    html = html.replace('__TOPICS__', () => topics).replace('__MAX__', String(MAX_PLAYERS));
+  }
   return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
@@ -45,7 +51,7 @@ async function page(request: Request, env: Env, name: Page): Promise<Response> {
       'referrer-policy': 'no-referrer',
       'x-content-type-options': 'nosniff',
       'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-      ...(name === 'student' && url.hostname === 'fortressofmuslim.org' && url.pathname === '/class' ? {} : { 'x-robots-tag': 'noindex, nofollow' }),
+      ...(listed(url) ? {} : { 'x-robots-tag': 'noindex, nofollow' }),
     },
   });
 }
@@ -98,6 +104,7 @@ export default {
     }
     if (path === '/api/catalogue') return json(catalogue());
     if (path === '' || /^\/[0-9]{6}$/.test(path)) return page(request, env, 'student');
+    if (path === '/about') return page(request, env, 'about');
     if (path === '/try') return page(request, env, 'try');
     if (path === '/teach') return page(request, env, 'teach');
     if (path === '/powerpoint') return page(request, env, 'powerpoint');

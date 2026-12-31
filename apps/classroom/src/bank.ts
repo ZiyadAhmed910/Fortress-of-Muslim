@@ -63,7 +63,15 @@ export function catalogue(bank: Bank = BANK) {
 export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used: string[], random: () => number = Math.random, bank: Bank = BANK): Question[] {
   const pool = shuffle(usable(bank).filter((q) => matches(q, settings.topics, settings.age)), random);
   const seen = new Set(used);
-  const chosen = [...pool.filter((q) => !seen.has(q.id)), ...pool.filter((q) => seen.has(q.id))].slice(0, settings.count);
+  // One from each topic in turn, so a mix is a mix even though some topics have far more questions.
+  const turns = new Map<string, number>();
+  const chosen = [...pool.filter((q) => !seen.has(q.id)), ...pool.filter((q) => seen.has(q.id))]
+    .map((q) => {
+      const turn = (turns.get(q.topic) ?? 0) + 1;
+      turns.set(q.topic, turn);
+      return { q, turn: turn + (seen.has(q.id) ? 1000 : 0) };
+    })
+    .sort((a, b) => a.turn - b.turn).slice(0, settings.count).map(({ q }) => q);
   return shuffle(chosen, random).map((q) => {
     // True/false keeps its order; anything else is shuffled, the same for the whole class so that
     // "B" on the wall is "B" on every phone.

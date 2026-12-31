@@ -20,9 +20,10 @@ h1,h2,p{margin:0}
 .code{margin:.5rem 0 0 -.4rem;font-size:14.5rem;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--glow);font-variant-numeric:tabular-nums;text-shadow:0 0 5rem rgba(231,197,129,.38);white-space:nowrap}
 .qr{display:block;width:21rem;height:21rem;border-radius:1.8rem}
 .scan{margin-top:.9rem;text-align:center;font-size:1.45rem;color:var(--soft)}
-.rope{position:relative;flex:1;min-height:0;margin-top:2.6rem;padding-top:2rem;border-top:.16rem solid var(--line)}
-.rope .count{position:absolute;top:-1.55rem;left:0;padding:.35rem 1.3rem .35rem 0;font-size:1.7rem;font-weight:700;color:var(--gold);background:var(--night)}
-.names{display:flex;flex-wrap:wrap;gap:.9rem 1rem;align-content:flex-start;height:100%;overflow:hidden}
+.rope{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.1rem;margin-top:1.6rem}
+.rope .count{display:flex;align-items:center;gap:1.3rem;font-size:1.7rem;font-weight:700;color:var(--gold)}
+.rope .count::after{content:"";flex:1;height:.16rem;background:var(--line)}
+.names{display:flex;flex-wrap:wrap;gap:.9rem 1rem;align-content:flex-start;flex:1;min-height:0;overflow:hidden}
 .names li{display:flex;align-items:center;gap:.7rem;padding:.55rem 1.4rem .55rem .7rem;border-radius:4rem;color:var(--ink);background:var(--cream);font-size:1.9rem;font-weight:650;white-space:nowrap}
 .names{margin:0;padding:0;list-style:none}
 .names .lantern{width:1.9rem;height:2.5rem}

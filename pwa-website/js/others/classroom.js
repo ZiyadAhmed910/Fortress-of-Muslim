@@ -16,7 +16,7 @@ export async function mount(root, ctx) {
       <h2>Teaching a class?</h2>
       <p>Pick topics and an age, put the questions on a big screen or beside your PowerPoint, and let everyone answer on their phones. The quickest right answers lead the board.</p>
       <a class="o-button is-quiet" href="/class/teach">Start a class quiz</a>
-      <p class="classroom-small">No accounts. Students give only a nickname, and it is deleted after the quiz.</p>
+      <p class="classroom-small">No accounts. Students give only a nickname, and it is deleted after the quiz. <a href="/class/about">How it works</a></p>
     </section>`;
   const input = root.querySelector('input');
   input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); }, { signal: ctx.signal });

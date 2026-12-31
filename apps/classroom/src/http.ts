@@ -14,7 +14,11 @@ export function sameOrigin(request: Request): boolean {
   } catch { return false; }
 }
 
-export type Page = 'student' | 'teach' | 'try' | 'screen' | 'powerpoint';
+// Rooms, the teacher's page and the big screen are private to a class, so search engines are asked to
+// leave them alone. What they may list is the page that explains the quiz and the page to join from.
+export const listed = (url: URL) => url.hostname === 'fortressofmuslim.org' && /^\/class(\/about)?$/.test(url.pathname);
+
+export type Page = 'student' | 'teach' | 'try' | 'screen' | 'powerpoint' | 'about';
 
 // The student's and teacher's pages may be framed by our own try-it page and by nobody else.
 export function policyFor(page: Page, host: string, nonce: string): string {
@@ -22,6 +26,7 @@ export function policyFor(page: Page, host: string, nonce: string): string {
   if (page === 'student') return ["default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "form-action 'self'", "frame-ancestors 'self'", ...own].join('; ');
   if (page === 'teach') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'self'", "frame-ancestors 'self'", ...own].join('; ');
   if (page === 'try') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "frame-src 'self'", "frame-ancestors 'none'", ...own].join('; ');
+  if (page === 'about') return ["default-src 'none'", "style-src 'self'", "form-action 'none'", "frame-ancestors 'self'", ...own].join('; ');
   // The big screen may be shown inside another page: that is how web page add-ins put it in a slide.
   // It can only watch, so being framed gives nothing away.
   if (page === 'screen') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'none'", ...own].join('; ');
