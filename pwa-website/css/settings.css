@@ -12,6 +12,10 @@
   color: #eee7dc;
 }
 
+:root.dark .segment.comment {
+  color: #d0c8ba;
+}
+
 .reader-heading {
   display: grid;
   grid-template-columns: 1fr 2.55rem;
@@ -66,6 +70,14 @@
 
 .segment.transliteration {
   font-weight: 600;
+}
+
+.segment.comment {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.85rem;
+  color: var(--muted);
+  font-size: calc(1.03rem * var(--font-scale));
+  font-style: italic;
 }
 
 .segment.translation {
