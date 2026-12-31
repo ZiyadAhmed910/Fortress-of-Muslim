@@ -147,7 +147,7 @@ h1,h2,p{margin:0}
   .center h1{font-size:3.4rem;text-wrap:balance}
   .center p{font-size:2.1rem}
   .lobby{grid-template-columns:1fr;gap:1.6rem;justify-items:center;text-align:center}
-  .qr{width:27rem;height:27rem}
+  .qr{width:33rem;height:33rem}
   .lobby .scan p{margin-top:.7rem}
   .lobby p{font-size:2.05rem}
   .lobby h1{margin:.2rem 0 .5rem;font-size:2.3rem}
