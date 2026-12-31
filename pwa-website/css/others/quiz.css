@@ -9,6 +9,25 @@
 .qz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .qz svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* ---- The app's header, while the quiz is open ----
+   Its own box has hard edges against the page. Here it is only the page, and it fades in under the
+   buttons once something has scrolled beneath them. */
+.is-feature:has(.qz) .topbar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-feature:has(.qz) .topbar::before {
+  position: absolute;
+  inset: -0.75rem -0.75rem -1.1rem;
+  z-index: -1;
+  background: var(--bg);
+  -webkit-mask-image: linear-gradient(#000 68%, transparent);
+  mask-image: linear-gradient(#000 68%, transparent);
+  pointer-events: none;
+  content: "";
+}
+@supports (animation-timeline: scroll()) {
+  .is-feature:has(.qz) .topbar::before { opacity: 0; animation: qz-header linear both; animation-timeline: scroll(root); animation-range: 0 2.5rem; }
+  @keyframes qz-header { to { opacity: 1; } }
+}
+
 /* ---- The star ---- */
 .qz .qz-star { width: 1.45rem; height: 1.45rem; color: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 1.5; transition: color 200ms ease, fill 200ms ease; }
 .qz .qz-star.is-lit { color: var(--qz-lit); fill: var(--qz-lit); }

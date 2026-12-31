@@ -55,7 +55,7 @@ h1,h2,p{margin:0}
 .ask{flex:1;font-size:3.7rem;font-weight:720;line-height:1.16;letter-spacing:-.015em;color:#fff;text-wrap:balance}
 .ask.long{font-size:3rem}
 .ar{margin-top:1rem;font:3.6rem/1.8 "Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif;color:var(--glow)}
-.pic{flex:none;max-width:22rem;max-height:14rem;border-radius:1.4rem;border:.2rem solid var(--line);object-fit:cover}
+.pic{flex:none;width:17.5rem;height:auto;border-radius:1.4rem;border:.2rem solid var(--line);object-fit:cover}
 .clock{flex:none;position:relative;width:11rem;height:11rem;display:grid;place-items:center}
 .clock svg{position:absolute;inset:0;fill:rgba(7,39,48,.6);stroke:var(--gold);stroke-width:2.5}
 .clock b{position:relative;font-size:4.6rem;font-weight:800;color:var(--glow);font-variant-numeric:tabular-nums}
@@ -63,7 +63,7 @@ h1,h2,p{margin:0}
 .reading{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:2.4rem;padding-bottom:3rem}
 .reading .ask{font-size:5.6rem;max-width:82rem}
 .reading .ask.long{font-size:4.6rem}
-.reading .pic{max-width:34rem;max-height:17rem}
+.reading .pic{width:26rem}
 .reading .ar{margin:0;font-size:4.6rem}
 .opts{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
 .opt{position:relative;display:flex;align-items:center;gap:1.8rem;padding:1rem 2rem;border-radius:1.8rem;color:var(--ink);background:var(--cream);font-size:2.9rem;font-weight:700;line-height:1.12;box-shadow:0 .55rem 0 rgba(3,18,23,.5);overflow:hidden;transition:opacity .4s,background .4s}

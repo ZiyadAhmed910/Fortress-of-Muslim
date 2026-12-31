@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T17:58:03.312Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T18:01:02.487Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -172,7 +172,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/edge/dua-search.js` | js | 189 |  |  |
 | `pwa-website/edge/feature-pages.js` | js | 91 |  |  |
 | `pwa-website/edge/html.js` | js | 21 |  |  |
-| `pwa-website/edge/others/99-names.js` | js | 82 |  |  |
+| `pwa-website/edge/others/99-names.js` | js | 75 |  |  |
 | `pwa-website/edge/others/classroom.js` | js | 22 |  |  |
 | `pwa-website/edge/others/quiz.js` | js | 119 |  |  |
 | `pwa-website/edge/pages.js` | js | 156 |  |  |
@@ -198,11 +198,11 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/online.js` | js | 22 |  |  |
 | `pwa-website/js/others-registry.js` | js | 77 |  |  |
 | `pwa-website/js/others.js` | js | 332 |  |  |
-| `pwa-website/js/others/99-names.js` | js | 357 |  |  |
+| `pwa-website/js/others/99-names.js` | js | 358 |  |  |
 | `pwa-website/js/others/classroom.js` | js | 30 |  |  |
 | `pwa-website/js/others/quiz-bank.js` | js | 130 |  |  |
 | `pwa-website/js/others/quiz.js` | js | 538 |  |  |
-| `pwa-website/js/others/shared-picture-viewer.js` | js | 283 |  |  |
+| `pwa-website/js/others/shared-picture-viewer.js` | js | 286 |  |  |
 | `pwa-website/js/player-artwork.js` | js | 200 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
 | `pwa-website/js/prayer.js` | js | 610 |  |  |
@@ -239,7 +239,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/hijri.test.js` | js | 261 |  |  |
 | `pwa-website/test/install-affordance.test.js` | js | 70 |  |  |
 | `pwa-website/test/offline-library.test.js` | js | 126 |  |  |
-| `pwa-website/test/others-99-names.test.js` | js | 176 |  |  |
+| `pwa-website/test/others-99-names.test.js` | js | 175 |  |  |
 | `pwa-website/test/others-quiz.test.js` | js | 233 |  |  |
 | `pwa-website/test/others.test.js` | js | 138 |  |  |
 | `pwa-website/test/player-artwork.test.js` | js | 149 |  |  |

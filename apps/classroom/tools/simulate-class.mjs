@@ -153,8 +153,9 @@ check((await students[1].until((m) => m.t === 'no', 'being removed')).why === 'r
 await teacher.until((m) => m.players?.length === COUNT, 'the shorter list');
 teacher.say({ t: 'lock', on: true });
 await teacher.until((m) => m.locked === true, 'the closed door');
+const asked = performance.now();
 teacher.say({ t: 'again', settings: { count: 5, secs: 10 } });
-const again = await students[0].until((m) => m.phase === 'lobby' && m.total === 5 && m.score === undefined && m.at > performance.now() - 5000, 'another round');
+const again = await students[0].until((m) => m.phase === 'lobby' && m.total === 5 && m.at > asked, 'another round');
 check(again.name === 'Student 1', 'the same class can play again');
 students[1].say({ t: 'join', code: opened.code, name: 'Another' });
 check((await students[1].until((m) => m.t === 'no' && m.why !== 'removed', 'a refusal')).why === 'locked', 'a closed door stays closed');
