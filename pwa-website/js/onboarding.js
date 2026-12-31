@@ -101,7 +101,7 @@ const STEPS = [
   },
   {
     title: 'Prayer times, qibla and the calendar',
-    body: 'Worked out from your location, which never leaves your device -- or type coordinates in by hand. The Islamic calendar follows the moon-sighting practice where you are, and you can move it a day to match your local announcement.',
+    body: 'Worked out from your location, which never leaves your device, or from coordinates you type in. The Islamic calendar follows the moon-sighting practice where you are, and you can move it a day to match your local announcement.',
     visual: () => `<div class="onboarding-hero">${icon('prayer', 'is-large')}<span class="onboarding-plus">+</span>${icon('calendar', 'is-large')}</div>`,
     action: { label: 'Show prayer times', mode: 'prayerTimes' },
   },
