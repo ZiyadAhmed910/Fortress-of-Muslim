@@ -22,7 +22,7 @@ function titleOf({ t, ar, m }) {
   ].find((title) => title.length <= 66);
 }
 
-const source = (ref) => `<p>${ref.href ? `<a href="${escapeHtml(ref.href)}">${escapeHtml(ref.label)}</a>` : escapeHtml(ref.label)}${ref.grade ? `, graded ${escapeHtml(ref.grade)}` : ''}</p>`;
+const source = (ref) => `<p>${ref.href ? `<a href="${escapeHtml(ref.href)}">${escapeHtml(ref.label)}</a>` : escapeHtml(ref.label)}${ref.grade ? `, graded ${escapeHtml(ref.grade)}` : ''}${ref.hisn ? `. Also in <a href="/hisn/chapter${Number(ref.hisn)}">Hisn al-Muslim, chapter ${Number(ref.hisn)}</a>` : ''}</p>`;
 
 function namePage(name, { names, duas }) {
   const info = names[name.n];

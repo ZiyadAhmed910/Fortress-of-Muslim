@@ -25,7 +25,8 @@ export const OTHERS = [
     files: [
       'data/others/99-names/names.json',
       'data/others/99-names/calligraphy.json',
-      'data/others/99-names/details.json',
+      'data/others/99-names/about.json',
+      ...Array.from({ length: 10 }, (_, i) => `data/others/99-names/details-${i + 1}.json`),
     ],
     tint: 'gold',
     icon: '<rect x="5.4" y="5.4" width="13.2" height="13.2" rx="1.2"/><path d="m12 2.6 9.4 9.4-9.4 9.4L2.6 12Z"/><circle cx="12" cy="12" r="1.9"/>',
