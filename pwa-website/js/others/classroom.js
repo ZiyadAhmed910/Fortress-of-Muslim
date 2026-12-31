@@ -4,7 +4,7 @@
 // (apps/classroom), so that a school phone opening one never downloads this app first.
 
 export async function mount(root, ctx) {
-  ctx.setTitle('Classroom', 'A live quiz for a whole class');
+  ctx.setTitle('Class quiz', 'A live quiz for a whole class');
   root.innerHTML = `
     <form class="classroom-join o-card">
       <h2>Join your class</h2>
