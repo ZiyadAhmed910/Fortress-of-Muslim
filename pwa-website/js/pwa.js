@@ -130,7 +130,15 @@ export function setupServiceWorker({ onQuranCorrected = () => {} } = {}) {
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'QURAN_CORRECTED') onQuranCorrected(event.data.files);
   });
+  // A new version taking over reloads the page into it. On a first visit there is no older one: the app
+  // has only just been saved, the page is already this version, and a reload would throw away what the
+  // person has started.
+  let controlled = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
     if (state.refreshing) return;
     state.refreshing = true;
     window.location.reload();

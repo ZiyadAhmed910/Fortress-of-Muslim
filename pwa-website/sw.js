@@ -39,6 +39,8 @@ const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
 // surah plays or when its audio is downloaded. Its own cache, kept across deploys like the audio.
 const SURAH_ART_CACHE = 'fortress-surah-art-v1';
 const isSurahArt = (url) => url.pathname.includes('/assets/surah-art/');
+// Everything the app needs to start. A module that js/app.js reaches and this list does not is missing
+// after an update until the next connection, and without it nothing starts (test/sw-shell.test.js).
 const ASSETS = [
   './',
   './index.html',
@@ -79,6 +81,7 @@ const ASSETS = [
   `./js/prayer.js?v=${APP_VERSION}`,
   `./js/quran.js?v=${APP_VERSION}`,
   `./js/quran-audio.js?v=${APP_VERSION}`,
+  `./js/quran-juz.js?v=${APP_VERSION}`,
   `./js/player-artwork.js?v=${APP_VERSION}`,
   `./js/onboarding.js?v=${APP_VERSION}`,
   `./js/prayer-times.js?v=${APP_VERSION}`,
@@ -86,7 +89,9 @@ const ASSETS = [
   `./js/reminders.js?v=${APP_VERSION}`,
   `./js/reader.js?v=${APP_VERSION}`,
   `./js/routes.js?v=${APP_VERSION}`,
+  `./js/seo.js?v=${APP_VERSION}`,
   `./js/settings.js?v=${APP_VERSION}`,
+  `./js/sky.js?v=${APP_VERSION}`,
   `./js/state.js?v=${APP_VERSION}`,
   `./js/storage.js?v=${APP_VERSION}`,
   `./js/tasbih.js?v=${APP_VERSION}`,
@@ -151,6 +156,13 @@ async function rangedResponse(cached, request) {
     },
   });
 }
+
+/** What opens in place of a page that is not saved on this device, when there is no connection. */
+const needsConnection = (name) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} - Fortress of Muslim</title>
+<style>:root{color-scheme:light dark}body{display:grid;place-content:center;gap:1rem;min-height:90vh;margin:0;padding:1.5rem;font:1.05rem/1.5 system-ui,sans-serif;text-align:center}h1{margin:0;font-size:1.4rem}p{margin:0}a{color:inherit}</style>
+<h1>You\u2019re offline</h1><p>${name} needs an internet connection.</p><p><a href="">Try again</a></p><p><a href="/">Back to Fortress of Muslim</a></p></html>`,
+{ status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' forces every install fetch past the browser HTTP cache. cache.addAll() goes
@@ -233,7 +245,10 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin !== self.location.origin) return;
   // The live classroom quiz is a separate Worker's pages, not this app's shell.
-  if (/^\/class(\/|$)/.test(url.pathname)) return;
+  if (/^\/class(\/|$)/.test(url.pathname)) {
+    if (event.request.mode === 'navigate') event.respondWith(fetch(event.request).catch(() => needsConnection('Class quiz')));
+    return;
+  }
   // A PDF is a file to open, not a screen of the app.
   if (url.pathname.endsWith('.pdf')) return;
   // A surah's picture comes from its saved copy, else the network. The page does the saving, so a
@@ -284,16 +299,17 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  // Such a page is kept under its own address. Kept as the shell, it was what the app opened to from then on.
   if (event.request.mode === 'navigate') {
-    const navigationKey = url.pathname.endsWith('/art-preview.html') ? './art-preview.html' : './index.html';
+    const key = url.origin + url.pathname;
     event.respondWith(
       fetch(event.request).then((response) => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(navigationKey, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, copy));
         }
         return response;
-      }).catch(() => caches.match(navigationKey))
+      }).catch(async () => (await caches.match(key)) || needsConnection('This page'))
     );
     return;
   }
