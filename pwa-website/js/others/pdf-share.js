@@ -8,6 +8,7 @@ let ready = {};
 export async function sharePdf(link, toast, button = link) {
   if (button.ariaBusy === 'true') return false;
   button.ariaBusy = 'true';
+  const slow = setTimeout(() => toast('Getting the PDF ready…'), 1200);
   try {
     if (ready.href !== link.href) {
       const response = await fetch(link.href);
@@ -15,15 +16,15 @@ export async function sharePdf(link, toast, button = link) {
       const name = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? link.href.split('/').pop();
       ready = { href: link.href, file: new File([await response.blob()], name, { type: 'application/pdf' }) };
     }
-    const files = { files: [ready.file] };
-    if (navigator.canShare(files)) await navigator.share(files);
-    else window.open(link.href, '_blank', 'noopener');
+    clearTimeout(slow);
+    await navigator.share({ files: [ready.file] });
     return true;
   } catch (error) {
     if (error.name === 'NotAllowedError') toast('The PDF is ready. Press again to share it.');
     else if (error.name !== 'AbortError') toast('This PDF could not be made just now. Please try again.');
     return false;
   } finally {
+    clearTimeout(slow);
     button.ariaBusy = 'false';
   }
 }

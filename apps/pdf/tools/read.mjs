@@ -5,7 +5,10 @@ import { inflateSync } from 'node:zlib';
 const MIRROR = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '«': '»', '»': '«', '<': '>', '>': '<' };
 
 /** Every line of Arabic in the file, in order. */
-export function arabicOf(bytes) {
+export const arabicOf = (bytes) => arabicPages(bytes).flat();
+
+/** The same, a list for each page. */
+export function arabicPages(bytes) {
   const file = Buffer.from(bytes);
   const source = file.toString('latin1');
   const streams = [...source.matchAll(/<<[^\n]*\/Length (\d+)>>\nstream\n/g)].map((match) => {
@@ -18,7 +21,7 @@ export function arabicOf(bytes) {
   const at = source.indexOf(`\n${font.match(/ToUnicode (\d+)/)[1]} 0 obj\n`);
   const letters = new Map([...text(streams.find((stream) => stream.start > at)).matchAll(/<([0-9A-F]{4})> <([0-9A-F]+)>/g)]
     .map(([, code, value]) => [code, value.match(/.{4}/g).map((unit) => String.fromCharCode(parseInt(unit, 16))).join('')]));
-  return streams.flatMap((stream) => [...text(stream).matchAll(/BT 3 Tr (.*?) ET/g)].map(([, line]) => {
+  return streams.map((stream) => [...text(stream).matchAll(/BT 3 Tr (.*?) ET/g)].map(([, line]) => {
     const codes = [...line.matchAll(/<([0-9A-F]+)> Tj/g)].flatMap(([, run]) => run.match(/.{4}/g));
     return codes.map((code) => letters.get(code)).reverse().map((unit) => [...unit].reverse().map((char) => MIRROR[char] ?? char).join('')).join('');
   }));
