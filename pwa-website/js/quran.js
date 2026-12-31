@@ -119,10 +119,15 @@ export function writeQuranStorage(raw) {
   prefs = loadPrefs();
 }
 
+// One word in the source, in 32:3, had lost its opening tag and showed a bare ">" in the ayah. The data
+// file is corrected, but a surah someone has already saved keeps the copy it was saved with, so the
+// same correction is made here to what they see.
+const mended = (markup) => markup.replace('فْتَرَ>ٮٰ</tajweed>', 'فْتَرَ<tajweed class=madda_normal>ٮٰ</tajweed>');
+
 // Strips tajweed spans and the ornate ayah-end numeral so copy/share yields clean Arabic. Mirrors
 // stripTajweed() in tools/build-quran-data.mjs -- both must agree on what "plain" means.
 function stripTajweed(markup) {
-  return markup
+  return mended(markup)
     .replace(/<span class=end>.*?<\/span>/g, '')
     .replace(/<\/?tajweed[^>]*>/g, '')
     .replace(/\s+/g, ' ')
@@ -132,7 +137,7 @@ function stripTajweed(markup) {
 // The tajweed text is upstream markup, not user input, but it still goes through innerHTML -- so
 // only the exact tag shapes we expect are allowed through and everything else is escaped.
 function tajweedHtml(markup) {
-  return escapeHtml(markup)
+  return escapeHtml(mended(markup))
     .replace(/&lt;tajweed class=([a-z_]+)&gt;/g, '<span class="tj tj-$1">')
     .replace(/&lt;\/tajweed&gt;/g, '</span>')
     .replace(/&lt;span class=end&gt;(.*?)&lt;\/span&gt;/g, '<span class="ayah-end">$1</span>');
