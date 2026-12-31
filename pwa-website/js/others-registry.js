@@ -52,7 +52,7 @@ export const OTHERS = [
     id: 'classroom',
     name: 'Classroom',
     summary: 'A live quiz that a whole class joins with a code',
-    ready: false,
+    ready: true,
     online: true,
     css: true,
     files: [],

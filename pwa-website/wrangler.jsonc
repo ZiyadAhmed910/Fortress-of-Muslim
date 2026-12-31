@@ -23,11 +23,14 @@
     "test": {
       "name": "fortress-pwa-test",
       "workers_dev": true,
+      // /class, the live classroom quiz (apps/classroom). That Worker has to be deployed first.
+      "services": [{ "binding": "CLASSROOM", "service": "fortress-classroom-test" }],
       "routes": [{ "pattern": "test.fortressofmuslim.org", "custom_domain": true }]
     },
     "production": {
       "name": "fortress-pwa-production",
       "workers_dev": true,
+      "services": [{ "binding": "CLASSROOM", "service": "fortress-classroom-production" }],
       "routes": [
         { "pattern": "fortressofmuslim.org", "custom_domain": true },
         // Redirected to the apex by edge/worker.js.

@@ -1,0 +1,101 @@
+// The live classroom quiz: a teacher opens a room, students join with a code on their phones, and a
+// big screen shows the question, the answers coming in and the leaders.
+//
+// Reached at /class on the main site, through the PWA Worker's service binding. Nothing here is part
+// of the app's own download: the student's page is a single small file.
+//
+//   /class                        join (also /class/123456, which is what the QR code opens)
+//   /class/teach                  the teacher's page
+//   /class/screen/<view key>      the big screen
+//   /class/powerpoint             the big screen as a PowerPoint add-in, and /class/powerpoint.xml
+//   /class/api/...                opening a room, looking up a code
+//   /class/live/<room id>         the WebSocket
+
+import { catalogue } from './bank';
+import type { Env } from './env';
+import { policyFor, sameOrigin, whoIs } from './http';
+import type { Page } from './http';
+import { HOST_KEY, SHORT_KEY, newHostKey, roomIdOf, viewKeyOf } from './keys';
+import { powerpointManifest } from './powerpoint';
+
+export { Directory } from './directory';
+export { Room } from './room';
+
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+
+async function page(request: Request, env: Env, name: Page): Promise<Response> {
+  const url = new URL(request.url);
+  const file = await env.ASSETS.fetch(new Request(new URL(`/${name}.html`, url)));
+  if (!file.ok) return new Response('Not found', { status: 404 });
+  const nonce = crypto.randomUUID().replaceAll('-', '');
+  let html = await file.text();
+  if (name === 'student') html = html.replaceAll('__NONCE__', nonce);
+  return new Response(request.method === 'HEAD' ? null : html, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-security-policy': policyFor(name, url.host, nonce),
+      // The big screen's address is its key: it is not passed on to any link followed from it.
+      'referrer-policy': 'no-referrer',
+      'x-content-type-options': 'nosniff',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+      ...(name === 'student' && url.hostname === 'fortressofmuslim.org' && url.pathname === '/class' ? {} : { 'x-robots-tag': 'noindex, nofollow' }),
+    },
+  });
+}
+
+async function openRoom(request: Request, env: Env): Promise<Response> {
+  if (!sameOrigin(request)) return json({ error: 'origin' }, 403);
+  const text = await request.text();
+  if (text.length > 4000) return json({ error: 'too long' }, 413);
+  let body: { key?: unknown; settings?: unknown };
+  try {
+    body = JSON.parse(text) as typeof body;
+  } catch { return json({ error: 'not json' }, 400); }
+  const key = typeof body?.key === 'string' && HOST_KEY.test(body.key) ? body.key : newHostKey();
+  const view = await viewKeyOf(key);
+  const room = await roomIdOf(view);
+  const directory = env.DIRECTORY.getByName('codes');
+  const code = await directory.reserve(room, whoIs(request));
+  if (!code) return json({ error: 'slow' }, 429);
+  const opened = await env.ROOMS.getByName(room).open(room, code, body?.settings);
+  if (!opened.ok) {
+    await directory.release(code, room);
+    return json({ error: 'no questions' }, 422);
+  }
+  return json({ key, view, room, code });
+}
+
+export default {
+  async fetch(request, env): Promise<Response> {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/^\/class/, '').replace(/\/+$/, '');
+    if (path === '/api/rooms') return request.method === 'POST' ? openRoom(request, env) : json({ error: 'method' }, 405);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
+
+    const live = /^\/live\/([a-z2-9]{20})$/.exec(path)?.[1];
+    if (live) {
+      if (!sameOrigin(request)) return new Response('Forbidden', { status: 403 });
+      return env.ROOMS.getByName(live).fetch(request);
+    }
+    const code = /^\/api\/code\/([0-9]{6})$/.exec(path)?.[1];
+    if (code) {
+      const found = await env.DIRECTORY.getByName('codes').find(code, whoIs(request));
+      return 'room' in found ? json(found) : json(found, found.error === 'slow' ? 429 : 404);
+    }
+    if (path === '/api/catalogue') return json(catalogue());
+    if (path === '' || /^\/[0-9]{6}$/.test(path)) return page(request, env, 'student');
+    if (path === '/teach') return page(request, env, 'teach');
+    if (path === '/powerpoint') return page(request, env, 'powerpoint');
+    if (path === '/powerpoint.xml') return powerpointManifest(url.origin);
+    if (path.startsWith('/screen/') && SHORT_KEY.test(path.slice(8))) return page(request, env, 'screen');
+    if (/^\/static\/[a-z0-9.-]+$/.test(path)) {
+      const file = await env.ASSETS.fetch(new Request(new URL(path, url), request));
+      const headers = new Headers(file.headers);
+      headers.set('cache-control', 'no-cache');
+      headers.set('x-content-type-options', 'nosniff');
+      return new Response(file.body, { status: file.status, headers });
+    }
+    return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  },
+} satisfies ExportedHandler<Env>;

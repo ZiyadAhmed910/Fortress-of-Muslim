@@ -54,6 +54,7 @@ apps/
   admin/        Static Admin Console frontend (talks to auth Worker's /v1/admin/*)
   developers/   Static Developer Portal frontend (API docs, keys, OAuth apps, named queries, MCP toolsets)
   mcp/          MCP (Model Context Protocol) gateway Worker — OAuth-protected agent tool execution
+  classroom/    Live classroom quiz Worker — one Durable Object per room, served at /class
   media/        Media Worker — serves self-hosted audio from R2 (bucket fortress-media) and counts plays
   status/       Static status dashboard — client-side probes of every service
 packages/
@@ -144,6 +145,23 @@ copy saved on the phone are not counted. The dua recordings are used under a wri
 whose provider must not be named in this repo; `tools/verify-public-canonical-boundary.mjs` fails
 the check if any tracked file does. The private tooling that matched and uploaded them lives outside
 git.
+
+### `apps/classroom` — Live classroom quiz
+A teacher opens a room, students join on their phones with a six-digit code, and a big screen shows
+the question, a lantern lit for each answer, and the leaders. Reached at `/class` on the main site
+through the PWA Worker's `CLASSROOM` service binding; the app holds only a small doorway to it
+(`pwa-website/js/others/classroom.js`), and the student's page is one file of about 7 KB.
+
+- `src/room.ts`: one Durable Object per classroom, using hibernating WebSockets and a single alarm.
+  It keeps the clock and the score. `src/game.ts` holds the rules and decides what each kind of
+  screen is told; the right answer leaves the server only when the round closes.
+- `src/directory.ts`: one Durable Object that hands out codes and limits wrong guesses.
+- No accounts. `src/keys.ts` explains the three keys (teacher, big screen, room).
+- Children give a nickname and nothing else. A room deletes itself 30 minutes after a game ends, two
+  hours after the teacher's last action, or when it is closed. Nothing is kept elsewhere.
+- `/class/powerpoint.xml` is a PowerPoint content add-in that shows the big screen on a slide.
+- `npm run simulate --workspace @fortress/classroom -- https://test.fortressofmuslim.org` plays a
+  whole class of 40 against a running site and checks the rules hold.
 
 ### `apps/status` — Status Portal
 Client-side, on-page-load probes of every service (API, D1, Ask readiness, Auth, MCP, PWA,

@@ -1,0 +1,96 @@
+// The questions. They live in this Worker, not in anything a student's phone downloads.
+//
+// The file is in the shared quiz format (pwa-website/data/quiz/questions.json is the bank the
+// personal quiz uses). Questions whose clue is a recitation are left out: a classroom has one
+// speaker and thirty phones.
+
+import type { Question, Settings } from './game';
+import bankFile from './questions.json';
+
+interface BankQuestion {
+  id: string;
+  topic: string;
+  ages: string[];
+  prompt: string;
+  arabic?: { text: string; ref?: string };
+  image?: { src: string; alt: string };
+  audio?: unknown;
+  options: { id: string; text: string }[];
+  answer: string;
+  explain: string;
+  sources: { label: string }[];
+}
+export interface Bank {
+  ages: { id: string; label: string; name: string }[];
+  topics: { id: string; name: string; blurb?: string }[];
+  questions: BankQuestion[];
+}
+
+const BANK = bankFile as unknown as Bank;
+
+function shuffle<T>(list: T[], random: () => number): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j] as T, out[i] as T];
+  }
+  return out;
+}
+
+const usable = (bank: Bank) => bank.questions.filter((q) => !q.audio && q.options.length >= 2 && q.options.length <= 4);
+const matches = (q: BankQuestion, topics: string[], age: string) =>
+  (topics.length === 0 || topics.includes(q.topic)) && (age === 'any' || q.ages.includes(age));
+
+export const optionText = (question: Pick<BankQuestion, 'options'>) => question.options.map((o) => o.text);
+
+/** What the teacher can choose from, with how many questions each topic has for each age. */
+export function catalogue(bank: Bank = BANK) {
+  const questions = usable(bank);
+  return {
+    ages: bank.ages.map(({ id, label, name }) => ({ id, label, name })),
+    topics: bank.topics.map(({ id, name, blurb }) => ({
+      id, name, blurb: blurb ?? '',
+      counts: Object.fromEntries(['any', ...bank.ages.map((a) => a.id)]
+        .map((age) => [age, questions.filter((q) => matches(q, [id], age)).length])),
+    })).filter((topic) => (topic.counts.any ?? 0) > 0),
+  };
+}
+
+/**
+ * Picks the questions for one game. Ones this class has already had are kept for last, so playing
+ * again brings new questions until the topic runs out.
+ */
+export function pick(settings: Pick<Settings, 'topics' | 'age' | 'count'>, used: string[], random: () => number = Math.random, bank: Bank = BANK): Question[] {
+  const pool = shuffle(usable(bank).filter((q) => matches(q, settings.topics, settings.age)), random);
+  const seen = new Set(used);
+  const chosen = [...pool.filter((q) => !seen.has(q.id)), ...pool.filter((q) => seen.has(q.id))].slice(0, settings.count);
+  return shuffle(chosen, random).map((q) => {
+    // True/false keeps its order; anything else is shuffled, the same for the whole class so that
+    // "B" on the wall is "B" on every phone.
+    const options = q.options.length === 2 && /^true$/i.test(q.options[0]?.text ?? '') ? q.options : shuffle(q.options, random);
+    return {
+      id: q.id, topic: q.topic, prompt: q.prompt,
+      ...(q.arabic ? { arabic: q.arabic } : {}),
+      ...(q.image ? { image: q.image } : {}),
+      options: optionText({ options }),
+      answer: options.findIndex((o) => o.id === q.answer),
+      explain: q.explain,
+      ...(q.sources[0] ? { source: q.sources[0].label } : {}),
+    };
+  });
+}
+
+/** A teacher's choices, held to what the game offers. */
+export function cleanSettings(input: unknown, bank: Bank = BANK): Settings {
+  const from = (typeof input === 'object' && input ? input : {}) as Record<string, unknown>;
+  const known = new Set(bank.topics.map((t) => t.id));
+  const oneOf = (value: unknown, allowed: number[], fallback: number) => (allowed.includes(value as number) ? (value as number) : fallback);
+  return {
+    topics: Array.isArray(from.topics) ? [...new Set(from.topics.filter((t): t is string => typeof t === 'string' && known.has(t)))] : [],
+    age: typeof from.age === 'string' && bank.ages.some((a) => a.id === from.age) ? from.age : 'any',
+    count: oneOf(from.count, [5, 10, 15, 20], 10),
+    secs: oneOf(from.secs, [10, 20, 30, 45], 20),
+    speed: from.speed !== false,
+    names: from.names === 'given' ? 'given' : 'typed',
+  };
+}

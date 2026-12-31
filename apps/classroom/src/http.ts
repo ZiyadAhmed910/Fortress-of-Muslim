@@ -1,0 +1,30 @@
+// Who is asking, and what each page may do.
+
+/** A stand-in for who is asking, kept in memory only. IPv6 hands out whole /64 blocks per household. */
+export function whoIs(request: Request): string {
+  const ip = request.headers.get('cf-connecting-ip') ?? 'local';
+  return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+}
+
+/** Only our own pages may open rooms or sockets; another site's page cannot do it in a visitor's name. */
+export function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  try {
+    return origin !== null && new URL(origin).host === new URL(request.url).host;
+  } catch { return false; }
+}
+
+export type Page = 'student' | 'teach' | 'screen' | 'powerpoint';
+
+export function policyFor(page: Page, host: string, nonce: string): string {
+  const own = [`connect-src 'self' ws://${host} wss://${host}`, "img-src 'self' data:", "base-uri 'none'", "object-src 'none'"];
+  if (page === 'student') return ["default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "form-action 'self'", "frame-ancestors 'none'", ...own].join('; ');
+  if (page === 'teach') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'self'", "frame-ancestors 'none'", ...own].join('; ');
+  // The big screen may be shown inside another page: that is how web page add-ins put it in a slide.
+  // It can only watch, so being framed gives nothing away.
+  if (page === 'screen') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'none'", ...own].join('; ');
+  // Office's own library has to come from Microsoft, and it opens a frame and styles of its own.
+  return ["default-src 'self'", "script-src 'self' https://appsforoffice.microsoft.com https://*.office.net https://ajax.aspnetcdn.com",
+    "style-src 'self' 'unsafe-inline'", `connect-src 'self' ws://${host} wss://${host} https://*.office.net https://*.microsoft.com https://*.office.com`,
+    "img-src 'self' data:", "base-uri 'none'", "object-src 'none'"].join('; ');
+}

@@ -1,0 +1,24 @@
+.others-feature[data-feature="classroom"] { display: grid; gap: 1rem; max-width: 30rem; margin: 0 auto; }
+.others-feature[data-feature="classroom"] h2 { margin: 0; font-size: 1.25rem; }
+.others-feature[data-feature="classroom"] p { margin: 0.4rem 0 0; color: var(--muted); line-height: 1.5; }
+.others-feature[data-feature="classroom"] .o-card { padding: 1.25rem; }
+.others-feature[data-feature="classroom"] .classroom-join { text-align: center; }
+.others-feature[data-feature="classroom"] input {
+  display: block;
+  width: 100%;
+  margin: 1rem 0 0.75rem;
+  padding: 0.7rem;
+  border: 2px solid var(--line);
+  border-radius: 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-indent: 0.2em;
+}
+.others-feature[data-feature="classroom"] input:focus { border-color: var(--accent); outline: 0; }
+.others-feature[data-feature="classroom"] .classroom-join .o-button { width: 100%; }
+.others-feature[data-feature="classroom"] .classroom-teach .o-button { display: inline-flex; align-items: center; margin-top: 0.9rem; text-decoration: none; }
+.others-feature[data-feature="classroom"] .classroom-small { font-size: 0.87rem; }

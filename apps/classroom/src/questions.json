@@ -1,0 +1,484 @@
+{
+ "format": 1,
+ "version": "starter",
+ "ages": [
+  {
+   "id": "little",
+   "label": "5 to 7",
+   "name": "Little ones"
+  },
+  {
+   "id": "junior",
+   "label": "8 to 11",
+   "name": "Juniors"
+  },
+  {
+   "id": "teen",
+   "label": "12 to 15",
+   "name": "Teens"
+  },
+  {
+   "id": "adult",
+   "label": "16 and up",
+   "name": "Adults"
+  }
+ ],
+ "topics": [
+  {
+   "id": "surahs",
+   "name": "Surahs",
+   "blurb": "The order and size of the Quran"
+  },
+  {
+   "id": "meanings",
+   "name": "Names of surahs",
+   "blurb": "What each name means"
+  }
+ ],
+ "questions": [
+  {
+   "id": "starter-01",
+   "topic": "surahs",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "How many surahs are in the Quran?",
+   "options": [
+    {
+     "id": "a",
+     "text": "114"
+    },
+    {
+     "id": "b",
+     "text": "100"
+    },
+    {
+     "id": "c",
+     "text": "120"
+    },
+    {
+     "id": "d",
+     "text": "99"
+    }
+   ],
+   "answer": "a",
+   "explain": "The Quran has 114 surahs, from Al-Fatihah to An-Nas.",
+   "sources": [
+    {
+     "label": "Quran, list of surahs",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-02",
+   "topic": "surahs",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah opens the Quran?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-Fatihah"
+    },
+    {
+     "id": "b",
+     "text": "Al-Baqarah"
+    },
+    {
+     "id": "c",
+     "text": "Al-Ikhlas"
+    },
+    {
+     "id": "d",
+     "text": "Ya-Sin"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-Fatihah means The Opener.",
+   "sources": [
+    {
+     "label": "Quran 1",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-03",
+   "topic": "surahs",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah is the last one in the Quran?",
+   "options": [
+    {
+     "id": "a",
+     "text": "An-Nas"
+    },
+    {
+     "id": "b",
+     "text": "Al-Falaq"
+    },
+    {
+     "id": "c",
+     "text": "Al-Ikhlas"
+    },
+    {
+     "id": "d",
+     "text": "An-Nasr"
+    }
+   ],
+   "answer": "a",
+   "explain": "An-Nas is surah 114. Its name means Mankind.",
+   "sources": [
+    {
+     "label": "Quran 114",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-04",
+   "topic": "surahs",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah has the most ayahs?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-Baqarah"
+    },
+    {
+     "id": "b",
+     "text": "Ali 'Imran"
+    },
+    {
+     "id": "c",
+     "text": "Ash-Shu'ara"
+    },
+    {
+     "id": "d",
+     "text": "Al-A'raf"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-Baqarah has 286 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 2",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-05",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Elephant\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-Fil"
+    },
+    {
+     "id": "b",
+     "text": "An-Naml"
+    },
+    {
+     "id": "c",
+     "text": "An-Nahl"
+    },
+    {
+     "id": "d",
+     "text": "Al-'Ankabut"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-Fil is surah 105 and has 5 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 105",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-06",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Ant\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "An-Naml"
+    },
+    {
+     "id": "b",
+     "text": "An-Nahl"
+    },
+    {
+     "id": "c",
+     "text": "Al-'Ankabut"
+    },
+    {
+     "id": "d",
+     "text": "Al-Fil"
+    }
+   ],
+   "answer": "a",
+   "explain": "An-Naml is surah 27 and has 93 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 27",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-07",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Bee\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "An-Nahl"
+    },
+    {
+     "id": "b",
+     "text": "An-Naml"
+    },
+    {
+     "id": "c",
+     "text": "Al-'Ankabut"
+    },
+    {
+     "id": "d",
+     "text": "Al-An'am"
+    }
+   ],
+   "answer": "a",
+   "explain": "An-Nahl is surah 16 and has 128 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 16",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-08",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Spider\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-'Ankabut"
+    },
+    {
+     "id": "b",
+     "text": "An-Nahl"
+    },
+    {
+     "id": "c",
+     "text": "An-Naml"
+    },
+    {
+     "id": "d",
+     "text": "Al-Fil"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-'Ankabut is surah 29 and has 69 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 29",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-09",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Power\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-Qadr"
+    },
+    {
+     "id": "b",
+     "text": "Al-'Asr"
+    },
+    {
+     "id": "c",
+     "text": "Az-Zalzalah"
+    },
+    {
+     "id": "d",
+     "text": "Ash-Sharh"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-Qadr is surah 97 and has 5 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 97",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-10",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Beneficent\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Ar-Rahman"
+    },
+    {
+     "id": "b",
+     "text": "Al-Fatihah"
+    },
+    {
+     "id": "c",
+     "text": "Al-Ikhlas"
+    },
+    {
+     "id": "d",
+     "text": "Al-Mulk"
+    }
+   ],
+   "answer": "a",
+   "explain": "Ar-Rahman is surah 55 and has 78 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 55",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-11",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Abundance\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-Kawthar"
+    },
+    {
+     "id": "b",
+     "text": "At-Takathur"
+    },
+    {
+     "id": "c",
+     "text": "Al-Ma'un"
+    },
+    {
+     "id": "d",
+     "text": "An-Nasr"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-Kawthar is surah 108 and has 3 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 108",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  },
+  {
+   "id": "starter-12",
+   "topic": "meanings",
+   "ages": [
+    "junior",
+    "teen",
+    "adult"
+   ],
+   "prompt": "Which surah's name means \"The Declining Day\"?",
+   "options": [
+    {
+     "id": "a",
+     "text": "Al-'Asr"
+    },
+    {
+     "id": "b",
+     "text": "Ash-Shams"
+    },
+    {
+     "id": "c",
+     "text": "Al-Layl"
+    },
+    {
+     "id": "d",
+     "text": "Ad-Duhaa"
+    }
+   ],
+   "answer": "a",
+   "explain": "Al-'Asr is surah 103 and has 3 ayahs.",
+   "sources": [
+    {
+     "label": "Quran 103",
+     "kind": "quran"
+    }
+   ],
+   "checked": false
+  }
+ ]
+}
