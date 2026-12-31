@@ -1,6 +1,8 @@
 import { access, readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { OTHERS } from '../pwa-website/js/others-registry.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'pwa-website');
 const [manifestText, serviceWorker, html, apacheConfig] = await Promise.all([
@@ -54,11 +56,31 @@ if (!/<Files "sw\.js">[\s\S]*?no-store, no-cache, must-revalidate[\s\S]*?<\/File
 // that the step after this one is a deploy-time minification pass rather than another raise: at
 // 500KB raw the shell is still around 100KB over the wire, and the number that actually matters to
 // someone installing the app on a phone connection is the compressed one this check does not read.
+//
+// The shell is what every visitor downloads. The features behind the Others tab (js/others/ and
+// css/others/) are not in it: each is fetched the first time someone opens it, and
+// test/others.test.js keeps them out of the precache. So they are counted apart below, each against
+// its own budget, in the compressed bytes that opening it really costs.
 const SHELL_BUDGET_BYTES = 500_000;
-const shellBytes = await directoryBytes(join(root, 'js')) + await directoryBytes(join(root, 'css'))
+const shellBytes = await directoryBytes(join(root, 'js'), ['others']) + await directoryBytes(join(root, 'css'), ['others'])
   + (await stat(join(root, 'styles.css'))).size;
 if (shellBytes > SHELL_BUDGET_BYTES) {
   throw new Error(`PWA JavaScript and CSS shell exceeds ${SHELL_BUDGET_BYTES / 1000} KB (${shellBytes} bytes).`);
+}
+
+const FEATURE_BUDGET_BYTES = 40_000;
+for (const { id } of OTHERS) {
+  let bytes = 0;
+  for (const kind of ['js', 'css']) {
+    const directory = join(root, kind, 'others');
+    for (const name of await readdir(directory)) {
+      // A feature's files are <id>.js, <id>.css and its own modules, <id>-*.js.
+      if (name === `${id}.${kind}` || name.startsWith(`${id}-`)) bytes += gzipSync(await readFile(join(directory, name))).length;
+    }
+  }
+  if (bytes > FEATURE_BUDGET_BYTES) {
+    throw new Error(`The ${id} feature is ${bytes} bytes of compressed code; it may be ${FEATURE_BUDGET_BYTES / 1000} KB.`);
+  }
 }
 
 if (!html.includes('name="viewport"')) throw new Error('PWA viewport metadata is missing.');
@@ -67,9 +89,10 @@ if (/<img(?![^>]*\balt=)[^>]*>/i.test(html)) throw new Error('Every PWA image mu
 
 console.log(`Verified PWA install metadata, ${new Set(assets).size} precached assets, accessibility basics, and ${shellBytes} shell bytes.`);
 
-async function directoryBytes(directory) {
+async function directoryBytes(directory, except = []) {
   let total = 0;
   for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (except.includes(entry.name)) continue;
     const path = join(directory, entry.name);
     total += entry.isDirectory() ? await directoryBytes(path) : (await stat(path)).size;
   }

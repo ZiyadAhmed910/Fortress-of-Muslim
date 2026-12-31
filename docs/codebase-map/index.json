@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:30:51.433Z",
+  "generatedAt": "2026-12-31T17:36:55.201Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1279,7 +1279,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 188,
+      "lines": 189,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1366,6 +1366,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/others/99-names.js",
+      "lines": 358,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/others/classroom.js",
       "lines": 30,
       "language": "js",
@@ -1375,7 +1383,7 @@
     },
     {
       "path": "pwa-website/js/others-registry.js",
-      "lines": 73,
+      "lines": 77,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1447,7 +1455,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1205,
+      "lines": 1277,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1662,6 +1670,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/others-99-names.test.js",
+      "lines": 175,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/others.test.js",
       "lines": 138,
       "language": "js",
@@ -1704,6 +1720,14 @@
     {
       "path": "pwa-website/test/qibla-compass.test.js",
       "lines": 209,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quran-arabic-only.test.js",
+      "lines": 103,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3255,6 +3279,7 @@
         "apps/media/test/media.test.ts",
         "pwa-website/js/dua-audio.js",
         "pwa-website/js/layout.js",
+        "pwa-website/js/others/99-names.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/reminders.js",
@@ -4314,6 +4339,7 @@
         "pwa-website/js/assistant.js",
         "pwa-website/js/player-artwork.js",
         "pwa-website/js/quran-audio.js",
+        "pwa-website/js/quran.js",
         "pwa-website/sw.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/quran-audio-host.test.js",
@@ -4725,6 +4751,14 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/test/deep-links.test.js"
+      ]
+    },
+    {
+      "name": "place",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/99-names.js"
       ]
     },
     {
@@ -5207,6 +5241,14 @@
       ]
     },
     {
+      "name": "starting",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/quran.js"
+      ]
+    },
+    {
       "name": "starts",
       "kind": "unknown",
       "definedIn": [],
@@ -5325,6 +5367,7 @@
         "pwa-website/js/offline-library.js",
         "pwa-website/js/onboarding.js",
         "pwa-website/js/others.js",
+        "pwa-website/js/others/99-names.js",
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
@@ -5344,6 +5387,7 @@
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/hijri.test.js",
         "pwa-website/test/offline-library.test.js",
+        "pwa-website/test/others-99-names.test.js",
         "pwa-website/test/others.test.js",
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",
