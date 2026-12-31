@@ -70,10 +70,10 @@ class ContentTest {
         val readings = content.duas.flatMap { dua -> dua.parts.mapIndexed { i, part -> Triple("${dua.id}:${i + 1}", part, dua.partRoles[i]) } }
         assertEquals(268, readings.size)
         for ((key, part, role) in readings) {
-            assertEquals(key, "reference", part.last().kind)
+            assertEquals("reference", part.last().kind, key)
             val kinds = DuaLayout.ordered(part, role).map { it.kind }
-            if (!DuaLayout.recited(role)) assertTrue(key, kinds.indexOf("translation") < kinds.indexOf("arabic"))
-            part.filter { it.kind == "link" }.forEach { assertTrue(key, (it.surah == null) != (it.dua == null)) }
+            if (!DuaLayout.recited(role)) assertTrue(kinds.indexOf("translation") < kinds.indexOf("arabic"), key)
+            part.filter { it.kind == "link" }.forEach { assertTrue((it.surah == null) != (it.dua == null), key) }
         }
         val istikhara = content.duas.first { it.id == 26 }
         assertTrue(DuaLayout.text(istikhara.parts[0], "framed").startsWith("Jabir bin Abdullah"))
