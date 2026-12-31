@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2026-12-31T18:03:43.989Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2026-12-31T18:09:19.941Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -146,7 +146,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen.js` | js | 23 |  |  |
 | `apps/classroom/public/static/teach.js` | js | 303 |  |  |
 | `apps/classroom/public/static/try.js` | js | 58 |  |  |
-| `apps/classroom/src/bank.ts` | ts | 109 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
+| `apps/classroom/src/bank.ts` | ts | 113 |  | interface Bank, const optionText, function catalogue, function pick, function cleanSettings |
 | `apps/classroom/src/directory.ts` | ts | 71 |  | const MAX_WRONG, const MAX_NEW_ROOMS, type Lookup, class Directory |
 | `apps/classroom/src/env.ts` | ts | 9 |  | interface Env |
 | `apps/classroom/src/game.ts` | ts | 203 |  | type Phase, interface Question, interface Settings, interface Game, interface Player, interface Answer, +11 more |
@@ -157,7 +157,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/src/powerpoint.ts` | ts | 47 |  | function manifestFor, const powerpointManifest |
 | `apps/classroom/src/room.ts` | ts | 444 |  | class Room |
 | `apps/classroom/test/game.test.ts` | ts | 84 |  |  |
-| `apps/classroom/test/parts.test.ts` | ts | 143 |  |  |
+| `apps/classroom/test/parts.test.ts` | ts | 148 |  |  |
 | `apps/classroom/test/qr.test.js` | js | 26 |  |  |
 | `apps/developers/public/app.js` | js | 63 |  |  |
 | `apps/developers/public/console.js` | js | 777 |  |  |
@@ -172,7 +172,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/edge/dua-search.js` | js | 189 |  |  |
 | `pwa-website/edge/feature-pages.js` | js | 93 |  |  |
 | `pwa-website/edge/html.js` | js | 21 |  |  |
-| `pwa-website/edge/others/99-names.js` | js | 75 |  |  |
+| `pwa-website/edge/others/99-names.js` | js | 82 |  |  |
 | `pwa-website/edge/others/classroom.js` | js | 22 |  |  |
 | `pwa-website/edge/others/how-to-pray.js` | js | 100 |  |  |
 | `pwa-website/edge/others/quiz.js` | js | 119 |  |  |
@@ -199,7 +199,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/online.js` | js | 22 |  |  |
 | `pwa-website/js/others-registry.js` | js | 100 |  |  |
 | `pwa-website/js/others.js` | js | 332 |  |  |
-| `pwa-website/js/others/99-names.js` | js | 358 |  |  |
+| `pwa-website/js/others/99-names.js` | js | 357 |  |  |
 | `pwa-website/js/others/classroom.js` | js | 30 |  |  |
 | `pwa-website/js/others/how-to-pray-words.js` | js | 31 |  |  |
 | `pwa-website/js/others/how-to-pray.js` | js | 420 |  |  |
@@ -242,9 +242,9 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/hijri.test.js` | js | 261 |  |  |
 | `pwa-website/test/install-affordance.test.js` | js | 70 |  |  |
 | `pwa-website/test/offline-library.test.js` | js | 126 |  |  |
-| `pwa-website/test/others-99-names.test.js` | js | 175 |  |  |
+| `pwa-website/test/others-99-names.test.js` | js | 176 |  |  |
 | `pwa-website/test/others-how-to-pray.test.js` | js | 144 |  |  |
-| `pwa-website/test/others-quiz.test.js` | js | 233 |  |  |
+| `pwa-website/test/others-quiz.test.js` | js | 240 |  |  |
 | `pwa-website/test/others.test.js` | js | 138 |  |  |
 | `pwa-website/test/player-artwork.test.js` | js | 149 |  |  |
 | `pwa-website/test/prayer-times.test.js` | js | 167 |  |  |
@@ -483,7 +483,7 @@ Not all of these are bugs; verify before assuming.
 | disagreement_queue | table | `apps/api/migrations/0006_canonical_editorial.sql` | `apps/auth/src/admin-plane.ts` |
 | does | unknown | `(not defined in scanned files)` | `pwa-website/test/others.test.js` |
 | dua_metadata | table | `apps/api/migrations/0003_canonical_knowledge.sql` | (none) |
-| each | unknown | `(not defined in scanned files)` | `apps/api/test/ask-policy.test.ts`, `apps/classroom/src/bank.ts`, `pwa-website/js/others/quiz-bank.js` |
+| each | unknown | `(not defined in scanned files)` | `apps/api/test/ask-policy.test.ts`, `pwa-website/js/others/quiz-bank.js` |
 | edge | unknown | `(not defined in scanned files)` | `pwa-website/test/feature-pages.test.js` |
 | editorial_assignments | table | `apps/api/migrations/0006_canonical_editorial.sql` | `apps/auth/src/editorial-plane.ts`, `apps/auth/test/editorial-pilot.test.ts` |
 | editorial_notifications | table | `apps/api/migrations/0016_editorial_notifications.sql` | `apps/auth/src/notifications.ts` |

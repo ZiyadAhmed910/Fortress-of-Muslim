@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T18:03:43.989Z",
+  "generatedAt": "2026-12-31T18:09:19.941Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -794,7 +794,7 @@
     },
     {
       "path": "apps/classroom/src/bank.ts",
-      "lines": 109,
+      "lines": 113,
       "language": "ts",
       "exports": [
         "interface Bank",
@@ -970,7 +970,7 @@
     },
     {
       "path": "apps/classroom/test/parts.test.ts",
-      "lines": 143,
+      "lines": 148,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1225,7 +1225,7 @@
     },
     {
       "path": "pwa-website/edge/others/99-names.js",
-      "lines": 75,
+      "lines": 82,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1425,7 +1425,7 @@
     },
     {
       "path": "pwa-website/js/others/99-names.js",
-      "lines": 358,
+      "lines": 357,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1785,7 +1785,7 @@
     },
     {
       "path": "pwa-website/test/others-99-names.test.js",
-      "lines": 175,
+      "lines": 176,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1801,7 +1801,7 @@
     },
     {
       "path": "pwa-website/test/others-quiz.test.js",
-      "lines": 233,
+      "lines": 240,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4194,7 +4194,6 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/test/ask-policy.test.ts",
-        "apps/classroom/src/bank.ts",
         "pwa-website/js/others/quiz-bank.js"
       ]
     },
