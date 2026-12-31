@@ -19,7 +19,9 @@ if (carried) {
   store.set(KEY, carried);
   history.replaceState(null, '', location.pathname);
 }
-let hostKey = carried ?? store.get(KEY);
+// The try-it page lends a key for its own room, which must not replace the teacher's.
+const lent = /^#try=([0-9a-f]{40})$/.exec(location.hash)?.[1];
+let hostKey = carried ?? lent ?? store.get(KEY);
 let viewKey = '';
 let line = null;
 let state = null;
@@ -65,7 +67,7 @@ async function setup(error = '') {
   const round = again && state.phase === 'final';
   app.innerHTML = `<form class="setup">
     <h1>${again ? (round ? 'Another round' : 'Change the quiz') : 'Start a class quiz'}</h1>
-    <p>Students join on their phones with a code. Put the questions on the big screen and go at your own pace.</p>
+    <p>Students join on their phones with a code. Put the questions on the big screen and go at your own pace. ${again || lent ? '' : '<a href="/class/try">Try it first with a pretend class</a>'}</p>
     <fieldset><legend>Topics <small>choose any, or leave empty for a mix</small></legend><div class="chips" id="topics"></div></fieldset>
     <fieldset><legend>Age</legend><div class="chips">${[{ id: 'any', label: 'All ages' }, ...catalogue.ages.map((a) => ({ id: a.id, label: `${a.name} <small>${a.label}</small>` }))].map((a) => chip('radio', 'age', a.id, a.label, wanted.age === a.id)).join('')}</div></fieldset>
     <div class="row">
@@ -120,7 +122,7 @@ async function openRoom() {
   }
   if (hostKey !== answer.key || !line) {
     hostKey = answer.key;
-    store.set(KEY, hostKey);
+    if (!lent) store.set(KEY, hostKey);
     await connect();
   }
 }

@@ -109,3 +109,4 @@ dialog .x{position:absolute;top:1rem;right:1rem;width:2.75rem;height:2.75rem;bor
 dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1rem}
 @media (max-width:860px){.live{grid-template-columns:1fr}.people ul{max-height:none}.stagebox{min-height:0}.bar1 .code{width:100%}.brand span{display:none}.drive{background:linear-gradient(transparent,#0a2c34 30%);margin:auto -1.4rem -1.4rem;padding:1rem 1.4rem 1.4rem;border-radius:0 0 1.2rem 1.2rem}.keys{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.bar i{transition:none}}
+.setup p a{color:var(--gold);font-weight:650}

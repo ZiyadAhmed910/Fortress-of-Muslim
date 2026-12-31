@@ -78,7 +78,7 @@ jobs:
           curl --fail --silent --show-error "$SITE/hisn/chapter1" -o "$RUNNER_TEMP/deep.html"
           grep -q 'src="js/app.js?v=build-' "$RUNNER_TEMP/deep.html"
           curl --fail --silent --show-error "$SITE/sw.js" > /dev/null
-          curl --fail --silent --show-error "$SITE/class" -o "$RUNNER_TEMP/class.html"
+          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 "$SITE/class" -o "$RUNNER_TEMP/class.html"
           grep -q 'Join a class quiz' "$RUNNER_TEMP/class.html"
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$SITE/no-such-page")" = 404
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$SITE/package.json")" = 404
@@ -111,3 +111,8 @@ jobs:
 
       - name: Smoke test test PWA
         run: curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 https://test.fortressofmuslim.org/ > /dev/null
+
+      # Forty students, a teacher and a big screen play a whole game over real connections.
+      - name: Play a class quiz on the test site
+        if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' && steps.cloudflare.outputs.url != '' }}
+        run: node apps/classroom/tools/simulate-class.mjs "${{ steps.cloudflare.outputs.url }}" --students 40

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:23:01.134Z",
+  "generatedAt": "2026-12-31T17:26:54.284Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -867,7 +867,7 @@
     },
     {
       "path": "apps/classroom/src/http.ts",
-      "lines": 31,
+      "lines": 33,
       "language": "ts",
       "exports": [
         "function whoIs",
@@ -880,7 +880,7 @@
     },
     {
       "path": "apps/classroom/src/index.ts",
-      "lines": 102,
+      "lines": 104,
       "language": "ts",
       "exports": [
         "default export"
@@ -1119,7 +1119,15 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 301,
+      "lines": 303,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/try.js",
+      "lines": 58,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3143,7 +3151,7 @@
       "path": "/class",
       "matchKind": "exact",
       "file": "apps/classroom/src/index.ts",
-      "line": 42
+      "line": 43
     },
     {
       "style": "manual",
@@ -4223,6 +4231,7 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/public/static/teach.js",
+        "apps/classroom/public/static/try.js",
         "pwa-website/js/prayer-times.js"
       ]
     },
@@ -5350,6 +5359,14 @@
       ]
     },
     {
+      "name": "them",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/try.js"
+      ]
+    },
+    {
       "name": "there",
       "kind": "unknown",
       "definedIn": [],
@@ -5365,6 +5382,7 @@
       "definedIn": [],
       "referencedBy": [
         "apps/auth/src/editorial-plane.ts",
+        "apps/classroom/public/static/try.js",
         "apps/status/public/app.js",
         "pwa-website/js/calendar.js",
         "pwa-website/js/quran-verse-search.js",
