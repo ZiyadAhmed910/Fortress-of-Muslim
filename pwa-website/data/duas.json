@@ -558,7 +558,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, I seek refuge in You lest I misguide others, or I am misguided by others, lest I cause others to err or I am caused to err, lest I abuse others or be abused, and lest I behave foolishly or meet with the foolishness of others."
+            "text": "O Allah, I seek refuge in You lest I go astray or be led astray, lest I slip or be made to slip, lest I do injustice or suffer injustice, and lest I behave foolishly or be treated foolishly."
           },
           {
             "kind": "reference",
@@ -1041,15 +1041,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ لَكَ الْحَمْدُ أَنْتَ نـورُ السَّمـواتِ وَالأَرْضِ وَمَنْ فيـهِن، وَلَكَ الْحَمْدُ أَنْتَ قَـيِّمُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن، [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ لَكَ مُلْـكُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ أَنْتَ مَلِـكُ السَّـمواتِ وَالأَرْضِ ] [وَلَكَ الْحَمْدُ] [أَنْتَ الْحَـقّ وَوَعْـدُكَ الْحَـق، وَقَوْلُـكَ الْحَـق، وَلِقـاؤُكَ الْحَـق، وَالْجَنَّةُ حَق، وَالنّـارُ حَـق، وَالنَّبِـيّونَ حَـق، وَمـحَمَّدٌ حَـق، وَالسّاعَةُ حَق] [اللّهُـمَّ لَكَ أَسْلَمت، وَعَلَـيْكَ تَوَكَّلْـت، وَبِكَ آمَنْـت، وَإِلَـيْكَ أَنَبْـت، وَبِـكَ خاصَمْت، وَإِلَـيْكَ حاكَمْـت. فاغْفِـرْ لي مـا قَدَّمْتُ، وَما أَخَّـرْت، وَما أَسْـرَرْت، وَما أَعْلَـنْت ] [أَنْتَ المُقَـدِّمُ وَأَنْتَ المُـؤَخِّر، لا إِلهَ إِلاّ أَنْـت] [أَنْـتَ إِلـهي لا إِلهَ إِلاّ أَنْـت]"
+            "text": "اللّهُـمَّ لَكَ الْحَمْدُ أَنْتَ نـورُ السَّمـواتِ وَالأَرْضِ وَمَنْ فيـهِن، وَلَكَ الْحَمْدُ أَنْتَ قَـيِّمُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن، [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ لَكَ مُلْـكُ السَّـمواتِ وَالأَرْضِ وَمَنْ فيـهِن] [وَلَكَ الْحَمْدُ أَنْتَ مَلِـكُ السَّـمواتِ وَالأَرْضِ ] [وَلَكَ الْحَمْدُ] [أَنْتَ الْحَـقّ وَوَعْـدُكَ الْحَـق، وَقَوْلُـكَ الْحَـق، وَلِقـاؤُكَ الْحَـق، وَالْجَنَّةُ حَق، وَالنّـارُ حَـق، وَالنَّبِـيّونَ حَـق، وَمـحَمَّدٌ حَـق، وَالسّاعَةُ حَق] [اللّهُـمَّ لَكَ أَسْلَمت، وَعَلَـيْكَ تَوَكَّلْـت، وَبِكَ آمَنْـت، وَإِلَـيْكَ أَنَبْـت، وَبِـكَ خاصَمْت، وَإِلَـيْكَ حاكَمْـت. فاغْفِـرْ لي مـا قَدَّمْتُ، وَما أَخَّـرْت، وَما أَسْـرَرْت، وَما أَعْلَـنْت ] [وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي] [أَنْتَ المُقَـدِّمُ وَأَنْتَ المُـؤَخِّر، لا إِلهَ إِلاّ أَنْـت] [أَنْـتَ إِلـهي لا إِلهَ إِلاّ أَنْـت] [وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ]"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma lakal-ḥamdu 'Anta nūrussamāwāti wal'arḍhi wa man fīhinna, wa lakal-ḥamdu 'Anta qayyimus-samāwāti wal'arḍi wa man fīhinna, [wa lakal-ḥamdu 'Anta Rabbus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu laka mulkus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu 'Anta Malikus-samāwāti wal'arḍi] [wa lakal-ḥamdu] ['Antal-ḥaqq, wa wa`dukal-ḥaqq, wa qawlukal-ḥaqq, wa liqā'ukal-ḥaqq, waljannatu ḥaqq, wannāru ḥaqq, wannabiyyūna ḥaqq, wa Muḥammadun (sallallāhu 'alayhi wa sallam) ḥaqq, wassā`atu ḥaqq] [Allāhumma laka 'aslamtu, wa `alayka tawakkaltu, wa bika 'āmantu, wa 'ilayka 'anabtu, wa bika khāṣamtu, wa 'ilayka ḥākamtu. Faghfir lī maa qaddamtu, wa mā 'akhkhartu, wa mā 'asrartu, wa mā 'a`lantu ['Antal-Muqaddimu, wa 'Antal-Mu'akhkhiru laa 'ilāha 'illā 'Anta] ['Anta 'ilāhī lā 'ilāha 'illā 'Anta]."
+            "text": "Allāhumma lakal-ḥamdu 'Anta nūrussamāwāti wal'arḍhi wa man fīhinna, wa lakal-ḥamdu 'Anta qayyimus-samāwāti wal'arḍi wa man fīhinna, [wa lakal-ḥamdu 'Anta Rabbus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu laka mulkus-samāwāti wal'arḍi wa man fīhinna] [wa lakal-ḥamdu 'Anta Malikus-samāwāti wal'arḍi] [wa lakal-ḥamdu] ['Antal-ḥaqq, wa wa`dukal-ḥaqq, wa qawlukal-ḥaqq, wa liqā'ukal-ḥaqq, waljannatu ḥaqq, wannāru ḥaqq, wannabiyyūna ḥaqq, wa Muḥammadun (sallallāhu 'alayhi wa sallam) ḥaqq, wassā`atu ḥaqq] [Allāhumma laka 'aslamtu, wa `alayka tawakkaltu, wa bika 'āmantu, wa 'ilayka 'anabtu, wa bika khāṣamtu, wa 'ilayka ḥākamtu. Faghfir lī maa qaddamtu, wa mā 'akhkhartu, wa mā 'asrartu, wa mā 'a`lantu] [wa mā 'anta 'a`lamu bihi minnī] ['Antal-Muqaddimu, wa 'Antal-Mu'akhkhiru laa 'ilāha 'illā 'Anta] ['Anta 'ilāhī lā 'ilāha 'illā 'Anta] [wa lā ḥawla wa lā quwwata 'illā billāh]."
           },
           {
             "kind": "translation",
-            "text": "O Allah, praise is to You. You are the Light of the heavens and the earth and all that they contain. Praise is to You, You are the Sustainer of the heavens and the earth and all they contain. [Praise is to You, You are the Lord of the heavens and the earth and all they contain.] [Praise is to You, Yours is dominion of the heavens and the earth and all they contain.] [Praise is to You, You are the King of the heavens and the earth.] [And praise is to You.] [You are the Truth, Your Promise is true, Your Word is true, Your audience is true, Paradise is true, Hell is true, the Prophets are true, and Muhammad (peace and blessings be upon him) is true, and the Hour of Judgment is true.] [O Allah, to You I have submitted, and upon You I depend. I have believed in You and to You I turn in repentance. For Your sake I dispute and by Your standard I judge. Forgive me what I have sent before me and what I have left behind me, what I have concealed and what I have declared.] [You are the One Who sends forth and You are the One Who delays, there is none who has the right to be worshipped but You.] [You are my God, there is none who has the right to be worshipped but You.]"
+            "text": "O Allah, praise is to You. You are the Light of the heavens and the earth and all that they contain. Praise is to You, You are the Sustainer of the heavens and the earth and all they contain. [Praise is to You, You are the Lord of the heavens and the earth and all they contain.] [Praise is to You, Yours is dominion of the heavens and the earth and all they contain.] [Praise is to You, You are the King of the heavens and the earth.] [And praise is to You.] [You are the Truth, Your Promise is true, Your Word is true, Your audience is true, Paradise is true, Hell is true, the Prophets are true, and Muhammad (peace and blessings be upon him) is true, and the Hour of Judgment is true.] [O Allah, to You I have submitted, and upon You I depend. I have believed in You and to You I turn in repentance. For Your sake I dispute and by Your standard I judge. Forgive me what I have sent before me and what I have left behind me, what I have concealed and what I have declared,] [and what You are better aware of than I.] [You are the One Who sends forth and You are the One Who delays, there is none who has the right to be worshipped but You.] [You are my God, there is none who has the right to be worshipped but You.] [There is no might and no power except by Allah.]"
           },
           {
             "kind": "note",
@@ -1836,7 +1836,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, by Your Knowledge of the unseen and by Your Power over creation, let me live if You know that life is good for me, and let me die if You know that death is good for me. O Allah, I ask You to grant me fear of You in private and in public. I ask you for the word of truth in times of contentment and anger. I ask You for moderation in wealth and in poverty. I ask you for blessings never ceasing and the coolness of my eye (i.e. pleasure) that never ends. I ask You for pleasure after Your Judgment and I ask You for a life of coolness after death. I ask You for the delight of gazing upon Your Face, and the joy of meeting You, without any harm and misleading trials befalling me. O Allah, dress us with the beauty of Faith and make us guides who are upon (correct) guidance."
+            "text": "O Allah, by Your Knowledge of the unseen and by Your Power over creation, let me live if You know that life is good for me, and let me die if You know that death is good for me. O Allah, I ask You to grant me fear of You in private and in public. I ask you for the word of truth in times of contentment and anger. I ask You for moderation in wealth and in poverty. I ask you for blessings never ceasing and the coolness of my eye (i.e. pleasure) that never ends. I ask You to make me pleased with what You have decreed, and I ask You for a life of coolness after death. I ask You for the delight of gazing upon Your Face, and the joy of meeting You, without any harm and misleading trials befalling me. O Allah, dress us with the beauty of Faith and make us guides who are upon (correct) guidance."
           },
           {
             "kind": "reference",
@@ -1854,7 +1854,7 @@
           },
           {
             "kind": "translation",
-            "text": "O Allah, I ask You. O Allah, You are the One, the Only, Self-Sufficient Master, Who was not begotten and begets not, and none is equal to Him. Forgive me my sins, surely you are Forgiving, Merciful."
+            "text": "O Allah, I ask You, O Allah, by Your being the One, the Only, the Self-Sufficient Master, Who begets not and was not begotten, and none is equal to Him, to forgive me my sins. Surely You are Forgiving, Merciful."
           },
           {
             "kind": "reference",
@@ -2076,7 +2076,7 @@
         [
           {
             "kind": "context",
-            "text": "Recite these three surahs in Arabic after each prayer. After the Maghrib and Fajr prayers, recite them three times each.",
+            "text": "Recite these three surahs in Arabic after each prayer.",
             "arabic": "بَعْدَ كُلِّ صَلاَةٍ."
           },
           {
@@ -2325,6 +2325,10 @@
       "parts": [
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "الْحَمْدُ لِلَّهِ وَحْدَهُ، وَالصَّلاَةُ وَالسَّلاَمُ عَلَى مَنْ لاَ نَبِيَّ بَعْدَهُ"
           },
@@ -2348,7 +2352,7 @@
         [
           {
             "kind": "context",
-            "text": "Recite Ayat al-Kursi."
+            "text": "In the morning and in the evening, recite Ayat al-Kursi."
           },
           {
             "kind": "arabic",
@@ -2381,7 +2385,7 @@
         [
           {
             "kind": "context",
-            "text": "Recite these three surahs in Arabic, three times each.",
+            "text": "In the morning and in the evening, recite these three surahs in Arabic, three times each.",
             "arabic": "ثلاث مرات"
           },
           {
@@ -2450,6 +2454,14 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
             "text": "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي القَـبْر."
           },
@@ -2462,9 +2474,20 @@
             "text": "We have entered a new day and with it all dominion is Allah's. Praise is to Allah. None has the right to be worshipped but Allah alone, Who has no partner. To Allah belongs the dominion, and to Him is the praise and He is Able to do all things. My Lord, I ask You for the goodness of this day and of the days that come after it, and I seek refuge in You from the evil of this day and of the days that come after it. My Lord, I seek refuge in You from laziness and helpless old age. My Lord, I seek refuge in You from the punishment of Hell-fire, and from the punishment of the grave."
           },
           {
-            "kind": "note",
-            "text": "Say \"Amsaynā wa amsal-mulku lillāh\" (\"We have ended another day and with it, all dominion is Allah's\") in place of \"Aṣbaḥnā wa aṣbaḥal-mulku lillāh\". And say \"Rabbi as'aluka khayra mā fī hādhihil-laylati, wa khayra mā ba`dahā, wa a`ūdhu bika min sharri mā fī hādhihil-laylati wa sharri mā ba`dahā\" (\"I ask You for the good things of this night and of the nights that come after it and I seek refuge in You from the evil of this night and of the nights that come after it\").",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ، وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ، وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Amsaynā wa amsal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa `alā kulli shay'in Qadīr. Rabbi as'aluka khayra mā fī hādhihil-laylati, wa khayra mā ba`dahā, wa a`ūdhu bika min sharri mā fī hādhihil-laylati wa sharri mā ba`dahā, Rabbi a`ūdhu bika minal-kasali, wa sū'il-kibar, Rabbi a`ūdhu bika min `adhābin fin-nāri wa `adhābin fil-qabr."
+          },
+          {
+            "kind": "translation",
+            "text": "We have ended another day and with it, all dominion is Allah's. Praise is to Allah. None has the right to be worshipped but Allah alone, Who has no partner. To Allah belongs the dominion, and to Him is the praise and He is Able to do all things. My Lord, I ask You for the good things of this night and of the nights that come after it, and I seek refuge in You from the evil of this night and of the nights that come after it. My Lord, I seek refuge in You from laziness and helpless old age. My Lord, I seek refuge in You from the punishment of Hell-fire, and from the punishment of the grave."
           },
           {
             "kind": "reference",
@@ -2472,6 +2495,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "heading",
             "text": "Morning"
@@ -2512,6 +2539,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "اللّهـمَّ أَنْتَ رَبِّـي لا إلهَ إلاّ أَنْتَ خَلَقْتَنـي وَأَنا عَبْـدُك وَأَنا عَلـى عَهْـدِكَ وَوَعْـدِكَ ما اسْتَـطَعْـت أَعـوذُ بِكَ مِنْ شَـرِّ ما صَنَـعْت أَبـوءُ لَـكَ بِنِعْـمَتِـكَ عَلَـيَّ وَأَبـوءُ بِذَنْـبي فَاغْفـِرْ لي فَإِنَّـهُ لا يَغْـفِرُ الذُّنـوبَ إِلاّ أَنْتَ"
           },
@@ -2534,14 +2565,23 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening.",
+            "arabic": "أربع مرات حينَ يصْبِح أوْ يمسي"
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
             "text": "اللّهُـمَّ إِنِّـي أَصْبَـحْتُ أُشْهِدُك، وَأُشْـهِدُ حَمَلَـةَ عَـرْشِـك، وَمَلائِكَتَك، وَجَمـيعَ خَلْـقِك، أَنَّـكَ أَنْـتَ اللهُ لا إلهَ إلاّ أَنْـتَ وَحْـدَكَ لا شَريكَ لَـك، وَأَنَّ مُحَمّداً عَبْـدُكَ وَرَسـولُـك."
           },
           {
             "kind": "count",
-            "text": "Say it 4 times, morning or evening",
+            "text": "Say it 4 times",
             "times": 4,
-            "arabic": "أربع مرات حينَ يصْبِح أوْ يمسي"
+            "arabic": "أربع مرات"
           },
           {
             "kind": "transliteration",
@@ -2552,9 +2592,26 @@
             "text": "O Allah, I have entered a new morning and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
           },
           {
-            "kind": "note",
-            "text": "Say \"Allāhumma innī amsaytu...\" (\"O Allah, I have ended another day...\") in place of \"Allāhumma innī aṣbaḥtu\".",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ: أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ"
+          },
+          {
+            "kind": "count",
+            "text": "Say it 4 times",
+            "times": 4,
+            "arabic": "أربع مرات"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Allāhumma innī amsaytu ush-hiduka wa ush-hidu ḥamalata `arshik, wa malā'ikataka wa jamī`a khalqik, annaka antallāhu lā ilāha illā ant, waḥdaka lā sharīka lak, wa anna Muḥammadan `abduka wa rasūluk."
+          },
+          {
+            "kind": "translation",
+            "text": "O Allah, I have ended another day and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
           },
           {
             "kind": "virtue",
@@ -2566,6 +2623,14 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
           {
             "kind": "arabic",
             "text": "اللّهُـمَّ ما أَصْبَحَ بي مِـنْ نِعْـمَةٍ أَو بِأَحَـدٍ مِـنْ خَلْـقِك، فَمِـنْكَ وَحْـدَكَ لا شريكَ لَـك، فَلَـكَ الْحَمْـدُ وَلَـكَ الشُّكْـر"
@@ -2579,9 +2644,20 @@
             "text": "O Allah, whatever blessing has been received by me or anyone of Your creation is from You alone, You have no partner. All praise is for you and thanks is to You."
           },
           {
-            "kind": "note",
-            "text": "Say \"Allāhumma mā 'amsā bī...\" (\"O Allah, as I... enter this evening...\") in place of \"Allāhumma mā aṣbaḥa bī\".",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Allāhumma mā amsā bī min ni`matin aw bi aḥadin min khalqik, fa minka waḥdaka lā sharīka lak, falaka ‘l-ḥamdu wa lakash-shukr."
+          },
+          {
+            "kind": "translation",
+            "text": "O Allah, whatever blessing has been received by me or anyone of Your creation this evening is from You alone, You have no partner. All praise is for you and thanks is to You."
           },
           {
             "kind": "virtue",
@@ -2593,6 +2669,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "اللّهُـمَّ عافِـني في بَدَنـي، اللّهُـمَّ عافِـني في سَمْـعي، اللّهُـمَّ عافِـني في بَصَـري، لا إلهَ إلاّ أَنْتَ. اللّهُـمَّ إِنّـي أَعوذُ بِكَ مِنَ الْكُـفر، وَالفَـقْر، وَأَعـوذُ بِكَ مِنْ عَذابِ القَـبْر، لا إلهَ إلاّ أَنْـتَ."
@@ -2617,6 +2697,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "حَسْبِـيَ اللّهُ لا إلهَ إلاّ هُوَ عَلَـيهِ تَوَكَّـلتُ وَهُوَ رَبُّ العَرْشِ العَظـيم."
@@ -2646,6 +2730,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "اللّهُـمَّ إِنِّـي أسْـأَلُـكَ العَـفْوَ وَالعـافِـيةَ في الدُّنْـيا وَالآخِـرَة، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ العَـفْوَ وَالعـافِـيةَ في ديني وَدُنْـيايَ وَأهْـلي وَمالـي، اللّهُـمَّ اسْتُـرْ عَوْراتي وَآمِـنْ رَوْعاتـي، اللّهُـمَّ احْفَظْـني مِن بَـينِ يَدَيَّ وَمِن خَلْفـي وَعَن يَمـيني وَعَن شِمـالي، وَمِن فَوْقـي، وَأَعـوذُ بِعَظَمَـتِكَ أَن أُغْـتالَ مِن تَحْتـي"
           },
@@ -2664,6 +2752,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "اللّهُـمَّ عالِـمَ الغَـيْبِ وَالشّـهادَةِ فاطِـرَ السّماواتِ وَالأرْضِ رَبَّ كـلِّ شَـيءٍ وَمَليـكَه، أَشْهَـدُ أَنْ لا إِلـهَ إِلاّ أَنْت، أَعـوذُ بِكَ مِن شَـرِّ نَفْسـي وَمِن شَـرِّ الشَّيْـطانِ وَشِـرْكِه، وَأَنْ أَقْتَـرِفَ عَلـى نَفْسـي سوءاً أَوْ أَجُـرَّهُ إِلـى مُسْـلِم"
           },
@@ -2681,6 +2773,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "بِسـمِ اللهِ الذي لا يَضُـرُّ مَعَ اسمِـهِ شَيءٌ في الأرْضِ وَلا في السّمـاءِ وَهـوَ السّمـيعُ العَلـيم."
@@ -2710,6 +2806,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "رَضيـتُ بِاللهِ رَبَّـاً وَبِالإسْلامِ ديـناً وَبِمُحَـمَّدٍ نَبِيّـاً."
           },
@@ -2738,6 +2838,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
             "kind": "arabic",
             "text": "يا حَـيُّ يا قَيّـومُ بِـرَحْمَـتِكَ أَسْتَـغـيث، أَصْلِـحْ لي شَـأْنـي كُلَّـه، وَلا تَكِلـني إِلى نَفْـسي طَـرْفَةَ عَـين"
           },
@@ -2755,6 +2859,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "heading",
             "text": "Morning"
@@ -2795,8 +2903,16 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
+          {
+            "kind": "heading",
+            "text": "Morning"
+          },
+          {
             "kind": "arabic",
-            "text": "أَصْبَحْنا [أَمْسَينا] علـى فِطْـرَةِ الإسْلام، وَعَلـى كَلِـمَةِ الإخْـلاص، وَعلـى دينِ نَبِـيِّنا مُحَـمَّدٍ وَعَلـى مِلَّـةِ أبينـا إِبْـراهيـمَ حَنيـفاً مُسْلِـماً وَمـا كـانَ مِنَ المُشـرِكيـن"
+            "text": "أَصْبَحْنا علـى فِطْـرَةِ الإسْلام، وَعَلـى كَلِـمَةِ الإخْـلاص، وَعلـى دينِ نَبِـيِّنا مُحَـمَّدٍ وَعَلـى مِلَّـةِ أبينـا إِبْـراهيـمَ حَنيـفاً مُسْلِـماً وَمـا كـانَ مِنَ المُشـرِكيـن"
           },
           {
             "kind": "transliteration",
@@ -2807,9 +2923,20 @@
             "text": "We have entered a new day upon the natural religion of Islam, the word of sincere devotion, the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and the faith of our father Ibrahim. He was upright (in worshipping Allah), and a Muslim. He was not of those who worship others besides Allah."
           },
           {
-            "kind": "note",
-            "text": "Say the word in brackets, \"Amsaynā `alā fiṭratil-Islām...\" (\"We end this day...\"), in place of \"Aṣbaḥnā\".",
-            "label": "In the evening"
+            "kind": "heading",
+            "text": "Evening"
+          },
+          {
+            "kind": "arabic",
+            "text": "أَمْسَيْنا علـى فِطْـرَةِ الإسْلام، وَعَلـى كَلِـمَةِ الإخْـلاص، وَعلـى دينِ نَبِـيِّنا مُحَـمَّدٍ وَعَلـى مِلَّـةِ أبينـا إِبْـراهيـمَ حَنيـفاً مُسْلِـماً وَمـا كـانَ مِنَ المُشـرِكيـن"
+          },
+          {
+            "kind": "transliteration",
+            "text": "Amsaynā `alā fiṭrati ‘l-Islām, wa `alā kalimati ‘l-ikhlāṣ, wa `alā dīni nabiyyinā Muḥammadin (ṣallallāhu `alayhi wa sallam), wa `alā millati abīnā Ibrāhīm, ḥanīfan Musliman wa mā kāna mina ‘l-mushrikīn."
+          },
+          {
+            "kind": "translation",
+            "text": "We end this day upon the natural religion of Islam, the word of sincere devotion, the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and the faith of our father Ibrahim. He was upright (in worshipping Allah), and a Muslim. He was not of those who worship others besides Allah."
           },
           {
             "kind": "reference",
@@ -2817,6 +2944,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "سُبْحـانَ اللهِ وَبِحَمْـدِهِ."
@@ -2845,6 +2976,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "لا إلهَ إلاّ اللّهُ وحْـدَهُ لا شَـريكَ لهُ، لهُ المُـلْكُ ولهُ الحَمْـد، وهُوَ على كُلّ شَيءٍ قَدير."
@@ -2885,6 +3020,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "In the morning."
+          },
+          {
             "kind": "arabic",
             "text": "لا إلهَ إلاّ اللّهُ وحْـدَهُ لا شَـريكَ لهُ، لهُ المُـلْكُ ولهُ الحَمْـد، وهُوَ على كُلّ شَيءٍ قَدير."
           },
@@ -2912,6 +3051,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning."
+          },
           {
             "kind": "arabic",
             "text": "سُبْحـانَ اللهِ وَبِحَمْـدِهِ عَدَدَ خَلْـقِه، وَرِضـا نَفْسِـه، وَزِنَـةَ عَـرْشِـه، وَمِـدادَ كَلِمـاتِـه."
@@ -2960,6 +3103,10 @@
         ],
         [
           {
+            "kind": "context",
+            "text": "During the day."
+          },
+          {
             "kind": "arabic",
             "text": "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ"
           },
@@ -2983,6 +3130,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the evening."
+          },
           {
             "kind": "arabic",
             "text": "أَعـوذُ بِكَلِمـاتِ اللّهِ التّـامّـاتِ مِنْ شَـرِّ ما خَلَـق"
@@ -3011,6 +3162,10 @@
           }
         ],
         [
+          {
+            "kind": "context",
+            "text": "In the morning and in the evening."
+          },
           {
             "kind": "arabic",
             "text": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ"
@@ -3144,7 +3299,7 @@
           {
             "kind": "note",
             "text": "Then pass your hands over as much of your body as you can reach, beginning with the head and the face, then the entire front of your body. Do this three times.",
-            "label": "Then",
+            "label": "Afterwards",
             "arabic": "ثُمَّ يَمْسَحُ بِهِمَا مَا اسْتَطَاعَ مِنْ جَسَدِهِ يَبْدَأُ بِهِمَا عَلَى رَأْسِهِ وَوَجْهِهِ وَمَا أَقبَلَ مِنْ جَسَدِهِ (يفعلُ ذلك ثلاثَ مرَّاتٍ)"
           },
           {
@@ -4030,15 +4185,15 @@
         [
           {
             "kind": "arabic",
-            "text": "اللّهُـمَّ أَنْتَ عَضُـدي، وَأَنْتَ نَصـيري، بِكَ أَجـولُ وَبِكَ أَصـولُ وَبِكَ أُقـاتِل"
+            "text": "اللّهُـمَّ أَنْتَ عَضُـدي، وَأَنْتَ نَصـيري، بِكَ أَحُولُ وَبِكَ أَصـولُ وَبِكَ أُقـاتِل"
           },
           {
             "kind": "transliteration",
-            "text": "Allāhumma anta `aḍudī, wa anta naṣīrī, bika ajūlu, wa bika aṣūlu, wa bika uqātil."
+            "text": "Allāhumma anta `aḍudī, wa anta naṣīrī, bika aḥūlu, wa bika aṣūlu, wa bika uqātil."
           },
           {
             "kind": "translation",
-            "text": "O Allah, You are my strength and You are my support. For Your sake, I go forth and for Your sake, I advance and for Your sake, I fight."
+            "text": "O Allah, You are my strength and You are my support. By You I move, by You I advance, and by You I fight."
           },
           {
             "kind": "reference",
@@ -4285,8 +4440,8 @@
           {
             "kind": "note",
             "text": "Then you should desist from doing what you are in doubt about.",
-            "label": "Then",
-            "arabic": "يَنْتَهِي عَمَّا شك فِيهِ."
+            "label": "Afterwards",
+            "arabic": "يَنْتَهِي عَمَّا وَسْوَسَ فِيهِ."
           },
           {
             "kind": "reference",
@@ -4457,7 +4612,7 @@
           {
             "kind": "note",
             "text": "Then blow with a little spittle to your left. Do this three times, reciting in Arabic.",
-            "label": "Then",
+            "label": "Afterwards",
             "arabic": "وَاتْفُلْ عَلَى يَسَارِكَ (ثلاثاً)"
           },
           {
@@ -8585,7 +8740,7 @@
           {
             "kind": "note",
             "text": "Then he would ask Allah for what he liked, repeating the same thing like this three times. He did at Mount Marwah as he did at Mount Safa.",
-            "label": "Then",
+            "label": "Afterwards",
             "arabic": "ثُمَّ دَعَا بَيْنَ ذلكَ. قَالَ مِثْلَ هَذَا ثَلاَثَ مَرَّاتٍ الْحَدِيثُ. وَفِيهِ: (فَفَعَلَ عَلَى الْمَرْوَةِ كَمَا فَعَلَ عَلَى الصَّفَا)"
           },
           {
