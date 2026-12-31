@@ -1,0 +1,13 @@
+name: Browser checks (throwaway)
+on: { push: { branches: ["check/testers-pdf"] } }
+permissions: { contents: write }
+jobs:
+  print:
+    if: ${{ !contains(github.event.head_commit.message, 'printed') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q fonts-noto-core fonts-croscore >/dev/null
+      - run: google-chrome --headless --no-sandbox --no-pdf-header-footer --print-to-pdf=.check/list.pdf .check/list.html
+      - run: git config user.name check && git config user.email check@localhost && git add -f .check/list.pdf && git commit -qm "printed" && git push -q
