@@ -32,10 +32,10 @@ const legacyQuranUrl = (url) => {
 };
 // Surahs whose tajweed colours were put right (tools/tajweed/corrections.mjs). A saved surah is never fetched
 // again, so copies saved before that are fetched once more, the next time a surah is opened online.
-const RECOLOURED = [2, 3, 4, 5, 8, 17, 18, 20, 34, 36, 38, 43, 44, 47, 55, 67, 75];
+const RECOLOURED = [2, 3, 4, 5, 6, 8, 11, 13, 14, 16, 17, 18, 20, 22, 25, 29, 30, 31, 34, 35, 36, 38, 40, 42, 43, 44, 45, 46, 47, 55, 67, 75];
 async function refreshRecoloured() {
   const cache = await caches.open(QURAN_CACHE);
-  const done = './data/quran/recoloured-1';
+  const done = './data/quran/recoloured-2';
   if (await cache.match(done)) return;
   await Promise.all(RECOLOURED.map(async (number) => {
     const file = `./data/quran/surah-${number}.json`;

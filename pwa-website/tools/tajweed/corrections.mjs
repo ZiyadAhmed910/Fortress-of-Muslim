@@ -50,37 +50,78 @@ export const RULES = {
     why: 'The alif is written and not said. The small circle above it says so.',
     source: 'alagme.com, letters written and not said: what the small circle over a letter means',
   },
+  silentAfterLong: {
+    was: 'red, stretched with the letter before it', now: 'grey, silent',
+    why: 'The long sound is on the letter before, which stays red. The alif after it is written and not said, as its small circle says.',
+    source: 'alagme.com, letters written and not said: what the small circle over a letter means',
+  },
+  hum: {
+    was: 'no colour', now: 'green, held with a hum',
+    why: 'A ن or م with a shaddah is always held with a hum, whatever comes after it.',
+    source: 'Saheeh International, An Introduction to Tajweed, page 27',
+  },
 };
 
 const iltaqa = [`${t('laam_shamsiyah', 'ل')}ْتَقَ`, 'لْتَقَ'];
 const riba = [`${t('madda_normal', 'ٲ')}اْ`, `${t('madda_normal', 'ٲ')}${t('slnt', 'اْ')}`];
 // The letter after the ن already has a colour of its own from the next word, and keeps it.
 const hidden = (before) => [`${before}ن<tajweed class=idgham`, `${before}${t('ikhafa', 'ن')}<tajweed class=idgham`];
+// The shaddah and the tanween are already coloured for the next word, and keep that colour.
+const hum = (letter, before, rule, marks) => [`${before}${letter}<tajweed class=${rule}>${marks}`, `${before}${t('ghunnah', letter)}<tajweed class=${rule}>${marks}`];
+const musamma = (rule) => hum('م', 'ُّسَ', rule, 'ًّى');
+const longThenSilent = (long) => [t('madda_obligatory', `${long}اْ`), `${t('madda_obligatory', long)}${t('slnt', 'اْ')}`];
 
 // at, the word as it is written, the rule, the markup before and after, and how often it comes in the ayah.
 export const CORRECTIONS = [
+  ['2:18', 'صُمُّۢ', 'hum', ...hum('م', 'صُ', 'iqlab', 'ُّۢ')],
+  ['2:171', 'صُمُّۢ', 'hum', ...hum('م', '</tajweed>ُ', 'iqlab', 'ُّۢ')],
+  ['2:262', 'مَنًّا', 'hum', ...hum('ن', 'مَ', 'idgham_ghunnah', 'ًّا')],
   ['2:275', 'ٱلرِّبَوٰاْ', 'silent', ...riba, 3],
   ['2:276', 'ٱلرِّبَوٰاْ', 'silent', ...riba],
+  ['2:278', 'ٱلرِّبَوٰٓاْ', 'silentAfterLong', 'ٲٓاْ</tajweed>', `ٲٓ</tajweed>${t('slnt', 'اْ')}`],
+  ['2:282', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
   ['3:13', 'ٱلْتَقَتَا', 'lam', ...iltaqa],
+  ['3:130', 'ٱلرِّبَوٰٓاْ', 'silentAfterLong', 'ٲٓاْ</tajweed>', `ٲٓ</tajweed>${t('slnt', 'اْ')}`],
   ['3:155', 'ٱلْتَقَى', 'lam', ...iltaqa],
   ['3:166', 'ٱلْتَقَى', 'lam', ...iltaqa],
+  ['4:135', 'تَلْوُۥٓاْ', 'silentAfterLong', ...longThenSilent('ۥٓ')],
   ['4:161', 'ٱلرِّبَوٰاْ', 'silent', ...riba],
   ['4:176', 'ٱمْرُؤٌاْ', 'silent', 'رُؤٌاْ', `رُؤٌ${t('slnt', 'اْ')}`],
   ['5:27', 'ٱبْنَىْ', 'soft', `ن${t('madda_obligatory', 'َىْ')}`, 'نَىْ'],
+  ['6:60', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
   ['8:41', 'ٱلْتَقَى', 'lam', ...iltaqa],
   ['8:44', 'ٱلْتَقَيْتُمْ', 'lam', ...iltaqa],
+  ['11:3', 'مُّسَمًّى', 'hum', ...musamma('idgham_ghunnah')],
+  ['13:2', 'مُّسَمًّى', 'hum', ...musamma('idgham_ghunnah')],
+  ['14:10', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
+  ['16:61', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
+  ['16:106', 'مُطْمَئِنُّۢ', 'hum', ...hum('ن', 'مَئِ', 'iqlab', 'ُّۢ')],
   ['17:7', 'لِيَسُـۥٓـُٔواْ', 'connected', t('madda_normal', 'ــۥٓ'), t('madda_obligatory', 'ــۥٓ')],
+  ['17:97', 'وَصُمًّا', 'hum', ...hum('م', 'صُ', 'idgham_ghunnah', 'ًّا')],
+  ['18:16', 'فَأْوُۥٓاْ', 'silentAfterLong', ...longThenSilent('ۥٓ')],
   ['18:63', 'أَنسَىٰنِيهُ', 'hidden', 'أَنْسَ', `أَ${t('ikhafa', 'نْس')}َ`],
   ['18:82', 'كَنزٌ', 'hidden', ...hidden('كَ')],
   ['20:124', 'ضَنكًا', 'hidden', ...hidden('َ')],
+  ['22:5', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
+  ['22:33', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
+  ['25:73', 'صُمًّا', 'hum', ...hum('م', 'صُ', 'idgham_ghunnah', 'ًّا')],
+  ['29:53', 'مُّسَمًّى', 'hum', ...musamma('idgham_wo_ghunnah')],
+  ['30:8', 'مُّسَمًّى', 'hum', ...musamma('idgham_ghunnah')],
+  ['31:29', 'مُّسَمًّى', 'hum', ...musamma('idgham_ghunnah')],
   ['34:16', 'ذَوَاتَىْ', 'soft', `ذَوَات${t('madda_obligatory', 'َىْ')}`, 'ذَوَاتَىْ'],
+  ['35:13', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
+  ['35:45', 'مُّسَمًّى', 'hum', ...musamma('ikhafa')],
   ['36:28', 'جُندٍ', 'hidden', ...hidden('ُ')],
   ['36:75', 'جُندٌ', 'hidden', ...hidden('جُ')],
   ['38:11', 'جُندٌ', 'hidden', ...hidden('جُ')],
   ['38:67', 'نَبَؤٌاْ', 'silent', 'نَبَؤٌاْ', `نَبَؤٌ${t('slnt', 'اْ')}`],
+  ['40:67', 'مُّسَمًّى', 'hum', ...musamma('idgham_ghunnah')],
+  ['42:14', 'مُّسَمًّى', 'hum', ...musamma('idgham_wo_ghunnah')],
   ['43:13', 'لِتَسْتَوُۥاْ', 'silent', `وُ${t('madda_normal', 'ۥ')}اْ`, `وُ${t('madda_normal', 'ۥ')}${t('slnt', 'اْ')}`],
   ['44:24', 'جُندٌ', 'hidden', ...hidden('جُ')],
   ['44:33', 'بَلَـٰٓؤٌاْ', 'silent', 'ؤٌاْ', `ؤٌ${t('slnt', 'اْ')}`],
+  ['45:32', 'ظَنًّا', 'hum', ...hum('ن', 'ظَ', 'idgham_ghunnah', 'ًّا')],
+  ['46:3', 'مُّسَمًّى', 'hum', ...musamma('idgham_ghunnah')],
   ['47:31', 'وَنَبْلُوَاْ', 'alifNotLong', t('madda_obligatory', `َ${t('slnt', 'اْ')}`), `َ${t('slnt', 'اْ')}`],
   ['55:39', 'إِنسٌ', 'hidden', ...hidden('إِ')],
   ['67:20', 'جُندٌ', 'hidden', ...hidden('جُ')],

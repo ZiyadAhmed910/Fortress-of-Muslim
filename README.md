@@ -1897,10 +1897,10 @@ uploading to Bluehost.
   share them. Settings > Quran links to the guide under "Tajweed colouring".
 - Nothing of it is in the first load or the install list: about 27 KB compressed when first opened.
 
-### Unreleased — Tajweed colours corrected in 26 ayahs
+### Unreleased — Tajweed colours corrected in 53 ayahs
 
-- In 26 ayahs a colour in the Quran reader taught a wrong sound, such as the spoken lam of "iltaqa" shown as silent
-  (3:155). Each was checked against a second coloured mushaf and a tajweed text; `tools/tajweed/corrections.mjs` holds
+- In 53 ayahs a colour in the Quran reader taught a wrong sound or was missing, such as the spoken lam of "iltaqa"
+  shown as silent (3:155), or a doubled meem without the colour of its hum (2:18). Each was checked against a second coloured mushaf and a tajweed text; `tools/tajweed/corrections.mjs` holds
   the word, the colour before and after, the reason and the source. **A tajweed teacher still has to read the list.**
 - Only colours changed. The tool stops if a letter, vowel, sign or space would change, and `build-quran-data.mjs`
   applies the same list to a fresh download.
