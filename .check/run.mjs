@@ -36,6 +36,16 @@ await Promise.all(Object.entries({ light: {}, dark: { dark: true }, small: { wid
   await sheet.setContent(`<body style="margin:8px;display:flex;flex-wrap:wrap;gap:8px;background:#888">${files.map((f) => `<img style="width:${name === 'landscape' || name === 'desk' ? 530 : 320}px" src="data:image/png;base64,${readFileSync(OUT + f).toString('base64')}">`).join('')}`);
   await sheet.waitForTimeout(500);
   const jpg = await sheet.screenshot({ fullPage: true, type: 'jpeg', quality: 72 });
-  console.log(`SHEET ${name} ${jpg.toString('base64')}`);
+  const b64 = jpg.toString('base64'); for (let i = 0; i * 50000 < b64.length; i += 1) console.log(`SHEET ${name} ${i} ${b64.slice(i * 50000, (i + 1) * 50000)}`);
+
 }));
+{
+  const page = await open({ seen: '2' });
+  say('seen: hidden', await hidden(page));
+  await page.click('#settingsButton'); await page.click('[data-settings-toggle="about"]'); await page.click('#replayOnboardingButton');
+  say('replay: hidden', await hidden(page));
+  await page.click('[data-onboarding-dot="5"]'); await page.click('#onboardingAction'); await page.waitForTimeout(500);
+  say('open others', page.url());
+}
+await new Promise((r) => setTimeout(r, 1500));
 process.exit(0);
