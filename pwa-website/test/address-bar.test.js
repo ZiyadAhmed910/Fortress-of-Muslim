@@ -243,6 +243,12 @@ describe('the title a search engine reads', () => {
     expect(document.title).toBe('42. For one afflicted by whisperings in prayer or recitation - Fortress of Muslim');
   });
 
+  it('and the canonical stay as sent for a feature in Others too', async () => {
+    await boot('/others/classroom');
+    expect(document.title).toBe('Live Islamic quiz for the classroom, joined with a code - Fortress of Muslim');
+    expect(document.querySelector('link[rel="canonical"]').href).toBe('https://fortressofmuslim.org/others/classroom');
+  });
+
   it('is the chapter\'s own name in an installed app, which opens from its saved shell', async () => {
     await boot('/hisn/chapter41', { served: false });
     expect(document.title).toBe('41. Settling a debt - Fortress of Muslim');

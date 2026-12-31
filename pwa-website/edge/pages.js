@@ -22,23 +22,12 @@
 // way the whole thing runs -- and is tested -- outside the Workers runtime.
 
 import { duaSearchText } from './dua-search.js';
-import { findOther, parseOthersPath, readyOthers } from '../js/others-registry.js';
+import { featurePage } from './feature-pages.js';
+import { arabic, escapeHtml, summary } from './html.js';
+import { parseOthersPath } from '../js/others-registry.js';
 
 const SITE = 'Fortress of Muslim';
 const ORIGIN = 'https://fortressofmuslim.org';
-
-const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[char]);
-
-function summary(text, limit = 155) {
-  const clean = String(text).replace(/\s+/g, ' ').trim();
-  if (clean.length <= limit) return clean;
-  const cut = clean.slice(0, limit);
-  return `${cut.slice(0, cut.lastIndexOf(' ') > 80 ? cut.lastIndexOf(' ') : limit).replace(/[,;:.\s]+$/, '')}…`;
-}
-
-const arabic = (text) => `<p lang="ar" dir="rtl">${escapeHtml(text)}</p>`;
 
 async function duaPage(sequence, load) {
   const data = await load('/data/duas.json');
@@ -96,7 +85,7 @@ async function versePage(surahNumber, ayahNumber, load) {
 export async function pageFor(pathname, load, fetchHadith) {
   const path = pathname.replace(/\/+$/, '');
   const other = parseOthersPath(path);
-  if (other) return othersPage(other);
+  if (other) return othersPage(other, load);
   const dua = path.match(/^\/hisn\/chapter([0-9]{1,4})$/);
   if (dua) return duaPage(Number(dua[1]), load);
   const verse = path.match(/^\/quran\/([0-9]{1,3})\/([0-9]{1,3})$/);
@@ -106,26 +95,10 @@ export async function pageFor(pathname, load, fetchHadith) {
   return undefined;
 }
 
-/** The Others menu, or one feature of it. A feature that is not ready yet has no page (a 404). */
-function othersPage({ id }) {
-  if (!id) {
-    const features = readyOthers();
-    return {
-      title: 'Others',
-      description: summary(`More to learn, and quick tools. ${features.map((entry) => `${entry.name}: ${entry.summary}`).join('. ')}`),
-      path: '/others',
-      body: `<ul>${features.map((entry) => `<li><a href="/others/${entry.id}">${escapeHtml(entry.name)}</a>: ${escapeHtml(entry.summary)}</li>`).join('')}</ul>`,
-    };
-  }
-  const entry = findOther(id);
-  if (!entry) return null;
-  // One canonical address per feature, whatever screen of it the link names.
-  return {
-    title: entry.name,
-    description: summary(entry.description ?? `${entry.summary}. Free and without adverts.`),
-    path: `/others/${entry.id}`,
-    body: `<h2>${escapeHtml(entry.name)}</h2><p>${escapeHtml(entry.summary)}.</p>`,
-  };
+/** The Others menu, a feature, or a page of one (edge/feature-pages.js). */
+async function othersPage(other, load) {
+  const page = await featurePage(other, load);
+  return page && { ...page, body: `<h2>${escapeHtml(page.heading)}</h2>${page.html}` };
 }
 
 /**
