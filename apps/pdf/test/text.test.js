@@ -64,6 +64,17 @@ describe('tanween', () => {
   });
 });
 
+describe('the page', () => {
+  it('fills a Letter sheet, the widest that people print on, so A4 is filled across as well', async () => {
+    const { entries } = await readJson('pwa-website/data/duas.json');
+    const source = Buffer.from(await duaPdf(entries[0], await openEngine())).toString('latin1');
+    const [, width, height] = source.match(/\/MediaBox\[0 0 ([\d.]+) ([\d.]+)\]/).map(Number);
+    expect(width / height).toBeCloseTo(8.5 / 11, 4);
+    // Its readings follow one another down the page. With each on a page of its own there were seven.
+    expect(source.match(/\/Type\/Page\//g).length).toBeLessThanOrEqual(6);
+  });
+});
+
 describe('the file', () => {
   it('has a title, its language, tags for a screen reader, and links back to its page', async () => {
     const { entries } = await readJson('pwa-website/data/duas.json');
