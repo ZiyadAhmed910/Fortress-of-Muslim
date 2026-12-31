@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --env test --port 8788",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && wrangler deploy --env production --dry-run",
     "simulate": "node tools/simulate-class.mjs",
     "deploy:test": "wrangler deploy --env test",
     "deploy:production": "wrangler deploy --env production"

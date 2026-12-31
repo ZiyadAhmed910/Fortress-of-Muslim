@@ -1,0 +1,55 @@
+/* The board as it looks beside the editor: screen.css's question, kept inside .stage and measured in
+   --u, a hundredth of the picture's width, because here a rem belongs to the page around it. */
+.pv{container-type:inline-size;border-radius:1rem;overflow:hidden;background:radial-gradient(90% 100% at 50% -10%,#1f5b60,#0b3139 55%,#061f27);box-shadow:0 1rem 3rem rgba(0,0,0,.35)}
+.pv .stage{--u:1cqw}
+.stage{position:relative;width:calc(var(--u)*100);height:calc(var(--u)*56.25);padding:calc(var(--u)*3.2) calc(var(--u)*4.4) calc(var(--u)*2.8);display:flex;flex-direction:column;color:#fbf4e3;line-height:1.25}
+.stage p{margin:0}
+.stage .top{display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--u)*1.6);font-weight:650;color:#b4d0cc}
+.stage .top b{color:var(--gold)}
+.stage .top span{white-space:nowrap}
+.stage .who{display:inline-block;padding:.15em .7em;border-radius:3em;color:var(--ink);background:var(--cream);font-size:.86em;font-weight:700}
+.stage .askrow{display:flex;gap:calc(var(--u)*3);align-items:center;justify-content:space-between;min-height:calc(var(--u)*12.5);padding:calc(var(--u)*1.4) 0}
+.stage .ask-wrap{flex:1;min-width:0}
+.stage .ask{font-size:calc(var(--u)*3.7);font-weight:720;line-height:1.16;letter-spacing:-.015em;color:#fff;text-wrap:balance;overflow-wrap:anywhere}
+.stage .ask.long{font-size:calc(var(--u)*3)}
+.stage .ar{margin-top:calc(var(--u)*1);font:calc(var(--u)*3.6)/1.8 "Scheherazade New","Noto Naskh Arabic","Traditional Arabic","Geeza Pro",serif;color:var(--glow)}
+.stage .ar.long{font-size:calc(var(--u)*2.4)}
+.stage .ref{margin-top:calc(var(--u)*.3);text-align:right;font-size:calc(var(--u)*1.5);color:#b4d0cc}
+.stage .pic{flex:none;width:calc(var(--u)*17.5);height:auto;border-radius:calc(var(--u)*1.4);border:calc(var(--u)*.2) solid var(--line);object-fit:cover}
+.stage .opts{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.5)}
+.stage .opts button{border:0;font-family:inherit;text-align:left;cursor:pointer}
+.stage .opts button:focus-visible{outline:calc(var(--u)*.4) solid var(--glow);outline-offset:calc(var(--u)*.2)}
+.stage .opt{position:relative;display:flex;align-items:center;gap:calc(var(--u)*1.8);padding:calc(var(--u)*1) calc(var(--u)*2);border-radius:calc(var(--u)*1.8);color:var(--ink);background:var(--cream);font-size:calc(var(--u)*2.9);font-weight:700;line-height:1.12;box-shadow:0 calc(var(--u)*.55) 0 rgba(3,18,23,.5);overflow:hidden}
+.stage .opt span{flex:1;min-width:0;overflow-wrap:anywhere}
+.stage .opt.long{font-size:calc(var(--u)*2.2)}
+.stage .badge{flex:none;width:calc(var(--u)*6.2);height:calc(var(--u)*6.2)}
+.stage .mark2{flex:none;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.stage .opt.no{opacity:.5}
+.stage .opt.picked{opacity:.8;box-shadow:0 0 0 calc(var(--u)*.4) #d98a6a}
+.stage .opt.yes{background:linear-gradient(180deg,#fdebbd,var(--gold));box-shadow:0 0 0 calc(var(--u)*.4) var(--glow),0 0 calc(var(--u)*5) rgba(231,197,129,.55)}
+.stage .foot{display:flex;align-items:center;gap:calc(var(--u)*2);min-height:calc(var(--u)*6.4);margin-top:calc(var(--u)*1.6)}
+.stage .know{flex:1;font-size:calc(var(--u)*1.95);line-height:1.35;overflow-wrap:anywhere}
+.stage .know small{display:block;margin-top:calc(var(--u)*.2);font-size:calc(var(--u)*1.35);color:#b4d0cc}
+
+/* one question on the whole screen */
+#board{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:radial-gradient(90vmax 60vmax at 50% -8vmax,#1f5b60,#0b3139 55%,#061f27);background-color:#0b3139}
+#board .stage{margin:auto;--u:min(1vw,calc((100dvh - 78px)*.017778))}
+#board .dock{flex:none}
+
+/* Taller than wide: a phone, or a tablet held upright. */
+@media (max-aspect-ratio:1/1){
+  #board .stage{--u:min(2.1739vw,calc((100dvh - 78px)*.017));width:calc(var(--u)*46);height:calc(100dvh - 78px);padding:calc(var(--u)*2.6) calc(var(--u)*2.4) calc(var(--u)*2.2);overflow-y:auto}
+  .full .top{font-size:calc(var(--u)*1.9)}
+  .full .askrow{flex-direction:column;align-items:stretch;gap:calc(var(--u)*1.4);min-height:0;padding:calc(var(--u)*1.8) 0}
+  .full .askrow .pic{align-self:center;width:calc(var(--u)*22)}
+  .full .ask,.full .ask.long{font-size:calc(var(--u)*3.1)}
+  .full .ar{text-align:center;font-size:calc(var(--u)*3.8)}
+  .full .ar.long{font-size:calc(var(--u)*2.9)}
+  .full .ref{text-align:center;font-size:calc(var(--u)*1.9)}
+  .full .opts{flex:none;grid-template-columns:1fr;gap:calc(var(--u)*1.1)}
+  .full .opt{min-height:calc(var(--u)*7.6);padding:calc(var(--u)*.8) calc(var(--u)*1.4);gap:calc(var(--u)*1.4);font-size:calc(var(--u)*2.5)}
+  .full .opt.long{font-size:calc(var(--u)*2.2)}
+  .full .badge{width:calc(var(--u)*5);height:calc(var(--u)*5)}
+  .full .know{flex:none;width:100%;font-size:calc(var(--u)*2.15)}
+  .full .know small{font-size:calc(var(--u)*1.75)}
+}

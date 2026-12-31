@@ -127,3 +127,8 @@ jobs:
       - name: Play a class quiz on the test site
         if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
         run: node apps/classroom/tools/simulate-class.mjs https://test.fortressofmuslim.org --students 40
+
+      # One is written, changed on two devices, shared, used by two classes and deleted again.
+      - name: Try a teacher's own quiz on the test site
+        if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
+        run: node apps/classroom/tools/try-own-quiz.mjs https://test.fortressofmuslim.org

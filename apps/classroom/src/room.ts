@@ -1,10 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
-import { cleanSettings, pick } from './bank';
+import { pick } from './bank';
+import { buildingOn } from './env';
 import type { Env } from './env';
-import { AWAY_MS, GRACE_MS, MAX_PLAYERS, TWICE_MS, hostView, pointsFor, readingMs, screenView, studentView } from './game';
-import type { Answer, Game, Player, Table } from './game';
+import { AWAY_MS, GRACE_MS, MAX_PLAYERS, TWICE_MS, hostView, pointsFor, readingMs, screenView, secsFor, studentView } from './game';
+import type { Answer, Game, Player, Settings, Table } from './game';
 import { HOST_KEY, SHORT_KEY, newToken, roomIdOf, roomIdOfHost } from './keys';
 import { cleanName, friendlyName, nameCore, nameKey } from './names';
+import { lessonSettings, sameAgain } from './own';
+import type { Lesson } from './own';
 import { isRude } from './rude';
 
 // One classroom. Everyone in it -- the teacher, the big screen, each student -- holds a WebSocket to
@@ -84,10 +87,9 @@ export class Room extends DurableObject<Env> {
 
   // ---------------------------------------------------------------- opening and closing the room
 
-  /** Starts a new room under this code, replacing any game still open here. */
-  async open(room: string, code: string, pass: string, wanted: unknown, seen: string[]): Promise<{ ok: boolean }> {
-    const settings = cleanSettings(wanted);
-    const questions = pick(settings, seen);
+  /** Starts a new room under this code, replacing any game still open here. `own` is a teacher's own quiz. */
+  async open(room: string, code: string, pass: string, settings: Settings, seen: string[], own?: Lesson): Promise<{ ok: boolean }> {
+    const questions = own?.questions ?? pick(settings, seen);
     if (questions.length === 0) return { ok: false };
     if (this.game) await this.clear();
     const { sql } = this.ctx.storage;
@@ -98,6 +100,7 @@ export class Room extends DurableObject<Env> {
     await this.save({
       room, code, pass, removed: [], phase: 'lobby', index: 0, phaseAt: now, endsAt: 0, locked: false, settings, questions,
       used: [...new Set([...seen, ...questions.map((q) => q.id)])], createdAt: now, expiresAt: now + IDLE_MS,
+      ...(own ? { own: { title: own.title, own: own.own, extra: own.extra, order: questions.map((q) => q.id) } } : {}),
     });
     this.tellAll();
     return { ok: true };
@@ -301,6 +304,7 @@ export class Room extends DurableObject<Env> {
   private join(conn: Conn, room: string, message: Record<string, unknown>): void {
     const { game } = this;
     if (!game || !this.knows(message)) return this.refuse(conn, 'closed');
+    if (game.settings.solo) return this.refuse(conn, 'closed');
     const back = this.players.find((p) => p.id === message.id && p.token === message.token);
     if (back) return this.sit(conn, room, back);
     // A phone that remembers a place it no longer has (the teacher removed it) starts at the name.
@@ -381,8 +385,9 @@ export class Room extends DurableObject<Env> {
       if (table && player) this.send(conn, { t: 'you', ...studentView(table, player) });
       return;
     }
-    const ms = Math.min(now - game.phaseAt, game.settings.secs * 1000);
-    const answer: Answer = { q: game.index, player: id, choice, ms, points: pointsFor(choice === question.answer, ms, game.settings) };
+    const secs = secsFor(game, game.index);
+    const ms = Math.min(now - game.phaseAt, secs * 1000);
+    const answer: Answer = { q: game.index, player: id, choice, ms, points: pointsFor(choice === question.answer, ms, { ...game.settings, secs }) };
     this.ctx.storage.sql.exec('INSERT INTO answers (q, player, choice, ms, points) VALUES (?, ?, ?, ?, ?)', answer.q, id, choice, ms, answer.points);
     this.answers.push(answer);
     this.send(conn, { t: 'got', n: message.n, choice });
@@ -407,7 +412,7 @@ export class Room extends DurableObject<Env> {
     if (!game) return;
     const now = Date.now();
     const question = game.questions[index];
-    const lasts = phase === 'ready' && question ? readingMs(question) : phase === 'open' ? game.settings.secs * 1000 : 0;
+    const lasts = phase === 'ready' && question ? readingMs(question) : phase === 'open' ? secsFor(game, index) * 1000 : 0;
     await this.save({
       ...game, phase, index, phaseAt: now, endsAt: lasts ? now + lasts : 0,
       expiresAt: now + (phase === 'final' ? AFTER_FINAL_MS : IDLE_MS),
@@ -424,8 +429,10 @@ export class Room extends DurableObject<Env> {
         // The page says which step it was looking at, so a double press or two open teacher pages
         // cannot skip a question.
         if (message.from !== `${game.phase}:${game.index}`) return this.tell(false);
-        if (game.phase === 'lobby') return this.players.length ? this.go('ready', 0) : undefined;
+        if (game.phase === 'lobby') return game.settings.solo ? this.go('open', 0) : this.players.length ? this.go('ready', 0) : undefined;
         if (Date.now() - game.phaseAt < TWICE_MS) return;
+        // With nobody to read the answers late or to be a leader, those two steps are left out.
+        if (game.settings.solo && game.phase === 'closed' && !last) return this.go('open', game.index + 1);
         if (game.phase === 'ready') return this.go('open');
         if (game.phase === 'open') return this.go('closed');
         if (game.phase === 'closed') return this.go(last ? 'final' : 'board');
@@ -441,8 +448,11 @@ export class Room extends DurableObject<Env> {
       }
       case 'again': {
         if (game.phase !== 'final' && game.phase !== 'lobby') return;
-        const settings = cleanSettings(message.settings ?? game.settings);
-        const questions = pick(settings, game.used);
+        const { own } = game;
+        const settings = lessonSettings(message.settings ?? game.settings, buildingOn(this.env), Boolean(own));
+        if (game.settings.solo) settings.solo = true; else if (settings.solo) return;
+        // A teacher's own quiz is the same one again, as it was when this lesson began.
+        const questions = own ? sameAgain(game.questions, own, settings) : pick(settings, game.used);
         if (questions.length === 0) return;
         this.answers = [];
         this.ctx.storage.sql.exec('DELETE FROM answers');
