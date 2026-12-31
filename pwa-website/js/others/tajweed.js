@@ -38,10 +38,21 @@ export const colourOf = (lesson) => (lesson.cls.length ? `tj-${lesson.cls[0]}` :
 
 /** An example's words, the rule's own letters set apart. Without `shown`, they are marked but not yet coloured. */
 export function exampleHtml(example, lesson, { shown = true } = {}) {
-  return example.p.map((part, i) => (i % 2
-    ? `<span class="tjg-target ${shown ? colourOf(lesson) : 'is-asked'}">${escapeHtml(part)}</span>`
-    : escapeHtml(part))).join('');
+  const look = shown && lesson.cls.length ? colourOf(lesson) : 'is-asked';
+  return example.p.map((part, i) => (i % 2 ? `<span class="tjg-target ${look}">${escapeHtml(part)}</span>` : escapeHtml(part))).join('');
 }
+
+const LETTER_NAMES = Object.fromEntries('ا alif,ٱ alif,ٰ small alif,ب ba,ت ta,ة ta,ث tha,ج jeem,ح ha,خ kha,د dal,ذ dhal,ر ra,ز zay,س seen,ش sheen,ص sad,ض dad,ط heavy ta,ظ heavy dha,ع ayn,غ ghayn,ف fa,ق qaf,ك kaf,ل lam,م meem,ن noon,ه light ha,و waw,ۥ small waw,ي ya,ى ya,ۦ small ya,ۧ small ya,ء hamza,أ hamza,إ hamza,ؤ hamza,ئ hamza,ٔ hamza,ّ with shaddah,ً with tanween,ٌ with tanween,ٍ with tanween'
+  .split(',').map((entry) => [entry[0], entry.slice(2)]));
+/** The marked letters by name, for a screen reader: a colour or a gold patch says nothing there. */
+const namesOf = (text) => [...text].map((char) => LETTER_NAMES[char]).filter(Boolean).join(' ');
+export const markedHtml = (example) => {
+  const names = example.p.filter((_, i) => i % 2).map(namesOf).filter(Boolean);
+  return names.length ? `<span class="visually-hidden">Marked: ${names.join(', then ')}.</span>` : '';
+};
+/** How wide the longest word is, in letters, so that the style can keep it inside its frame. */
+const wide = (text) => `style="--n:${Math.max(...text.split(' ').map((word) => word.replace(/[\u064b-\u065f\u0670\u06d6-\u06ed\u200c]/g, '').length))}"`;
+const wideOf = (example) => wide(example.p.join(''));
 
 export async function mount(root, ctx) {
   const guide = await ctx.asset(GUIDE);
@@ -64,6 +75,7 @@ export async function mount(root, ctx) {
     if (!button) return;
     button.dataset.state = state;
     button.querySelector('.tjg-play-icon').innerHTML = state === 'playing' ? ICONS.stop : ICONS.play;
+    button.lastElementChild.textContent = state === 'playing' ? 'Stop' : button.dataset.word ? 'Hear the word' : 'Hear the ayah';
   };
   const quiet = () => {
     audio.pause();
@@ -116,7 +128,7 @@ export async function mount(root, ctx) {
   const exampleCard = (example, lesson) => {
     const note = trigger(example) || (example.z ? 'when you stop here' : '');
     return `<li class="tjg-example">
-      <p class="tjg-word" lang="ar" dir="rtl">${exampleHtml(example, lesson)}</p>
+      <p class="tjg-word" lang="ar" dir="rtl" ${wideOf(example)}>${exampleHtml(example, lesson)}</p>${markedHtml(example)}
       <div class="tjg-example-foot">${hearButton(example)}<span class="tjg-where">${ayahLink(example)}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span></div>
     </li>`;
   };
@@ -143,7 +155,7 @@ export async function mount(root, ctx) {
     showing = (index + guide.show.length) % guide.show.length;
     const ayah = guide.show[showing];
     $('.tjg-leaf').innerHTML = `
-      <p class="tjg-ayah" lang="ar" dir="rtl">${colouredAyah(ayah.m)}</p>
+      <p class="tjg-ayah" lang="ar" dir="rtl" ${wide(ayah.m.filter((_, i) => i % 2 === 0).join(''))}>${colouredAyah(ayah.m)}</p>
       <p class="tjg-meaning">${escapeHtml(ayah.en.replace(/^["“]|["”]$/g, ''))}</p>
       <div class="tjg-leaf-foot">
         ${hearButton(ayah)}
@@ -162,7 +174,8 @@ export async function mount(root, ctx) {
     const lesson = lessonById.get(taps[chosen].dataset.lesson);
     const box = $('.tjg-said');
     box.className = `tjg-said ${colourOf(lesson)}`;
-    $('.tjg-said-text').innerHTML = `<strong>${escapeHtml(lesson.name)}</strong><span>${escapeHtml(lesson.short)}</span>
+    const letters = namesOf(taps[chosen].textContent);
+    $('.tjg-said-text').innerHTML = `${letters ? `<span class="visually-hidden">Coloured: ${letters}.</span>` : ''}<strong>${escapeHtml(lesson.name)}</strong><span>${escapeHtml(lesson.short)}</span>
       <button class="tjg-link" type="button" data-go="${lesson.id}">Learn this rule</button>`;
     $('.tjg-said-count').textContent = `${chosen + 1} of ${taps.length}`;
     if (speak) $('.tjg-said-text').setAttribute('aria-live', 'polite');
@@ -204,7 +217,7 @@ export async function mount(root, ctx) {
         </div>
       </section>
       <p class="tjg-hint">Tap a coloured letter above to see what it means.</p>
-      <button class="tjg-basics" type="button" data-go="basics">${ICONS.start}<span><strong>New to tajweed? Start here</strong><small>Six small words that make the rest easy</small></span>${ICONS.next}</button>
+      <button class="tjg-basics" type="button" data-go="basics">${ICONS.start}<span><strong>New to tajweed? Start here</strong><small>A few small words that make the rest easy</small></span>${ICONS.next}</button>
       <section class="tjg-practice" aria-labelledby="tjg-practice"><h2 id="tjg-practice">Practise</h2><div>
         ${[['name', 'Name the rule', 'Which rule is it?'], ['find', 'Find the letters', 'Spot it in an ayah'], ['length', 'How long?', 'Count the long sounds']]
           .map(([id, name, note]) => `<button class="tjg-mode" type="button" data-go="practice/${id}">${ICONS[id]}<strong>${name}</strong><small>${note}</small></button>`).join('')}
@@ -241,8 +254,8 @@ export async function mount(root, ctx) {
       : '<span></span>');
     show(`<article class="tjg tjg-one" data-id="${lesson.id}">
       <header class="tjg-page tjg-stage ${colourOf(lesson)}">
-        <p class="tjg-tag"><i class="tjg-swatch" aria-hidden="true"></i>${colour.name}: ${colour.does.toLowerCase()}</p>
-        <p class="tjg-big" lang="ar" dir="rtl">${exampleHtml(first, lesson)}</p>
+        <p class="tjg-tag"><i class="tjg-swatch" aria-hidden="true"></i><span>${colour.name}: ${colour.does.toLowerCase()}</span></p>
+        <p class="tjg-big" lang="ar" dir="rtl" ${wideOf(first)}>${exampleHtml(first, lesson)}</p>${markedHtml(first)}
         <h2 tabindex="-1">${escapeHtml(lesson.name)}</h2>
         <p class="tjg-term">${escapeHtml(lesson.term)} <span lang="ar" dir="rtl">${escapeHtml(lesson.ar)}</span></p>
         ${lengthHtml(lesson.length)}
@@ -306,9 +319,9 @@ export async function mount(root, ctx) {
         <h2 class="tjg-ask" tabindex="-1">${escapeHtml(question.prompt)}</h2>
         ${question.note ? `<p class="tjg-asknote">${escapeHtml(question.note)}</p>` : ''}
         ${question.find
-          ? `<div class="tjg-page tjg-search" dir="rtl" lang="ar">${words.map((word, i) => `<button type="button" data-word-at="${i}" aria-pressed="false">${escapeHtml(word)}</button>`).join(' ')}</div>
+          ? `<div class="tjg-page tjg-search" dir="rtl" lang="ar" ${wide(words.join(' '))}>${words.map((word, i) => `<button type="button" data-word-at="${i}" aria-pressed="false">${escapeHtml(word)}</button>`).join(' ')}</div>
              <button class="o-button tjg-check" type="button" disabled>Check</button>`
-          : `<div class="tjg-page tjg-shown"><p class="tjg-big" lang="ar" dir="rtl">${exampleHtml(question.example, target, { shown: false })}</p></div>
+          : `<div class="tjg-page tjg-shown"><p class="tjg-big" lang="ar" dir="rtl" ${wideOf(question.example)}>${exampleHtml(question.example, target, { shown: false })}</p>${markedHtml(question.example)}</div>
              <div class="tjg-options">${question.options.map((option, i) => `<button type="button" data-option="${escapeHtml(option.id)}"><span class="tjg-key" aria-hidden="true">${'ABCD'[i]}</span><span><strong>${escapeHtml(option.text)}</strong>${option.small ? `<small>${escapeHtml(option.small)}</small>` : ''}</span><span class="tjg-mark"></span></button>`).join('')}</div>`}
         <div class="tjg-sheet" role="status" hidden></div>
       </div>`, { title, subtitle: 'Practice', next: { keys: question.find ? null : (n) => question.options[n] && answer(question.options[n].id) } });
@@ -323,9 +336,14 @@ export async function mount(root, ctx) {
           <div class="tjg-sheet-foot">${hearButton(source)}${ayahLink(source)}</div>
           <button class="o-button" type="button" data-next>${at + 1 < questions.length ? 'Next' : 'See how you did'}</button></div>`;
         sheet.hidden = false;
+        const shownAt = performance.now();
         root.firstElementChild.style.paddingBottom = `${sheet.offsetHeight + 24}px`;
         sheet.querySelector('a').target = '_blank';
-        sheet.querySelector('[data-next]').addEventListener('click', () => (at + 1 < questions.length ? ask(at + 1) : results()));
+        sheet.querySelector('[data-next]').addEventListener('click', () => {
+          // The sheet can open under the finger that answered: the second half of a double tap is not a Next.
+          if (performance.now() - shownAt < 450) return;
+          if (at + 1 < questions.length) ask(at + 1); else results();
+        });
         sheet.querySelector('[data-next]').focus({ preventScroll: true });
       }
 
@@ -359,10 +377,13 @@ export async function mount(root, ctx) {
           });
         }
         root.querySelectorAll('[data-word-at]').forEach((button, i) => {
-          button.innerHTML = html[i];
+          const isWanted = wanted.includes(i);
+          const said = isWanted ? (picked.has(i) ? 'Right' : 'You missed this one') : picked.has(i) ? 'Not this one' : '';
+          button.innerHTML = html[i] + (said ? `<span class="tjg-mark">${isWanted ? ICONS.done : ICONS.wrong}<span class="visually-hidden" lang="en" dir="ltr">${said}</span></span>` : '');
           button.disabled = true;
-          button.classList.toggle('is-right', wanted.includes(i));
-          button.classList.toggle('is-wrong', picked.has(i) && !wanted.includes(i));
+          button.classList.toggle('is-right', isWanted);
+          button.classList.toggle('is-missed', isWanted && !picked.has(i));
+          button.classList.toggle('is-wrong', picked.has(i) && !isWanted);
         });
         $('.tjg-check').hidden = true;
         const missed = wanted.filter((n) => !picked.has(n)).length;

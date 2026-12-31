@@ -134,7 +134,11 @@ export function findRules(plain) {
     const dropped = lastLetter && has(l, smallLong);
     if (long && !dropped && !unsaid(l, i, all)) {
       const small = has(l, '\u06e7') || (l.marks.includes(SMALL_ALEF) && l.letter !== 'ى') || l.letter === '\u06e7' || smallLong.includes(l.letter) || has(l, smallLong);
-      if (next && isHamza(next)) add(next.word === l.word ? 'madd-connected' : 'madd-separated', l, next, { small });
+      // يا and ها joined in writing to the word they call or point to, as in 109:1: one word on the page, two in
+      // most tajweed books. A teacher is asked about it, so until then no lesson and no question uses one.
+      const joined = next && isHamza(next) && next.word === l.word && 'يه'.includes(before?.letter) && l.letter === 'ـ' && [undefined, 'و', 'أ'].includes(all[i - 2]?.word === l.word ? all[i - 2].letter : undefined);
+      if (joined) add('madd-joined', l, next, { small });
+      else if (next && isHamza(next)) add(next.word === l.word ? 'madd-connected' : 'madd-separated', l, next, { small });
       else if (next && next.word === l.word && l.marks.includes(MADDAH) && (has(next, SHADDA) || has(next, SUKUN))) add('madd-necessary', l, next, { small });
       else if (next && next.word === l.word && isLast(all, i + 1) && !has(next, '\u064b')) add('madd-stopping', l, next, { small });
       else add('madd-natural', l, null, { small });
@@ -194,6 +198,7 @@ export const CLASS_OF = {
   'madd-natural': 'madda_normal',
   'madd-connected': 'madda_obligatory',
   'madd-separated': 'madda_obligatory',
+  'madd-joined': 'madda_obligatory',
   'madd-necessary': 'madda_necessary',
   'madd-stopping': 'madda_permissible',
   'hamzat-wasl': 'ham_wasl',
