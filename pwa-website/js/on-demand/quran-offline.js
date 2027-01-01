@@ -33,6 +33,8 @@ async function missingFiles(cache, { withWords = false, withIndopak = false }) {
   const saved = new Set((await cache.keys()).map((request) => request.url));
   return new Map(SURAHS.map((number) => [number, [
     `./data/quran/surah-${number}.json`,
+    // Save the shared reading font exactly once, even before a worker controls the page.
+    ...(withWords && number === 1 ? ['./data/quran/amiri-quran-v1.woff2'] : []),
     ...(withWords ? [`./data/quran/words-${number}.json`] : []),
     ...(indopak ? indopak.surahFiles(number) : []),
   ].map(absoluteUrl).filter((url) => !saved.has(url))]));

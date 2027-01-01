@@ -642,14 +642,23 @@
   font-weight: 700;
 }
 
-.ayah-arabic, .qword-ar {
-  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+/* No preload. Only rendered Quran text requests this face. */
+@font-face {
+  font-family: "Amiri Quran";
+  src: url("../data/quran/amiri-quran-v1.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 115%;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+.ayah-arabic, .qword-ar, .surah-bismillah-text {
+  font-family: "Amiri Quran", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
 }
 
 .ayah-arabic {
   margin: 0;
   font-size: calc(1.6rem * var(--font-scale) * var(--arabic-scale));
-  line-height: 2.15;
+  line-height: 2.4;
   text-align: right;
 }
 
@@ -1214,7 +1223,7 @@ body.has-player .reader-controls {
 
 .qword-ar {
   font-size: calc(1.35rem * var(--font-scale, 1));
-  line-height: 1.9;
+  line-height: 2.4;
 }
 
 .qword-en {

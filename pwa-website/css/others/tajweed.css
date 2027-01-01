@@ -8,7 +8,7 @@
 .tjg-icon { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .tjg-ayah, .tjg-word, .tjg-big, .tjg-lesson-word, .tjg-search, .tjg-keys, .tjg-words dt span {
-  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-family: "Amiri Quran", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
 }
 
 .tjg-page {
@@ -26,7 +26,7 @@
 
 /* ---- The first page ---- */
 .tjg-leaf { display: grid; justify-items: center; gap: 0.5rem; padding: 1.4rem 1.2rem 0.9rem; text-align: center; }
-.tjg-ayah { color: var(--ink); cursor: pointer; font-size: min(clamp(2.1rem, 9.5vw, 3.6rem) * var(--font-scale) * var(--arabic-scale), var(--fit)); line-height: 2; touch-action: manipulation; }
+.tjg-ayah { color: var(--ink); cursor: pointer; font-size: min(clamp(2.1rem, 9.5vw, 3.6rem) * var(--font-scale) * var(--arabic-scale), var(--fit)); line-height: 2.4; touch-action: manipulation; }
 .tjg-tap { border-radius: 0.35rem; }
 .tjg-tap.is-chosen { background: color-mix(in srgb, currentColor 22%, transparent); box-shadow: 0 0 0 0.14em color-mix(in srgb, currentColor 22%, transparent); }
 .tjg-meaning { max-width: 34rem; color: var(--muted); font-size: calc(0.95rem * var(--font-scale)); line-height: 1.5; }
