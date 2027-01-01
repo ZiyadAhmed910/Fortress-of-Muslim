@@ -201,8 +201,11 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
   audio.preload = 'auto';
   audio.addEventListener('ended', onAyahEnded);
   audio.addEventListener('error', onAudioError);
-  audio.addEventListener('play', () => setListening(true));
-  audio.addEventListener('play', renderPlayerBar);
+  audio.addEventListener('play', () => {
+    yielded = false;
+    setListening(true);
+    renderPlayerBar();
+  });
   // An ayah reaching its end also fires 'pause', with ended set; that is the player moving on, not
   // someone pausing. A new src does not fire 'pause' at all. So any other pause is a real one: the
   // button, the lock screen, headphones coming out, or the dua player taking over.
@@ -224,7 +227,9 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
   document.addEventListener('fortress:audio-start', (event) => {
     // listening rather than !audio.paused: a dua that starts in the gap between two ayahs has to
     // stop the recitation too, or the next ayah would start over it.
-    if (event.detail === 'quran' || !listening) return;
+    if (event.detail === 'quran') return;
+    yielded = true;
+    if (!listening) return;
     clearTimeout(pauseTimer);
     audio.pause();
     setListening(false);
@@ -252,6 +257,7 @@ export function initQuranAudio({ ensureAyahVisible, onAyahChange, onSurahEnd }) 
     // Switching voice mid-ayah restarts the ayah rather than keeping the playhead: the same ayah
     // is a different length in every recitation, so the old position means nothing in the new one.
     if (playing) playAyah(playing.surah, playing.ayah, { autoplay: !audio.paused });
+    else if (surahMeta) warmStart(surahMeta);
   });
 
   syncQuranAudioControls();
@@ -275,6 +281,7 @@ export function initQuranAudioSettings({ onWordModeChange } = {}) {
     prefs.reciter = els.quranReciterSelect.value;
     savePrefs();
     syncQuranAudioControls();
+    if (surahMeta && !playing) warmStart(surahMeta);
   });
   els.quranSkipSelect?.addEventListener('change', () => {
     prefs.skip = SKIP_MODES.includes(els.quranSkipSelect.value) ? els.quranSkipSelect.value : 'ayah';
@@ -336,8 +343,7 @@ export function setPlaybackSurah(surah) {
   else warmStart(surah);
 }
 
-// The first sounds of the surah that is open, fetched while it is being read so that play starts at
-// once (js/on-demand/sound.js). What follows them is preloadNextAyah's.
+// The open surah's first sounds, fetched while it is read (js/on-demand/sound.js). preloadNextAyah does the rest.
 let ahead = null;
 function setSound(url) {
   if (ahead) ahead.load(audio, url);
@@ -346,7 +352,9 @@ function setSound(url) {
 function warmStart(surah) {
   const warm = () => {
     if (playing || surahMeta !== surah) return;
-    ahead.warm([...(opensWithBismillah(surah) ? [bismillahUrl(prefs.reciter)] : []), ayahAudioUrl(prefs.reciter, surah.number, 1)]);
+    // /quran/2/255 opens at that ayah.
+    const at = Number(location.pathname.split('/')[3]) || 1;
+    ahead.warm([...(at === 1 && opensWithBismillah(surah) ? [bismillahUrl(prefs.reciter)] : []), ayahAudioUrl(prefs.reciter, surah.number, at)]);
   };
   if (ahead) warm();
   else import('./on-demand/sound.js').then((module) => { ahead = module; warm(); }, () => {});
@@ -787,6 +795,8 @@ function measureReaderControls() {
  * it otherwise, and it is also what puts play, pause and skip on the lock screen and in the
  * notification shade -- so someone listening with the screen off can still move between ayahs.
  */
+// Another player started last, and the lock screen is its own.
+let yielded = false;
 function bindMediaSession() {
   if (!('mediaSession' in navigator)) return;
   const handlers = {
@@ -807,6 +817,7 @@ function bindMediaSession() {
 
 function updateMediaSession() {
   if (!('mediaSession' in navigator)) return;
+  if (yielded) return;
   const session = navigator.mediaSession;
   if (!playing) {
     session.metadata = null;
