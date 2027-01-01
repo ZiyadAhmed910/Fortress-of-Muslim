@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-01T12:23:07.915Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-01T15:33:07.013Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -279,7 +279,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/storage.js` | js | 135 |  |  |
 | `pwa-website/js/tasbih.js` | js | 205 |  |  |
 | `pwa-website/js/utils.js` | js | 47 |  |  |
-| `pwa-website/sw.js` | js | 428 | 2 |  |
+| `pwa-website/sw.js` | js | 448 | 2 |  |
 | `pwa-website/test/accent-contrast.test.js` | js | 47 |  |  |
 | `pwa-website/test/address-bar.test.js` | js | 551 |  |  |
 | `pwa-website/test/ask-answer.test.js` | js | 18 |  |  |
@@ -338,7 +338,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/storage.test.js` | js | 163 |  |  |
 | `pwa-website/test/sw-carry-over.test.js` | js | 105 |  |  |
 | `pwa-website/test/sw-navigation.test.js` | js | 95 |  |  |
-| `pwa-website/test/sw-quran-corrections.test.js` | js | 118 |  |  |
+| `pwa-website/test/sw-quran-corrections.test.js` | js | 142 |  |  |
 | `pwa-website/test/sw-recitation-range.test.js` | js | 81 |  |  |
 | `pwa-website/test/sw-shell.test.js` | js | 88 |  |  |
 | `pwa-website/test/tajweed-corrections.test.js` | js | 37 |  |  |
@@ -621,6 +621,7 @@ Not all of these are bugs; verify before assuming.
 | HIJRI_MONTHS | unknown | `(not defined in scanned files)` | `pwa-website/js/hijri.js` |
 | him | unknown | `(not defined in scanned files)` | `pwa-website/edge/dua-search.js` |
 | Hisn | unknown | `(not defined in scanned files)` | `apps/pdf/src/documents.js`, `pwa-website/edge/dua-search.js`, `pwa-website/edge/pages.js` |
+| incomplete | unknown | `(not defined in scanned files)` | `pwa-website/sw.js` |
 | index | unknown | `(not defined in scanned files)` | `pwa-website/test/boot-theme.test.js`, `pwa-website/test/quran-repeat-range.test.js` |
 | inside | unknown | `(not defined in scanned files)` | `pwa-website/js/seo.js` |
 | invitation | table | `apps/auth/migrations/0001_identity.sql` | (none) |

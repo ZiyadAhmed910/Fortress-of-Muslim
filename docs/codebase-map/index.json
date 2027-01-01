@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T12:23:07.915Z",
+  "generatedAt": "2027-01-01T15:33:07.013Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -2164,7 +2164,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 428,
+      "lines": 448,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2636,7 +2636,7 @@
     },
     {
       "path": "pwa-website/test/sw-quran-corrections.test.js",
-      "lines": 118,
+      "lines": 142,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -5485,6 +5485,14 @@
         "apps/pdf/src/documents.js",
         "pwa-website/edge/dua-search.js",
         "pwa-website/edge/pages.js"
+      ]
+    },
+    {
+      "name": "incomplete",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/sw.js"
       ]
     },
     {

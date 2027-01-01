@@ -8,7 +8,7 @@
 .tjg-icon { width: 1.35rem; height: 1.35rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .tjg-ayah, .tjg-word, .tjg-big, .tjg-lesson-word, .tjg-search, .tjg-keys, .tjg-words dt span {
-  font-family: "Amiri Quran", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-family: "Fortress Naskh", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
 }
 
 .tjg-page {
