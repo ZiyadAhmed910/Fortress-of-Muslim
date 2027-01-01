@@ -54,7 +54,15 @@ describe('first-run guide, against the app it describes', () => {
 
   it('tells people the duas can be heard and the recitation saved offline', () => {
     expect(bodies).toMatch(/Listen/);
-    expect(bodies).toMatch(/offline listening/);
+    // Settings > Data saves the duas only; a surah's recitation is saved from the surah.
+    expect(bodies).toMatch(/under Data save the dua recitations for offline listening/);
+    // Not every reading has a recording, so the guide must not promise one on each.
+    const recorded = Object.values(JSON.parse(read('data/dua-audio.json')).readings).flatMap((parts) => Object.keys(parts)).length;
+    const readings = JSON.parse(read('data/duas.json'));
+    const total = (readings.entries ?? readings).reduce((sum, entry) => sum + entry.parts.length, 0);
+    expect(recorded).toBeLessThan(total);
+    expect(recorded).toBeGreaterThan(total / 2);
+    expect(bodies).toMatch(/Most have a recitation: tap Listen/);
   });
 
   it('says only what is true about working without a connection', () => {
@@ -111,6 +119,7 @@ describe('first-run guide, when it is shown', () => {
     goTo = vi.fn();
     guide = await import('../js/onboarding.js');
     guide.initOnboarding({ goTo });
+    return () => { at('onboarding').hidden = true; }; // Its keys are heard on the window, which outlives the test.
   });
 
   it('is fetched only when it is shown, and is not part of the app every visitor downloads', () => {
@@ -147,6 +156,63 @@ describe('first-run guide, when it is shown', () => {
     at('onboardingAction').click();
     expect(goTo).toHaveBeenCalledWith('others');
     expect(at('onboarding').hidden).toBe(true);
+  });
+});
+
+describe('first-run guide, with a keyboard', () => {
+  const at = (id) => document.getElementById(id);
+  const press = (key, options = {}) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options });
+    document.activeElement.dispatchEvent(event);
+    return event;
+  };
+  const behind = vi.fn();
+
+  beforeEach(async () => {
+    vi.resetModules();
+    localStorage.clear();
+    behind.mockClear();
+    document.documentElement.innerHTML = html.slice(html.indexOf('<head'), html.indexOf('</html>')).replace(/<script[\s\S]*?<\/script>/g, '');
+    document.addEventListener('keydown', behind);
+    const guide = await import('../js/onboarding.js');
+    guide.initOnboarding({});
+    at('settingsButton').focus();
+    guide.replayOnboarding();
+    await vi.waitFor(() => expect(at('onboarding').hidden).toBe(false));
+    return () => {
+      at('onboarding').hidden = true; // Its listener is on the window, which outlives the test.
+      document.removeEventListener('keydown', behind);
+    };
+  });
+
+  it('keeps Tab inside the card, both ways', () => {
+    expect(document.activeElement).toBe(at('onboardingNext'));
+    expect(press('Tab').defaultPrevented).toBe(true); // Next is the last button
+    expect(at('onboarding').contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(at('onboardingNext'));
+    expect(press('Tab').defaultPrevented).toBe(false); // in the middle the browser does it
+    press('Tab', { shiftKey: true });
+    expect(document.activeElement).toBe(at('onboardingNext'));
+  });
+
+  it('keeps the arrow keys from the page behind it', () => {
+    press('ArrowRight');
+    expect(at('onboardingTitle').textContent).toBe('Everything sits on one bar');
+    press('ArrowLeft');
+    expect(at('onboardingTitle').textContent).toBe('Works without a connection');
+    expect(behind).not.toHaveBeenCalled();
+  });
+
+  it('keeps focus on a dot that was pressed, and gives it back at the end', () => {
+    at('onboardingProgress').children[2].click();
+    expect(document.activeElement).toBe(at('onboardingProgress').children[2]);
+    press('Escape');
+    expect(at('onboarding').hidden).toBe(true);
+    expect(document.activeElement).toBe(at('settingsButton'));
+  });
+
+  it('has each new step read out', () => {
+    for (const id of ['onboardingTitle', 'onboardingBody', 'onboardingVisual']) expect(at(id).getAttribute('aria-live')).toBe('polite');
   });
 });
 

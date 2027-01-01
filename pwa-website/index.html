@@ -1002,11 +1002,11 @@
         </form>
       </dialog>
 
-      <div class="onboarding" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <div class="onboarding" id="onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="onboardingTitle" aria-describedby="onboardingBody">
         <div class="onboarding-card">
-          <div class="onboarding-visual" id="onboardingVisual" aria-hidden="true"></div>
-          <h2 id="onboardingTitle"></h2>
-          <p class="onboarding-body" id="onboardingBody"></p>
+          <div class="onboarding-visual" id="onboardingVisual" aria-hidden="true" aria-live="polite"></div>
+          <h2 id="onboardingTitle" aria-live="polite"></h2>
+          <p class="onboarding-body" id="onboardingBody" aria-live="polite"></p>
           <button type="button" class="onboarding-jump" id="onboardingAction" data-onboarding-action hidden></button>
           <div class="onboarding-progress" id="onboardingProgress" role="group" aria-label="Walkthrough steps"></div>
           <div class="onboarding-actions">
