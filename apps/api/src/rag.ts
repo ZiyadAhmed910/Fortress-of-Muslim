@@ -435,13 +435,15 @@ export function composeContexts(ranked: GroundedRecord[], intent: AskIntent = nu
 
 /**
  * What a record says in English, in the order it says it: when to say a dua, what it means, how many
- * times. A comment can also be the Arabic of the comment before it, and the API's segments do not
- * carry their language, so those are told apart by their letters.
+ * times. A comment can also be the Arabic of the comment before it; those are told apart by their letters.
  */
 function englishSegments(segments: ContentSegment[]) {
   return segments.filter((segment) => segment.kind === 'translation'
     || (segment.kind === 'comment' && /\p{Script=Latin}/u.test(segment.text)));
 }
+
+/** A note is read with its name in front: "Afterwards: Then he should spit to his left." */
+const segmentText = (segment: ContentSegment) => (segment.label ? `${segment.label}: ${segment.text}` : segment.text);
 
 // Title plus the reading's own words, which is what the question is really being matched against.
 function rerankText(candidate: GroundedRecord) {
@@ -452,7 +454,7 @@ function rerankText(candidate: GroundedRecord) {
   const segments = candidate.contentType === 'dua'
     ? (candidate.record as Dua).parts.flat()
     : (candidate.record as Hadith).segments;
-  const body = englishSegments(segments).map((segment) => segment.text).join(' ');
+  const body = englishSegments(segments).map(segmentText).join(' ');
   return `${candidate.record.title}. ${body}`.slice(0, 1_200);
 }
 
@@ -468,7 +470,7 @@ export async function indexRecordBatch(env: Bindings, cursor: number, limit: num
            publication.dataset_version_id AS datasetId,
            GROUP_CONCAT(CASE WHEN segment.kind = 'translation' THEN segment.text END, '\n') AS translation,
            GROUP_CONCAT(CASE WHEN segment.kind = 'comment' AND segment.script_code = 'Latn'
-             AND canonical.content_type = 'dua' THEN segment.text END, '\n') AS comment,
+             AND canonical.content_type = 'dua' THEN COALESCE(segment.label || ': ', '') || segment.text END, '\n') AS comment,
            GROUP_CONCAT(CASE WHEN segment.kind = 'arabic' THEN segment.text END, '\n') AS arabic
     FROM canonical_publications publication
     JOIN canonical_records canonical ON canonical.canonical_id = publication.canonical_id
@@ -547,7 +549,10 @@ export async function indexNextPendingBatch(env: Bindings, limit = 200) {
     indexedCount: number;
     status: 'pending' | 'indexing' | 'ready' | 'failed';
   }>();
-  if (dataset.recordCount === 0 || state?.status === 'ready') {
+  // A migration that publishes a dataset leaves it 'ready' with nothing indexed, so that the API it
+  // replaces does not start on it (0032); then it is this one's to index.
+  const untouched = state?.status === 'ready' && state.indexedCount === 0;
+  if (dataset.recordCount === 0 || (state?.status === 'ready' && !untouched)) {
     return { datasetId: dataset.id, skipped: true, reason: 'already_ready' };
   }
   return indexRecordBatch(env, state?.indexedCount ?? 0, limit);
@@ -1538,7 +1543,7 @@ function sourceText(record: AskRecord, contentType: 'dua' | 'hadith' | 'quran') 
   }
   const segments = contentType === 'dua' ? (record as Dua).parts.flat() : (record as Hadith).segments;
   const join = (chosen: ContentSegment[]) => chosen
-    .map((segment) => normalizeLegacyTypography(segment.text))
+    .map((segment) => normalizeLegacyTypography(segmentText(segment)))
     .join(' ');
   // A dua's narration is a comment, and it is part of what is worth reading. When both do not fit,
   // the meaning goes first, so that a long narration is what gets cut and not the dua.

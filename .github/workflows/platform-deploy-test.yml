@@ -60,6 +60,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      # The app reads duas.json and the API reads the database. See docs/dua-data.md.
+      - name: Compare every dua in the database with duas.json
+        run: npm run duas:compare --workspace @fortress/api -- --database test
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Deploy Auth to Cloudflare test
         run: npm run deploy:test:ci --workspace @fortress/auth
         env:
@@ -92,3 +99,6 @@ jobs:
 
       - name: Smoke test deployed services
         run: npm run smoke:test:services
+
+      - name: Compare what the public API answers with duas.json
+        run: npm run duas:compare --workspace @fortress/api -- --api https://api-test.fortressofmuslim.org

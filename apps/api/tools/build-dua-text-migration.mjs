@@ -8,7 +8,8 @@
 // --current   What a database holds now: { "segments": rows, "references": rows }, the results of the
 //             two SELECTs --queries prints. Give it once per environment; the tool stops if they
 //             differ, because then one migration does not fit both. Keep these files out of the repo.
-// --approved  The owner has approved this text. See APPROVED below.
+// --approved  The owner has approved this text. See APPROVED below. Without it the SQL is a draft.
+//             tools/compare-duas.mjs then holds the database and duas.json together on every release.
 // --slug      Names the file and the dataset, default hisn_dua_text. The file is rewritten on every run, so
 //             re-running after another text change is safe until it has been applied. Once it is on
 //             dev it has run on the test database and never runs there again: export afresh and give a
@@ -29,10 +30,10 @@ const API = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = resolve(API, '../..');
 const DUAS = resolve(REPO, 'pwa-website/data/duas.json');
 
-// The migration records every new revision as verified and published by this account, the owner's,
-// as 0013 and 0018 did. Only the owner can say that. Until then the same SQL is written to
-// apps/api/drafts/, which no deployment reads; --approved writes it to apps/api/migrations/, where
-// the next push to dev runs it on the test database.
+// The owner decides what is published. Until then the same SQL is written to apps/api/drafts/, which no
+// deployment reads; --approved writes it to apps/api/migrations/, where the next push to dev runs it on
+// the test database. It never raises a verification: a new revision keeps the status, the verifier and
+// the date of the one it replaces, and its correction reason says who approved the text and who did not.
 const APPROVED = process.argv.includes('--approved');
 const OWNER_ACCOUNT = 'SxmXyBhmsGgVo5yCXiAl0XAHbiSwzCrZ';
 
@@ -43,7 +44,7 @@ export const EXPORT_QUERIES = {
   segments: `SELECT r.canonical_id AS c, r.current_revision_id AS rev, v.revision_number AS n, v.sequence AS seq,
   v.title AS title, m.chapter_id AS ch, rr.reading_role AS role, s.workflow_state AS ws, s.revision_id AS srev,
   p.revision_id AS prev, p.publication_status AS ps, q.position AS pp, g.position AS sp, g.kind AS k,
-  g.language_code AS l, g.script_code AS sc, g.text AS t
+  g.language_code AS l, g.script_code AS sc, g.text AS t, g.piece AS pc, g.label AS lb, g.times AS tm, g.link AS lk
 FROM canonical_records r
 JOIN content_revisions v ON v.id = r.current_revision_id
 JOIN revision_parts q ON q.revision_id = v.id
@@ -66,7 +67,8 @@ const LANGUAGE = { arabic: ARABIC, transliteration: ['ar-Latn', 'Latn'], transla
 /**
  * One reading of duas.json as canonical segments. D1 knows four kinds, so everything that is not the
  * words, their pronunciation or their meaning becomes a comment, in its own place, followed by its
- * Arabic when it has some. A label ("In the evening") is part of what the piece says, so it stays.
+ * Arabic when it has some. What it was stays beside it (0031_segment_pieces.sql), so nothing is lost:
+ * tools/compare-duas.mjs turns the segments back into the pieces they came from.
  */
 export function canonicalSegments(part) {
   return part.flatMap((piece) => {
@@ -75,12 +77,22 @@ export function canonicalSegments(part) {
     if (!['context', 'heading', 'count', 'note', 'virtue', 'link'].includes(piece.kind)) {
       throw new Error(`Unknown kind of piece in duas.json: ${piece.kind}`);
     }
-    const text = piece.kind === 'link' ? `See: ${piece.text}` : piece.label ? `${piece.label}: ${piece.text}` : piece.text;
-    return [segment('comment', ENGLISH, text), ...(piece.arabic ? [segment('comment', ARABIC, piece.arabic)] : [])];
+    const known = ['kind', 'text', 'arabic', 'label', 'times', 'surah', 'from', 'to', 'dua'];
+    const unknown = Object.keys(piece).find((key) => !known.includes(key));
+    if (unknown) throw new Error(`duas.json says "${unknown}" of a ${piece.kind}, which the database has no place for.`);
+    const link = piece.dua ? `hisn:${piece.dua}` : piece.surah ? `quran:${piece.surah}:${piece.from ?? ''}-${piece.to ?? ''}` : null;
+    const about = { piece: piece.kind, label: piece.label ?? null, times: piece.times ?? null, link };
+    return [
+      { ...segment('comment', ENGLISH, piece.text), ...about },
+      ...(piece.arabic ? [{ ...segment('comment', ARABIC, piece.arabic), piece: piece.kind }] : []),
+    ];
   });
 }
 
-const segment = (kind, [language, script], text) => ({ kind, language, script, text });
+const segment = (kind, [language, script], text) => ({ kind, language, script, text, piece: null, label: null, times: null, link: null });
+
+/** What the text of every reading comes to, whatever else in duas.json changes. The migration names it. */
+export const textHash = (entries) => sha256(JSON.stringify(websiteReadings(entries)));
 
 /** duas.json's readings in book order: reading n is the canonical record whose sequence is n. */
 export function websiteReadings(entries) {
@@ -109,7 +121,9 @@ export function currentRecords({ segments, references }) {
       id: row.c, revision: row.rev, number: row.n, sequence: row.seq, title: row.title, chapterId: row.ch,
       role: row.role, state: row.ws, publishedRevision: row.prev, segments: [], references: [],
     };
-    record.segments.push(segment(row.k, [row.l, row.sc], row.t));
+    record.segments.push({
+      ...segment(row.k, [row.l, row.sc], row.t), piece: row.pc ?? null, label: row.lb ?? null, times: row.tm ?? null, link: row.lk ?? null,
+    });
     records.set(row.c, record);
   }
   for (const row of rows(references)) {
@@ -154,9 +168,9 @@ function changedFields(before, after) {
   ].filter(([, , old, now]) => old !== now)
     .map(([field, name, old, now]) => ({ field, name, previousHash: sha256(old), replacementHash: sha256(now) }));
   // The same words in a different order is still a different reading.
-  const layout = (item) => JSON.stringify(item.segments.map((entry) => [entry.kind, entry.text]));
+  const layout = (item) => JSON.stringify(item.segments.map((entry) => [entry.kind, entry.text, entry.piece, entry.label, entry.times, entry.link]));
   if (!fields.some((change) => change.field.startsWith('part.')) && layout(before) !== layout(after)) {
-    fields.push({ field: 'part.1.order', name: 'order of the pieces', previousHash: sha256(layout(before)), replacementHash: sha256(layout(after)) });
+    fields.push({ field: 'part.1.order', name: 'order and naming of the pieces', previousHash: sha256(layout(before)), replacementHash: sha256(layout(after)) });
   }
   return fields;
 }
@@ -201,24 +215,25 @@ export function buildMigration(planned, { number, slug, date, approved, duasHash
   const dataset = `canonical.${label}.${date}`;
   const m = `_m${number}`;
   const owner = sql(OWNER_ACCOUNT);
-  const reason = ({ changes }) => `Brought in line with the website's corrected text (duas.json ${duasHash.slice(0, 12)}): ${changes.map((change) => change.name).join(', ')}.`;
+  const reason = ({ changes }) => `Brought in line with the website's corrected text (duas.json ${duasHash.slice(0, 12)}): ${changes.map((change) => change.name).join(', ')}. The owner approved this text on 2026-12-31, after it was compared with the printed Hisn al-Muslim; no scholar has checked it.`;
   const has = (field) => revised.filter((item) => item.changes.some((change) => change.field === field)).length;
 
   return `${approved ? '' : `-- DRAFT, NOT APPROVED. DO NOT MERGE THIS INTO migrations/.
--- It records its text as verified by the owner, who has not said so yet. It lies in drafts/, which no
--- deployment reads. After the owner's yes, run the generator again with --approved.
+-- The owner has not approved this text yet. It lies in drafts/, which no deployment reads. After the
+-- owner's yes, run the generator again with --approved.
 --
 `}-- The canonical duas, brought to the text the website uses.
 --
 -- Generated by apps/api/tools/build-dua-text-migration.mjs from pwa-website/data/duas.json
--- (sha256 ${duasHash}). Do not edit by hand; run it again.
+-- (text ${duasHash}). Do not edit by hand; run it again.
 --
 -- What this migration does:
 --   1. Publishes a new revision of ${revised.length} of the ${planned.length} Hisn readings. Changed: Arabic in ${has('part.1.arabic')}, transliteration
 --      in ${has('part.1.transliteration')}, translation in ${has('part.1.translation')}, comments in ${has('part.1.comment')}, title in ${has('title')}, source in ${has('reference.primary')}. The old
 --      revisions stay in the history untouched.
 --      Context, headings, counts, notes, rewards and links are comment segments, each in its own
---      place, followed by its Arabic where it has some.
+--      place, followed by its Arabic where it has some, and each says which of them it is (0031).
+--      Each keeps the verification of the revision it replaces. Nothing is raised here.
 --   2. Gives ${roles.length} readings the reading role the website gives them.
 --   3. Publishes the result as dataset ${dataset}, the way 0018 did, so the Admin
 --      Console can roll back to the previous one. A dataset is a namespace in the vector index, so
@@ -229,7 +244,7 @@ export function buildMigration(planned, { number, slug, date, approved, duasHash
 -- Guarded: a record gets a new revision only if its current revision, state, title, every segment and
 -- every reference are exactly what was exported. Anything else is skipped, not overwritten.
 --
--- Actor: the owner's account, the one 0013 and 0018 recorded.
+-- Actor: the owner's account, the one 0013 and 0018 recorded, as the one who approved the text.
 
 PRAGMA foreign_keys = ON;
 
@@ -266,6 +281,10 @@ CREATE TABLE ${m}_new_segment (
   language_code TEXT NOT NULL,
   script_code TEXT NOT NULL,
   text TEXT NOT NULL,
+  piece TEXT,
+  label TEXT,
+  times INTEGER,
+  link TEXT,
   PRIMARY KEY (canonical_id, position)
 );
 
@@ -330,8 +349,9 @@ ${inserts(`${m}_expected_segment`, ['canonical_id', 'position', 'kind', 'text'],
 ${inserts(`${m}_expected_reference`, ['canonical_id', 'reference_type', 'locator'],
     revised.flatMap(({ record }) => record.references.map((entry) => [record.id, entry.type, entry.locator])))}
 -- What it will hold.
-${inserts(`${m}_new_segment`, ['canonical_id', 'position', 'kind', 'language_code', 'script_code', 'text'],
-    revised.flatMap(({ record, next }) => next.segments.map((entry, index) => [record.id, index + 1, entry.kind, entry.language, entry.script, entry.text])))}
+${inserts(`${m}_new_segment`, ['canonical_id', 'position', 'kind', 'language_code', 'script_code', 'text', 'piece', 'label', 'times', 'link'],
+    revised.flatMap(({ record, next }) => next.segments.map((entry, index) => [
+      record.id, index + 1, entry.kind, entry.language, entry.script, entry.text, entry.piece, entry.label, entry.times, entry.link])))}
 ${inserts(`${m}_new_reference`, ['canonical_id', 'position', 'reference_type', 'locator'],
     revised.flatMap(({ record, next }) => next.references.map((entry, index) => [record.id, index + 1, entry.type, entry.locator])))}
 -- SHA-256 of the UTF-8 text before and after, as correction_history records them. Several segments of
@@ -410,11 +430,12 @@ SELECT eligible.new_revision_id || '.part.1', eligible.new_revision_id, 1
 FROM ${m}_eligible eligible;
 
 INSERT INTO revision_segments (
-  id, revision_part_id, position, kind, language_code, script_code, text
+  id, revision_part_id, position, kind, language_code, script_code, text, piece, label, times, link
 )
 SELECT eligible.new_revision_id || '.part.1.segment.' || segment.position,
        eligible.new_revision_id || '.part.1',
-       segment.position, segment.kind, segment.language_code, segment.script_code, segment.text
+       segment.position, segment.kind, segment.language_code, segment.script_code, segment.text,
+       segment.piece, segment.label, segment.times, segment.link
 FROM ${m}_eligible eligible
 JOIN ${m}_new_segment segment ON segment.canonical_id = eligible.canonical_id;
 
@@ -427,22 +448,19 @@ SELECT eligible.new_revision_id, metadata.collection_id, metadata.book_id, metad
 FROM ${m}_eligible eligible
 JOIN revision_metadata metadata ON metadata.revision_id = eligible.old_revision_id;
 
--- A reference that did not change carries its verification forward; a changed one is verified here.
+-- Every reference keeps the verification of the one it takes the place of; one that is new waits for it.
 INSERT INTO canonical_references (
   id, canonical_id, revision_id, reference_type, locator, verification_status,
   created_by_external_id, verified_by_external_id, verified_at
 )
 SELECT eligible.new_revision_id || '.reference.' || planned.position,
        eligible.canonical_id, eligible.new_revision_id, planned.reference_type, planned.locator,
-       COALESCE(kept.verification_status, 'verified'), ${owner},
-       CASE WHEN kept.canonical_id IS NULL THEN ${owner} ELSE kept.verified_by_external_id END,
-       CASE WHEN kept.canonical_id IS NULL THEN CURRENT_TIMESTAMP ELSE kept.verified_at END
+       COALESCE(kept.verification_status, 'pending'), ${owner}, kept.verified_by_external_id, kept.verified_at
 FROM ${m}_eligible eligible
 JOIN ${m}_new_reference planned ON planned.canonical_id = eligible.canonical_id
 LEFT JOIN ${m}_current_reference kept
   ON kept.canonical_id = planned.canonical_id
- AND kept.reference_type = planned.reference_type
- AND kept.locator = planned.locator;
+ AND kept.reference_type = planned.reference_type;
 
 -- The audit trail the API's evidence endpoint serves: one row per changed field.
 INSERT INTO correction_history (
@@ -454,13 +472,7 @@ SELECT 'correction.' || eligible.new_revision_id || '.' || change.field_path,
 FROM ${m}_eligible eligible
 JOIN ${m}_change_plan change ON change.canonical_id = eligible.canonical_id;
 
-INSERT INTO review_decisions (
-  id, revision_id, reviewer_external_id, review_stage, decision, notes
-)
-SELECT 'review-decision.${label}.' || eligible.canonical_id, eligible.new_revision_id,
-       ${owner}, 'independent_review', 'approved',
-       'Approved with the website''s corrected dua text (migration ${number}), ${date}.'
-FROM ${m}_eligible eligible;
+-- No review decision is written: nobody has reviewed these revisions in the Admin Console.
 
 UPDATE canonical_records
 SET current_revision_id = (
@@ -477,8 +489,6 @@ SET revision_id = (
     ),
     workflow_state = 'published',
     assigned_to_external_id = NULL,
-    verified_by_external_id = ${owner},
-    verified_at = CURRENT_TIMESTAMP,
     changed_by_external_id = ${owner},
     changed_at = CURRENT_TIMESTAMP
 WHERE canonical_id IN (SELECT canonical_id FROM ${m}_eligible);
@@ -577,8 +587,10 @@ FROM canonical_publications
 WHERE publication_status = 'published'
   AND EXISTS (SELECT 1 FROM canonical_dataset_versions WHERE id = '${dataset}');
 
+-- 'ready' with nothing indexed: the API that is still running skips it, and the one this release deploys
+-- a minute later, which knows how to embed the new pieces, sees that it is not (indexNextPendingBatch).
 INSERT INTO rag_index_state (dataset_version_id, expected_count, indexed_count, status, updated_at)
-SELECT id, record_count, 0, CASE WHEN record_count = 0 THEN 'ready' ELSE 'pending' END, CURRENT_TIMESTAMP
+SELECT id, record_count, 0, 'ready', CURRENT_TIMESTAMP
 FROM canonical_dataset_versions
 WHERE id = '${dataset}';
 
@@ -634,7 +646,8 @@ function main() {
   }
 
   const bytes = readFileSync(DUAS);
-  const planned = plan(databases[0], websiteReadings(JSON.parse(bytes.toString('utf8')).entries));
+  const { entries } = JSON.parse(bytes.toString('utf8'));
+  const planned = plan(databases[0], websiteReadings(entries));
   if (!planned.some((item) => item.revise)) {
     console.log('Nothing to do: these records already hold the text of duas.json.');
     return;
@@ -650,7 +663,7 @@ function main() {
     throw new Error(`${ours} is already on dev, so the test database has run it. Export again and give a new --slug.`);
   }
 
-  const text = buildMigration(planned, { number, slug, date, approved: APPROVED, duasHash: sha256(bytes) });
+  const text = buildMigration(planned, { number, slug, date, approved: APPROVED, duasHash: textHash(entries) });
   const longest = Math.max(...text.split(/;\n/).map((statement) => Buffer.byteLength(statement)));
   if (longest > 100_000) throw new Error(`A statement is ${longest} bytes; D1 allows 100,000.`);
 

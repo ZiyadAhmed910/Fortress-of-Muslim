@@ -55,6 +55,11 @@ type SegmentRow = {
   segment_position: number | null;
   kind: ContentSegment['kind'] | null;
   text: string | null;
+  language: string | null;
+  piece: ContentSegment['piece'] | null;
+  label: string | null;
+  times: number | null;
+  link: string | null;
 };
 
 export class D1ContentRepository implements ContentRepository {
@@ -284,7 +289,8 @@ export class D1ContentRepository implements ContentRepository {
 
     const segments = await this.database.prepare(`
       SELECT part.position AS part_position, segment.position AS segment_position,
-             segment.kind, segment.text
+             segment.kind, segment.text, segment.language_code AS language,
+             segment.piece, segment.label, segment.times, segment.link
       FROM ${source} publication
       JOIN revision_parts part ON part.revision_id = publication.revision_id
       LEFT JOIN revision_segments segment ON segment.revision_part_id = part.id
@@ -294,7 +300,14 @@ export class D1ContentRepository implements ContentRepository {
     const parts: ContentSegment[][] = Array.from({ length: record.part_count }, () => []);
     for (const segment of segments.results) {
       if (segment.kind && segment.text !== null) {
-        parts[segment.part_position - 1]!.push({ kind: segment.kind, text: segment.text });
+        parts[segment.part_position - 1]!.push({
+          kind: segment.kind,
+          text: segment.text,
+          ...(segment.piece ? { piece: segment.piece, language: segment.language ?? undefined } : {}),
+          ...(segment.label ? { label: segment.label } : {}),
+          ...(segment.times ? { times: segment.times } : {}),
+          ...(segment.link ? { link: segment.link } : {}),
+        });
       }
     }
     return { ...toDuaSummary(record), parts };

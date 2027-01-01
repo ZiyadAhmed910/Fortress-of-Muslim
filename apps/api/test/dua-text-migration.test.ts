@@ -1,12 +1,13 @@
 import Database from 'better-sqlite3';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { indexNextPendingBatch } from '../src/rag';
 import { D1ContentRepository } from '../src/repositories/d1-content-repository';
 // @ts-expect-error -- a plain .mjs tool, without type declarations.
-import { websiteReadings } from '../tools/build-dua-text-migration.mjs';
+import { textHash, websiteReadings } from '../tools/build-dua-text-migration.mjs';
+// @ts-expect-error -- a plain .mjs tool, without type declarations.
+import { compareRecords, compareResponse, newestTextMigration } from '../tools/compare-duas.mjs';
 
 // The migration that brings the canonical duas to the website's text rewrites most of the published
 // Hisn corpus, so it runs here against the real migration chain. The records it is run on are seeded
@@ -33,7 +34,7 @@ const SEED_BEFORE_0006 = `
   );
 `;
 
-type Segment = { kind: string; text: string };
+type Segment = { kind: string; text: string; piece?: string; label?: string; times?: number; link?: string };
 type Reference = { type: string; locator: string };
 type Expected = { id: string; revision: string; published: string; state: string; title: string; segments: Segment[]; references: Reference[] };
 
@@ -63,7 +64,7 @@ const sequenceOf = (id: string) => (id === 'dua.hisn.075a' ? 75 : Number(id.slic
 const { entries } = JSON.parse(readFileSync(resolve(API, '../../pwa-website/data/duas.json'), 'utf8'));
 type Reading = { chapterId: string; title: string; role: string; reference: string; segments: Array<Segment & { language: string; script: string }> };
 const readings = websiteReadings(entries) as Reading[];
-const duasHash = createHash('sha256').update(readFileSync(resolve(API, '../../pwa-website/data/duas.json'))).digest('hex');
+const duasHash = textHash(entries) as string;
 
 const records = expectedRecords();
 // Two that no longer hold what was exported: one with other text, one with a newer revision.
@@ -161,6 +162,32 @@ beforeAll(() => {
   repository = new D1ContentRepository(d1(db));
 });
 
+// What a release is stopped for: somebody changed duas.json and not the database, or the other way round.
+describe('duas.json and the database', () => {
+  it.skipIf(migration.folder === 'drafts')('hold the same text: the newest migration was made from this duas.json', () => {
+    expect(newestTextMigration()?.hash, 'run tools/build-dua-text-migration.mjs, see docs/dua-data.md').toBe(duasHash);
+  });
+
+  it('are compared piece by piece, and one changed letter shows', () => {
+    const served = readings.map((reading, index) => ({
+      id: `dua.hisn.${index + 1}`, sequence: index + 1, title: reading.title, chapterId: reading.chapterId, role: reading.role,
+      segments: reading.segments.map((segment) => ({ ...segment })), references: [{ type: 'primary', locator: reading.reference }],
+    }));
+    expect(compareRecords(served, entries)).toEqual([]);
+    for (const change of [
+      () => { served[4]!.segments[0]!.text += 'x'; },
+      () => { const count = served.flatMap((record) => record.segments as Segment[]).find((segment) => segment.times)!; count.times = 99; },
+      () => { served[9]!.title += '.'; },
+      () => { served[11]!.references[0]!.locator = 'elsewhere'; },
+      () => { served[20]!.segments.pop(); },
+    ]) {
+      const before = compareRecords(served, entries).length;
+      change();
+      expect(compareRecords(served, entries).length).toBeGreaterThan(before);
+    }
+  });
+});
+
 describe('the dua text migration', () => {
   it('is only in migrations/ once it no longer calls itself a draft', () => {
     expect(migration.text.startsWith('-- DRAFT, NOT APPROVED')).toBe(migration.folder === 'drafts');
@@ -177,7 +204,7 @@ describe('the dua text migration', () => {
       const reading = readings[sequenceOf(record.id) - 1]!;
       const dua = (await repository.getPublishedDua(record.id))!;
       expect(dua.title, record.id).toBe(reading.title);
-      expect(dua.parts, record.id).toEqual([reading.segments.map(({ kind, text }) => ({ kind, text }))]);
+      expect(compareResponse(dua, reading), record.id).toEqual([]);
       const evidence = (await repository.getDuaEvidence(record.id))!;
       expect(evidence.references.find((reference) => reference.referenceType === 'primary')?.locator, record.id).toBe(reading.reference);
       expect(evidence.corrections.length, record.id).toBeGreaterThan(0);
@@ -202,13 +229,21 @@ describe('the dua text migration', () => {
     expect(current(EDITED_SINCE)).toBe(`revision.${EDITED_SINCE}.9`);
   });
 
-  it('publishes a complete new dataset, waiting to be embedded', () => {
+  it('raises no verification: a new revision keeps the status, the verifier and the date of the old one', () => {
+    for (const record of records.filter(isRevised)) {
+      expect(db.prepare('SELECT workflow_state AS state, verified_by_external_id AS by, verified_at AS at FROM editorial_record_state WHERE canonical_id = ?').get(record.id), record.id)
+        .toEqual({ state: 'published', by: 'reviewer', at: '2026-07-23 00:00:00' });
+    }
+    expect(migration.text).not.toContain('INSERT INTO review_decisions');
+  });
+
+  it('publishes a complete new dataset, which only the API of the same release starts to embed', () => {
     const current = db.prepare("SELECT id, record_count AS count FROM canonical_dataset_versions WHERE publication_status = 'published'").all() as Array<{ id: string; count: number }>;
     expect(current).toHaveLength(1);
     const items = db.prepare('SELECT COUNT(*) AS n FROM canonical_dataset_items WHERE dataset_version_id = ?').get(current[0]!.id);
     expect(items).toEqual({ n: current[0]!.count });
     expect(db.prepare('SELECT status, indexed_count AS indexed, expected_count AS expected FROM rag_index_state WHERE dataset_version_id = ?').get(current[0]!.id))
-      .toEqual({ status: 'pending', indexed: 0, expected: current[0]!.count });
+      .toEqual({ status: 'ready', indexed: 0, expected: current[0]!.count });
   });
 
   it('finds a reading by its new words, in Arabic without vowel marks and by its chapter\'s aliases', async () => {
@@ -230,7 +265,9 @@ describe('the dua text migration', () => {
       AI: { run: async (_model: string, input: { text: string[] }) => { sent.push(...input.text); return { data: input.text.map(() => [0]) }; } },
       VECTOR_INDEX: { upsert: async (items: Array<{ id: string }>) => { items.forEach((item, index) => texts.set(item.id, sent[index]!)); sent = []; } },
     } as never;
-    while (!('skipped' in await indexNextPendingBatch(env))) { /* one cron tick each */ }
+    let ticks = 0;
+    while (!('skipped' in await indexNextPendingBatch(env))) ticks += 1; // one cron tick each
+    expect(ticks).toBeGreaterThan(0);
     const comments = (id: string, script: string) => (db.prepare(`
       SELECT segment.text FROM canonical_records canonical
       JOIN revision_parts part ON part.revision_id = canonical.current_revision_id

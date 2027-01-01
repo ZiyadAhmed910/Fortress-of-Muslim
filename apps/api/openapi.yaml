@@ -520,6 +520,26 @@ components:
             that introduces a framed reading.
         text:
           type: string
+        piece:
+          type: string
+          enum: [context, heading, count, note, virtue, link]
+          description: >-
+            What a dua's `comment` is: when and how to say it, the name of a block (Morning, Evening),
+            how many times, a note, the reward, or a pointer to a surah or chapter. The Arabic of a
+            piece is the `comment` after it, with the same `piece` and the language `ar`. Absent for the
+            words, their pronunciation and their meaning.
+        language:
+          type: string
+          description: The language of a piece, `en` or `ar`.
+        label:
+          type: string
+          description: What a note or reward is called, when it is not just that.
+        times:
+          type: integer
+          description: The number of a `count`.
+        link:
+          type: string
+          description: Where a `link` leads, `quran:2:255-255` (surah, first and last ayah) or `hisn:28` (chapter).
     DuaSummary:
       type: object
       required: [id, legacyId, sequence, title, readingRole, partCount, verificationStatus, workflowState, verifiedBy, verifiedAt, revisionNumber, publishedAt, canonicalUrl]

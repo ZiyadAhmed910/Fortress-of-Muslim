@@ -1551,7 +1551,8 @@ async function createRevision(context: EditorialContext, canonicalId: string, bo
     context.env.CONTENT_DB.prepare(`
       SELECT part.position AS partPosition, segment.position AS segmentPosition,
              segment.kind, segment.language_code AS languageCode,
-             segment.script_code AS scriptCode, segment.text
+             segment.script_code AS scriptCode, segment.text,
+             segment.piece, segment.label, segment.times, segment.link
       FROM revision_parts part
       JOIN revision_segments segment ON segment.revision_part_id = part.id
       WHERE part.revision_id = ? ORDER BY part.position, segment.position
@@ -1614,12 +1615,13 @@ async function createRevision(context: EditorialContext, canonicalId: string, bo
     const text = corrections.get(`${partPosition}:${segmentPosition}`) ?? String(segment.text);
     statements.push(context.env.CONTENT_DB.prepare(`
       INSERT INTO revision_segments (
-        id, revision_part_id, position, kind, language_code, script_code, text
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        id, revision_part_id, position, kind, language_code, script_code, text, piece, label, times, link
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       `${revisionId}.part.${partPosition}.segment.${segmentPosition}`,
       `${revisionId}.part.${partPosition}`, segmentPosition, segment.kind,
       segment.languageCode, segment.scriptCode, text,
+      segment.piece ?? null, segment.label ?? null, segment.times ?? null, segment.link ?? null,
     ));
   }
   for (const field of changedFieldHashes) {

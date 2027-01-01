@@ -63,7 +63,7 @@ The indexing cron embeds 200 records per minute (raised from 50, which was sized
 
 A dua record has a role (`canonical_reading_roles`, served as `readingRole`): `supplication` is words to recite; `framed` is a narration or instruction containing words to recite, whose narration is a `comment` segment; `instruction` says what to do with no fixed words; `virtue` describes a merit with nothing to recite. Instruction and virtue records have no transliteration segment, because there is nothing to transliterate. A dua without a row reads as `supplication`. Migration `0018` assigned all 268 Hisn readings; roles are not yet editable in the Admin Console.
 
-The website's `duas.json` can be ahead of this copy: its readings are split into more kinds of piece, and corrections land there first. `docs/dua-data.md` describes the format and how `apps/api/tools/build-dua-text-migration.mjs` brings the canonical copy in line.
+This copy and the website's `duas.json` must always say the same. Corrections land in `duas.json`, a migration made by `apps/api/tools/build-dua-text-migration.mjs` carries them here, and `apps/api/tools/compare-duas.mjs` stops every release in which the two differ. A `comment` says in `piece` whether it is context, a heading, a count, a note, a reward or a link, with `label`, `times` and `link` beside it. `docs/dua-data.md` describes the format. A correction made in the Admin Console has to be made in `duas.json` too, or the next release stops.
 
 ## Search Aliases
 
