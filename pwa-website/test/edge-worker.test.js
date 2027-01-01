@@ -149,6 +149,13 @@ describe('the class quiz pages', () => {
     expect(to('/class/about/')).toBe('https://fortressofmuslim.org/class/about');
     for (const path of ['/class', '/class/about', '/class/api/rooms/']) expect(to(path), path).toBe(null);
   });
+
+  it('sends a surah without an ayah to the surah\'s page, and leaves one that does not exist a 404', () => {
+    const to = (path) => canonicalRedirect(new URL(`https://fortressofmuslim.org${path}`));
+    for (const path of ['/quran/93', '/quran/93/']) expect(to(path), path).toBe('https://fortressofmuslim.org/quran/93/1');
+    expect(to('/quran/114')).toBe('https://fortressofmuslim.org/quran/114/1');
+    for (const path of ['/quran/0', '/quran/115', '/quran/007', '/quran/93.pdf', '/quran/93/1']) expect(to(path), path).toBe(null);
+  });
 });
 
 describe('what is published', () => {

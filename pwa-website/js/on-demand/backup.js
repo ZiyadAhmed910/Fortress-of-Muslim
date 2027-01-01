@@ -1,14 +1,15 @@
-import { APP_VERSION } from './constants.js';
-import { state } from './state.js';
-import { toast } from './utils.js';
-import { applySettings } from './settings.js';
-import { filterList } from './home.js';
-import { ASR_METHODS, CALCULATION_METHODS, DEFAULT_ASR_METHOD, DEFAULT_CALCULATION_METHOD, DEFAULT_HIGH_LATITUDE_RULE, HIGH_LATITUDE_RULES } from './prayer-times.js';
-import { scheduleToday as scheduleRemindersToday } from './reminders.js';
-import { activateTasbih, TASBIH_STORAGE_KEY } from './tasbih.js';
-import { readQuranStorage, writeQuranStorage } from './quran.js';
-import { readQuranAudioStorage, writeQuranAudioStorage } from './quran-audio.js';
-import { getArtMotionPreference, setArtMotionPreference } from './art-motion.js';
+// Exporting and importing someone's own data, fetched the first time either is asked for (js/app.js).
+import { APP_VERSION } from '../constants.js';
+import { state } from '../state.js';
+import { toast } from '../utils.js';
+import { applySettings } from '../settings.js';
+import { filterList } from '../home.js';
+import { ASR_METHODS, CALCULATION_METHODS, DEFAULT_ASR_METHOD, DEFAULT_CALCULATION_METHOD, DEFAULT_HIGH_LATITUDE_RULE, HIGH_LATITUDE_RULES } from '../prayer-times.js';
+import { scheduleToday as scheduleRemindersToday } from '../reminders.js';
+import { activateTasbih, TASBIH_STORAGE_KEY } from '../tasbih.js';
+import { readQuranStorage, writeQuranStorage } from '../quran.js';
+import { readQuranAudioStorage, writeQuranAudioStorage } from '../quran-audio.js';
+import { getArtMotionPreference, setArtMotionPreference } from '../art-motion.js';
 
 const BACKUP_KIND = 'fortress-of-muslim-user-data';
 // Kept by js/others/quiz.js, which is not loaded unless the quiz is opened: its stars and answers go

@@ -199,6 +199,13 @@ describe('the screens', () => {
     close();
   });
 
+  it('never tell someone in a longer prayer that the sitting after two rak‘ahs is the last', async () => {
+    const { root, close } = await open(['times', 'dhuhr', '2', 'tashahhud']);
+    expect(root.querySelector('h2').textContent).toBe('Sit for the tashahhud');
+    expect(root.textContent).not.toContain('last sitting');
+    close();
+  });
+
   it('leave an address with nothing at it for the nearest one that has something', async () => {
     for (const [parts, to, screen] of [
       [['wudu', 'nothing'], 'wudu', '.pray-step'], [['times', 'anything'], '', '.pray-home'], [['times'], '', '.pray-home'],

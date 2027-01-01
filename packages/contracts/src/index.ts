@@ -8,6 +8,12 @@ export const CURRENT_DATASET_ID = 'dataset.hisn.legacy.2026-07-11-v2' as const;
 export const contentSegmentSchema = z.object({
   kind: z.enum(['arabic', 'transliteration', 'translation', 'comment']),
   text: z.string(),
+  // What a comment of a dua is. The Arabic of one is the comment after it, with the same piece.
+  piece: z.enum(['context', 'heading', 'count', 'note', 'virtue', 'link']).optional(),
+  language: z.string().optional(),
+  label: z.string().optional(),
+  times: z.number().int().positive().optional(),
+  link: z.string().optional(),
 });
 
 export const editorialWorkflowStateSchema = z.enum([
