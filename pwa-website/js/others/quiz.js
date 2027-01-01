@@ -1,7 +1,5 @@
-// The quiz: five questions a day, practice by topic, and a few quicker ways to play. Everything a
-// person does here stays on their device: there is no account, and nothing is sent anywhere.
-//
-// Opened by the Others shell (js/others.js). The questions are built and checked by tools/quiz.
+// Local quiz progress. tools/quiz builds the questions for the Others menu.
+
 import { escapeHtml } from '../utils.js';
 import { LISTENING_PICTURE } from '../on-demand/dua-artwork.js';
 import { createPlayer, warm } from '../on-demand/sound.js';
@@ -21,7 +19,6 @@ const DOUBLE_TAP_MS = 600;
 // js/on-demand/backup.js says so when a backup has just replaced what is kept here.
 const RESTORED = 'fortress-data-restored';
 
-// The full-screen picture viewer, fetched when there is a picture to open.
 let viewer = null;
 const loadViewer = async () => { viewer ??= await import('./shared-picture-viewer.js'); return viewer; };
 
@@ -65,7 +62,7 @@ const ICONS = {
   right: icon('<path d="m5 12.500 4.500 4.500L19 7.500"/>'),
   wrong: icon('<path d="M7 7l10 10M17 7 7 17"/>'),
 };
-// The eight-point star of the app's own ornament, used to count questions and light up the score.
+
 const STAR_PATH = Array.from({ length: 16 }, (_, i) => {
   const angle = (Math.PI / 8) * i - Math.PI / 2;
   const radius = i % 2 ? 7.1 : 10.6;
@@ -88,7 +85,6 @@ export async function mount(root, ctx) {
   const surahPicture = (n) => `assets/surah-art/${String(n).padStart(3, '0')}.jpg?v=1`;
   const listen = (target, type, handler) => target.addEventListener(type, handler, { signal: ctx.signal });
 
-  // The explanations and sources of these questions, put on them once their topics have arrived.
   const arriving = new Map();
   const explain = (questions) => Promise.all([...new Set(questions.filter((q) => !q.explain).map((q) => q.topic))].map((topic) => {
     if (!arriving.has(topic)) {
@@ -100,7 +96,6 @@ export async function mount(root, ctx) {
   })).catch(() => {});
   const whyText = (question) => question.explain ?? 'The explanation could not load.';
 
-  // The screen on show: something to stop when it goes, and what its keys do.
   let screen = {};
   let changedAt = 0;
   const tooSoon = (event) => event.detail > 0 && performance.now() - changedAt < DOUBLE_TAP_MS;
@@ -127,14 +122,19 @@ export async function mount(root, ctx) {
   };
 
   // ---- Home ----------------------------------------------------------------------------------------
-  // A browser's own lazy loading starts screens ahead, which here is every topic. These wait until
-  // they are nearly in view.
+  // Native lazy loading would start every topic at once.
   const seen = new Set();
   const topicPicture = (topic) => {
     const src = surahPicture(topic.picture);
     return `<img ${seen.has(src) ? `src="${src}"` : `data-src="${src}"`} alt="" width="512" height="512">`;
   };
   function picturesInView() {
+    root.querySelectorAll('.qz-today > img, .qz-topic > img').forEach((img) => {
+      img.addEventListener('error', () => {
+        img.parentElement?.classList.add('qz-no-art');
+        img.remove();
+      }, { once: true });
+    });
     const load = (img) => {
       seen.add(img.dataset.src);
       img.src = img.dataset.src;
@@ -432,7 +432,7 @@ export async function mount(root, ctx) {
       if (questions[i].image) bindPicture(questions[i], { button: recap.querySelector('.qz-picture') });
       const button = recap.querySelector('.qz-play');
       if (!button) return;
-      // One at a time.
+
       button.addEventListener('click', () => players.forEach((other) => { if (other.button !== button && other.button.dataset.state === 'playing') other.button.click(); }));
       players.push({ button, sound: ayahPlayer(button, questions[i].audio) });
     });

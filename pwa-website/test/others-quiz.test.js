@@ -237,6 +237,18 @@ describe('playing', () => {
   });
   afterEach(() => { instance?.unmount(); vi.useRealTimers(); });
 
+  it('keeps a saved quiz playable when home pictures fail offline', () => {
+    for (const selector of ['.qz-today', '.qz-topic']) {
+      const card = root.querySelector(selector);
+      card.querySelector('img').dispatchEvent(new Event('error'));
+      expect(card.querySelector('img')).toBeNull();
+      expect(card.classList.contains('qz-no-art')).toBe(true);
+    }
+    expect(root.querySelectorAll('.qz-topic')).toHaveLength(bank.topics.length);
+    root.querySelector('[data-go="daily"]').click();
+    expect(route).toBe('daily');
+  });
+
   it('shows today’s five, every topic and an age to choose', () => {
     expect(root.querySelectorAll('.qz-topic')).toHaveLength(bank.topics.length);
     expect(root.querySelectorAll('[name="qz-age"]')).toHaveLength(4);

@@ -86,7 +86,12 @@ export async function mount(root, ctx) {
       </article>`;
   }
 
-  const duaAbout = (uid) => ({
+  // This step reuses a recording from another chapter. Its chapter title
+  // describes a different occasion, so use the displayed translation here.
+  const duaAbout = (uid, words) => uid === 'dua-082' ? {
+    title: words.meaning, artist: duaReciter(), album: 'How to pray',
+    artwork: () => pictureOr(null),
+  } : ({
     title: entries.find((entry) => entry.uid === uid)?.title ?? 'How to pray', artist: duaReciter(), album: 'How to pray',
     artwork: (refresh) => pictureOr(duaPictureUrl(uid), refresh),
   });
@@ -97,7 +102,7 @@ export async function mount(root, ctx) {
       const words = duaWords(entries, item.dua, item.part);
       if (!words) return '';
       const track = tracksFor(item.dua, item.part - 1)[0];
-      const button = track ? listen(sound.add(`${item.dua}-${item.part}`, [duaSound(track)], duaAbout(item.dua)), { seconds: track.seconds }) : '';
+      const button = track ? listen(sound.add(`${item.dua}-${item.part}`, [duaSound(track)], duaAbout(item.dua, words)), { seconds: track.seconds }) : '';
       return wordsCard(words, { ...item, button });
     }
     if (item.surah) return `<div data-surah="${item.surah}"></div>`;

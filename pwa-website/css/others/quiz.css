@@ -220,3 +220,7 @@
 @media (prefers-reduced-motion: reduce) {
   .qz *, .qz *::after { transition: none !important; animation: none !important; }
 }
+
+.qz .qz-no-art { background: linear-gradient(130deg, #125351, #081925); min-height: 0; }
+.qz-no-art .qz-today-body { padding-top: 1.25rem; width: 100%; }
+.qz-no-art .qz-topic-label { padding-top: 3rem; }
