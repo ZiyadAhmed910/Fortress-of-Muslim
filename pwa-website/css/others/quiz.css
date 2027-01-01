@@ -119,7 +119,6 @@
 .qz-option-text { min-width: 0; overflow-wrap: anywhere; }
 .qz-mark { display: grid; place-items: center; }
 .qz .qz-mark svg { width: 1.4rem; height: 1.4rem; stroke-width: 2.6; }
-.qz-option:active:not(:disabled) { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 12%, var(--paper-strong)); }
 .qz-option:disabled { cursor: default; opacity: 0.5; }
 .qz .qz-option.is-right { opacity: 1; border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--paper-strong)); }
 .qz .qz-option.is-wrong { opacity: 1; border-color: var(--bad); border-style: dashed; }

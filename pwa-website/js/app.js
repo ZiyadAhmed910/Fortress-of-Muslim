@@ -1,6 +1,6 @@
 import { bindPdfLinks } from './pdf.js';
 import { state } from './state.js';
-import { toast } from './utils.js';
+import { bindPressFeedback, toast } from './utils.js';
 import { els } from './dom.js';
 import { loadDuas } from './data.js';
 import { applySettings, initSettingsNav, refreshStorage, setFontScale, showSettingsCategoryList } from './settings.js';
@@ -42,6 +42,7 @@ async function init() {
   setOpenEntryHandler(openEntry);
   applySettings();
   initSettingsNav();
+  bindPressFeedback();
   bindEvents();
   initHadith();
   initQuran();

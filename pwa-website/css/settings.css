@@ -312,9 +312,6 @@
   box-shadow: inset 0 1px 0 var(--line);
 }
 
-.settings-category-row:active {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
 
 @media (hover: hover) {
   .settings-category-row:hover {
