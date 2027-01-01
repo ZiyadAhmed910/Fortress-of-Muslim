@@ -32,6 +32,7 @@ const legacyQuranUrl = (url) => {
 };
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
   || url.pathname.includes('/data/quran/words-')
+  || url.pathname.endsWith('/data/quran/amiri-quran-v1.woff2')
   // The IndoPak writing style: its text and font, fetched only once someone chooses it.
   || url.pathname.includes('/data/quran/indopak-');
 const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
