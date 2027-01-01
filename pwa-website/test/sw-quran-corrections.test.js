@@ -25,6 +25,7 @@ const publish = () => JSON.stringify(Object.fromEntries(Object.entries(server).m
 function worker() {
   const listeners = {};
   const cache = {
+    delete: async (key) => saved.delete(new URL(key, ORIGIN).href),
     keys: async () => [...saved.keys()].map((url) => ({ url })),
     match: async (key) => {
       const url = new URL(key, `${ORIGIN}/`).href;
@@ -70,6 +71,29 @@ beforeEach(() => {
 });
 
 describe('a saved Quran', () => {
+  it('migrates an existing Amiri download only after a verified Naskh download', async () => {
+    const old = at('amiri-quran-v1.woff2');
+    const file = 'fortress-naskh-v1.woff2';
+    const run = worker();
+    saved.set(old, 'amiri');
+    server[file] = 'naskh font';
+    breaks[at(file)] = 'half';
+    await run();
+    expect(saved.get(old)).toBe('amiri');
+    expect(saved.has(LIST)).toBe(false);
+    delete breaks[at(file)];
+    saved.set(LIST, publish()); // previous worker saw the new manifest
+    await run();
+    expect(saved.has(old)).toBe(false);
+    expect(saved.get(at(file))).toBe('naskh font');
+  });
+
+  it('does not download the font just because an ayah was saved', async () => {
+    server['fortress-naskh-v1.woff2'] = 'naskh font';
+    await worker()();
+    expect(fetched).toEqual(['versions.json', 'surah-32.json']);
+  });
+
   it('has only its corrected surah fetched again, and the open page is told', async () => {
     await worker()();
     expect(saved.get(at('surah-32.json'))).toBe('the corrected ayah');

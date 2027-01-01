@@ -72,7 +72,7 @@ describe('opening the app', () => {
   it('keeps such a page under its own address, so the app does not open to it afterwards', async () => {
     const worker = loadWorker({ cached: { './index.html': 'cached shell' } });
     expect(await worker.navigate('/privacy.html')).toBe('from network');
-    for (const path of ['/credits', '/credits/', '/credits/index.html', '/data/quran/amiri-quran-OFL.txt',
+    for (const path of ['/credits', '/credits/', '/credits/index.html', '/data/quran/fortress-naskh-OFL.txt',
       '/data/quran/indopak-v1/NOTICE.txt', '/data/quran/indopak-tajweed-v1/NOTICE.txt']) {
       expect(await worker.navigate(path), path).toBe('from network');
     }
