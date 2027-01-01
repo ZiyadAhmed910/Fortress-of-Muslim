@@ -27,6 +27,11 @@ class ContentTest {
         )
         for ((query, chapter) in searches) assertTrue(chapter in find(query), query)
         assertEquals(find("أستخيرك"), find("استخيرك"))
+        // A found dua opens at the part that has the words, and at its start when the title has them.
+        fun part(id: Int, query: String) = Search.matchingPart(content.duas.first { it.id == id }, Search.normalize(query)) + 1
+        assertEquals(8, part(28, "سبحان الله"))
+        assertEquals(1, part(28, "before sleeping"))
+        assertEquals(1, part(28, ""))
         assertEquals("له الملك وله الحمد", Search.normalize("لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ"))
     }
 

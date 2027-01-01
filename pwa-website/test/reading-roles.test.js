@@ -175,6 +175,13 @@ describe('the morning and evening remembrances', () => {
     }
   });
 
+  it('name the lines of the evening as well as those of the morning', () => {
+    const chapter = data.entries.find((entry) => entry.id === 27);
+    const html = partHtml(chapter.parts[4], 'supplication');
+    expect(html.match(/>Pronunciation</g)).toHaveLength(2);
+    expect(html.match(/>Meaning</g)).toHaveLength(2);
+  });
+
   it('print both in full where the words change', () => {
     for (const number of [4, 5, 7, 8, 16, 17]) {
       const kinds = chapter.parts[number - 1];

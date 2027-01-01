@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { enrichEntry, findMatch, matchesSearch, normalizeSearch } from '../js/categories.js';
+import { enrichEntry, findMatch, matchesSearch, matchingPart, normalizeSearch } from '../js/categories.js';
 
 const entries = JSON.parse(readFileSync(resolve(process.cwd(), 'data/duas.json'), 'utf8')).entries.map(enrichEntry);
 const find = (query) => entries.filter((entry) => matchesSearch(entry, normalizeSearch(query))).map((entry) => entry.id);
@@ -63,6 +63,14 @@ describe('marking what was found in a title', () => {
     const match = findMatch(text, normalizeSearch(query));
     return match && text.slice(...match);
   };
+
+  it('opens a dua at the part that has the words, and at its start when the title has them', () => {
+    const part = (id, query) => matchingPart(entries.find((entry) => entry.id === id), normalizeSearch(query)) + 1;
+    expect(part(28, 'سبحان الله')).toBe(8);
+    expect(part(28, 'before sleeping')).toBe(1);
+    expect(part(28, '')).toBe(1);
+    for (const entry of entries) expect(matchingPart(entry, normalizeSearch('allah'))).toBeLessThan(entry.parts.length);
+  });
 
   it('marks the words as they are written', () => {
     expect(marked('Before sleeping', 'SLEEP')).toBe('sleep');

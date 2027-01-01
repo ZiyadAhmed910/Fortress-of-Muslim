@@ -37,7 +37,7 @@ import org.fortressofmuslim.app.ui.quran.SurahScreen
 /** Navigation for the whole app. Routes double as deep-link targets from shortcuts and reminders. */
 object Routes {
     fun duas(group: String = "all") = "duas?group=$group"
-    fun dua(id: Int, group: String = "all") = "dua/$id?group=$group"
+    fun dua(id: Int, group: String = "all", part: Int = 0) = "dua/$id?group=$group&part=$part"
     fun surah(n: Int, ayah: Int = 0) = "surah/$n?ayah=$ayah"
 }
 
@@ -116,12 +116,13 @@ fun AppRoot(pendingScreen: MutableStateFlow<String?>) {
                 arguments = listOf(navArgument("group") { type = NavType.StringType; defaultValue = "all" }),
             ) { entry -> DuaListScreen(nav, entry.arguments?.getString("group") ?: "all") }
             composable(
-                "dua/{id}?group={group}",
+                "dua/{id}?group={group}&part={part}",
                 arguments = listOf(
                     navArgument("id") { type = NavType.IntType },
                     navArgument("group") { type = NavType.StringType; defaultValue = "all" },
+                    navArgument("part") { type = NavType.IntType; defaultValue = 0 },
                 ),
-            ) { entry -> DuaReaderScreen(nav, entry.arguments!!.getInt("id"), entry.arguments?.getString("group") ?: "all") }
+            ) { entry -> DuaReaderScreen(nav, entry.arguments!!.getInt("id"), entry.arguments?.getString("group") ?: "all", entry.arguments!!.getInt("part")) }
             composable("quran") { QuranScreen(nav) }
             composable(
                 "surah/{n}?ayah={ayah}",

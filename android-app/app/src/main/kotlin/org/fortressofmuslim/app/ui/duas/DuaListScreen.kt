@@ -176,7 +176,7 @@ fun DuaListScreen(nav: NavHostController, initialGroup: String, plain: Boolean =
         itemsIndexed(list.take(visible), key = { _, d -> d.id }) { i, dua ->
             DuaRow(
                 "${dua.id}. ${dua.title}", rowMeta(dua), dua.id in s.favouriteDuas,
-                onOpen = { nav.navigate(Routes.dua(dua.id, if (query.isBlank()) effective else "all")) },
+                onOpen = { nav.navigate(Routes.dua(dua.id, if (query.isBlank()) effective else "all", Search.matchingPart(dua, Search.normalize(query)))) },
                 onStar = { app.settings.toggleFavouriteDua(dua.id) },
                 modifier = Modifier.padding(top = if (i == 0) 0.dp else 0.55.rd),
             )

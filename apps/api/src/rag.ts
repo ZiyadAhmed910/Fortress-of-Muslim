@@ -1,6 +1,7 @@
 import type { ContentSegment, Dua, Hadith } from '@fortress/contracts';
 import type { ContentRepository, RagFilters } from './repositories/content-repository';
 import { parseExactHadithReference } from './rag-reference';
+import { createQuoter, quoteFromSources } from './rag-quotes';
 import { detectAskIntent, type AskIntent } from './rag-intent';
 import { expandRetrievalQuery } from './rag-synonyms';
 import { ayahRerankText, quranCandidates } from './quran-search';
@@ -90,6 +91,11 @@ const GENERATION_SYSTEM_PROMPT = 'You are the Fortress of Muslim canonical sourc
   + 'do not explain, apologise or summarise what they do contain. Keep the answer concise and do '
   + 'not provide medical, '
   + 'legal, or religious verdicts. '
+  + 'When the question is what to say, give the whole supplication of the context that fits best, '
+  + 'copied exactly and not shortened: its arabic on a line of its own, then its transliteration and '
+  + 'its translation, and say when or how often where the context does. A heading such as Morning or '
+  + 'Evening names the lines after it: use only the ones that were asked for. A note or a reward is '
+  + 'about the supplication and is not part of it. '
   + 'Formatting, which is enforced: keep it short, with no headings and no bullet points. Every '
   + 'sentence that states something must carry a bracketed citation such as [1]. Arabic you are '
   + 'quoting from a source may stand on its own line without one -- it is that source speaking. An '
@@ -451,10 +457,16 @@ function rerankText(candidate: GroundedRecord) {
     const verse = asAyah(candidate.record);
     return ayahRerankText(verse.surahName, verse.surah, verse.ayah, verse.translation).slice(0, 1_200);
   }
-  const segments = candidate.contentType === 'dua'
+  const english = englishSegments(candidate.contentType === 'dua'
     ? (candidate.record as Dua).parts.flat()
-    : (candidate.record as Hadith).segments;
-  const body = englishSegments(segments).map(segmentText).join(' ');
+    : (candidate.record as Hadith).segments);
+  // The meaning first, then when to say it. Notes, rewards and counts are left out where there is a
+  // meaning: a long note about a second narration put the dua for entering the mosque behind the one
+  // for leaving it. A reading with nothing to recite is its comments.
+  const said = english.filter((segment) => segment.kind === 'translation');
+  const body = (said.length
+    ? [...said, ...english.filter((segment) => segment.piece === 'context' || segment.piece === 'heading')]
+    : english).map(segmentText).join(' ');
   return `${candidate.record.title}. ${body}`.slice(0, 1_200);
 }
 
@@ -992,6 +1004,8 @@ export function streamAnswer(
         const contexts = prepared.grounded
           .map((item, index) => contextBlock(item.record, item.contentType, index + 1))
           .join('\n\n');
+        const arabic = arabicTexts(prepared.grounded);
+        const quoter = createQuoter(arabic, question);
         let answer = '';
         let generated = true;
         let rejectedText: string | null = null;
@@ -1009,22 +1023,24 @@ export function streamAnswer(
           // streaming it would flash "NO_ANSWER" at the reader before the replacement landed.
           let held = '';
           let streaming = false;
+          const pass = (text: string) => { if (text) send('delta', { text }); };
           for await (const chunk of readModelStream(stream)) {
             const text = extractDeltaText(chunk);
             if (!text) continue;
             answer += text;
             if (streaming) {
-              send('delta', { text });
+              pass(quoter.push(text));
               continue;
             }
             held += text;
             if (NO_ANSWER.startsWith(held.trim().slice(0, NO_ANSWER.length)) && held.trim().length < NO_ANSWER.length) continue;
             if (held.trim().startsWith(NO_ANSWER)) continue;
             streaming = true;
-            send('delta', { text: held });
+            pass(quoter.push(held));
             held = '';
           }
-          if (!streaming && held && !held.trim().startsWith(NO_ANSWER)) send('delta', { text: held });
+          if (!streaming && held && !held.trim().startsWith(NO_ANSWER)) pass(quoter.push(held));
+          pass(quoter.end());
         } catch (error) {
           console.error(JSON.stringify({ event: 'rag_stream_failed', datasetId: prepared.dataset.id, message: errorMessage(error) }));
           answer = '';
@@ -1050,6 +1066,8 @@ export function streamAnswer(
           answer = groundedFallback(sources);
           generated = false;
           send('replace', { answer });
+        } else {
+          answer = quoteFromSources(answer, arabic, question);
         }
         if (generated) await recordModelUse(env.CONTENT_DB, prepared.chosen.model);
         await logAskQuery(env, {
@@ -1140,6 +1158,8 @@ async function generateGroundedAnswer(
       answer = groundedFallback(sources);
       generated = false;
       model = null;
+    } else {
+      answer = quoteFromSources(answer, arabicTexts(grounded), question);
     }
   } catch (error) {
     console.error(JSON.stringify({ event: 'rag_generation_failed', datasetId: dataset.id, message: errorMessage(error) }));
@@ -1504,6 +1524,19 @@ async function logAskQuery(env: Bindings, entry: {
   }
 }
 
+const PIECE_NAMES: Record<string, string> = {
+  context: 'when and how', heading: 'heading', count: 'how many times', note: 'note', virtue: 'reward',
+};
+
+/** Every Arabic text of a source, each on its own: a quotation may not run from one into the next. */
+function arabicTexts(grounded: GroundedRecord[]) {
+  return grounded.flatMap((item) => {
+    if (item.contentType === 'quran') return [asAyah(item.record).arabic];
+    const segments = item.contentType === 'dua' ? (item.record as Dua).parts.flat() : (item.record as Hadith).segments;
+    return segments.filter((segment) => /\p{Script=Arabic}/u.test(segment.text)).map((segment) => segment.text);
+  });
+}
+
 function contextBlock(record: AskRecord, contentType: 'dua' | 'hadith' | 'quran', index: number) {
   if (contentType === 'quran') {
     const verse = asAyah(record);
@@ -1524,7 +1557,11 @@ function contextBlock(record: AskRecord, contentType: 'dua' | 'hadith' | 'quran'
   const segments = contentType === 'dua'
     ? (record as Dua).parts.flat()
     : (record as Hadith).segments;
-  const text = segments.map((segment) => `${segment.kind}: ${normalizeLegacyTypography(segment.text)}`).join('\n').slice(0, 8_000);
+  // A dua's comments say what they are. Their Arabic is left out: it is narration, not the words to say.
+  const text = segments
+    .filter((segment) => !(segment.piece && !/\p{Script=Latin}/u.test(segment.text)) && segment.piece !== 'link')
+    .map((segment) => `${PIECE_NAMES[segment.piece ?? ''] ?? segment.kind}: ${normalizeLegacyTypography(segmentText(segment))}`)
+    .join('\n').slice(0, 8_000);
   const summary = contentType === 'hadith' ? hadithReference(record as Hadith) : record.title;
   return `[${index}] ${record.title}\nReference: ${summary}\nVerification: ${record.verificationStatus}\n${text}`;
 }

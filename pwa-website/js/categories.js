@@ -139,6 +139,15 @@ export function matchesSearch(entry, query) {
   return entry.searchText.includes(query) || (query.length > 7 && entry.searchJoined.includes(joined(query)));
 }
 
+/** The part to open for what was typed: the first that has it, or the first of all when the title or a tag does. */
+export function matchingPart(entry, query) {
+  if (!query || normalizeSearch(entry.title).includes(query)) return 0;
+  return Math.max(0, entry.parts.findIndex((part) => {
+    const words = normalizeSearch(`${partWords(part)} ${countInWords(part)}`);
+    return words.includes(query) || (query.length > 7 && joined(words).includes(joined(query)));
+  }));
+}
+
 /** Where `query`, already normalised, stands in `text` as it is written: [start, end], or null. */
 export function findMatch(text, query) {
   let folded = '';

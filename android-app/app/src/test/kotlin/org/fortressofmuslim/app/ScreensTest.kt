@@ -77,6 +77,8 @@ class ScreensTest(private val name: String, private val route: String, private v
             "20-dua-istikhara" to "dua/26?group=all",
             "21-dua-before-sleep" to "dua/28?group=all",
             "22-dua-guidance" to "dua/131?group=all",
+            "23-dua-evening" to "dua/27?group=all&part=4",
+            "24-dua-recite-surahs" to "dua/28?group=all&part=11",
             // Last: the settings sheet stays open for whatever is drawn after it.
             "18-settings" to "settings",
         ).flatMap { (n, r) -> listOf(arrayOf(n, r, "dark"), arrayOf(n, r, "light")) }
