@@ -50,7 +50,7 @@ async function run(type) {
 
 beforeEach(() => {
   stores = new Map([[OLD, new Map()], ['fortress-quran-v1', new Map([[`${ORIGIN}/data/quran/surah-2.json`, 'saved']])]]);
-  lost = '';
+  lost = null;
 });
 
 describe('an update', () => {
