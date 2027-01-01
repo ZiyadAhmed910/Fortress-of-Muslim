@@ -1835,6 +1835,10 @@ uploading to Bluehost.
   stay in view.
 - It moved to `js/on-demand/walkthrough.js` and is fetched only when it is shown, so what every visitor downloads
   is 7 KB lighter than before instead of over its 500 KB budget. `js/onboarding.js` decides when to show it.
+- Tab stays inside its card, arrow keys no longer also move the page behind it, each new step is read out by a
+  screen reader, and focus goes back to where it was at the end.
+- It no longer says that every dua has a recording (219 of the 268 readings do), or that Settings > Data saves the
+  Quran recitation (it saves the duas; a surah is saved from its own page).
 
 ### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
 
