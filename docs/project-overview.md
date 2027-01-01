@@ -208,6 +208,8 @@ never take the offline content down with them. Shows its own display version (re
 What it actually contains today:
 
 - **Duas** — 132 Hisn al-Muslim chapters / 268 readings bundled locally (`pwa-website/data/duas.json`).
+  The API, MCP and Ask read a second copy in D1; `apps/api/tools/compare-duas.mjs` stops a release when the
+  two differ (`docs/dua-data.md`).
   Categories and moods are read from curated fields on each entry. They used to be inferred by
   keyword-matching the text, which put 58% of assignments in the wrong place (a dua for wearing new
   clothes was filed as healing recitation because its translation contains "protection"); that
@@ -331,7 +333,8 @@ Not started. Planned after the PWA and API contracts stabilize.
 ```text
 canonical_records (stable identity, e.g. dua.hisn.001)
   -> content_revisions (immutable; a correction creates a new one, never mutates)
-    -> revision_parts -> revision_segments (arabic / transliteration / translation / comment)
+    -> revision_parts -> revision_segments (arabic / transliteration / translation / comment;
+       a dua's comment says in `piece` whether it is context, heading, count, note, virtue or link)
   -> editorial_record_state (current workflow_state + verification_status)
   -> canonical_publications (which revision is live, joined into canonical_dataset_versions)
   -> canonical_reading_roles (dua only: supplication / framed / instruction / virtue)
