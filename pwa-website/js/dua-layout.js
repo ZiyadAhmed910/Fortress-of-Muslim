@@ -55,6 +55,8 @@ export function partHtml(part, role = 'supplication') {
   const shown = new Set();
   return orderedPieces(part, role).map((segment) => {
     const html = piece(segment, shown, recited(role));
+    // Under a heading a new text starts, such as the evening one, and its lines are named again.
+    if (segment.kind === 'heading') shown.clear();
     if (segment.kind !== 'context' || !isLeadIn(segment)) shown.add(segment.kind);
     return html;
   }).join('');

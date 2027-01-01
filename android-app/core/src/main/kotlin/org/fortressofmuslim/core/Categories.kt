@@ -59,6 +59,14 @@ object Search {
     /** A count is written "3 times"; people also search for it in words. */
     private val numbers = mapOf(3 to "three", 4 to "four", 7 to "seven", 10 to "ten", 33 to "thirty three", 34 to "thirty four", 100 to "one hundred")
 
+    private fun words(part: List<DuaSegment>): String =
+        part.joinToString(" ") { seg -> listOfNotNull(seg.text, seg.arabic, seg.label, numbers[seg.times]?.plus(" times")).joinToString(" ") }
+
+    /** The part to open for what was typed (normalised): the first that has it, or the first of all when the title does. */
+    fun matchingPart(dua: Dua, query: String): Int =
+        if (query.isEmpty() || query in normalize(dua.title)) 0
+        else dua.parts.indexOfFirst { matches(normalize(words(it)), query) }.coerceAtLeast(0)
+
     fun duaText(dua: Dua): String = normalize(
         buildString {
             append(dua.title).append(' ').append(dua.titleArabic).append(' ').append(dua.id).append(' ')

@@ -83,12 +83,12 @@ private val roleNotes = mapOf(
  * then on to the neighbouring dua in the list the person came from; a sideways swipe does the same.
  */
 @Composable
-fun DuaReaderScreen(nav: NavHostController, id: Int, group: String) {
+fun DuaReaderScreen(nav: NavHostController, id: Int, group: String, firstPart: Int = 0) {
     val app = FortressApp.instance
     val s by app.settings.state.collectAsStateWithLifecycle()
     val list = remember(group) { duasInGroup(app.content.duas, group, s).ifEmpty { app.content.duas } }
     var index by rememberSaveable { mutableIntStateOf(list.indexOfFirst { it.id == id }.coerceAtLeast(0)) }
-    var part by rememberSaveable { mutableIntStateOf(0) }
+    var part by rememberSaveable { mutableIntStateOf(firstPart) }
     val dua = list[index.coerceIn(0, list.lastIndex)]
     val parts = dua.parts.size.coerceAtLeast(1)
     val context = LocalContext.current
@@ -193,7 +193,8 @@ private fun ReaderCard(
         DuaAudio(dua, part)
         // .dua-content: a 1.25rem gap between the role note and each segment.
         Column(verticalArrangement = Arrangement.spacedBy(1.25.rd)) {
-            roleNotes[role]?.let { (label, detail) -> Panel(label, detail, null, fs, arabicScale, gold = role == "virtue") }
+            val leadsOn = role == "instruction" && dua.parts.getOrNull(part).orEmpty().any { it.kind == "link" }
+            roleNotes[role]?.let { (label, detail) -> Panel(label, if (leadsOn) "What to do here. The link below opens the words." else detail, null, fs, arabicScale, gold = role == "virtue") }
             Pieces(dua.parts.getOrNull(part).orEmpty(), role, fs, arabicScale, onLink)
         }
     }
@@ -207,7 +208,8 @@ private fun Pieces(part: List<DuaSegment>, role: String, fs: Float, arabicScale:
     val words = DuaLayout.recited(role)
     val pieces = remember(part, role) { DuaLayout.ordered(part, role) }
     pieces.forEachIndexed { i, seg ->
-        val first = pieces.take(i).none { it.kind == seg.kind && !DuaLayout.isLeadIn(it) }
+        // Under a heading a new text starts, such as the evening one, and its lines are named again.
+        val first = pieces.take(i).takeLastWhile { it.kind != "heading" }.none { it.kind == seg.kind && !DuaLayout.isLeadIn(it) }
         when {
             DuaLayout.isLeadIn(seg) -> Beside(seg, p.muted, fs, arabicScale)
             seg.kind == "context" -> Panel(if (first) "When and how" else null, seg.text, seg.arabic, fs, arabicScale)

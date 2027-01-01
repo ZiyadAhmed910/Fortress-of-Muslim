@@ -4,7 +4,7 @@ import { els } from './dom.js';
 import { escapeHtml } from './utils.js';
 import { applyFilters, shouldUseFavouriteFilter } from './filters.js';
 import { applySettings, updateAdvancedNavActive } from './settings.js';
-import { CATEGORY_GROUPS, countByGroup, countByMood, DEFAULT_MOOD, filterEntryByGroup, MOOD_GROUPS, QUICK_FILTERS, groupLabel, findMatch, normalizeSearch } from './categories.js';
+import { CATEGORY_GROUPS, countByGroup, countByMood, DEFAULT_MOOD, filterEntryByGroup, MOOD_GROUPS, QUICK_FILTERS, groupLabel, findMatch, matchingPart, normalizeSearch } from './categories.js';
 
 let openEntryHandler = () => {};
 
@@ -87,7 +87,8 @@ export function renderList() {
     button.addEventListener('click', () => {
       // Opening a dua by its address swaps state.filtered for all of them under this list.
       state.filtered = listed;
-      openEntryHandler(Number(button.dataset.open));
+      const index = Number(button.dataset.open);
+      openEntryHandler(index, matchingPart(listed[index], normalizeSearch(els.searchInput.value)));
     });
   });
   els.duaList.querySelectorAll('[data-fav]').forEach((button) => {

@@ -51,7 +51,7 @@ export function renderReader() {
   renderDuaAudio(entry, state.currentPart);
   els.duaContent.dataset.role = role;
   els.duaContent.innerHTML = (note
-    ? `<div class="segment ${role === 'virtue' ? 'virtue' : 'context'}"><span class="segment-label">${note.label}</span><p>${note.detail}</p></div>`
+    ? `<div class="segment ${role === 'virtue' ? 'virtue' : 'context'}"><span class="segment-label">${note.label}</span><p>${(role === 'instruction' && part.some((piece) => piece.kind === 'link') && note.linked) || note.detail}</p></div>`
     : '')
     + partHtml(part, role);
   syncAddress();
@@ -60,7 +60,7 @@ export function renderReader() {
 
 /** The two kinds of reading with no words to recite say so first (js/dua-layout.js lays out the rest). */
 const ROLE_NOTES = {
-  instruction: { label: 'Guidance', detail: 'What to do here. There are no set words to recite.' },
+  instruction: { label: 'Guidance', detail: 'What to do here. There are no set words to recite.', linked: 'What to do here. The link below opens the words.' },
   virtue: { label: 'Hadith', detail: 'Something the Prophet (ﷺ) taught, not words to recite.' },
 };
 
