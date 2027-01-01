@@ -165,7 +165,10 @@ describe('a recording fetched before it is played', () => {
 
     const played = await worker.fetch(get('/duas/v1/dua-001/1.mp3?intent=play'), env, ctx);
     await settle();
-    expect(played.status).toBe(204);
+    expect(played.status).toBe(200);
+    // The browser keeps it, as it keeps the file: heard again from the phone, it is not counted again.
+    expect(played.headers.get('cache-control')).toContain('immutable');
+    expect(await played.text()).toBe('');
     expect(played.headers.get('access-control-allow-origin')).toBe('*');
     expect(tallies.map((row) => row.slice(1))).toEqual([['duas/v1/dua-001/1.mp3', 'play']]);
   });
@@ -173,7 +176,7 @@ describe('a recording fetched before it is played', () => {
   it('counts nothing for a file that is not there, or for the Quran', async () => {
     const { env, ctx, tallies, settle } = fakeEnv();
     expect((await worker.fetch(get('/duas/v1/made-up.mp3?intent=play'), env, ctx)).status).toBe(404);
-    expect((await worker.fetch(get('/quran/Alafasy_128kbps/001001.mp3?intent=play'), env, ctx)).status).toBe(204);
+    expect((await worker.fetch(get('/quran/Alafasy_128kbps/001001.mp3?intent=play'), env, ctx)).status).toBe(200);
     await settle();
     expect(tallies).toHaveLength(0);
   });

@@ -26,7 +26,10 @@ const FIRST_PART = 128 * 1024;
 const begun = new Set();
 let queue = [];
 let unheard = 0;
-let inFlight = null; // { url, controller }: one at a time, so that the likeliest is never held up by the next
+let inFlight = null; // { url, controller, done }: one at a time, so that the likeliest is never held up by the next
+const counted = new Set(); // urls whose play the media host already knows of
+// No sound this long after it was asked for: something is wrong, and the person is told.
+const GIVE_UP_MS = 30_000;
 
 /** How much may be fetched ahead on this connection, or null for nothing. */
 export function allowance(nav = navigator) {
@@ -53,12 +56,17 @@ export function warm(sounds) {
 }
 
 function next(allowed) {
-  if (allowed && queue.length && !inFlight && unheard < UNHEARD_LIMIT) bring(queue.shift(), allowed);
+  if (!allowed || !queue.length || inFlight || unheard >= UNHEARD_LIMIT) return;
+  const sound = queue.shift();
+  const mine = { url: sound.url, controller: new AbortController() };
+  inFlight = mine;
+  mine.done = bring(sound, allowed, mine.controller).finally(() => {
+    inFlight = null;
+    next(allowed);
+  });
 }
 
-async function bring(sound, allowed) {
-  const controller = new AbortController();
-  inFlight = { url: sound.url, controller };
+async function bring(sound, allowed, controller) {
   try {
     // Saved on this device already: the service worker answers it at once.
     if (sound.ahead && typeof caches !== 'undefined' && await caches.match(sound.url)) return;
@@ -75,9 +83,6 @@ async function bring(sound, allowed) {
   } catch {
     // Left for the player, which has its own second source and its own words for what went wrong.
     if (!controller.signal.aborted) missing.add(sound.url);
-  } finally {
-    inFlight = null;
-    next(allowed);
   }
 }
 
@@ -100,29 +105,58 @@ function keep(url, blob) {
 
 /** Points a player at this sound: at the copy that is already here, or at its own address. */
 export function load(audio, sound) {
-  const src = take(sound);
+  const { url } = asSound(sound);
+  const coming = inFlight?.url === url ? inFlight : null;
+  point(audio, url, take(sound));
+  if (!coming) return;
+  // Pressed while it is on its way. Both go on, and whichever is here first is heard: giving up the
+  // one under way made a slow host start again, and the browser holds the second back until then.
+  const heard = () => coming.controller.abort();
+  audio.addEventListener('playing', heard, { once: true });
+  coming.done.then(() => {
+    audio.removeEventListener('playing', heard);
+    const src = here(asSound(sound));
+    if (!src || audio.paused || audio.readyState > 2 || audio.getAttribute('src') !== url) return;
+    point(audio, url, src);
+    audio.play().catch(() => {});
+  });
+}
+
+function point(audio, url, src) {
   // A first part was fetched as a file any page may read. The browser keeps such files apart from what
   // a player asks for in the usual way, and only shares them with one that asks the same way.
-  if (begun.has(asSound(sound).url) && !src.startsWith('blob:')) audio.setAttribute('crossorigin', 'anonymous');
+  if (begun.has(url) && !src.startsWith('blob:')) audio.setAttribute('crossorigin', 'anonymous');
   else audio.removeAttribute('crossorigin');
   audio.src = src;
 }
+
+const here = ({ url, ahead }) => ready.get(url)?.src ?? (begun.has(url) ? ahead ?? url : null);
 
 /** The address to play for this sound, now. */
 export function take(sound) {
   const { url, ahead, played } = asSound(sound);
   unheard = 0;
   missing.delete(url);
-  const here = ready.get(url) ?? (begun.has(url) ? { src: ahead ?? url } : null);
-  if (!here) {
-    // Half here is no use to a player. Its own request streams, and starts sooner on a free line.
+  const src = here({ url, ahead });
+  // Its own address counts by itself, and a phone keeps a file it has fetched, so a dua heard again
+  // is not counted again. One fetched ahead is held to the same.
+  if (src && played && !counted.has(url)) fetch(played, { keepalive: true }).catch(() => {});
+  counted.add(url);
+  if (!src) {
+    // The line is for this sound now, and not for those that were to come after it.
     queue = [];
-    inFlight?.controller.abort();
+    if (inFlight?.url !== url) inFlight?.controller.abort();
     return url;
   }
-  if (ready.delete(url)) ready.set(url, here);
-  if (played) fetch(played, { keepalive: true }).catch(() => {});
-  return here.src;
+  const kept = ready.get(url);
+  if (ready.delete(url)) ready.set(url, kept);
+  return src;
+}
+
+/** Calls `late` if `audio` has made no sound in this long. Returns what calls that off. */
+export function watch(audio, late) {
+  const timer = setTimeout(() => { if (!audio.paused) late(); }, GIVE_UP_MS);
+  return () => clearTimeout(timer);
 }
 
 // ---- What the lock screen says ----------------------------------------------------------------------
@@ -170,34 +204,44 @@ export function createPlayer({ signal, onState = () => {}, onFail = () => {} } =
   audio.preload = 'none';
   let now = null; // { key, sounds, about, otherSource, index, tried }
   let state = '';
+  let mine = false; // whether the lock screen is this player's: it is whichever started last's
+  let calm = () => {};
+  let told = 0;
   const say = (next) => {
     state = next;
+    calm();
+    if (next === 'loading') calm = watch(audio, failing);
     if (now) onState(now.key, next, now.index);
-    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = { playing: 'playing', loading: 'playing', paused: 'paused' }[next] ?? 'none';
+    if (mine && 'mediaSession' in navigator) navigator.mediaSession.playbackState = { playing: 'playing', loading: 'playing', paused: 'paused' }[next] ?? 'none';
   };
 
   function start(sound) {
+    mine = true;
     say('loading');
     load(audio, sound);
     audio.play().catch(() => {});
   }
   function step() {
-    const mine = now;
-    const { index } = now;
     now.tried = false;
-    const about = typeof now.about === 'function' ? now.about(index) : now.about;
-    start(now.sounds[index]);
-    if (about) announce(about, () => now === mine && now.index === index);
+    start(now.sounds[now.index]);
+    tell();
+  }
+  function tell() {
+    told += 1;
+    const turn = told;
+    const about = typeof now.about === 'function' ? now.about(now.index) : now.about;
+    if (about) announce(about, () => mine && now && told === turn);
   }
   function stop() {
     if (!now) return;
     const { key } = now;
     now = null;
     state = '';
+    calm();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
-    if ('mediaSession' in navigator) {
+    if (mine && 'mediaSession' in navigator) {
       navigator.mediaSession.metadata = null;
       navigator.mediaSession.playbackState = 'none';
     }
@@ -209,6 +253,10 @@ export function createPlayer({ signal, onState = () => {}, onFail = () => {} } =
     // One recitation at a time across the app: js/quran-audio.js and js/dua-audio.js listen for this
     // and stop, and the lock screen's buttons go to whichever started last.
     document.dispatchEvent(new CustomEvent('fortress:audio-start', { detail: audio }));
+    if (!mine && now) {
+      mine = true;
+      tell();
+    }
     if (!('mediaSession' in navigator)) return;
     for (const [action, handler] of Object.entries({ play: resume, pause: () => audio.pause(), stop, previoustrack: null, nexttrack: null })) {
       try {
@@ -216,7 +264,11 @@ export function createPlayer({ signal, onState = () => {}, onFail = () => {} } =
       } catch { /* Not every browser has every button. */ }
     }
   });
-  document.addEventListener('fortress:audio-start', (event) => { if (event.detail !== audio) audio.pause(); }, { signal });
+  document.addEventListener('fortress:audio-start', (event) => {
+    if (event.detail === audio) return;
+    mine = false;
+    audio.pause();
+  }, { signal });
   audio.addEventListener('playing', () => {
     if (!now) return;
     say('playing');
@@ -232,14 +284,15 @@ export function createPlayer({ signal, onState = () => {}, onFail = () => {} } =
       step();
     } else stop();
   });
-  audio.addEventListener('error', () => {
+  audio.addEventListener('error', failing);
+  function failing() {
     if (!now || !audio.getAttribute('src')) return;
     const other = now.tried ? null : now.otherSource?.(asSound(now.sounds[now.index]).url);
     now.tried = true;
     if (other) return start(other);
     stop();
     onFail();
-  });
+  }
   signal?.addEventListener('abort', stop);
 
   return {
@@ -253,8 +306,9 @@ export function createPlayer({ signal, onState = () => {}, onFail = () => {} } =
     stop,
     /** Changes what the lock screen says while a sound is on: a quiz names the surah once it is answered. */
     describe(about) {
-      const mine = now;
-      if (mine) announce(about, () => now === mine);
+      if (!now) return;
+      now.about = about;
+      if (mine) tell();
     },
     get key() { return now?.key ?? null; },
     get state() { return state; },
@@ -269,5 +323,6 @@ export function forget() {
   begun.clear();
   ready.clear();
   missing.clear();
+  counted.clear();
   unheard = 0;
 }

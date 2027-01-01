@@ -96,7 +96,7 @@ describe('offline playback in the service worker', () => {
   });
 
   it('leaves the download request itself to the network, so it is counted', () => {
-    expect(SW).toMatch(/isDuaRecitation\(url\) && !url\.search/);
+    expect(SW).toMatch(/isDuaRecitation\(url\) && \(!url\.search \|\| url\.search === '\?intent=ahead'\)/);
   });
 
   // The range cutter, lifted out of sw.js and run on its own.

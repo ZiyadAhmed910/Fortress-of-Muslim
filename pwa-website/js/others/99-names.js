@@ -53,7 +53,8 @@ export function foldForSearch(text) {
   return String(text).normalize('NFD')
     .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '')
     .toLowerCase()
-    .replace(/ٱ/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    // The last of each is the letter an Urdu or Persian keyboard types.
+    .replace(/ٱ/g, 'ا').replace(/[ىےی]/g, 'ي').replace(/[ةھہ]/g, 'ه').replace(/ک/g, 'ك')
     .replace(/[^\p{L}\p{N} ]|\p{Lm}/gu, '')
     .replace(/\s+/g, ' ').trim();
 }
@@ -61,7 +62,7 @@ export function foldForSearch(text) {
 // People write a name many ways: Ar-Rahman or Al-Rahman, Raheem or Rahim, Noor or Nur, رحمان or الرحمن.
 // Both the name and the search are brought down to what those share. "Yā" and the article go, long vowels
 // and doubled letters become single, and in Arabic the alifs and hamzas, which are written or left out by
-// habit, go too.
+// habit, go too. Letters that English spellings swap become one: Rehman, Momin, Musavvir, Gafoor, Razzak.
 const ARTICLE = /^(?:ya\s+)?(?:a(?:l|r|s|sh|t|th|d|dh|z|n|dz)[\s-]+)?(?=.{2})/;
 function sound(text) {
   const plain = String(text).normalize('NFD').replace(/[\u0300-\u036f]|\p{Lm}/gu, '').toLowerCase().trim();
@@ -69,8 +70,16 @@ function sound(text) {
     return foldForSearch(plain.replace(/^يا\s+/, '').replace(/^[اٱ]ل/, '')).replace(/[اء ]/g, '').replace(/(.)\1+/g, '$1');
   }
   return foldForSearch(plain.replace(ARTICLE, '')).replace(/ /g, '')
-    .replace(/ee/g, 'i').replace(/oo|ou/g, 'u').replace(/(.)\1+/g, '$1');
+    .replace(/ee/g, 'i').replace(/oo|ou/g, 'u').replace(/e/g, 'a').replace(/o/g, 'u').replace(/v/g, 'w').replace(/q/g, 'k')
+    .replace(/gh/g, 'g').replace(/dh/g, 'z').replace(/th/g, 's').replace(/ay/g, 'ai').replace(/iwal/g, 'wal').replace(/ulmulk/g, 'almulk')
+    .replace(/(.)\1+/g, '$1');
 }
+
+// Words people look for that the meanings say in another form.
+const SAME_WORD = {
+  love: 'loving', patience: 'patient', wisdom: 'wise', protector: 'protect', protection: 'protect', knowledge: 'knowing',
+  strength: 'strong', power: 'able', powerful: 'able', generosity: 'generous', kindness: 'kind', honor: 'honour', glory: 'glorious',
+};
 
 const TOPICS = Object.fromEntries(FILTERS.slice(1, 9).map(([key, label]) => [key, label.toLowerCase()]));
 
@@ -82,8 +91,9 @@ export function matches(name, query) {
   const heard = sound(query);
   return foldForSearch(name.k).replace(/ /g, '').includes(joined)
     || foldForSearch(name.ar).replace(/ /g, '').includes(joined)
-    || (heard.length > 1 && (sound(name.k).includes(heard) || sound(name.ar).includes(heard)))
-    || foldForSearch(name.m).includes(wanted)
+    || (heard.length > 3 ? [name.k, name.ar].some((written) => sound(written).includes(heard))
+      : heard.length > 1 && [name.k, name.ar].some((written) => sound(written) === heard)) // so few letters are part of many
+    || foldForSearch(name.m).includes(SAME_WORD[wanted] ?? wanted)
     // "forgive" finds every name under Forgiveness, not only the one whose meaning has the word.
     || (wanted.length > 3 && name.g.some((topic) => TOPICS[topic]?.startsWith(wanted)));
 }

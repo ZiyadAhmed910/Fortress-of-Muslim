@@ -115,7 +115,7 @@ describe('a whole prayer', () => {
     expect(recitation('maghrib')).toEqual([true, true, false]);
     expect(recitation('asr')).toEqual([false, false, false, false]);
     // What is said to someone reading the steps on their own would contradict the button here.
-    for (const { id } of guide.prayers) expect(JSON.stringify(walk(id))).not.toMatch(/go on to the next step|more rak‘ah|two more/);
+    for (const { id } of guide.prayers) expect(JSON.stringify(walk(id))).not.toMatch(/go on to the next step|more rak‘ah|two more|only two|last sitting below/);
     for (const { id } of guide.prayers) expect(new Set(walk(id).map((step) => step.address)).size).toBe(walk(id).length);
   });
 

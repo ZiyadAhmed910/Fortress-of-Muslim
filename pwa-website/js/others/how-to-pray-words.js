@@ -29,6 +29,8 @@ export function prayerWalk(guide, prayer) {
   const inPlan = (rakah, step) => {
     const recited = isAloud(prayer, rakah) ? 'Recite aloud in this rak‘ah.' : 'Recite quietly in this rak‘ah.';
     if (step.id === 'fatihah' || step.id === 'surah') return { ...step, note: recited };
+    // Its note is for Fajr, which has no middle sitting.
+    if (step.id === 'tashahhud') return { ...step, note: '' };
     if (step.id === 'second') return { ...step, do: step.do.slice(0, 2) };
     if (step.id === 'third') {
       return { ...step, title: `Stand for the ${rakah === 3 ? 'third' : 'fourth'} rak‘ah`, do: [byId.get('second').do[0], step.do[1]] };
