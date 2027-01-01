@@ -46,10 +46,10 @@ async function fitted(make, { tighten = false } = {}) {
     if (!best || book.pdf.pages.length < best.pdf.pages.length) best = book;
     if (best.pdf.pages.length === 1 || (best.pdf.pages.length > 2 && best.fullness > 0.5)) break;
   }
-  // Eight pages of duas read as well a touch smaller, on seven.
-  if (tighten && best.pdf.pages.length > 2) {
-    const book = make({ density: 0.93, compact: false });
-    if (book.pdf.pages.length < best.pdf.pages.length) best = book;
+  // Eight pages of duas read as well a touch smaller, on seven, unless the last is then nearly empty.
+  for (const density of tighten && best.pdf.pages.length > 2 ? [0.93, 0.9] : []) {
+    const book = make({ density, compact: false });
+    if (book.pdf.pages.length < best.pdf.pages.length && book.fullness > 0.4) best = book;
   }
   return best.finish();
 }
@@ -118,7 +118,7 @@ export class Book {
     while (index < lines.length) {
       let fit = Math.floor((this.room() + lineHeight * 0.15) / lineHeight);
       const left = lines.length - index;
-      if (fit < left || left * lineHeight + after > this.room() + lineHeight * 0.15) {
+      if (fit < left || (after && left * lineHeight + after > this.room() + 1)) {
         if (left - fit < least) fit = left - least;
         if (fit < least) {
           this.newPage();
@@ -226,7 +226,7 @@ export class Book {
     pdf.link(bx, by, labelWidth + 26, 23, url, button);
     pdf.link(qx, qy, code, code, url, button);
     this.url = url;
-    this.fullness = pdf.pages.length === 1 || pdf.pages.length > 12 ? 1 : (y + height) / BOTTOM;
+    this.fullness = pdf.pages.length === 1 || pdf.pages.length > 20 ? 1 : (y + height) / BOTTOM;
     this.y = y + height + 10;
   }
 
@@ -326,18 +326,23 @@ export function readings(book, entry) {
       book.text({ text: String(index + 1), style: book.style('bold', 9, GOLD) }, WIDTH / 2 - 15, cy - 6, { width: 30, lineHeight: 12, align: 'center' });
       book.y += d(22);
     }
+    const heights = blocks.map(({ spans, options }) => book.measure(spans, options));
+    // What closes a reading, its links and its source, stays with the lines before it.
+    const closes = (at) => at > 0 && at < blocks.length && heights[at] <= 48 && Boolean(blocks[at].options.url || at === blocks.length - 1);
+    const after = (at) => (closes(at + 1) ? blocks[at].options.gap + heights[at + 1] + after(at + 1) : 0);
     blocks.forEach(({ spans, options }, at) => {
-      // A heading or "Then say:" goes with what it introduces.
       const next = blocks[at + 1];
-      const own = book.measure(spans, options);
-      if (next && own < d(24) && book.room() < own + Math.min(book.measure(next.spans, next.options), next.options.lineHeight * 2) + options.gap) book.newPage();
-      const { url, label, ...rest } = options;
-      // The source at the end does not stand alone on a new page.
-      if (next && at === blocks.length - 2) {
-        const source = book.measure(next.spans, next.options);
-        if (source <= 48) rest.after = options.gap + source;
+      const own = heights[at];
+      // A heading or "Then say:" goes with what it introduces, all of it when that is a few lines.
+      if (next && own < d(24)) {
+        const least = next.options.rtl ? 3 : 2;
+        const short = next.options.lineHeight * (next.options.rtl ? KEEP : least * 2 - 1);
+        const begins = heights[at + 1] <= short + 0.01 ? heights[at + 1] : next.options.lineHeight * least;
+        if (book.room() < own + options.gap + begins) book.newPage();
       }
-      if (url && book.room() < own) book.newPage();
+      const { url, label, ...rest } = options;
+      rest.after = after(at);
+      if (url && book.room() < own + rest.after) book.newPage();
       if (url) book.pdf.link(MARGIN, book.y - 2, INNER, own + 4, url, label);
       book.flow(spans, rest.rtl ? { ...rest, keep: own <= rest.lineHeight * KEEP + 0.01, least: 3 } : rest);
     });
