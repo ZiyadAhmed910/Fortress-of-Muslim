@@ -234,6 +234,8 @@
 @media (pointer: coarse) { .assistant-bar-controls .assistant-hint { display: none; } }
 .assistant-answer { margin-top: 1rem; border-block: 1px solid var(--line); padding: 0.85rem 0; line-height: 1.65; }
 .assistant-answer p { margin: 0; }
+.assistant-line { display: block; }
+.assistant-line[lang="ar"] { font-size: 1.3em; line-height: 1.95; }
 .assistant-sources { display: grid; gap: 0.45rem; margin-top: 0.75rem; }
 /* Sources were anchors; they are <details> now so a citation can be opened and read in place. The
    accent edge stays -- it is how an unverified source is marked. */
