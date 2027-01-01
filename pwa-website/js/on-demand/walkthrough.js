@@ -68,7 +68,7 @@ const STEPS = [
   },
   {
     title: 'Read and listen to the duas',
-    body: 'Hisn al-Muslim, with Arabic, transliteration and translation. Tap Listen on a dua to hear it recited. Star the ones you return to, or share one. Every dua, surah and hadith can also be opened as a PDF.',
+    body: 'Hisn al-Muslim, with Arabic, transliteration and translation. Most have a recitation: tap Listen to hear it. Star the ones you return to, or share one. Every dua, surah and hadith can also be opened as a PDF.',
     visual: () => `<div class="onboarding-hero">${icon('duas', 'is-large')}<span class="onboarding-plus">+</span>${icon('listen', 'is-large')}</div>`,
     action: { label: 'Open the duas', mode: 'duas' },
   },
@@ -93,7 +93,7 @@ const STEPS = [
   },
   {
     title: 'Make it yours',
-    body: 'Settings is behind this icon, at the top right. Choose a reciter, turn on word-by-word meanings, set prayer and adhkar reminders, and under Data save the recitation for offline listening and see what is stored on your phone.',
+    body: 'Settings is behind this icon, at the top right. Choose a reciter, turn on word-by-word meanings, set prayer and adhkar reminders, and under Data save the dua recitations for offline listening and see what is stored on your phone.',
     visual: () => settingsControl(),
     action: { label: 'Open Settings', settings: true },
   },
@@ -106,12 +106,14 @@ const STEPS = [
 
 let step = 0;
 let nav = null;
+let focusedBefore = null;
 
 /** Opens it at the first step. goTo(mode) and openSettings() take someone to what a step describes. */
 export function openWalkthrough({ goTo, canGoTo = () => true, openSettings, onFinish }) {
   if (!nav) listen();
   nav = { goTo, canGoTo, openSettings, onFinish };
   step = 0;
+  focusedBefore = document.activeElement;
   render();
   els.onboarding.hidden = false;
   // Focus moves into the dialog so the tour is operable by keyboard and announced by a screen
@@ -121,12 +123,24 @@ export function openWalkthrough({ goTo, canGoTo = () => true, openSettings, onFi
 
 function listen() {
   els.onboarding.addEventListener('click', onClick);
-  document.addEventListener('keydown', (event) => {
+  // Heard before the page is, so that an arrow key never also turns a dua or a lesson behind the card.
+  window.addEventListener('keydown', (event) => {
     if (els.onboarding.hidden) return;
-    if (event.key === 'Escape') finish();
-    if (event.key === 'ArrowRight') go(1);
-    if (event.key === 'ArrowLeft') go(-1);
-  });
+    const act = { Escape: finish, ArrowRight: () => go(1), ArrowLeft: () => go(-1), Tab: () => keepTabInside(event) }[event.key];
+    if (!act) return;
+    event.stopPropagation();
+    act();
+  }, true);
+}
+
+/** Tab goes round the card's own buttons and never to the page behind it. */
+function keepTabInside(event) {
+  const buttons = [...els.onboarding.querySelectorAll('button')].filter((button) => !button.hidden);
+  const at = buttons.indexOf(document.activeElement);
+  const end = event.shiftKey ? 0 : buttons.length - 1;
+  if (at !== -1 && at !== end) return;
+  event.preventDefault();
+  buttons[event.shiftKey ? buttons.length - 1 : 0].focus();
 }
 
 function onClick(event) {
@@ -139,6 +153,7 @@ function onClick(event) {
   if (button.dataset.onboardingDot !== undefined) {
     step = Number(button.dataset.onboardingDot);
     render();
+    els.onboardingProgress.children[step].focus({ preventScroll: true }); // The dots were just drawn again.
   }
 }
 
@@ -158,11 +173,15 @@ function go(delta) {
   if (next >= STEPS.length) return finish();
   step = next;
   render();
+  // The button that was pressed may be gone from this step.
+  const active = document.activeElement;
+  if (active.hidden || !els.onboarding.contains(active)) els.onboardingNext.focus({ preventScroll: true });
 }
 
 function finish() {
   nav.onFinish?.();
   els.onboarding.hidden = true;
+  focusedBefore?.focus?.({ preventScroll: true });
 }
 
 function render() {

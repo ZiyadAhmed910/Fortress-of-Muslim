@@ -1835,6 +1835,10 @@ uploading to Bluehost.
   stay in view.
 - It moved to `js/on-demand/walkthrough.js` and is fetched only when it is shown, so what every visitor downloads
   is 7 KB lighter than before instead of over its 500 KB budget. `js/onboarding.js` decides when to show it.
+- Tab stays inside its card, arrow keys no longer also move the page behind it, each new step is read out by a
+  screen reader, and focus goes back to where it was at the end.
+- It no longer says that every dua has a recording (219 of the 268 readings do), or that Settings > Data saves the
+  Quran recitation (it saves the duas; a surah is saved from its own page).
 
 ### Unreleased — The whole Quran and Hisn al-Muslim as PDF books
 
@@ -1876,6 +1880,9 @@ uploading to Bluehost.
   editions and the hadith collections. The 61 points where all of them agree are corrected: 15 in the
   Arabic (chapter 11 was missing the word Allah, 28 "and Lord of the earth"), 18 in the English, the rest
   source numbers, titles and short notes the book prints.
+- Chapter 27 says of every part whether it is for the morning, the evening or both, as the book does, and
+  the parts whose words change (4, 5, 7, 8, 16, 17) print the morning and the evening in full.
+- Points where the sources differ were decided one by one by the owner, and four wait for a scholar.
 - Chapter and part numbers, addresses, favourites and recordings are unchanged. The format is in
   `docs/dua-data.md`; `test/reading-roles.test.js` holds it in place.
 

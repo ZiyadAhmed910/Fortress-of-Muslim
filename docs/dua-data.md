@@ -37,6 +37,7 @@ public addresses all point at them.
 
 ## The canonical copy
 
+<<<<<<< HEAD
 The API, MCP and Ask read their own copy of the duas from D1. A change to `duas.json` does not reach
 it by itself; a migration does, written by `apps/api/tools/build-dua-text-migration.mjs`:
 
@@ -54,3 +55,17 @@ it by itself; a migration does, written by `apps/api/tools/build-dua-text-migrat
 D1 knows four kinds of segment. `context`, `heading`, `count`, `note`, `virtue` and `link` become
 `comment` segments, in their place, each followed by its Arabic as a second `comment`; a `label` stays
 in front of its text, and a link reads "See: ...".
+=======
+The API's D1 copy still has the older text: its segments know only the kinds before `context` became
+common to all readings (a narration there is a `comment`). Bringing it in line means one new revision
+for each changed reading, with `context`, `heading`, `count`, `note`, `virtue` and `link` either added
+to its kinds or folded into `comment`, roles for 31:2, 125:1 and 131:1 set to `instruction`, and those
+readings embedded again for Ask. That is an editorial release and is not part of this change.
+
+## Morning and evening
+
+Every part of chapter 27 opens with a `context` that says when it is for: in the morning, in the evening,
+both, or during the day. That comes from the book: from its bracketed words ("إذا أصبح"), and otherwise from the
+chapter's title. Where the evening words differ, the part holds two complete blocks under the headings
+"Morning" and "Evening", never one block and a note on what to swap.
+>>>>>>> fix/dua-last-choices

@@ -26,6 +26,15 @@ describe('text on the accent colour', () => {
     }
   });
 
+  it('and a star that is on can be seen, and read where it is a word', () => {
+    const base = read('base.css');
+    for (const theme of [/:root \{([^}]*)\}/, /:root\.dark \{([^}]*)\}/]) {
+      const block = theme.exec(base)[1];
+      const token = (name) => new RegExp(`--${name}: (#[0-9a-f]{6})`).exec(block)[1];
+      for (const under of ['bg', 'paper', 'paper-strong']) expect(contrast(token('star'), token(under))).toBeGreaterThan(4.5);
+    }
+  });
+
   it('is never a fixed white', () => {
     for (const name of files) {
       for (const [rule, selector, body] of read(name).matchAll(/([^{}]*)\{([^{}]*)\}/g)) {

@@ -171,6 +171,9 @@ through the PWA Worker's `CLASSROOM` service binding; the app holds only a small
 - No accounts. `src/keys.ts` explains the three keys (teacher, big screen, room).
 - Children give a nickname and nothing else. A room deletes itself 30 minutes after a game ends, two
   hours after the teacher's last action, or when it is closed. Nothing is kept elsewhere.
+- Teachers' own quizzes (`/class/my`, test site only): written on the site, opened by a private link, no
+  accounts. How they work, the limits that protect the free plan, and how to turn them on for the live site
+  are in `apps/classroom/OWN-QUIZZES.md`.
 - `/class/powerpoint.xml` is a PowerPoint content add-in that shows the big screen on a slide.
 - `npm run simulate --workspace @fortress/classroom -- https://test.fortressofmuslim.org` plays a
   whole class of 40 against a running site and checks the rules hold.

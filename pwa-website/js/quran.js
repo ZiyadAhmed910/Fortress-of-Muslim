@@ -250,8 +250,15 @@ export function initQuran() {
     onSurahEnd: (next) => {
       const meta = index?.surahs.find((s) => s.number === next);
       continueIntoSurah({ ...(meta ?? { number: next, nameSimple: `Surah ${next}` }), bismillahPre: next !== 9 });
-      if (document.hidden) followWhenVisible = true;
-      else openSurah(next);
+      if (document.hidden) {
+        followWhenVisible = true;
+      } else if (state.quranSurah && els.quranHome.hidden) {
+        // Listening from another tab, which keeps its name. The surah opens when the Quran tab does.
+        state.quranSurah = next;
+        state.quranAyah = 1;
+      } else {
+        openSurah(next);
+      }
     },
   });
   document.addEventListener('visibilitychange', () => {
@@ -759,6 +766,9 @@ async function loadSurahData(number) {
 
 export async function openSurah(number, scrollToAyah = null) {
   const mine = visit += 1;
+  // Another surah opened, or another tab, while this one was on its way.
+  const tab = state.contentMode;
+  const left = () => visit !== mine || state.contentMode !== tab;
   // The index is normally loaded by opening the Quran tab, but a citation can arrive here without
   // that having happened -- and returning silently made "Open in the Quran" do nothing at all.
   if (!index) {
@@ -771,7 +781,7 @@ export async function openSurah(number, scrollToAyah = null) {
       toast('The Quran index could not be loaded. Check your connection and try again.');
       return;
     }
-    if (visit !== mine) return;
+    if (left()) return;
   }
   const meta = index?.surahs.find((surah) => surah.number === number);
   if (!meta) {
@@ -796,16 +806,16 @@ export async function openSurah(number, scrollToAyah = null) {
       surah = await fetchJson(surahUrl(number));
       loaded.set(number, surah);
     } catch {
-      if (visit !== mine) return;
+      if (left()) return;
       els.quranReader.innerHTML = `<div class="empty-state">This surah is not downloaded and could not be fetched. Connect to the internet, or download the full Quran from Settings.</div>`;
       return;
     }
   }
-  if (visit !== mine) return; // user navigated away while it loaded
+  if (left()) return;
 
   if (prefs.script === 'indopak') {
     if (!(await loadIndopak(number))) toast('This surah is not saved in the IndoPak style yet, so it is shown in the Uthmani style.');
-    if (visit !== mine) return;
+    if (left()) return;
   }
 
   // Word data is a separate ~25KB-to-200KB file per surah, fetched only when word mode is on. A
@@ -817,7 +827,7 @@ export async function openSurah(number, scrollToAyah = null) {
     } catch {
       toast('Word-by-word data could not be loaded for this surah.');
     }
-    if (visit !== mine) return;
+    if (left()) return;
   }
   // The surah file, not the index, says whether the Bismillah opens it; without it the player never
   // recited the Bismillah when a surah was started from the page.
@@ -965,7 +975,8 @@ function observeReadingPosition(surahNumber) {
       markRead(surahNumber, ayah);
       trackJuz(surahNumber, ayah);
       // With the first ayah on screen, the surah's own address is the one to copy.
-      if (scrolledByHand) nameAyahInAddress(isFirstAyahVisible(surahNumber) ? 1 : ayah);
+      // During a recitation the address is the ayah being recited, named as each one starts.
+      if (scrolledByHand && !isPlaying()) nameAyahInAddress(isFirstAyahVisible(surahNumber) ? 1 : ayah);
     }, 150);
   };
   scrollTracker = () => {

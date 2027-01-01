@@ -297,6 +297,36 @@ describe('a shared link', () => {
   });
 });
 
+describe('another tab', () => {
+  it('keeps its own name when it is opened before a shared surah has loaded', async () => {
+    const waiting = [];
+    vi.stubGlobal('fetch', async (input) => {
+      if (String(input?.url ?? input).includes('/quran/index.json')) await new Promise((done) => { waiting.push(done); });
+      return answer(input);
+    });
+    await boot('/quran/18/50', { served: false });
+    await click('[data-content-mode="duas"]');
+    waiting.splice(0).forEach((done) => done());
+    await settle();
+    expect(document.getElementById('app').classList.contains('is-surah')).toBe(false);
+    expect(document.getElementById('screenTitle').textContent).toBe('Fortress of Muslim');
+    await tab('quran');
+    expect(path()).toBe('/quran/18/50');
+  });
+
+  it('leaves an open list of duas as it was', async () => {
+    await boot();
+    const title = () => document.getElementById('screenTitle').textContent;
+    await click('[data-advanced-filter="morning"]');
+    const list = title();
+    expect(list).not.toBe('Fortress of Muslim');
+    await tab('quran');
+    expect(title()).toBe('Quran');
+    await tab('duas');
+    expect(title()).toBe(list);
+  });
+});
+
 describe('the star in the dua reader', () => {
   const star = () => document.getElementById('readerFavouriteButton').textContent;
   const title = () => document.getElementById('duaTitle').textContent;
@@ -335,9 +365,9 @@ describe('the star in the dua reader', () => {
 
 describe('Back', () => {
   it('leaves a surah that is still loading', async () => {
-    let arrive;
+    const waiting = [];
     vi.stubGlobal('fetch', vi.fn(async (input) => {
-      if (String(input).includes('surah-2.json')) await new Promise((done) => { arrive = done; });
+      if (String(input).includes('surah-2.json')) await new Promise((done) => { waiting.push(done); });
       return answer(input);
     }));
     await boot('/quran/2/255');
@@ -345,7 +375,7 @@ describe('Back', () => {
     history.replaceState(null, '', '/');
     window.dispatchEvent(Object.assign(new Event('popstate'), { state: null }));
     await settle();
-    arrive();
+    waiting.splice(0).forEach((done) => done());
     await settle();
     expect(path()).toBe('/');
     expect(document.getElementById('quranReader').hidden).toBe(true);

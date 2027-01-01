@@ -115,7 +115,7 @@
 
 .row-star.active,
 .star-button.active {
-  color: #d99a1f;
+  color: var(--star);
 }
 
 .favourites-fab {

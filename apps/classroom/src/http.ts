@@ -18,13 +18,15 @@ export function sameOrigin(request: Request): boolean {
 // leave them alone. What they may list is the page that explains the quiz and the page to join from.
 export const listed = (url: URL) => url.hostname === 'fortressofmuslim.org' && /^\/class(\/about)?$/.test(url.pathname);
 
-export type Page = 'student' | 'teach' | 'try' | 'screen' | 'powerpoint' | 'about' | 'board' | 'sizes';
+export type Page = 'student' | 'teach' | 'try' | 'screen' | 'powerpoint' | 'about' | 'board' | 'sizes' | 'my' | 'reports';
 
 // The student's and teacher's pages may be framed by our own try-it page and by nobody else.
 export function policyFor(page: Page, host: string, nonce: string): string {
   const own = [`connect-src 'self' ws://${host} wss://${host}`, "img-src 'self' data:", "base-uri 'none'", "object-src 'none'"];
   if (page === 'student') return ["default-src 'none'", `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`, "form-action 'self'", "frame-ancestors 'self'", ...own].join('; ');
   if (page === 'teach') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "frame-src 'self'", "form-action 'self'", "frame-ancestors 'self'", ...own].join('; ');
+  // Same as the teacher's page, but nothing is ever shown inside it.
+  if (page === 'my' || page === 'reports') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "form-action 'none'", "frame-ancestors 'self'", ...own].join('; ');
   if (page === 'try' || page === 'sizes') return ["default-src 'none'", "script-src 'self'", "style-src 'self'", "frame-src 'self'", "frame-ancestors 'self'", ...own].join('; ');
   if (page === 'about') return ["default-src 'none'", "style-src 'self'", "form-action 'none'", "frame-ancestors 'self'", ...own].join('; ');
   // The big screen may be shown inside another page: that is how web page add-ins put it in a slide.
