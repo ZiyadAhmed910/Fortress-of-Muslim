@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ARABIC_IN_SOURCE, createQuoter, quoteFromSources } from '../src/rag-quotes';
+import { ARABIC_IN_SOURCE, citeCopiedLines, createQuoter, quoteFromSources } from '../src/rag-quotes';
 
 // Ask once showed the evening dua with morning endings: the model had the right words in front of it
 // and wrote others. What it writes in Arabic is now replaced by the source's own words.
@@ -70,5 +70,23 @@ describe('the Arabic of an answer', () => {
     }
     shown += quoter.end();
     expect(shown).toBe(quoteFromSources(answer, [source!], ASKED));
+  });
+});
+
+describe('a line copied from a source', () => {
+  const words = (chapter: number, part: number, kind: string) => entries[chapter - 1]!.parts[part - 1]!
+    .filter((piece) => piece.kind === kind).map((piece) => piece.text);
+  const texts = [[13, 1], [27, 16]].map(([chapter, part]) => [...words(chapter!, part!, 'transliteration'), ...words(chapter!, part!, 'translation')].join('\n'));
+
+  it('is given the number of that source', () => {
+    const [, evening] = words(27, 16, 'transliteration');
+    const [meaning] = words(13, 1, 'translation');
+    expect(citeCopiedLines(`${evening}\nMeaning: ${meaning}`, texts)).toBe(`${evening} [2]\nMeaning: ${meaning} [1]`);
+  });
+
+  it('is the only kind that is', () => {
+    for (const line of ['This dua protects from every harm.', 'Amen.', 'O Allah, open for me the doors of wealth.', 'It is said on entering. [1]', 'توكل']) {
+      expect(citeCopiedLines(line, texts)).toBe(line);
+    }
   });
 });

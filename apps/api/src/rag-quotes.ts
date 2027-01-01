@@ -123,3 +123,23 @@ export function quoteFromSources(answer: string, texts: string[], question: stri
   const quoter = createQuoter(texts, question);
   return quoter.push(answer) + quoter.end();
 }
+
+const latin = (text: string) => text.toLowerCase().normalize('NFKD').replace(/\[\s*\d+(?:\s*,\s*\d+)*\s*\]/g, '').replace(/[^\p{L}]/gu, '');
+
+/**
+ * Names the source of every line that was copied from one. A model that gives a dua as its Arabic, its
+ * pronunciation and its meaning tends to cite only the last, and the whole answer was then thrown away
+ * for want of a [1] on a line that is, letter for letter, the source's. `texts` holds one text for each
+ * source, in the order of their numbers. Nothing else gains a citation: a sentence of the model's own
+ * still has to bring one.
+ */
+export function citeCopiedLines(answer: string, texts: string[]) {
+  const sources = texts.map(latin);
+  return answer.split('\n').map((line) => {
+    if (/\[[^\]]*\d[^\]]*\]/.test(line) || LETTER.test(line)) return line;
+    // The model may put a word in front: "Pronunciation: ...".
+    const letters = [line, line.replace(/^[^:]{1,40}:\s*/, '')].map(latin);
+    const found = letters.map((text) => (text.length < 12 ? -1 : sources.findIndex((source) => source.includes(text)))).find((index) => index !== -1);
+    return found === undefined ? line : `${line.trimEnd()} [${found + 1}]`;
+  }).join('\n');
+}
