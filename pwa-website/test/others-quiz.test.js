@@ -310,6 +310,29 @@ describe('playing', () => {
     expect(root.querySelector('.qz-today').textContent).toContain('You got 5 of 5');
   });
 
+  it('keeps the half-done five of one age while another plays its own', async () => {
+    await go('daily');
+    choose(right().answer);
+    setAge('little');
+    await go('daily');
+    choose(right().answer);
+    setAge('adult');
+    expect(root.querySelector('.qz-start').textContent).toBe('Carry on');
+    await go('daily');
+    expect(root.querySelector('.qz-count').textContent).toBe('2 of 5');
+  });
+
+  it('counts the day with its last answer, also when the results are never opened', async () => {
+    await go('daily');
+    for (let i = 0; i < DAILY_COUNT; i += 1) {
+      if (i) next();
+      choose(right().answer);
+    }
+    expect(stored().daily[dayKey()].adult.score).toBe(5);
+    await open();
+    expect(root.querySelector('.qz-today').textContent).toContain('You got 5 of 5');
+  });
+
   it('still knows a five from before each age had its own', async () => {
     const ids = dailyQuestions(bank, 'teen').map((q) => q.id);
     localStorage.setItem('fortress_quiz_v1', JSON.stringify({ age: 'teen', daily: { [dayKey()]: { score: 3, ids, picks: ['a', 'a', 'a', 'b', 'b'] } } }));
@@ -321,17 +344,17 @@ describe('playing', () => {
     vi.useFakeTimers({ toFake: ['performance'] });
     await go('topic', 'places');
     const tap = (button) => button.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
-    vi.advanceTimersByTime(600);
+    vi.advanceTimersByTime(700);
     tap(root.querySelector('.qz-option'));
     tap(root.querySelector('.qz-next'));
     expect(root.querySelector('.qz-sheet').hidden).toBe(false);
     expect(root.querySelector('.qz-count').textContent).toBe('1 of 10');
-    vi.advanceTimersByTime(600);
+    vi.advanceTimersByTime(700);
     tap(root.querySelector('.qz-next'));
     tap(root.querySelector('.qz-option'));
     expect(root.querySelector('.qz-count').textContent).toBe('2 of 10');
     expect(root.querySelector('.qz-sheet').hidden).toBe(true);
-    vi.advanceTimersByTime(600);
+    vi.advanceTimersByTime(700);
     tap(root.querySelector('.qz-option'));
     expect(root.querySelector('.qz-sheet').hidden).toBe(false);
   });

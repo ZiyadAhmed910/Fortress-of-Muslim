@@ -15,7 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 const ROOT = process.cwd();
 const BUILD = 'build-0123456789';
 const work = mkdtempSync(join(tmpdir(), 'fortress-stamp-'));
-for (const entry of ['index.html', 'art-preview.html', 'styles.css', 'sw.js', 'manifest.json', 'js', 'data/quran', 'tools/stamp_version.py']) {
+for (const entry of ['index.html', 'art-preview.html', 'styles.css', 'sw.js', 'manifest.json', 'js', 'data/quran', 'data/duas.json', 'tools/stamp_version.py']) {
   if (existsSync(resolve(ROOT, entry))) cpSync(resolve(ROOT, entry), join(work, entry), { recursive: true });
 }
 const python = process.platform === 'win32' ? 'python' : 'python3';
@@ -61,6 +61,12 @@ describe('the stamped build', () => {
     expect(versions['index.json']).toBeUndefined();
     const published = readFileSync(resolve(ROOT, 'data/quran/surah-32.json'));
     expect(versions['surah-32.json']).toBe(createHash('sha256').update(published).digest('hex').slice(0, 10));
+  });
+
+  it('names the duas by what is in them, in the app and in the service worker alike', () => {
+    const hash = createHash('sha256').update(readFileSync(resolve(ROOT, 'data/duas.json'))).digest('hex').slice(0, 10);
+    expect(readFileSync(join(work, 'js', 'constants.js'), 'utf8')).toContain(`export const DATA_VERSION = 'duas-${hash}';`);
+    expect(readFileSync(join(work, 'sw.js'), 'utf8')).toContain(`'./data/duas.json?v=duas-${hash}'`);
   });
 
   it('stamps the service worker with the same build', () => {
