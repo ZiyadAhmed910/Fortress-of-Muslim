@@ -181,6 +181,9 @@ self.addEventListener('install', (event) => {
         .then((response) => (response.ok ? cache.put(asset, response) : null))
         .catch(() => null)));
       await carryOver(cache);
+      // An old worker can already have stored the new manifest. Stage the
+      // replacement before offering the update, even if the next launch is offline.
+      if ((await caches.keys()).includes(QURAN_CACHE)) await migrateFont(await caches.open(QURAN_CACHE));
     })
   );
 });
@@ -397,28 +400,34 @@ async function versionOf(response) {
   return [...new Uint8Array(hash).subarray(0, 5)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+async function migrateFont(cache, published) {
+  const old = './data/quran/amiri-quran-v1.woff2';
+  if (!(await cache.match(old))) return;
+  const name = 'fortress-naskh-v1.woff2';
+  const path = './data/quran/' + name;
+  const versions = published ?? await (await fetch(new Request(QURAN_VERSIONS, { cache: 'no-cache' }))).json();
+  const saved = await cache.match(path);
+  if (!saved || await versionOf(saved) !== versions[name]) {
+    const font = await fetch(new Request(path, { cache: 'no-cache' }));
+    if (!font.ok || await versionOf(font.clone()) !== versions[name]) throw new Error('Quran font update incomplete');
+    await cache.put(path, font);
+  }
+  // Keep Amiri available to the active worker while its successor waits.
+  if (published) await cache.delete(old);
+}
+
 async function correctSavedQuran() {
   if (!(await caches.has(QURAN_CACHE))) return; // nothing saved, so not even the list is fetched
   const cache = await caches.open(QURAN_CACHE);
   const list = await fetch(new Request(QURAN_VERSIONS, { cache: 'no-cache' }));
   if (!list.ok) return;
   const published = await list.clone().json();
+  await migrateFont(cache, published);
   const checked = await (await cache.match(QURAN_VERSIONS))?.json() ?? {};
   if (JSON.stringify(published) === JSON.stringify(checked)) return;
   const folder = new URL('./data/quran/', self.location.href).href;
   const corrected = [];
   try {
-    // Only migrate readers who already cached the previous web font. Verify
-    // the replacement before retiring the old file or recording the manifest.
-    const previous = folder + 'amiri-quran-v1.woff2';
-    const next = 'fortress-naskh-v1.woff2';
-    if (published[next] && await cache.match(previous)) {
-      const font = await cache.match(folder + next) ?? await fetch(new Request(folder + next, { cache: 'no-cache' }));
-      if (!font.ok || await versionOf(font.clone()) !== published[next]) throw new Error('Quran font update incomplete');
-      await cache.put(folder + next, font);
-      await cache.delete(previous);
-      corrected.push(next);
-    }
     for (const { url } of await cache.keys()) {
       const file = url.startsWith(folder) ? url.slice(folder.length) : '';
       const version = published[file];

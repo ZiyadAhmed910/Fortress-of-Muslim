@@ -25,7 +25,7 @@ const publish = () => JSON.stringify(Object.fromEntries(Object.entries(server).m
 function worker() {
   const listeners = {};
   const cache = {
-    delete: async (url) => saved.delete(url),
+    delete: async (key) => saved.delete(new URL(key, ORIGIN).href),
     keys: async () => [...saved.keys()].map((url) => ({ url })),
     match: async (key) => {
       const url = new URL(key, `${ORIGIN}/`).href;
@@ -82,6 +82,7 @@ describe('a saved Quran', () => {
     expect(saved.get(old)).toBe('amiri');
     expect(saved.has(LIST)).toBe(false);
     delete breaks[at(file)];
+    saved.set(LIST, publish()); // previous worker saw the new manifest
     await run();
     expect(saved.has(old)).toBe(false);
     expect(saved.get(at(file))).toBe('naskh font');
