@@ -34,6 +34,8 @@ export function prayerWalk(guide, prayer) {
       return { ...step, title: `Stand for the ${rakah === 3 ? 'third' : 'fourth'} rak‘ah`, do: [byId.get('second').do[0], step.do[1]] };
     }
     if (step.id === 'sujud2') return { ...step, do: [step.do[0], `That completes rak‘ah ${rakah} of ${prayer.rakahs}.`] };
+    // Said for someone reading the steps alone: a plan already knows which sitting is the last.
+    if (step.id === 'tashahhud') return { ...step, note: undefined };
     return step;
   };
   const walk = prayerPlan(prayer.rakahs).flatMap(({ rakah, steps }) => steps.map((id) => at(rakah, inPlan(rakah, byId.get(id)))));
