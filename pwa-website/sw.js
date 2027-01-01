@@ -96,7 +96,6 @@ const ASSETS = [
   `./js/state.js?v=${APP_VERSION}`,
   `./js/storage.js?v=${APP_VERSION}`,
   `./js/tasbih.js?v=${APP_VERSION}`,
-  `./js/userData.js?v=${APP_VERSION}`,
   `./js/utils.js?v=${APP_VERSION}`,
   `./js/splash.js?v=${APP_VERSION}`,
   './manifest.json',

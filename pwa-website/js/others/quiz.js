@@ -18,7 +18,7 @@ const PRACTICE_COUNT = 10;
 const MATCH_ROUNDS = 3;
 // A second tap this soon was meant for what stood there before.
 const DOUBLE_TAP_MS = 450;
-// js/userData.js says so when a backup has just replaced what is kept here.
+// js/on-demand/backup.js says so when a backup has just replaced what is kept here.
 const RESTORED = 'fortress-data-restored';
 
 // The full-screen picture viewer, fetched when there is a picture to open.

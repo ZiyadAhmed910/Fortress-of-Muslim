@@ -145,7 +145,7 @@ function savePrefs() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
 }
 
-// Same object-in/object-out contract as the other backup-aware stores, so userData.js can treat
+// Same object-in/object-out contract as the other backup-aware stores, so js/on-demand/backup.js can treat
 // every one of them the same way.
 export function readQuranAudioStorage() {
   try {
