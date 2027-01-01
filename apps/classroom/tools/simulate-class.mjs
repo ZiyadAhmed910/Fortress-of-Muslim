@@ -195,7 +195,13 @@ check((await students[1].until((m) => m.t === 'no' && m.at > asked, 'a refusal')
 teacher.say({ t: 'finish' });
 check((await Promise.all([students[0].closed, students[3].closed])).every((code) => code === 4003), 'closing the room sends everyone out');
 await screen.until((m) => m.t === 'empty', 'an empty screen');
-check((await fetch(`${origin}/class/api/code/${opened.code}`)).status === 404, 'the code no longer works');
+// Everyone is sent out first and the code is given back a moment later, so it is looked up a few times.
+let status = 0;
+for (let i = 0; i < 20 && status !== 404; i += 1) {
+  ({ status } = await fetch(`${origin}/class/api/code/${opened.code}`));
+  if (status !== 404) await wait(100);
+}
+check(status === 404, 'the code no longer works');
 const later = new Client(opened.room, { t: 'host', key: opened.key });
 check((await later.until((m) => m.t, 'an answer')).t === 'empty', 'nothing of the class is left');
 
