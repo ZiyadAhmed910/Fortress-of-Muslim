@@ -82,6 +82,33 @@ describe('pasting a list of questions', () => {
     expect(trouble(q)).toBe('Which answer is right? Tap it.');
   });
 
+  it('reads a Word list with bullets on two levels, and one with the same bullet everywhere', () => {
+    const want = [['What is zakat?', ['Fasting', 'Charity'], 'Charity'], ['What is sawm?', ['Fasting', 'Charity'], 'Fasting']];
+    expect(brief(lines('\u2022 What is zakat?', 'o Fasting', 'o Charity *', '\u2022 What is sawm?', 'o Fasting *', 'o Charity'))).toEqual(want);
+    expect(brief(lines('\u2022\tWhat is zakat?', 'o\tFasting', 'o\tCharity *', '\u2022\tWhat is sawm?', 'o\tFasting *', 'o\tCharity'))).toEqual(want);
+    expect(brief(lines('\uf0b7 What is zakat?', '\uf0b7 Fasting', '\uf0b7 Charity *', '\uf0b7 What is sawm?', '\uf0b7 Fasting *', '\uf0b7 Charity'))).toEqual(want);
+    expect(brief(lines('\u2022 The month of fasting', 'a) Ramadan *', 'b) Rajab', '\u2022 The month of hajj', 'a) Ramadan', 'b) Dhul Hijjah *')).map((q) => q[2])).toEqual(['Ramadan', 'Dhul Hijjah']);
+  });
+
+  it('asks when two answers are marked, or every line has a star for a bullet', () => {
+    expect(readList(lines('1. How many?', '* Three', '* Five', 'Six'))[0]).toMatchObject({ all: ['Three', 'Five', 'Six'], right: '' });
+    expect(readList(lines('* How many?', '* Three', '* Five', '* Which one?', '* This', '* That')).map((q) => [q.ask, q.right])).toEqual([['How many?', ''], ['Which one?', '']]);
+  });
+
+  it('leaves out a title above a question without a number', () => {
+    expect(brief(lines('Ramadan week 2', '', 'How many pillars are there?', '* Five', 'Six'))).toEqual([['How many pillars are there?', ['Five', 'Six'], 'Five']]);
+    expect(brief(lines('How many pillars are there?', '', '* Five', 'Six'))).toEqual([['How many pillars are there?', ['Five', 'Six'], 'Five']]);
+  });
+
+  it('reads "1)" under "1." as an answer, and a statement with (True) behind it', () => {
+    expect(brief(lines('1. Which?', '1) One', '2) Two *', '2. What?', '1) Three *', '2) Four'))).toEqual([['Which?', ['One', 'Two'], 'Two'], ['What?', ['Three', 'Four'], 'Three']]);
+    expect(readList(lines('Zakat is a pillar. (True)', 'Hajj is every month. (False)')).map((q) => [q.ask, q.kind, q.right])).toEqual([['Zakat is a pillar.', 'tf', 'True'], ['Hajj is every month.', 'tf', 'False']]);
+  });
+
+  it('reads an answer key with a line for each question', () => {
+    expect(brief(lines('1. Which?', 'a) One', 'b) Two', '2. What?', 'a) Three', 'b) Four', '', 'Answer key', '1. b', '2. a')).map((q) => q[2])).toEqual(['Two', 'Three']);
+  });
+
   it('says what is missing', () => {
     expect(trouble(readList('Only a question?')[0])).toMatch(/No answers/);
     expect(trouble(readList(lines('One?', '* a', 'b', 'c', 'd', 'e'))[0])).toMatch(/first four/);

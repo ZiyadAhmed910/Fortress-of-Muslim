@@ -48,10 +48,23 @@ const place = () => (shared() ? sessionStorage : localStorage);
 
 /** Opens a shelf in this browser, to be remembered or only until the tab closes. */
 export function settle(mine, remember = !shared()) {
-  quietly(() => (remember ? sessionStorage.removeItem(SHARED) : sessionStorage.setItem(SHARED, '1')));
-  if (who()?.shelf !== mine.shelf) { shelf.cards = null; for (const [id, book] of books) if (book.made) books.delete(id); }
-  keep(mine, remember);
+  const owing = owed() && who().shelf === mine.shelf;
+  move(!remember, () => {
+    if (owing) owe(false);
+    if (who()?.shelf !== mine.shelf) { shelf.cards = null; for (const [id, book] of books) if (book.made) books.delete(id); }
+    keep(mine, remember);
+  });
+  if (owing) owe(true);
 }
+/** Says whether this is a shared computer, and takes what this page has kept so far to the right place. */
+function move(on, act = () => {}) {
+  const moving = on !== shared();
+  if (moving) for (const book of books.values()) quietly(() => place().removeItem(nameOf(book.id, book.slot)));
+  act();
+  quietly(() => (on ? sessionStorage.setItem(SHARED, '1') : sessionStorage.removeItem(SHARED)));
+  if (moving) for (const book of books.values()) jot(book);
+}
+export const onShared = (on) => (who() ? settle(who(), !on) : move(on));
 /** The first link has not been put anywhere safe yet. */
 export const owed = () => Boolean(who()) && quietly(() => place().getItem(OWED)) === who().shelf;
 export const owe = (on) => quietly(() => (on ? place().setItem(OWED, who().shelf) : place().removeItem(OWED)));
@@ -351,7 +364,11 @@ export async function load(id) {
   let draft = null;
   for (const left of drafts()) if (left.id === id && !draft) draft = await claim(left);
   if (books.get(id)) return { book: books.get(id) };
-  if (draft && !draft.made) return { book: book(id, { made: false, shelf: draft.shelf, quiz: draft.quiz, touched: true }) };
+  if (draft && !draft.made) {
+    const one = book(id, { made: false, shelf: draft.shelf, quiz: draft.quiz, touched: true });
+    if (waiting(one)) later(one, 0);
+    return { book: one };
+  }
   if (!who()) return { error: 'gone' };
   const found = await askMine('read', { quiz: id });
   if (books.get(id)) return { book: books.get(id) };

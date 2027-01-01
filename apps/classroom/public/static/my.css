@@ -82,8 +82,8 @@ a.go{display:inline-flex;align-items:center;justify-content:center;text-decorati
 .qs .dots{flex:none;width:3rem;border:0;border-radius:1rem;background:none;color:var(--soft)}
 .qs .mv{flex:none;display:flex;align-items:center;gap:.4rem;padding:.6rem}
 .empty{padding:1.4rem 1rem;border:1.5px dashed var(--line);border-radius:1rem;color:var(--soft);text-align:center}
-.foot2{position:sticky;bottom:0;z-index:2;display:flex;gap:.7rem;margin:1rem -.5rem 0;padding:1.3rem .5rem calc(.9rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--deep) 34%)}
-.foot2 .go{flex:1}
+.foot2{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem -.5rem 0;padding:1.3rem .5rem calc(.9rem + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--deep) 34%)}
+.foot2 .go{flex:1 1 9rem;min-width:0;padding-inline:1rem}
 @media (min-width:700px){
   .foot2{background:none}
   .foot2::before{content:"";position:absolute;inset:0 -1.5rem;z-index:-1;background:linear-gradient(transparent,var(--deep) 34%);-webkit-mask:linear-gradient(90deg,transparent,#000 3rem,#000 calc(100% - 3rem),transparent);mask:linear-gradient(90deg,transparent,#000 3rem,#000 calc(100% - 3rem),transparent)}
@@ -98,7 +98,7 @@ a.go{display:inline-flex;align-items:center;justify-content:center;text-decorati
 .field>span,.lab{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.4rem;font-weight:700}
 .field i,.lab i{font-style:normal;font-weight:500;color:var(--soft);font-size:.93rem}
 .in{display:block;width:100%;min-height:3.1rem;padding:.7rem .9rem;border:1.5px solid rgba(231,197,129,.4);border-radius:.9rem;color:#fff;background:rgba(255,255,255,.07);font-size:1.05rem;line-height:1.35;resize:none}
-textarea.in{overflow:hidden}
+textarea.in{overflow:hidden;field-sizing:content}
 .in::placeholder{color:#8fb0ad;opacity:1}
 .in:focus{outline:3px solid var(--glow);outline-offset:1px}
 .in.right{border-color:var(--gold);color:var(--ink);background:linear-gradient(180deg,#fdebbd,#efd294);font-weight:650}

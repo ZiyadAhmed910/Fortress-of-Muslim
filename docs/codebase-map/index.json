@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T06:06:46.488Z",
+  "generatedAt": "2027-01-01T06:44:43.925Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -118,6 +118,19 @@
       "routeCount": 0
     },
     {
+      "path": "apps/api/src/rag-quotes.ts",
+      "lines": 146,
+      "language": "ts",
+      "exports": [
+        "const ARABIC_IN_SOURCE",
+        "function createQuoter",
+        "function quoteFromSources",
+        "function citeCopiedLines"
+      ],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "apps/api/src/rag-reference.ts",
       "lines": 19,
       "language": "ts",
@@ -140,7 +153,7 @@
     },
     {
       "path": "apps/api/src/rag.ts",
-      "lines": 1707,
+      "lines": 1753,
       "language": "ts",
       "exports": [
         "const EMBEDDING_MODEL",
@@ -174,6 +187,7 @@
         "@fortress/contracts",
         "./repositories/content-repository",
         "./rag-reference",
+        "./rag-quotes",
         "./rag-intent",
         "./rag-synonyms",
         "./quran-search",
@@ -326,6 +340,19 @@
         "node:path",
         "vitest",
         "../src/rag"
+      ],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/api/test/ask-quotes.test.ts",
+      "lines": 93,
+      "language": "ts",
+      "exports": [],
+      "imports": [
+        "node:fs",
+        "node:path",
+        "vitest",
+        "../src/rag-quotes"
       ],
       "routeCount": 0
     },
@@ -830,7 +857,7 @@
     },
     {
       "path": "apps/classroom/src/desk.ts",
-      "lines": 176,
+      "lines": 180,
       "language": "ts",
       "exports": [
         "const DAILY",
@@ -1256,7 +1283,7 @@
     },
     {
       "path": "apps/classroom/public/static/my-store.js",
-      "lines": 416,
+      "lines": 433,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1264,7 +1291,7 @@
     },
     {
       "path": "apps/classroom/public/static/my.js",
-      "lines": 1188,
+      "lines": 1206,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1280,7 +1307,7 @@
     },
     {
       "path": "apps/classroom/public/static/paste.js",
-      "lines": 124,
+      "lines": 148,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1328,7 +1355,7 @@
     },
     {
       "path": "apps/classroom/public/static/screen-view.js",
-      "lines": 152,
+      "lines": 153,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1360,7 +1387,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 655,
+      "lines": 657,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1376,7 +1403,7 @@
     },
     {
       "path": "apps/classroom/test/own.test.js",
-      "lines": 281,
+      "lines": 287,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1384,7 +1411,7 @@
     },
     {
       "path": "apps/classroom/test/paste.test.js",
-      "lines": 91,
+      "lines": 118,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1472,7 +1499,7 @@
     },
     {
       "path": "apps/pdf/src/documents.js",
-      "lines": 512,
+      "lines": 517,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1536,7 +1563,7 @@
     },
     {
       "path": "apps/pdf/test/text.test.js",
-      "lines": 112,
+      "lines": 133,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1696,7 +1723,7 @@
     },
     {
       "path": "pwa-website/js/categories.js",
-      "lines": 184,
+      "lines": 204,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1728,7 +1755,7 @@
     },
     {
       "path": "pwa-website/js/dua-audio.js",
-      "lines": 348,
+      "lines": 352,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1736,7 +1763,7 @@
     },
     {
       "path": "pwa-website/js/dua-layout.js",
-      "lines": 77,
+      "lines": 79,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1768,7 +1795,7 @@
     },
     {
       "path": "pwa-website/js/home.js",
-      "lines": 225,
+      "lines": 228,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2152,7 +2179,7 @@
     },
     {
       "path": "pwa-website/test/address-bar.test.js",
-      "lines": 541,
+      "lines": 551,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2224,7 +2251,7 @@
     },
     {
       "path": "pwa-website/test/dua-search.test.js",
-      "lines": 75,
+      "lines": 87,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2504,7 +2531,7 @@
     },
     {
       "path": "pwa-website/test/reading-roles.test.js",
-      "lines": 192,
+      "lines": 199,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2520,7 +2547,7 @@
     },
     {
       "path": "pwa-website/test/reload-app.test.js",
-      "lines": 109,
+      "lines": 118,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2584,7 +2611,7 @@
     },
     {
       "path": "pwa-website/test/sw-carry-over.test.js",
-      "lines": 98,
+      "lines": 105,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2905,6 +2932,14 @@
     {
       "path": "apps/api/migrations/0032_hisn_dua_text.sql",
       "lines": 4366,
+      "language": "sql",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/api/migrations/0033_hisn_dua_text_2.sql",
+      "lines": 431,
       "language": "sql",
       "exports": [],
       "imports": [],
@@ -4101,6 +4136,78 @@
       "referencedBy": []
     },
     {
+      "name": "_m0033_change_plan",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_current_reference",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_eligible",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_expected_reference",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_expected_segment",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_new_reference",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_new_segment",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_record_plan",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0033_role_plan",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0033_hisn_dua_text_2.sql"
+      ],
+      "referencedBy": []
+    },
+    {
       "name": "a",
       "kind": "unknown",
       "definedIn": [],
@@ -4109,6 +4216,7 @@
         "apps/api/src/rag.ts",
         "apps/api/test/ask-follow-up.test.ts",
         "apps/api/test/ask-policy.test.ts",
+        "apps/api/test/ask-quotes.test.ts",
         "apps/api/test/dua-canonical-url.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/api/test/record-query.test.ts",
@@ -4201,6 +4309,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/src/rag-quotes.ts",
         "apps/api/src/rag.ts",
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
@@ -5121,6 +5230,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/test/ask-quotes.test.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
@@ -5406,9 +5516,12 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/src/rag-quotes.ts",
+        "apps/api/test/ask-quotes.test.ts",
         "apps/api/test/dua-text-migration.test.ts",
         "apps/auth/src/admin-plane.ts",
         "apps/media/src/index.ts",
+        "apps/pdf/test/text.test.js",
         "pwa-website/js/assistant.js",
         "pwa-website/js/player-artwork.js",
         "pwa-website/js/quran-audio.js",
@@ -5817,6 +5930,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/src/rag-quotes.ts",
         "apps/api/src/rag.ts",
         "apps/api/test/ask-quran-sources.test.ts",
         "pwa-website/js/pwa.js",
@@ -6581,10 +6695,12 @@
         "apps/api/src/app.ts",
         "apps/api/src/quran-search.ts",
         "apps/api/src/rag-intent.ts",
+        "apps/api/src/rag-quotes.ts",
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/ask-citations.test.ts",
         "apps/api/test/ask-policy.test.ts",
+        "apps/api/test/ask-quotes.test.ts",
         "apps/api/test/ask-quran-sources.test.ts",
         "apps/api/test/ask-scope.test.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
