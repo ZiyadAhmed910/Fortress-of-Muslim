@@ -138,6 +138,13 @@ describe('finding a name', () => {
     }
   });
 
+  it('knows the spellings of Urdu keyboards and everyday English', () => {
+    for (const [query, n] of [['کریم', 43], ['قہار', 16], ['حکیم', 47], ['Rehman', 2], ['Momin', 7], ['Musavvir', 14], ['Gaffar', 15], ['Gafoor', 35], ['Razzak', 18], ['Vadud', 48],
+      ['Waris', 97], ['Zul Jalal', 85], ['Dhul Jalal wal Ikram', 85], ['Malik ul Mulk', 84], ['love', 48], ['patience', 99], ['wisdom', 47], ['Haq', 52]]) expect(found(query), query).toEqual([n]);
+    expect(found('protector')).toContain(56);
+    for (const name of names) expect(found(name.ar.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ه/g, 'ہ')), name.t).toContain(name.n);
+  });
+
   it('finds a whole topic by its word', () => {
     expect(found('forgive')).toEqual(names.filter((name) => inFilter(name, 'forgiveness')).map((name) => name.n));
   });
