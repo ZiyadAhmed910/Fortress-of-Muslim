@@ -1,7 +1,7 @@
 import type { ContentSegment, Dua, Hadith } from '@fortress/contracts';
 import type { ContentRepository, RagFilters } from './repositories/content-repository';
 import { parseExactHadithReference } from './rag-reference';
-import { createQuoter, quoteFromSources } from './rag-quotes';
+import { citeCopiedLines, createQuoter, quoteFromSources } from './rag-quotes';
 import { detectAskIntent, type AskIntent } from './rag-intent';
 import { expandRetrievalQuery } from './rag-synonyms';
 import { ayahRerankText, quranCandidates } from './quran-search';
@@ -1046,7 +1046,7 @@ export function streamAnswer(
           answer = '';
         }
 
-        answer = answer.trim();
+        answer = citeCopiedLines(answer.trim(), latinTexts(prepared.grounded));
         if (answer.startsWith(NO_ANSWER)) {
           // Asked for and given. Saying so is more useful than the deterministic list of sources
           // the model has just judged irrelevant.
@@ -1126,7 +1126,7 @@ async function generateGroundedAnswer(
       max_tokens: GENERATION_MAX_TOKENS,
       temperature: 0.1,
     });
-    answer = extractAnswerText(response);
+    answer = citeCopiedLines(extractAnswerText(response), latinTexts(grounded));
     if (!answer) {
       // Distinguished in the log from an answer rejected for citations: the causes and the fixes are
       // nothing alike, and both previously arrived as the same fallback text.
@@ -1534,6 +1534,15 @@ function arabicTexts(grounded: GroundedRecord[]) {
     if (item.contentType === 'quran') return [asAyah(item.record).arabic];
     const segments = item.contentType === 'dua' ? (item.record as Dua).parts.flat() : (item.record as Hadith).segments;
     return segments.filter((segment) => /\p{Script=Arabic}/u.test(segment.text)).map((segment) => segment.text);
+  });
+}
+
+/** What each source says in Latin letters, one text for each, in the order of their numbers. */
+function latinTexts(grounded: GroundedRecord[]) {
+  return grounded.map((item) => {
+    if (item.contentType === 'quran') return asAyah(item.record).translation;
+    const segments = item.contentType === 'dua' ? (item.record as Dua).parts.flat() : (item.record as Hadith).segments;
+    return segments.filter((segment) => /\p{Script=Latin}/u.test(segment.text)).map((segment) => segment.text).join('\n');
   });
 }
 
