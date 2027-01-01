@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { duaPdf, hadithPdf, surahPdf } from '../src/documents.js';
+import { Book, duaPdf, hadithPdf, surahPdf } from '../src/documents.js';
 import { easeApart, inkOf, mushafMarks, paragraph } from '../src/layout.js';
 import { openEngine, readJson, surahWords } from '../tools/node.mjs';
 import { arabicOf, clean } from '../tools/read.mjs';
@@ -58,6 +58,27 @@ describe('the Arabic in a PDF', () => {
     }
     const hadith = await readJson('apps/pdf/test/fixtures/bukhari-1.json');
     expect(clean(arabicOf(await hadithPdf(hadith, engine)).join(' '))).toContain(clean(hadith.segments[0].text));
+  });
+
+  it('never parts a short source, a link or a heading from its text at the end of a page', async () => {
+    const engine = await openEngine();
+    const { entries } = await readJson('pwa-website/data/duas.json');
+    const real = Book.prototype.flow;
+    let placed = [];
+    Book.prototype.flow = function record(spans, options) {
+      real.call(this, spans, options);
+      const first = [spans].flat()[0];
+placed.push({ book: this, page: this.pdf.pages.length, text: [spans].flat()[0].text });
+    };
+    try {
+      for (const id of [16, 24, 27, 28, 34, 118]) {
+        placed = [];
+        await duaPdf(entries.find((entry) => entry.sequence === id), engine);
+        placed.forEach((block, i) => {
+          if (/^Source: /.test(block.text) && block.text.length < 90 && placed[i - 1]?.book === block.book) expect(placed[i - 1].page, `${id}: ${block.text}`).toBe(block.page);
+        });
+      }
+    } finally { Book.prototype.flow = real; }
   });
 
   it('can be drawn for every dua: the fonts have every letter', async () => {
