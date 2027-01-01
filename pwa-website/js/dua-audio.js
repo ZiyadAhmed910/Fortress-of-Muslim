@@ -191,9 +191,13 @@ export function stopDuaAudio() {
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
+  // Said while it still counts as this player's: nothing is being read any more.
+  if ('mediaSession' in navigator && playing && !yielded) {
+    navigator.mediaSession.metadata = null;
+    navigator.mediaSession.playbackState = 'none';
+  }
   playing = null;
   renderButtons();
-  updateMediaSession();
 }
 
 function setWaiting(on) {

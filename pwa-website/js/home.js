@@ -190,7 +190,9 @@ function filterButton(key, label, count) {
 }
 
 function rowMeta(entry) {
-  const category = entry.categories.find((key) => key !== 'all');
+  // In the Evening list, a dua for both morning and evening says Evening.
+  const named = entry.categories.filter((key) => key !== 'all');
+  const category = named.find((key) => key === activeGroup()) ?? named[0];
   const mood = entry.moods[0];
   const chips = [category ? groupLabel(category) : '', mood ? groupLabel(mood) : ''].filter(Boolean);
   const suffix = chips.length ? ` - ${chips.join(' / ')}` : '';

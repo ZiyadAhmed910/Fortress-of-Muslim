@@ -82,6 +82,13 @@ describe('an update', () => {
     expect(optional()).toEqual([]);
   });
 
+  it('brings them after Reload app too, which leaves only their names, also for the same build', async () => {
+    stores.set(NEW, new Map([[`${ORIGIN}/js/others/tajweed.js?v=build-dev`, 'perhaps broken']]));
+    await run('install');
+    expect(optional()).toEqual(featureFiles(feature('tajweed')).map((file) => `${file}?v=build-dev`).sort());
+    expect(stores.get(NEW).get(`${ORIGIN}/js/others/tajweed.js?v=build-dev`)).toBe('new');
+  });
+
   it('passes over a file the new build no longer has', async () => {
     opened('js/on-demand/long-gone.js', 'js/on-demand/sound.js');
     await run('install');
