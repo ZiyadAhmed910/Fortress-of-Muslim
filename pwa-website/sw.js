@@ -32,7 +32,7 @@ const legacyQuranUrl = (url) => {
 };
 const isQuranBody = (url) => url.pathname.includes('/data/quran/surah-')
   || url.pathname.includes('/data/quran/words-')
-  || url.pathname.endsWith('/data/quran/amiri-quran-v1.woff2')
+  || url.pathname.endsWith('/data/quran/fortress-naskh-v1.woff2')
   // The IndoPak writing style: its text and font, fetched only once someone chooses it.
   || url.pathname.includes('/data/quran/indopak-');
 const isRecitation = (url) => AUDIO_HOSTS.includes(url.hostname);
@@ -408,6 +408,17 @@ async function correctSavedQuran() {
   const folder = new URL('./data/quran/', self.location.href).href;
   const corrected = [];
   try {
+    // Only migrate readers who already cached the previous web font. Verify
+    // the replacement before retiring the old file or recording the manifest.
+    const previous = folder + 'amiri-quran-v1.woff2';
+    const next = 'fortress-naskh-v1.woff2';
+    if (published[next] && await cache.match(previous)) {
+      const font = await cache.match(folder + next) ?? await fetch(new Request(folder + next, { cache: 'no-cache' }));
+      if (!font.ok || await versionOf(font.clone()) !== published[next]) throw new Error('Quran font update incomplete');
+      await cache.put(folder + next, font);
+      await cache.delete(previous);
+      corrected.push(next);
+    }
     for (const { url } of await cache.keys()) {
       const file = url.startsWith(folder) ? url.slice(folder.length) : '';
       const version = published[file];

@@ -598,7 +598,7 @@
 .surah-bismillah-text {
   margin: 0;
   font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
-  font-size: calc(1.5rem * var(--font-scale) * var(--arabic-scale));
+  font-size: calc(1.7rem * var(--font-scale) * var(--arabic-scale));
 }
 
 .ayah-list { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -644,22 +644,21 @@
 
 /* No preload. Only rendered Quran text requests this face. */
 @font-face {
-  font-family: "Amiri Quran";
-  src: url("../data/quran/amiri-quran-v1.woff2") format("woff2");
+  font-family: "Fortress Naskh";
+  src: url("../data/quran/fortress-naskh-v1.woff2") format("woff2");
   font-display: swap;
-  size-adjust: 115%;
   /* Keep the space in word chips and the non-joiner in the reader in the same shaping run as each pause. */
   unicode-range: U+0020, U+200C, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
 .ayah-arabic, .qword-ar, .surah-bismillah-text {
-  font-family: "Amiri Quran", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-family: "Fortress Naskh", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
 }
 
 .ayah-arabic {
   margin: 0;
-  font-size: calc(1.6rem * var(--font-scale) * var(--arabic-scale));
-  line-height: 2.8;
+  font-size: calc(1.85rem * var(--font-scale) * var(--arabic-scale));
+  line-height: 2.4;
   text-align: right;
 }
 
@@ -746,7 +745,7 @@
   --tj-blue: #6f9dea;
   --tj-purple: #b58bea;
   --tj-pink: #ef7099;
-  --tj-grey: #7e786c;
+  --tj-grey: #a8a193;
 }
 
 .tj-madda_necessary,
@@ -923,14 +922,15 @@
 .ayah-end {
   display: inline-grid;
   place-items: center;
-  width: 1.75em;
-  height: 1.75em;
+  width: 1.85em;
+  height: 1.85em;
   margin: 0 0.2em;
   border: 1.5px solid var(--accent-strong);
   border-radius: 50%;
   color: var(--accent-strong);
   font-size: 0.62em;
   line-height: 1;
+  padding-block-start: 0.15em;
   vertical-align: middle;
 }
 
@@ -1199,8 +1199,8 @@ body.has-player .reader-controls {
 }
 
 .qword-ar {
-  font-size: calc(1.35rem * var(--font-scale, 1));
-  line-height: 2.8;
+  font-size: calc(1.55rem * var(--font-scale, 1));
+  line-height: 2.4;
 }
 
 .qword-en {

@@ -58,7 +58,7 @@ describe('downloading the whole Quran for offline reading', () => {
   it('keeps the shared Uthmani font with the text, once across repeated downloads', async () => {
     await downloadFullQuran();
     await downloadFullQuran();
-    const font = new URL('./data/quran/amiri-quran-v1.woff2', document.baseURI).href;
+    const font = new URL('./data/quran/fortress-naskh-v1.woff2', document.baseURI).href;
     expect(requested.filter((url) => url === font)).toHaveLength(1);
     expect(stores.get('fortress-quran-v1').has(font)).toBe(true);
   });
