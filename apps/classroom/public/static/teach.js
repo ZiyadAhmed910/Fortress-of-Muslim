@@ -404,7 +404,7 @@ function answers(s) {
   const over = s.solo ? s.phase === 'closed' : counts;
   const open = over || peek;
   return `<ul class="answers">${q.options.map((text, i) => `<li class="${open && i === q.answer ? 'yes' : ''}">${badge(i)}${letter(i)}<span dir="auto">${esc(text)}</span>${counts ? `<em>${counts[i]}</em>` : ''}</li>`).join('')}</ul>
-    ${over ? (q.explain || q.source ? `<p class="explain" dir="auto">${esc(q.explain)}${q.source ? ` <b>${esc(q.source)}</b>` : ''}</p>` : '') : `<button class="link" data-do="peek">${peek ? 'Hide the answer' : s.solo ? 'Show it only to me' : 'Show me the answer'}</button>`}`;
+    ${over ? (q.explain || q.source ? `<p class="explain" dir="auto">${esc(q.explain)}${q.source ? ` <b>${esc(q.source)}</b>` : ''}</p>` : '') : `<button class="link" data-do="peek">${peek ? 'Hide the answer' : s.solo ? 'Show the answer only to me' : 'Show me the answer'}</button>`}`;
 }
 
 function stagebox(s) {
