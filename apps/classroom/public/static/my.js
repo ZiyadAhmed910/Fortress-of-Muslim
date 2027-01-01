@@ -839,8 +839,9 @@ async function sharedQuiz() {
 }
 async function takeCopy(button) {
   const { title } = S.theirs;
-  const body = { title, by: '', copy: { share: SHARE } };
   const had = who();
+  // Beside the quiz it was made from, a copy of one's own has to look like one.
+  const body = { title: had && SHARE.startsWith(had.shelf) ? `${title.slice(0, MAX.title - 7)} (copy)` : title, by: '', copy: { share: SHARE } };
   const answer = await busy(button, 'Copying...', () => (had ? askMine('add', body) : ask('my/start', body)));
   if (answer.error === 'key' || answer.error === 'old') { oops('The private link on this device no longer works. Open "My quizzes" first.'); return; }
   if (answer.error) { oops(why(answer.error)); return; }
