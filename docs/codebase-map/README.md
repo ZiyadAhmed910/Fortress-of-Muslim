@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-01T15:33:07.013Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-01T15:38:40.267Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -221,7 +221,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/edge/pdf.js` | js | 85 | 1 |  |
 | `pwa-website/edge/worker.js` | js | 236 | 1 |  |
 | `pwa-website/js/app-config.js` | js | 54 |  |  |
-| `pwa-website/js/app.js` | js | 253 |  |  |
+| `pwa-website/js/app.js` | js | 254 |  |  |
 | `pwa-website/js/art-motion.js` | js | 93 |  |  |
 | `pwa-website/js/assistant.js` | js | 405 |  |  |
 | `pwa-website/js/calendar.js` | js | 158 |  |  |
@@ -278,7 +278,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/state.js` | js | 49 |  |  |
 | `pwa-website/js/storage.js` | js | 135 |  |  |
 | `pwa-website/js/tasbih.js` | js | 205 |  |  |
-| `pwa-website/js/utils.js` | js | 47 |  |  |
+| `pwa-website/js/utils.js` | js | 106 |  |  |
 | `pwa-website/sw.js` | js | 448 | 2 |  |
 | `pwa-website/test/accent-contrast.test.js` | js | 47 |  |  |
 | `pwa-website/test/address-bar.test.js` | js | 551 |  |  |
@@ -312,6 +312,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/prayer-times.test.js` | js | 167 |  |  |
 | `pwa-website/test/preference-defaults.test.js` | js | 82 |  |  |
 | `pwa-website/test/preload.test.js` | js | 46 |  |  |
+| `pwa-website/test/press-feedback.test.js` | js | 56 |  |  |
 | `pwa-website/test/qibla-compass.test.js` | js | 209 |  |  |
 | `pwa-website/test/quiz-backup.test.js` | js | 34 |  |  |
 | `pwa-website/test/quran-arabic-only.test.js` | js | 126 |  |  |
