@@ -49,7 +49,7 @@ export const BOOKS = [
 ];
 
 // Published files that are pages in their own right: an .html file at the top level, or a PDF.
-export const FILE_PAGES = ['/privacy.html'];
+export const FILE_PAGES = ['/privacy.html', '/credits'];
 // Top-level .html files that are not: the app itself, the way out of a broken install, a preview.
 export const NOT_PAGES = ['/index.html', '/reset.html', '/art-preview.html', '/visualize.html'];
 // Answered by another Worker on this domain (edge/worker.js), from the file named here. Only what that
@@ -92,7 +92,7 @@ export async function featurePage({ id, parts }, load) {
 /** Every address that belongs in the sitemap, with the files whose last change dates it. */
 export async function sitemapPages(load) {
   const list = [
-    ...FILE_PAGES.map((path) => ({ path, files: [path.slice(1)] })),
+    ...FILE_PAGES.map((path) => ({ path, files: [path === '/credits' ? 'credits/index.html' : path.slice(1)] })),
     ...BOOKS,
     ...OTHER_WORKERS.map(({ path, file }) => ({ path, files: [file] })),
     { path: '/others', files: ['js/others-registry.js'] },

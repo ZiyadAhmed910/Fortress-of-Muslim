@@ -56,7 +56,7 @@ describe('opening animation', () => {
     expect(run('https://fortressofmuslim.org/')).toBeNull();
   });
 
-  it('stays out of the way of deep links, shortcuts and reminders', () => {
+  it('stays out of the way of deep links, shortcuts and older adhkar links', () => {
     expect(run('https://fortressofmuslim.org/quran/2/255')).toBeNull();
     expect(run('https://fortressofmuslim.org/?screen=quran')).toBeNull();
     expect(run('https://fortressofmuslim.org/?adhkar=morning')).toBeNull();

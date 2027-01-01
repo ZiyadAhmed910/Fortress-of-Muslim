@@ -293,7 +293,7 @@ export const BASICS = {
 export const ABOUT = [
   { title: 'Which recitation this is', text: ['The guide follows Hafs from Asim, the recitation that most of the Muslim world reads, by the way of ash-Shatibiyyah. The Quran on this site is written for the same recitation. Other recitations, such as Warsh, have some different rules and lengths.'] },
   { title: 'Learn it by ear', text: ['Tajweed has always been passed on by listening and repeating. A page can tell you what to listen for, but it can’t hear you. Read to a teacher when you can. This guide doesn’t record or judge your recitation.'] },
-  { title: 'Where the colours come from', text: ['The coloured text comes from Quran.com. Every example here was also worked out a second time from the letters alone, and is only shown where both agree. The colours match the reader’s, so what you learn here is what you see there.', 'The colours are a help and not part of the Quran. Other printed copies use other colours.'] },
+  { title: 'Where the colours come from', text: ['Each example is shown only when the colour in the reader agrees with a separate check of the letters. The colours match the reader’s, so what you learn here is what you see there.', 'The colours are a help and not part of the Quran. Other printed copies use other colours.'] },
   { title: 'Where the rules come from', text: ['Each lesson names its sources at the end. Where they don’t agree, the lesson says so.'] },
 ];
 

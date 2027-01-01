@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-01T11:37:21.431Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-01T11:57:35.647Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -219,17 +219,17 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/edge/others/tajweed.js` | js | 70 |  |  |
 | `pwa-website/edge/pages.js` | js | 166 |  |  |
 | `pwa-website/edge/pdf.js` | js | 85 | 1 |  |
-| `pwa-website/edge/worker.js` | js | 234 |  |  |
+| `pwa-website/edge/worker.js` | js | 236 | 1 |  |
 | `pwa-website/js/app-config.js` | js | 54 |  |  |
-| `pwa-website/js/app.js` | js | 266 |  |  |
+| `pwa-website/js/app.js` | js | 253 |  |  |
 | `pwa-website/js/art-motion.js` | js | 93 |  |  |
 | `pwa-website/js/assistant.js` | js | 405 |  |  |
 | `pwa-website/js/calendar.js` | js | 158 |  |  |
 | `pwa-website/js/categories.js` | js | 204 |  |  |
 | `pwa-website/js/constants.js` | js | 4 |  |  |
 | `pwa-website/js/data.js` | js | 13 |  |  |
-| `pwa-website/js/dom.js` | js | 192 |  |  |
-| `pwa-website/js/dua-audio.js` | js | 352 |  |  |
+| `pwa-website/js/dom.js` | js | 185 |  |  |
+| `pwa-website/js/dua-audio.js` | js | 347 |  |  |
 | `pwa-website/js/dua-layout.js` | js | 79 |  |  |
 | `pwa-website/js/filters.js` | js | 25 |  |  |
 | `pwa-website/js/hadith.js` | js | 70 |  |  |
@@ -238,12 +238,12 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/layout.js` | js | 8 |  |  |
 | `pwa-website/js/modes.js` | js | 106 |  |  |
 | `pwa-website/js/offline-library.js` | js | 140 |  |  |
-| `pwa-website/js/on-demand/backup.js` | js | 167 |  |  |
+| `pwa-website/js/on-demand/backup.js` | js | 153 |  |  |
 | `pwa-website/js/on-demand/dua-artwork.js` | js | 44 |  |  |
 | `pwa-website/js/on-demand/hadith-library.js` | js | 157 |  |  |
 | `pwa-website/js/on-demand/quran-indopak.js` | js | 102 |  |  |
-| `pwa-website/js/on-demand/quran-offline.js` | js | 133 |  |  |
-| `pwa-website/js/on-demand/quran-verse-search.js` | js | 77 |  |  |
+| `pwa-website/js/on-demand/quran-offline.js` | js | 135 |  |  |
+| `pwa-website/js/on-demand/quran-verse-search.js` | js | 76 |  |  |
 | `pwa-website/js/on-demand/sound.js` | js | 329 |  |  |
 | `pwa-website/js/on-demand/walkthrough.js` | js | 213 |  |  |
 | `pwa-website/js/onboarding.js` | js | 41 |  |  |
@@ -264,23 +264,22 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/pdf.js` | js | 31 |  |  |
 | `pwa-website/js/player-artwork.js` | js | 216 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
-| `pwa-website/js/prayer.js` | js | 610 |  |  |
+| `pwa-website/js/prayer.js` | js | 596 |  |  |
 | `pwa-website/js/pwa.js` | js | 168 |  |  |
 | `pwa-website/js/quran-audio.js` | js | 1159 |  |  |
 | `pwa-website/js/quran-juz.js` | js | 72 |  |  |
 | `pwa-website/js/quran.js` | js | 1281 |  |  |
 | `pwa-website/js/reader.js` | js | 149 |  |  |
-| `pwa-website/js/reminders.js` | js | 221 |  |  |
 | `pwa-website/js/routes.js` | js | 77 |  |  |
 | `pwa-website/js/seo.js` | js | 172 |  |  |
-| `pwa-website/js/settings.js` | js | 264 |  |  |
+| `pwa-website/js/settings.js` | js | 262 |  |  |
 | `pwa-website/js/sky.js` | js | 259 |  |  |
 | `pwa-website/js/splash.js` | js | 190 |  |  |
-| `pwa-website/js/state.js` | js | 53 |  |  |
+| `pwa-website/js/state.js` | js | 49 |  |  |
 | `pwa-website/js/storage.js` | js | 135 |  |  |
 | `pwa-website/js/tasbih.js` | js | 205 |  |  |
 | `pwa-website/js/utils.js` | js | 47 |  |  |
-| `pwa-website/sw.js` | js | 445 | 2 |  |
+| `pwa-website/sw.js` | js | 428 | 2 |  |
 | `pwa-website/test/accent-contrast.test.js` | js | 47 |  |  |
 | `pwa-website/test/address-bar.test.js` | js | 551 |  |  |
 | `pwa-website/test/ask-answer.test.js` | js | 18 |  |  |
@@ -296,7 +295,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/edge-pages.test.js` | js | 215 |  |  |
 | `pwa-website/test/edge-pdf.test.js` | js | 84 |  |  |
 | `pwa-website/test/edge-worker.test.js` | js | 192 |  |  |
-| `pwa-website/test/feature-pages.test.js` | js | 143 |  |  |
+| `pwa-website/test/feature-pages.test.js` | js | 156 |  |  |
 | `pwa-website/test/guide-and-tasbih.test.js` | js | 251 |  |  |
 | `pwa-website/test/hijri.test.js` | js | 261 |  |  |
 | `pwa-website/test/install-affordance.test.js` | js | 70 |  |  |
@@ -305,7 +304,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/others-99-names.test.js` | js | 265 |  |  |
 | `pwa-website/test/others-how-to-pray.test.js` | js | 261 |  |  |
 | `pwa-website/test/others-pdf-books.test.js` | js | 27 |  |  |
-| `pwa-website/test/others-quiz.test.js` | js | 469 |  |  |
+| `pwa-website/test/others-quiz.test.js` | js | 460 |  |  |
 | `pwa-website/test/others-tajweed.test.js` | js | 232 |  |  |
 | `pwa-website/test/others.test.js` | js | 134 |  |  |
 | `pwa-website/test/pdf-link.test.js` | js | 165 |  |  |
@@ -314,15 +313,15 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/preference-defaults.test.js` | js | 82 |  |  |
 | `pwa-website/test/preload.test.js` | js | 46 |  |  |
 | `pwa-website/test/qibla-compass.test.js` | js | 209 |  |  |
-| `pwa-website/test/quiz-backup.test.js` | js | 27 |  |  |
-| `pwa-website/test/quran-arabic-only.test.js` | js | 120 |  |  |
+| `pwa-website/test/quiz-backup.test.js` | js | 34 |  |  |
+| `pwa-website/test/quran-arabic-only.test.js` | js | 126 |  |  |
 | `pwa-website/test/quran-audio-host.test.js` | js | 186 |  |  |
 | `pwa-website/test/quran-background-playback.test.js` | js | 286 |  |  |
 | `pwa-website/test/quran-bismillah.test.js` | js | 41 |  |  |
 | `pwa-website/test/quran-download.test.js` | js | 157 |  |  |
 | `pwa-website/test/quran-indopak-tajweed.test.js` | js | 163 |  |  |
 | `pwa-website/test/quran-juz.test.js` | js | 111 |  |  |
-| `pwa-website/test/quran-offline-text.test.js` | js | 132 |  |  |
+| `pwa-website/test/quran-offline-text.test.js` | js | 140 |  |  |
 | `pwa-website/test/quran-repeat-range.test.js` | js | 178 |  |  |
 | `pwa-website/test/quran-skip-setting.test.js` | js | 253 |  |  |
 | `pwa-website/test/quran-words.test.js` | js | 133 |  |  |
@@ -338,7 +337,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/stamp.test.js` | js | 76 |  |  |
 | `pwa-website/test/storage.test.js` | js | 163 |  |  |
 | `pwa-website/test/sw-carry-over.test.js` | js | 105 |  |  |
-| `pwa-website/test/sw-navigation.test.js` | js | 91 |  |  |
+| `pwa-website/test/sw-navigation.test.js` | js | 95 |  |  |
 | `pwa-website/test/sw-quran-corrections.test.js` | js | 118 |  |  |
 | `pwa-website/test/sw-recitation-range.test.js` | js | 81 |  |  |
 | `pwa-website/test/sw-shell.test.js` | js | 88 |  |  |
@@ -385,6 +384,7 @@ Not all of these are bugs; verify before assuming.
 | (any) | `/^\/v1\/control\/webhooks\/([^/]+` | manual (pattern) | `apps/auth/src/index.ts:454` |
 | (any) | `/^\/v1\/control\/webhooks\/([^/]+` | manual (pattern) | `apps/auth/src/index.ts:468` |
 | (any) | `/^\/v1\/control\/webhooks\/deliveries\/([^/]+` | manual (pattern) | `apps/auth/src/index.ts:481` |
+| (any) | `/credits` | manual (exact) | `pwa-website/edge/worker.js:208` |
 | (any) | `/duas/` | manual (prefix) | `pwa-website/sw.js:16` |
 | GET | `/health` | hono | `apps/api/src/app.ts:151` |
 | (any) | `/health` | manual (exact) | `apps/auth/src/index.ts:52` |
@@ -505,7 +505,7 @@ Not all of these are bugs; verify before assuming.
 | _m0033_new_segment | table | `apps/api/migrations/0033_hisn_dua_text_2.sql` | (none) |
 | _m0033_record_plan | table | `apps/api/migrations/0033_hisn_dua_text_2.sql` | (none) |
 | _m0033_role_plan | table | `apps/api/migrations/0033_hisn_dua_text_2.sql` | (none) |
-| a | unknown | `(not defined in scanned files)` | `apps/admin/public/app.js`, `apps/api/src/rag-quotes.ts`, `apps/api/src/rag.ts`, `apps/api/test/ask-follow-up.test.ts`, `apps/api/test/ask-policy.test.ts`, `apps/api/test/ask-scope.test.ts`, `apps/api/test/dua-canonical-url.test.ts`, `apps/api/test/reading-roles-migration.test.ts`, `apps/api/test/record-query.test.ts`, `apps/auth/src/admin-plane.ts`, `apps/auth/src/editorial-plane.ts`, `apps/auth/src/index.ts`, `apps/classroom/public/static/my-sets.js`, `apps/classroom/public/static/my.js`, `apps/classroom/test/own.test.js`, `apps/classroom/test/room.test.js`, `apps/media/src/index.ts`, `apps/media/test/media.test.ts`, `apps/pdf/src/hb.js`, `pwa-website/edge/others/classroom.js`, `pwa-website/js/dua-audio.js`, `pwa-website/js/on-demand/backup.js`, `pwa-website/js/others/99-names.js`, `pwa-website/js/others/shared-picture-viewer.js`, `pwa-website/js/pdf.js`, `pwa-website/js/prayer.js`, `pwa-website/js/quran-audio.js`, `pwa-website/js/reminders.js`, `pwa-website/js/routes.js`, `pwa-website/js/seo.js`, `pwa-website/js/sky.js`, `pwa-website/sw.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/deep-links.test.js`, `pwa-website/test/offline-library.test.js`, `pwa-website/test/others-99-names.test.js`, `pwa-website/test/others-tajweed.test.js`, `pwa-website/test/sky.test.js`, `pwa-website/test/sw-shell.test.js`, `pwa-website/test/tajweed-corrections.test.js`, `pwa-website/test/tajweed-spelling.test.js` |
+| a | unknown | `(not defined in scanned files)` | `apps/admin/public/app.js`, `apps/api/src/rag-quotes.ts`, `apps/api/src/rag.ts`, `apps/api/test/ask-follow-up.test.ts`, `apps/api/test/ask-policy.test.ts`, `apps/api/test/ask-scope.test.ts`, `apps/api/test/dua-canonical-url.test.ts`, `apps/api/test/reading-roles-migration.test.ts`, `apps/api/test/record-query.test.ts`, `apps/auth/src/admin-plane.ts`, `apps/auth/src/editorial-plane.ts`, `apps/auth/src/index.ts`, `apps/classroom/public/static/my-sets.js`, `apps/classroom/public/static/my.js`, `apps/classroom/test/own.test.js`, `apps/classroom/test/room.test.js`, `apps/media/src/index.ts`, `apps/media/test/media.test.ts`, `apps/pdf/src/hb.js`, `pwa-website/edge/others/classroom.js`, `pwa-website/js/dua-audio.js`, `pwa-website/js/on-demand/backup.js`, `pwa-website/js/others/99-names.js`, `pwa-website/js/others/shared-picture-viewer.js`, `pwa-website/js/pdf.js`, `pwa-website/js/prayer.js`, `pwa-website/js/quran-audio.js`, `pwa-website/js/routes.js`, `pwa-website/js/seo.js`, `pwa-website/js/sky.js`, `pwa-website/sw.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/deep-links.test.js`, `pwa-website/test/offline-library.test.js`, `pwa-website/test/others-99-names.test.js`, `pwa-website/test/others-tajweed.test.js`, `pwa-website/test/sky.test.js`, `pwa-website/test/sw-shell.test.js`, `pwa-website/test/tajweed-corrections.test.js`, `pwa-website/test/tajweed-spelling.test.js` |
 | access_requests | table | `apps/auth/migrations/0002_control_plane.sql` | `apps/auth/src/admin-plane.ts`, `apps/auth/src/index.ts` |
 | account | table | `apps/auth/migrations/0001_identity.sql` | (none) |
 | Adam | unknown | `(not defined in scanned files)` | `pwa-website/edge/others/quiz.js` |
@@ -660,7 +660,6 @@ Not all of these are bugs; verify before assuming.
 | network | unknown | `(not defined in scanned files)` | `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/sw-navigation.test.js`, `pwa-website/test/sw-recitation-range.test.js` |
 | north | unknown | `(not defined in scanned files)` | `pwa-website/js/prayer.js` |
 | nothing | unknown | `(not defined in scanned files)` | `apps/api/test/ask-scope.test.ts` |
-| now | unknown | `(not defined in scanned files)` | `pwa-website/js/reminders.js` |
 | o | unknown | `(not defined in scanned files)` | `pwa-website/js/others/classroom.js` |
 | oauthAccessToken | table | `apps/auth/migrations/0001_identity.sql` | `apps/auth/src/index.ts` |
 | oauthClient | table | `apps/auth/migrations/0001_identity.sql` | `apps/auth/src/admin-plane.ts`, `apps/auth/src/auth.ts`, `apps/auth/src/index.ts` |
@@ -749,7 +748,7 @@ Not all of these are bugs; verify before assuming.
 | ten | unknown | `(not defined in scanned files)` | `pwa-website/js/others/quiz-bank.js` |
 | text | unknown | `(not defined in scanned files)` | `apps/api/test/search-aliases.test.ts` |
 | that | unknown | `(not defined in scanned files)` | `apps/pdf/src/writer.js`, `pwa-website/js/prayer-times.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/guide-and-tasbih.test.js`, `pwa-website/test/sw-carry-over.test.js`, `pwa-website/test/sw-navigation.test.js`, `pwa-website/test/sw-shell.test.js`, `pwa-website/test/worship-nav.test.js` |
-| the | unknown | `(not defined in scanned files)` | `apps/admin/public/app.js`, `apps/api/src/app.ts`, `apps/api/src/quran-search.ts`, `apps/api/src/rag-intent.ts`, `apps/api/src/rag-quotes.ts`, `apps/api/src/rag.ts`, `apps/api/src/repositories/d1-content-repository.ts`, `apps/api/test/ask-citations.test.ts`, `apps/api/test/ask-policy.test.ts`, `apps/api/test/ask-quotes.test.ts`, `apps/api/test/ask-quran-sources.test.ts`, `apps/api/test/ask-scope.test.ts`, `apps/api/test/canonical-withdrawal.test.ts`, `apps/api/test/dua-canonical-url.test.ts`, `apps/api/test/dua-text-migration.test.ts`, `apps/api/test/publish-hadith-migration.test.ts`, `apps/api/test/quran-search.test.ts`, `apps/api/test/search-aliases.test.ts`, `apps/auth/src/admin-plane.ts`, `apps/auth/src/editorial-plane.ts`, `apps/auth/test/editorial-pilot.test.ts`, `apps/classroom/public/static/my-sets.js`, `apps/classroom/public/static/my-store.js`, `apps/classroom/public/static/my.js`, `apps/classroom/public/static/pipe.js`, `apps/classroom/public/static/slides.js`, `apps/classroom/public/static/teach.js`, `apps/classroom/src/directory.ts`, `apps/classroom/src/keys.ts`, `apps/classroom/src/own.ts`, `apps/classroom/src/shelf.ts`, `apps/classroom/test/slides.test.js`, `apps/developers/public/console.js`, `apps/media/test/media.test.ts`, `apps/pdf/src/books.js`, `apps/pdf/src/documents.js`, `apps/pdf/src/layout.js`, `apps/pdf/src/writer.js`, `apps/status/public/app.js`, `pwa-website/edge/dua-search.js`, `pwa-website/edge/feature-pages.js`, `pwa-website/edge/others/99-names.js`, `pwa-website/edge/others/how-to-pray.js`, `pwa-website/edge/others/pdf-books.js`, `pwa-website/edge/others/quiz.js`, `pwa-website/edge/others/tajweed.js`, `pwa-website/edge/pages.js`, `pwa-website/edge/pdf.js`, `pwa-website/edge/worker.js`, `pwa-website/js/app-config.js`, `pwa-website/js/app.js`, `pwa-website/js/assistant.js`, `pwa-website/js/calendar.js`, `pwa-website/js/categories.js`, `pwa-website/js/dua-audio.js`, `pwa-website/js/hijri.js`, `pwa-website/js/offline-library.js`, `pwa-website/js/on-demand/quran-offline.js`, `pwa-website/js/on-demand/quran-verse-search.js`, `pwa-website/js/on-demand/walkthrough.js`, `pwa-website/js/others.js`, `pwa-website/js/others/99-names.js`, `pwa-website/js/others/how-to-pray-words.js`, `pwa-website/js/others/how-to-pray.js`, `pwa-website/js/others/quiz-bank.js`, `pwa-website/js/others/shared-picture-viewer.js`, `pwa-website/js/others/tajweed-practice.js`, `pwa-website/js/others/tajweed.js`, `pwa-website/js/prayer-times.js`, `pwa-website/js/prayer.js`, `pwa-website/js/quran-audio.js`, `pwa-website/js/quran.js`, `pwa-website/js/seo.js`, `pwa-website/js/sky.js`, `pwa-website/js/splash.js`, `pwa-website/js/state.js`, `pwa-website/sw.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/ask-answer.test.js`, `pwa-website/test/boot-theme.test.js`, `pwa-website/test/calendar.test.js`, `pwa-website/test/categories.test.js`, `pwa-website/test/dua-audio.test.js`, `pwa-website/test/edge-pages.test.js`, `pwa-website/test/edge-pdf.test.js`, `pwa-website/test/guide-and-tasbih.test.js`, `pwa-website/test/hijri.test.js`, `pwa-website/test/offline-library.test.js`, `pwa-website/test/others-99-names.test.js`, `pwa-website/test/others-how-to-pray.test.js`, `pwa-website/test/others.test.js`, `pwa-website/test/prayer-times.test.js`, `pwa-website/test/qibla-compass.test.js`, `pwa-website/test/quran-arabic-only.test.js`, `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/quran-background-playback.test.js`, `pwa-website/test/quran-indopak-tajweed.test.js`, `pwa-website/test/quran-juz.test.js`, `pwa-website/test/quran-repeat-range.test.js`, `pwa-website/test/quran-words.test.js`, `pwa-website/test/quran-writing-style.test.js`, `pwa-website/test/reading-roles.test.js`, `pwa-website/test/reload-app.test.js`, `pwa-website/test/sky.test.js`, `pwa-website/test/sound.test.js`, `pwa-website/test/storage.test.js`, `pwa-website/test/sw-navigation.test.js`, `pwa-website/test/sw-recitation-range.test.js`, `pwa-website/test/sw-shell.test.js`, `pwa-website/test/tajweed-corrections.test.js`, `pwa-website/test/worship-nav.test.js` |
+| the | unknown | `(not defined in scanned files)` | `apps/admin/public/app.js`, `apps/api/src/app.ts`, `apps/api/src/quran-search.ts`, `apps/api/src/rag-intent.ts`, `apps/api/src/rag-quotes.ts`, `apps/api/src/rag.ts`, `apps/api/src/repositories/d1-content-repository.ts`, `apps/api/test/ask-citations.test.ts`, `apps/api/test/ask-policy.test.ts`, `apps/api/test/ask-quotes.test.ts`, `apps/api/test/ask-quran-sources.test.ts`, `apps/api/test/ask-scope.test.ts`, `apps/api/test/canonical-withdrawal.test.ts`, `apps/api/test/dua-canonical-url.test.ts`, `apps/api/test/dua-text-migration.test.ts`, `apps/api/test/publish-hadith-migration.test.ts`, `apps/api/test/quran-search.test.ts`, `apps/api/test/search-aliases.test.ts`, `apps/auth/src/admin-plane.ts`, `apps/auth/src/editorial-plane.ts`, `apps/auth/test/editorial-pilot.test.ts`, `apps/classroom/public/static/my-sets.js`, `apps/classroom/public/static/my-store.js`, `apps/classroom/public/static/my.js`, `apps/classroom/public/static/pipe.js`, `apps/classroom/public/static/slides.js`, `apps/classroom/public/static/teach.js`, `apps/classroom/src/directory.ts`, `apps/classroom/src/keys.ts`, `apps/classroom/src/own.ts`, `apps/classroom/src/shelf.ts`, `apps/classroom/test/slides.test.js`, `apps/developers/public/console.js`, `apps/media/test/media.test.ts`, `apps/pdf/src/books.js`, `apps/pdf/src/documents.js`, `apps/pdf/src/layout.js`, `apps/pdf/src/writer.js`, `apps/status/public/app.js`, `pwa-website/edge/dua-search.js`, `pwa-website/edge/feature-pages.js`, `pwa-website/edge/others/99-names.js`, `pwa-website/edge/others/how-to-pray.js`, `pwa-website/edge/others/pdf-books.js`, `pwa-website/edge/others/quiz.js`, `pwa-website/edge/others/tajweed.js`, `pwa-website/edge/pages.js`, `pwa-website/edge/pdf.js`, `pwa-website/edge/worker.js`, `pwa-website/js/app-config.js`, `pwa-website/js/app.js`, `pwa-website/js/assistant.js`, `pwa-website/js/calendar.js`, `pwa-website/js/categories.js`, `pwa-website/js/dua-audio.js`, `pwa-website/js/hijri.js`, `pwa-website/js/offline-library.js`, `pwa-website/js/on-demand/quran-offline.js`, `pwa-website/js/on-demand/quran-verse-search.js`, `pwa-website/js/on-demand/walkthrough.js`, `pwa-website/js/others.js`, `pwa-website/js/others/99-names.js`, `pwa-website/js/others/how-to-pray-words.js`, `pwa-website/js/others/how-to-pray.js`, `pwa-website/js/others/quiz-bank.js`, `pwa-website/js/others/shared-picture-viewer.js`, `pwa-website/js/others/tajweed-practice.js`, `pwa-website/js/others/tajweed.js`, `pwa-website/js/prayer-times.js`, `pwa-website/js/prayer.js`, `pwa-website/js/quran-audio.js`, `pwa-website/js/quran.js`, `pwa-website/js/seo.js`, `pwa-website/js/sky.js`, `pwa-website/js/splash.js`, `pwa-website/js/state.js`, `pwa-website/sw.js`, `pwa-website/test/address-bar.test.js`, `pwa-website/test/ask-answer.test.js`, `pwa-website/test/boot-theme.test.js`, `pwa-website/test/calendar.test.js`, `pwa-website/test/categories.test.js`, `pwa-website/test/dua-audio.test.js`, `pwa-website/test/edge-pages.test.js`, `pwa-website/test/edge-pdf.test.js`, `pwa-website/test/feature-pages.test.js`, `pwa-website/test/guide-and-tasbih.test.js`, `pwa-website/test/hijri.test.js`, `pwa-website/test/offline-library.test.js`, `pwa-website/test/others-99-names.test.js`, `pwa-website/test/others-how-to-pray.test.js`, `pwa-website/test/others.test.js`, `pwa-website/test/prayer-times.test.js`, `pwa-website/test/qibla-compass.test.js`, `pwa-website/test/quran-arabic-only.test.js`, `pwa-website/test/quran-audio-host.test.js`, `pwa-website/test/quran-background-playback.test.js`, `pwa-website/test/quran-indopak-tajweed.test.js`, `pwa-website/test/quran-juz.test.js`, `pwa-website/test/quran-repeat-range.test.js`, `pwa-website/test/quran-words.test.js`, `pwa-website/test/quran-writing-style.test.js`, `pwa-website/test/reading-roles.test.js`, `pwa-website/test/reload-app.test.js`, `pwa-website/test/sky.test.js`, `pwa-website/test/sound.test.js`, `pwa-website/test/storage.test.js`, `pwa-website/test/sw-navigation.test.js`, `pwa-website/test/sw-recitation-range.test.js`, `pwa-website/test/sw-shell.test.js`, `pwa-website/test/tajweed-corrections.test.js`, `pwa-website/test/worship-nav.test.js` |
 | their | unknown | `(not defined in scanned files)` | `pwa-website/edge/dua-search.js`, `pwa-website/js/quran.js` |
 | them | unknown | `(not defined in scanned files)` | `apps/classroom/public/static/pretend.js` |
 | then | unknown | `(not defined in scanned files)` | `pwa-website/sw.js` |

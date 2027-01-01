@@ -287,7 +287,8 @@ What it actually contains today:
   expected. Settings → Data saves them all for offline listening into `fortress-dua-audio-v1`, which
   the service worker answers with proper 206 ranges. Map in `data/dua-audio.json`, player in
   `js/dua-audio.js`. Only one of the Quran and dua players sounds at a time.
-- **Reminders** — opt-in local notifications for the five prayers and morning/evening adhkar.
+- **Reminders are Android-only** under [ADR 0006](adr/0006-android-only-reminders.md). Keep scheduling, permission prompts and reminder settings out of the PWA.
+- **Source credits** live at `/credits`, linked from the standalone privacy page. Keep app settings free of credits and preserve reading references.
 - **Shell** — two home screens (cards with artwork, or a plain list), dark mode, first-run
   walkthrough, and backup export/import covering favourites, settings, tasbih and Quran preferences.
   Per-tab show/hide was removed in 0.39.0: every tab is present for everyone, and the only grouping

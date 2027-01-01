@@ -2,7 +2,6 @@ import { state } from './state.js';
 import { els } from './dom.js';
 import { APP_VERSION } from './constants.js';
 import { syncPrayerSettingsControls } from './prayer.js';
-import { syncReminderControls } from './reminders.js';
 import { applyArtMotion, initArtMotion } from './art-motion.js';
 import {
   CACHES,
@@ -36,7 +35,6 @@ export function applySettings() {
   applyArtMotion();
   ensureAdvancedCardsLoad();
   syncPrayerSettingsControls();
-  syncReminderControls();
   updateAdvancedNavActive();
 }
 

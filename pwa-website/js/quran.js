@@ -1060,7 +1060,7 @@ function renderSurah(surah) {
         <button class="ayah-action" type="button" data-play-bismillah="${surah.number}" aria-label="Play the Bismillah, then the surah">▶ Play</button>
       </div>` : ''}
     ${inIndopak ? indopak.surahNote(surah.number) : ''}
-    <ol class="ayah-list${prefs.translation ? '' : ' is-arabic-only'}">
+    <ol class="ayah-list">
       ${visible.map((ayah) => renderAyah(surah, ayah)).join('')}
     </ol>
     ${prefs.paginated ? renderPager(page, totalPages) : ''}

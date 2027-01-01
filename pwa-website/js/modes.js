@@ -27,7 +27,7 @@ export function initContentModes() {
 }
 
 export function setContentMode(requestedMode) {
-  // A mode can be requested indirectly -- a stale notification link, a saved route -- so anything
+  // A mode can be requested indirectly -- a saved route -- so anything
   // this app does not have falls back to Duas, which is the home tab and always exists.
   const mode = MODES.includes(requestedMode) ? requestedMode : 'duas';
   const previousMode = state.contentMode;

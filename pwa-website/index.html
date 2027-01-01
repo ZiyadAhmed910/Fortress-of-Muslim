@@ -153,7 +153,6 @@
     <link rel="modulepreload" href="js/dua-layout.js?v=build-dev">
     <link rel="modulepreload" href="js/pdf.js?v=build-dev">
     <link rel="modulepreload" href="js/reader.js?v=build-dev">
-    <link rel="modulepreload" href="js/reminders.js?v=build-dev">
     <link rel="modulepreload" href="js/routes.js?v=build-dev">
     <link rel="modulepreload" href="js/seo.js?v=build-dev">
     <link rel="modulepreload" href="js/settings.js?v=build-dev">
@@ -910,45 +909,6 @@
               </section>
             </div>
             <div class="settings-group">
-              <button type="button" class="settings-category-row" data-settings-toggle="reminders" aria-expanded="false" aria-controls="settings-panel-reminders">
-                <span><strong>Reminders</strong><small>Prayer notifications, morning &amp; evening adhkar</small></span>
-                <span class="settings-category-chevron" aria-hidden="true">›</span>
-              </button>
-              <section class="settings-panel" id="settings-panel-reminders" data-settings-panel="reminders" hidden>
-            <label class="setting-row">
-              <span>
-                <strong>Prayer reminders</strong>
-                <small>Reminders for morning and evening adhkar, worked out on your phone -- no account, and nothing sent anywhere. Only fires while this app/tab is open (even in the background); a fully closed app or browser can't reliably notify you on the web, this is a platform limit, not a bug here.</small>
-              </span>
-              <input id="remindersEnabledToggle" type="checkbox">
-            </label>
-            <p class="reminder-note reminder-note-warning" id="remindersUnsupportedNote" hidden>Notifications are not supported in this browser.</p>
-            <p class="reminder-note reminder-note-warning" id="remindersBlockedNote" hidden>Notifications are blocked for this site -- allow them in your browser's site settings to use reminders.</p>
-            <p class="reminder-note reminder-note-warning" id="remindersLocationNote" hidden>Set your location on the Prayer Times or Qibla tab first so reminders know when to fire.</p>
-            <label class="setting-row reminder-subrow">
-              <span>
-                <strong>Prayer times</strong>
-                <small>Notify at Fajr, Dhuhr, Asr, Maghrib and Isha.</small>
-              </span>
-              <input id="prayerAdhanToggle" type="checkbox">
-            </label>
-            <label class="setting-row reminder-subrow">
-              <span>
-                <strong>Morning adhkar</strong>
-                <small>15 minutes after Fajr.</small>
-              </span>
-              <input id="morningAdhkarToggle" type="checkbox">
-            </label>
-            <label class="setting-row reminder-subrow">
-              <span>
-                <strong>Evening adhkar</strong>
-                <small>15 minutes after Asr.</small>
-              </span>
-              <input id="eveningAdhkarToggle" type="checkbox">
-            </label>
-              </section>
-            </div>
-            <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="data" aria-expanded="false" aria-controls="settings-panel-data">
                 <span><strong>Data</strong><small>Install app, backup, storage</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
@@ -990,7 +950,7 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="about" aria-expanded="false" aria-controls="settings-panel-about">
-                <span><strong>About</strong><small>Credits, version info</small></span>
+                <span><strong>About</strong><small>Walkthrough and version</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-about" data-settings-panel="about" hidden>
@@ -1000,12 +960,6 @@
                     <small>Show the first-run introduction again.</small>
                   </span>
                   <button class="small-action-button" id="replayOnboardingButton" type="button">Show</button>
-                </div>
-                <div class="setting-row" data-indopak hidden>
-                  <span>
-                    <strong>IndoPak Quran style</strong>
-                    <small>Made by Ayman Siddiqui and R. Siddiqua of <a href="https://quranwbw.com" target="_blank" rel="noopener">QuranWBW.com</a> as Sadaqa-e-Jaria, and published by the <a href="https://qul.tarteel.ai/resources/font/242" target="_blank" rel="noopener">Quranic Universal Library</a>. Used here unchanged. Its tajweed colours were worked out with <a href="https://github.com/DigitalKhatt/digitalkhatt-js" target="_blank" rel="noopener">DigitalKhatt</a>'s open-source rules.</small>
-                  </span>
                 </div>
                 <div class="settings-version" id="appVersion" aria-label="App version">Version dev</div>
               </section>

@@ -94,7 +94,7 @@ const STEPS = [
   },
   {
     title: 'Make it yours',
-    body: 'Settings is behind this icon, at the top right. Choose a reciter, turn on word-by-word meanings, set prayer and adhkar reminders, and under Data save the dua recitations for offline listening and see what is stored on your phone.',
+    body: 'Settings is behind this icon, at the top right. Choose a reciter, turn on word-by-word meanings, and under Data save the dua recitations for offline listening and see what is stored on your phone.',
     visual: () => settingsControl(),
     action: { label: 'Open Settings', settings: true },
   },

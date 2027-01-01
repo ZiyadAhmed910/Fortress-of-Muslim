@@ -69,8 +69,7 @@ export async function searchVerses(query, target, loadSurah) {
         </article>
       `;
     }).join('')}
-    <p class="verse-search-note">Translation: Saheeh International. Arabic: Tanzil Project (CC BY 3.0).
-    Search finds verses; it does not interpret them.</p>
+    <p class="verse-search-note">Search finds verses; it does not interpret them.</p>
   `;
   return matches;
 }

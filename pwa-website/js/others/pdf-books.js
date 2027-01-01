@@ -5,7 +5,7 @@
 
 const BOOKS = [
   { file: 'quran-arabic', arabic: 'القرآن الكريم', title: 'The Quran', text: 'All 114 surahs in Arabic, in the Uthmani script, with a list of contents you can press.' },
-  { file: 'quran-arabic-english', arabic: 'القرآن الكريم', title: 'The Quran with English', text: 'Every ayah in Arabic with its meaning under it. Translation: Saheeh International.' },
+  { file: 'quran-arabic-english', arabic: 'القرآن الكريم', title: 'The Quran with English', text: 'Every ayah in Arabic with its meaning under it.' },
   { file: 'hisn-al-muslim', arabic: 'حصن المسلم', title: 'Hisn al-Muslim', text: 'All 132 chapters of duas, with the Arabic, how to say it, the meaning and the source.' },
 ];
 

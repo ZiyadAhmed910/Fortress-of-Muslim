@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:37:21.431Z",
+  "generatedAt": "2027-01-01T11:57:35.647Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1684,11 +1684,11 @@
     },
     {
       "path": "pwa-website/edge/worker.js",
-      "lines": 234,
+      "lines": 236,
       "language": "js",
       "exports": [],
       "imports": [],
-      "routeCount": 0
+      "routeCount": 1
     },
     {
       "path": "pwa-website/js/app-config.js",
@@ -1700,7 +1700,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 266,
+      "lines": 253,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1756,7 +1756,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 192,
+      "lines": 185,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1764,7 +1764,7 @@
     },
     {
       "path": "pwa-website/js/dua-audio.js",
-      "lines": 352,
+      "lines": 347,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1836,7 +1836,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/backup.js",
-      "lines": 167,
+      "lines": 153,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1868,7 +1868,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/quran-offline.js",
-      "lines": 133,
+      "lines": 135,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1876,7 +1876,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/quran-verse-search.js",
-      "lines": 77,
+      "lines": 76,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2044,7 +2044,7 @@
     },
     {
       "path": "pwa-website/js/prayer.js",
-      "lines": 610,
+      "lines": 596,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2091,14 +2091,6 @@
       "routeCount": 0
     },
     {
-      "path": "pwa-website/js/reminders.js",
-      "lines": 221,
-      "language": "js",
-      "exports": [],
-      "imports": [],
-      "routeCount": 0
-    },
-    {
       "path": "pwa-website/js/routes.js",
       "lines": 77,
       "language": "js",
@@ -2116,7 +2108,7 @@
     },
     {
       "path": "pwa-website/js/settings.js",
-      "lines": 264,
+      "lines": 262,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2140,7 +2132,7 @@
     },
     {
       "path": "pwa-website/js/state.js",
-      "lines": 53,
+      "lines": 49,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2172,7 +2164,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 445,
+      "lines": 428,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2300,7 +2292,7 @@
     },
     {
       "path": "pwa-website/test/feature-pages.test.js",
-      "lines": 143,
+      "lines": 156,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2372,7 +2364,7 @@
     },
     {
       "path": "pwa-website/test/others-quiz.test.js",
-      "lines": 469,
+      "lines": 460,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2444,7 +2436,7 @@
     },
     {
       "path": "pwa-website/test/quiz-backup.test.js",
-      "lines": 27,
+      "lines": 34,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2452,7 +2444,7 @@
     },
     {
       "path": "pwa-website/test/quran-arabic-only.test.js",
-      "lines": 120,
+      "lines": 126,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2508,7 +2500,7 @@
     },
     {
       "path": "pwa-website/test/quran-offline-text.test.js",
-      "lines": 132,
+      "lines": 140,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2636,7 +2628,7 @@
     },
     {
       "path": "pwa-website/test/sw-navigation.test.js",
-      "lines": 91,
+      "lines": 95,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4033,6 +4025,14 @@
     {
       "style": "manual",
       "method": "(any)",
+      "path": "/credits",
+      "matchKind": "exact",
+      "file": "pwa-website/edge/worker.js",
+      "line": 208
+    },
+    {
+      "style": "manual",
+      "method": "(any)",
       "path": "/duas/",
       "matchKind": "prefix",
       "file": "pwa-website/sw.js",
@@ -4256,7 +4256,6 @@
         "pwa-website/js/pdf.js",
         "pwa-website/js/prayer.js",
         "pwa-website/js/quran-audio.js",
-        "pwa-website/js/reminders.js",
         "pwa-website/js/routes.js",
         "pwa-website/js/seo.js",
         "pwa-website/js/sky.js",
@@ -5856,14 +5855,6 @@
       ]
     },
     {
-      "name": "now",
-      "kind": "unknown",
-      "definedIn": [],
-      "referencedBy": [
-        "pwa-website/js/reminders.js"
-      ]
-    },
-    {
       "name": "o",
       "kind": "unknown",
       "definedIn": [],
@@ -6812,6 +6803,7 @@
         "pwa-website/test/dua-audio.test.js",
         "pwa-website/test/edge-pages.test.js",
         "pwa-website/test/edge-pdf.test.js",
+        "pwa-website/test/feature-pages.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/hijri.test.js",
         "pwa-website/test/offline-library.test.js",

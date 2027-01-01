@@ -1,5 +1,8 @@
 RewriteEngine On
 
+# Serve the standalone credits page before directory handling or the app shell.
+RewriteRule ^credits/?$ credits/index.html [L]
+
 # Build-stamped files (?v=build-<sha>, see tools/stamp_version.py) never change: a new build is a new
 # URL. Marked here so the headers below can say so. Without it they went out as "re-check every time",
 # and Cloudflare, which already held a copy, asked Bluehost about each one on every request

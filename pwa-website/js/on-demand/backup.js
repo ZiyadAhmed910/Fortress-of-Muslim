@@ -5,7 +5,6 @@ import { toast } from '../utils.js';
 import { applySettings } from '../settings.js';
 import { filterList } from '../home.js';
 import { ASR_METHODS, CALCULATION_METHODS, DEFAULT_ASR_METHOD, DEFAULT_CALCULATION_METHOD, DEFAULT_HIGH_LATITUDE_RULE, HIGH_LATITUDE_RULES } from '../prayer-times.js';
-import { scheduleToday as scheduleRemindersToday } from '../reminders.js';
 import { activateTasbih, TASBIH_STORAGE_KEY } from '../tasbih.js';
 import { readQuranStorage, writeQuranStorage } from '../quran.js';
 import { readQuranAudioStorage, writeQuranAudioStorage } from '../quran-audio.js';
@@ -33,10 +32,6 @@ export function exportUserData() {
       highLatitudeRule: state.highLatitudeRule,
       manualLatitude: state.manualLatitude,
       manualLongitude: state.manualLongitude,
-      remindersEnabled: state.remindersEnabled,
-      prayerAdhanEnabled: state.prayerAdhanEnabled,
-      morningAdhkarEnabled: state.morningAdhkarEnabled,
-      eveningAdhkarEnabled: state.eveningAdhkarEnabled,
     },
     // Tasbih keeps its own localStorage key (a structured {presets, activePresetId,
     // totalLifetimeCount} object, not a handful of independent primitives like the settings
@@ -88,10 +83,6 @@ function importUserData(payload) {
   state.highLatitudeRule = HIGH_LATITUDE_RULES[settings.highLatitudeRule] ? settings.highLatitudeRule : DEFAULT_HIGH_LATITUDE_RULE;
   state.manualLatitude = typeof settings.manualLatitude === 'number' ? clampNumber(settings.manualLatitude, -90, 90, null) : null;
   state.manualLongitude = typeof settings.manualLongitude === 'number' ? clampNumber(settings.manualLongitude, -180, 180, null) : null;
-  state.remindersEnabled = Boolean(settings.remindersEnabled);
-  state.prayerAdhanEnabled = Boolean(settings.prayerAdhanEnabled);
-  state.morningAdhkarEnabled = settings.morningAdhkarEnabled !== false;
-  state.eveningAdhkarEnabled = settings.eveningAdhkarEnabled !== false;
 
   localStorage.setItem('favourites', JSON.stringify([...state.favourites]));
   localStorage.setItem('fontScale', String(state.fontScale));
@@ -110,10 +101,6 @@ function importUserData(payload) {
     localStorage.removeItem('manualLatitude');
     localStorage.removeItem('manualLongitude');
   }
-  localStorage.setItem('remindersEnabled', String(state.remindersEnabled));
-  localStorage.setItem('prayerAdhanEnabled', String(state.prayerAdhanEnabled));
-  localStorage.setItem('morningAdhkarEnabled', String(state.morningAdhkarEnabled));
-  localStorage.setItem('eveningAdhkarEnabled', String(state.eveningAdhkarEnabled));
   writeTasbihStorage(payload.tasbih);
   // payload.layout, from a backup made while Customize Layout existed, is deliberately ignored:
   // there is nothing left for it to configure, and every tab is present for everyone.
@@ -124,7 +111,6 @@ function importUserData(payload) {
 
   applySettings();
   filterList();
-  scheduleRemindersToday();
   activateTasbih();
   toast('Backup imported.');
 }
