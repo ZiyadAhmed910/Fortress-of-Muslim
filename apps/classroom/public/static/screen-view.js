@@ -19,7 +19,8 @@ export function screenView(stage, { tap = false } = {}) {
   const words = (q) => `<h1 class="ask${long(q)}" dir="auto">${esc(q.prompt)}</h1>`;
   const arabic = (q) => (q.arabic ? `<p class="ar" dir="rtl" lang="ar">${esc(q.arabic)}</p>${q.ref ? `<p class="ref">Quran ${esc(q.ref)}</p>` : ''}` : '');
   // A teacher may write more than the ready questions ever hold.
-  const dense = (q) => (q.own && q.arabic && q.prompt.length + q.arabic.length > 140 ? ' dense' : '');
+  const dense = (q) => (!q.own ? '' : q.arabic && q.prompt.length + q.arabic.length > 140 ? ' own dense'
+    : `${q.prompt}${(q.options ?? []).join('')}${q.explain ?? ''}`.length > 260 ? ' own wordy' : ' own');
   const picture = (q) => (q.image ? `<img class="pic" src="/${esc(q.image.src.replace(/^\/+/, ''))}" alt="${esc(q.image.alt)}">` : '');
   const top = (v) => `<div class="top${v.q.own ? ' by' : ''}"><span>Question <b>${v.n}</b> of ${v.total}</span>${v.q.own ? `<span class="who">${BY}</span>` : ''}${v.locked || v.solo ? '' : `<span><i>Join late: ${esc(location.host)}/class</i> <em>Code</em> <b>${spaced(v.code)}</b></span>`}</div>`;
   const show = (key, html) => {

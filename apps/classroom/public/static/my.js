@@ -281,7 +281,7 @@ const gone = () => (shelf.cards ?? []).filter((c) => c.gone).sort((a, b) => b.go
 const cardOf = (id) => cards().find((c) => c.id === id) ?? { id, title: books.get(id)?.quiz.title ?? '', count: 0 };
 
 function cardRow(z) {
-  return `<li><button class="open" data-quiz="${esc(z.id)}"><b dir="auto">${esc(z.title)}</b><small>${plural(z.count, 'question')}${z.by ? `, <bdi>${esc(z.by)}</bdi>` : ''}</small><small>Changed ${ago(z.changed)}${z.classes ? `. Shown to ${plural(z.classes, 'class', 'classes')}` : ''}</small>${z.late ? '<small class="need">Kept on this device, not saved yet</small>' : ''}${z.paused ? '<small class="need">Someone reported it, so the shared link is paused</small>' : ''}</button>
+  return `<li><button class="open" data-quiz="${esc(z.id)}"><b dir="auto">${esc(z.title)}</b><small>${plural(z.count, 'question')}${z.count > z.ready ? `, ${z.count - z.ready} not finished` : ''}${z.by ? `, <bdi>${esc(z.by)}</bdi>` : ''}</small><small>Changed ${ago(z.changed)}${z.classes ? `. Shown to ${plural(z.classes, 'class', 'classes')}` : ''}</small>${z.late ? '<small class="need">Kept on this device, not saved yet</small>' : ''}${z.paused ? '<small class="need">Someone reported it, so the shared link is paused</small>' : ''}</button>
     <div class="acts"><button class="btn use" data-use="${esc(z.id)}"${z.ready ? '' : ' disabled'}>Use in class</button><button class="btn" data-quiz="${esc(z.id)}" aria-label="Edit ${esc(z.title)}">Edit</button><button class="sq" data-more="${esc(z.id)}" aria-label="More for ${esc(z.title)}">${ICON.dots}</button></div></li>`;
 }
 
@@ -532,7 +532,7 @@ views.see = () => {
 
 const PAGE = 10;
 async function askAyah() {
-  open('<h2>Add an ayah</h2><p>The words are copied from the Quran on this site, so nobody has to type them.</p><div id="quran"><p role="status">Opening...</p></div>');
+  open('<h2>Add an ayah</h2><p>The words are copied from the Quran on this site, so nobody has to type them. Tap an ayah to add it.</p><div id="quran"><p role="status">Opening...</p></div>');
   const box = $('#quran', sheet);
   try {
     const all = await surahs();
