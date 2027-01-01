@@ -25,12 +25,25 @@ data class Dua(
     val tags: List<String> = emptyList(),
     val parts: List<List<DuaSegment>> = emptyList(),
     val canonicalUrl: String? = null,
-    /** What each part is: supplication, framed, instruction or virtue (reader.js ROLE_NOTES). */
+    /** What each part is: supplication, framed, instruction or virtue (docs/dua-data.md). */
     val partRoles: List<String> = emptyList(),
 )
 
 @Serializable
-data class DuaSegment(val kind: String, val text: String)
+data class DuaSegment(
+    val kind: String,
+    val text: String,
+    /** The same in Arabic, for a piece that explains rather than one that is recited. */
+    val arabic: String? = null,
+    /** What a note or a reward is called, when not "Note" or "The reward". */
+    val label: String? = null,
+    /** How many times, for a count. */
+    val times: Int? = null,
+    /** Where a link leads: a surah, from an ayah, or another chapter of duas. */
+    val surah: Int? = null,
+    val from: Int? = null,
+    val dua: Int? = null,
+)
 
 @Serializable
 data class DuaAudioMap(

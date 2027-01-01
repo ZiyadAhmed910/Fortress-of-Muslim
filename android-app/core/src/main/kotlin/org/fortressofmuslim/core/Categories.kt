@@ -37,20 +37,35 @@ object Categories {
 }
 
 object Search {
-    private val marks = Regex("[\\u0300-\\u036f]")
-    private val spaces = Regex("\\s+")
+    private val marks = Regex("[\\p{M}\\p{Lm}`'\u2018\u2019\u0621]")
 
-    /** Same normalisation as the PWA: lower case, accents folded, whitespace collapsed. */
+    /** The blessing after the Prophet's name and the numbers of the verses stand between words people type together. */
+    private val between = Regex("\uFDFA|[\uFD3E\uFD3F]\\s*\\p{N}+\\s*[\uFD3E\uFD3F]")
+    private val others = Regex("[^\\p{L}\\p{N}]+")
+    private val letters = mapOf('\u0671' to '\u0627', '\u0649' to '\u064a', '\u06cc' to '\u064a', '\u0629' to '\u0647', '\u06a9' to '\u0643')
+
+    /**
+     * What a search compares, as on the website (js/categories.js normalizeSearch): no accents or Arabic
+     * vowel marks, one kind of alif, ya and ta marbuta, and punctuation only as a space between words.
+     */
     fun normalize(value: String): String =
-        Normalizer.normalize(value.lowercase(), Normalizer.Form.NFKD).replace(marks, "").replace(spaces, " ").trim()
+        Normalizer.normalize(value.replace(between, " ").lowercase(), Normalizer.Form.NFKD).replace(marks, "")
+            .map { letters[it] ?: it }.joinToString("").replace("سماوات", "سموات").replace(others, " ").trim()
+
+    /** Whether a dua's text has what was typed (both normalised), also when words are joined or split: alhamdu lillah. */
+    fun matches(text: String, query: String): Boolean =
+        query in text || (query.length > 7 && query.replace(" ", "") in text.replace(" ", ""))
+
+    /** A count is written "3 times"; people also search for it in words. */
+    private val numbers = mapOf(3 to "three", 4 to "four", 7 to "seven", 10 to "ten", 33 to "thirty three", 34 to "thirty four", 100 to "one hundred")
 
     fun duaText(dua: Dua): String = normalize(
         buildString {
-            append(dua.title).append(' ').append(dua.id).append(' ')
+            append(dua.title).append(' ').append(dua.titleArabic).append(' ').append(dua.id).append(' ')
             Categories.categoriesOf(dua).forEach { append(it).append(' ') }
             dua.moods.forEach { append(it).append(' ') }
             dua.tags.forEach { append(it).append(' ') }
-            dua.parts.flatten().forEach { append(it.text).append(' ') }
+            dua.parts.flatten().forEach { seg -> listOfNotNull(seg.text, seg.arabic, seg.label, numbers[seg.times]?.plus(" times")).forEach { append(it).append(' ') } }
         },
     )
 
@@ -72,7 +87,7 @@ object Search {
         q.toIntOrNull()?.let { n -> return all.filter { it.number == n } }
         return all.filter {
             normalize(it.nameSimple).replace("-", " ").replace("'", "").contains(q) ||
-                normalize(it.nameEnglish).contains(q) || it.nameArabic.contains(query.trim())
+                normalize(it.nameEnglish).contains(q) || normalize(it.nameArabic).contains(q)
         }
     }
 }

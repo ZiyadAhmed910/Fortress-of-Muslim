@@ -17,6 +17,19 @@ class ContentTest {
         assertTrue(content.duas.flatMap { it.parts.flatten() }.any { it.kind == "arabic" })
     }
 
+    /** Nobody types vowel marks: the searches in pwa-website/test/dua-search.test.js. */
+    @Test fun duasAreFoundInPlainArabic() {
+        fun find(query: String) = content.duas.filter { Search.matches(Search.duaText(it), Search.normalize(query)) }.map { it.id }
+        val searches = listOf(
+            "أستخيرك" to 26, "آمنت بالله" to 40, "رب اغفر لي" to 20, "الملك القدوس" to 33,
+            "لا حول ولا قوة إلا بالله" to 10, "سبحان الله" to 130, "audhu billah" to 40, "three times" to 16,
+            "قل هو الله احد الله الصمد" to 28, "له ما في السماوات وما في الارض" to 28, "subhan allah" to 130, "prophet after the" to 23,
+        )
+        for ((query, chapter) in searches) assertTrue(chapter in find(query), query)
+        assertEquals(find("أستخيرك"), find("استخيرك"))
+        assertEquals("له الملك وله الحمد", Search.normalize("لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ"))
+    }
+
     @Test fun duaAudioPointsAtRealDuas() {
         val uids = content.duas.map { it.uid }.toSet()
         assertTrue(content.duaAudio.readings.keys.all { it in uids })
@@ -63,5 +76,20 @@ class ContentTest {
 
     @Test fun hijriEvents() {
         assertTrue(content.hijriEvents.any { it.key == "ramadan" && it.month == 9 })
+    }
+
+    @Test
+    fun `lays out every dua reading in one order`() {
+        val readings = content.duas.flatMap { dua -> dua.parts.mapIndexed { i, part -> Triple("${dua.id}:${i + 1}", part, dua.partRoles[i]) } }
+        assertEquals(268, readings.size)
+        for ((key, part, role) in readings) {
+            assertEquals("reference", part.last().kind, key)
+            val kinds = DuaLayout.ordered(part, role).map { it.kind }
+            if (!DuaLayout.recited(role)) assertTrue(kinds.indexOf("translation") < kinds.indexOf("arabic"), key)
+            part.filter { it.kind == "link" }.forEach { assertTrue((it.surah == null) != (it.dua == null), key) }
+        }
+        val istikhara = content.duas.first { it.id == 26 }
+        assertTrue(DuaLayout.text(istikhara.parts[0], "framed").startsWith("Jabir bin Abdullah"))
+        assertTrue(DuaLayout.text(content.duas.first { it.id == 27 }.parts[8], "supplication").contains("(Say it 3 times)"))
     }
 }
