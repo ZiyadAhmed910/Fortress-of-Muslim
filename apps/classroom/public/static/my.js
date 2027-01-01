@@ -743,7 +743,7 @@ function printCard() {
 function keepSheet(title = 'Keep your private link') {
   open(`<h2>${title}</h2><p>Put it where you will find it again. Treat it like a house key: whoever has it can change your quizzes.</p><span class="linkbox">${esc(privateLink())}</span>
     <div class="items"><button class="item" data-copy="mine"><b>Copy the link</b><small>Paste it into your notes</small></button><button class="item" data-send="mine"><b>Send it to myself</b><small>Opens your own WhatsApp or email. We never see the address.</small></button>${item('print', 'Print a card', 'With the link and a QR code, for your desk drawer')}</div>
-    <h3>If something goes wrong</h3><div class="items">${item('lost', 'I lost my link', 'How to get back in')}${item('leaked', 'Someone else has my link', 'Get a new one, and the old one stops')}</div>`);
+    <h3>If something goes wrong</h3><div class="items">${item('lost', 'I lost my link', 'How to get back in')}${item('leaked', 'Someone else has my link', 'Get a new one, and the old one can change nothing')}</div>`);
 }
 /** Once, after the first quiz: the link is the only way back in, so it comes before anything else. */
 function linkFirst(next) {
@@ -946,7 +946,7 @@ const actions = {
   },
   leaked() {
     open(`<h2>Get a new private link?</h2><p>The old link stops working for changes at once, on every device but this one. Your quizzes and the links you gave to teachers stay the same.</p>
-      <p>For 30 days the old link can still copy your quizzes, so if somebody else changes the link first, you don't lose your work.</p><button class="go" data-do="newlink">Get a new link</button> <button class="btn" data-close>Not now</button>`);
+      <p>For 30 days the old link can still look at your quizzes and copy them, but not change them. That way you lose nothing if somebody else presses this first.</p><button class="go" data-do="newlink">Get a new link</button> <button class="btn" data-close>Not now</button>`);
   },
   async newlink(b) {
     // A save on its way with the old key would be refused.

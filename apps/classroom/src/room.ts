@@ -304,7 +304,7 @@ export class Room extends DurableObject<Env> {
   private join(conn: Conn, room: string, message: Record<string, unknown>): void {
     const { game } = this;
     if (!game || !this.knows(message)) return this.refuse(conn, 'closed');
-    if (game.settings.solo) return this.refuse(conn, 'closed');
+    if (game.settings.solo) return this.refuse(conn, 'solo');
     const back = this.players.find((p) => p.id === message.id && p.token === message.token);
     if (back) return this.sit(conn, room, back);
     // A phone that remembers a place it no longer has (the teacher removed it) starts at the name.
