@@ -60,3 +60,21 @@ describe('a downloaded ayah played from the address it was saved under', () => {
     expect(await (await worker.request(AYAH, 'bytes=0-')).text()).toBe('from network');
   });
 });
+
+describe('a saved dua that was also fetched ahead of a press', () => {
+  const DUA = 'https://media.fortressofmuslim.org/duas/v1/dua-028/1.mp3';
+
+  // The player goes on asking for the address the first part came from, and the connection may be gone.
+  it('plays on from the saved copy', async () => {
+    const worker = loadWorker(DUA);
+    const response = await worker.request(`${DUA}?intent=ahead`, 'bytes=50-');
+    expect(response.status).toBe(206);
+    expect(response.headers.get('content-range')).toBe('bytes 50-99/100');
+    expect(worker.network).not.toHaveBeenCalled();
+  });
+
+  it('leaves the count and the download to the network', async () => {
+    const worker = loadWorker(DUA);
+    for (const intent of ['play', 'download']) expect(await worker.request(`${DUA}?intent=${intent}`)).toBeUndefined();
+  });
+});

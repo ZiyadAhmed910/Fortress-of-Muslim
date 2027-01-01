@@ -10,10 +10,9 @@ import { pictureOr } from './player-artwork.js';
 // entry simply has no play button -- most instruction and virtue readings have no words to recite,
 // and a few recordings are still being checked against the text, so absence is normal, not an error.
 //
-// The media host counts plays and downloads for the audio's provider. It only sees what reaches it:
-// a play is counted when a file is fetched from the start to be heard (one fetched early is counted
-// when it is played, see duaSound), an offline download once when it is
-// saved, and a play from a downloaded copy is not counted at all, because it never leaves the phone.
+// The media host counts plays and downloads for the audio's provider, and sees only what reaches it: a
+// file fetched from the start to be heard (one fetched early: when played, see duaSound) and an offline
+// download. A play from a copy already on the phone is not counted.
 
 const MAP_URL = './data/dua-audio.json';
 export const DUA_AUDIO_CACHE = 'fortress-dua-audio-v1';
@@ -27,6 +26,8 @@ let mapPromise = null;
 let audio = null;
 let playing = null; // { uid, part, index, title }
 let waiting = false; // pressed, and no sound yet
+let calm = null; // calls off the watch on it
+let yielded = false; // as in quran-audio.js
 let downloadAbort = null;
 // The part the reader is showing, so a map that loads after the first render can still fill it in.
 let current = null;
@@ -39,18 +40,13 @@ export function trackUrl(track, base = mediaBase()) {
   return `${base}/${track.path}`;
 }
 
-/**
- * A track as js/on-demand/sound.js wants it. A recording fetched early has not been heard, so it is
- * asked for with ?intent=ahead, which the media host does not count; the play is counted when it is
- * played, by ?intent=play.
- */
+/** A track as js/on-demand/sound.js wants it: ?intent=ahead is not counted, ?intent=play is the count alone. */
 export function duaSound(track, base = mediaBase()) {
   const url = trackUrl(track, base);
   return { url, ahead: `${url}?intent=ahead`, played: `${url}?intent=play`, bytes: track.bytes };
 }
 
-// Fetching sounds before they are pressed, and the duas' pictures: brought in when a dua with a
-// recording is opened, not with the app.
+// Brought in when a dua with a recording is opened, not with the app.
 let ahead = null;
 let pictureFor = null;
 function loadAhead() {
@@ -108,15 +104,17 @@ export function initDuaAudio() {
   audio = new Audio();
   audio.preload = 'none';
   audio.addEventListener('play', () => {
-    // See the matching listener in quran-audio.js: one player at a time, and the lock screen's
-    // controls go to whichever started last.
+    yielded = false;
+    // One player at a time, as in quran-audio.js.
     document.dispatchEvent(new CustomEvent('fortress:audio-start', { detail: 'dua' }));
     bindMediaSession();
     updateMediaSession();
     renderButtons();
   });
   document.addEventListener('fortress:audio-start', (event) => {
-    if (event.detail !== 'dua' && !audio.paused) audio.pause();
+    if (event.detail === 'dua') return;
+    yielded = true;
+    audio.pause();
   });
   audio.addEventListener('pause', renderButtons);
   audio.addEventListener('playing', () => setWaiting(false));
@@ -127,12 +125,7 @@ export function initDuaAudio() {
     renderButtons();
     updateMediaSession();
   });
-  audio.addEventListener('error', () => {
-    if (!playing) return;
-    playing = null;
-    renderButtons();
-    toast(navigator.onLine ? 'This recitation could not be played.' : 'Recitation needs a connection unless it has been downloaded.');
-  });
+  audio.addEventListener('error', failed);
   els.duaAudio?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-dua-track]');
     if (button) toggleTrack(Number(button.dataset.duaTrack));
@@ -141,6 +134,12 @@ export function initDuaAudio() {
     if (current) renderDuaAudio(current.entry, current.partIndex);
     syncDownloadRow();
   });
+}
+
+function failed() {
+  if (!playing) return;
+  stopDuaAudio();
+  toast(navigator.onLine ? 'This recitation could not be played.' : 'Recitation needs a connection unless it has been downloaded.');
 }
 
 /** Called by the reader on every render. Shows the part's play buttons, or nothing. */
@@ -179,7 +178,7 @@ function toggleTrack(index) {
   const track = tracksFor(entry.uid, partIndex)[index];
   if (!track) return;
   playing = { uid: entry.uid, part: partIndex, index, title: entry.title, label: track.label };
-  waiting = true;
+  setWaiting(true);
   if (ahead) ahead.load(audio, duaSound(track));
   else audio.src = trackUrl(track);
   audio.play().catch(() => {});
@@ -199,6 +198,8 @@ export function stopDuaAudio() {
 
 function setWaiting(on) {
   waiting = on;
+  calm?.();
+  calm = on && ahead ? ahead.watch(audio, failed) : null;
   renderButtons();
 }
 
@@ -212,7 +213,7 @@ function renderButtons() {
     button.setAttribute('aria-busy', String(active && waiting));
     button.setAttribute('aria-pressed', String(active));
   }
-  if ('mediaSession' in navigator && playing) navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+  if ('mediaSession' in navigator && playing && !yielded) navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
 }
 
 function bindMediaSession() {
@@ -235,7 +236,7 @@ function bindMediaSession() {
   }
 }
 
-// The picture for what the dua is about (js/on-demand/dua-artwork.js), once it is here; the app icon until then.
+// The picture for what the dua is about, once it is here; the app icon until then.
 function duaPicture(uid) {
   const url = pictureFor?.(uid);
   if (!pictureFor) {
@@ -248,8 +249,7 @@ function duaPicture(uid) {
 }
 
 function updateMediaSession() {
-  if (!('mediaSession' in navigator)) return;
-  if (!playing) return;
+  if (!('mediaSession' in navigator) || !playing || yielded) return;
   if (typeof MediaMetadata === 'function') {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: playing.label ? `${playing.title} · ${playing.label}` : playing.title,

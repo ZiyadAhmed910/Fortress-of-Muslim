@@ -120,7 +120,10 @@ export default {
     if (url.searchParams.get('intent') === 'play') {
       if (!(await env.MEDIA.head(key))) return new Response('Not found', { status: 404, headers: CORS });
       if (isCounted(key)) ctx.waitUntil(tally(env.CONTENT_DB, key, 'play'));
-      return new Response(null, { status: 204, headers: { ...CORS, 'cache-control': 'no-store' } });
+      // Kept by the browser as long as it keeps the file itself, so that a recording heard again from
+      // the phone's own copy counts no more often than one that was not fetched early. (Browsers keep a
+      // 200, not a 204.)
+      return new Response('', { headers: { ...CORS, 'cache-control': 'public, max-age=31536000, immutable' } });
     }
 
     const object = await env.MEDIA.get(key, { range: request.headers, onlyIf: request.headers });

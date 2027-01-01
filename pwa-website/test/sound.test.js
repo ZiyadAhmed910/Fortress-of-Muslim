@@ -81,7 +81,8 @@ describe('fetching ahead', () => {
     warm(['https://m/b.mp3', 'https://m/d.mp3']);
     await settle();
     expect(asked).toEqual(['https://m/a.mp3', 'https://m/b.mp3']);
-    expect(take('https://m/b.mp3')).toBe('https://m/b.mp3');
+    // Another sound is pressed: what was coming gives way, and can be asked for again later.
+    expect(take('https://m/z.mp3')).toBe('https://m/z.mp3');
     await settle();
     hold = null;
     warm(['https://m/b.mp3']);
@@ -121,6 +122,9 @@ describe('a dua, whose plays are counted', () => {
     expect(asked).toEqual([`${url}?intent=ahead`]);
     expect(take(duaSound(track))).toMatch(/^blob:/);
     expect(asked).toEqual([`${url}?intent=ahead`, `${url}?intent=play`]);
+    // Heard again from the phone's own copy: as before, that is not another play.
+    take(duaSound(track));
+    expect(asked).toHaveLength(2);
   });
 
   it('that was not fetched early is played from its own address, which counts by itself', () => {
@@ -213,5 +217,78 @@ describe('the shared player', () => {
     player.play('b', 'https://m/b.mp3');
     audio.say('pause');
     expect(player.state).toBe('loading');
+  });
+
+  const media = () => {
+    const session = { metadata: null, playbackState: 'none', setActionHandler() {} };
+    vi.stubGlobal('navigator', { onLine: true, connection: { effectiveType: '4g' }, mediaSession: session });
+    vi.stubGlobal('MediaMetadata', class { constructor(words) { Object.assign(this, words); } });
+    return session;
+  };
+  const about = (title) => ({ title, artwork: () => [] });
+  const another = () => document.dispatchEvent(new CustomEvent('fortress:audio-start', { detail: 'quran' }));
+
+  it('pressed while the sound is on its way, plays whichever copy is here first', async () => {
+    hold = [];
+    warm(['https://m/a.mp3']);
+    await settle();
+    player.play('a', 'https://m/a.mp3');
+    expect(audio.src).toBe('https://m/a.mp3');
+    hold.forEach((go) => go());
+    await settle();
+    expect(audio.src).toMatch(/^blob:/);
+    expect(audio.paused).toBe(false);
+    expect(asked).toEqual(['https://m/a.mp3']);
+  });
+
+  it('leaves a sound alone once it is heard, or stopped, and frees the line', async () => {
+    for (const then of [() => audio.say('playing'), () => player.stop()]) {
+      forget();
+      hold = [];
+      warm(['https://m/a.mp3']);
+      await settle();
+      player.play('a', 'https://m/a.mp3');
+      then();
+      const { src } = audio;
+      hold.forEach((go) => go());
+      await settle();
+      expect(audio.src).toBe(src);
+    }
+  });
+
+  it('leaves the lock screen to whichever player started last', () => {
+    const session = media();
+    player.play('a', 'https://m/a.mp3', { about: about('A dua') });
+    audio.say('playing');
+    expect(session.metadata.title).toBe('A dua');
+    another();
+    session.metadata = { title: 'Al-Ikhlas' };
+    session.playbackState = 'playing';
+    audio.say('pause');
+    player.stop();
+    expect(session).toMatchObject({ metadata: { title: 'Al-Ikhlas' }, playbackState: 'playing' });
+  });
+
+  it('says its own words again when it is resumed', () => {
+    const session = media();
+    player.play('a', 'https://m/a.mp3', { about: about('A dua') });
+    another();
+    session.metadata = { title: 'Al-Ikhlas' };
+    player.resume();
+    expect(session.metadata.title).toBe('A dua');
+  });
+
+  it('gives up on a sound that never answers, and says so', () => {
+    vi.useFakeTimers();
+    player.play('a', 'https://m/a.mp3', { otherSource: (url) => url.replace('//m', '//other') });
+    vi.advanceTimersByTime(31_000);
+    expect(audio.src).toBe('https://other/a.mp3');
+    vi.advanceTimersByTime(31_000);
+    expect(failed).toHaveBeenCalledOnce();
+    player.play('b', 'https://m/b.mp3');
+    audio.say('playing');
+    vi.advanceTimersByTime(60_000);
+    expect(failed).toHaveBeenCalledOnce();
+    vi.useRealTimers();
   });
 });

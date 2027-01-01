@@ -8,13 +8,17 @@ import { activateQuran } from './quran.js';
 import { activatePrayerTimes, activateQibla, deactivatePrayerTimes, deactivateQibla } from './prayer.js';
 import { activateTasbih } from './tasbih.js';
 import { activateCalendar } from './calendar.js';
-import { activateOthers, deactivateOthers } from './others.js';
+import { activateOthers, deactivateOthers, isOtherOpen } from './others.js';
 import { WORSHIP_TABS } from './layout.js';
 
 const MODES = ['duas', 'quran', 'hadith', 'ask', 'prayerTimes', 'qibla', 'tasbih', 'calendar', 'others'];
 
 export function initContentModes() {
-  els.contentModeButtons.forEach((button) => button.addEventListener('click', () => setContentMode(button.dataset.contentMode)));
+  els.contentModeButtons.forEach((button) => button.addEventListener('click', () => {
+    // Pressed inside one of its features, Others is its menu, and the address says so.
+    if (button.dataset.contentMode === 'others' && isOtherOpen()) history.pushState({ others: true }, '', '/others');
+    setContentMode(button.dataset.contentMode);
+  }));
   // The group button opens whichever worship tool was last used, and Prayer Times the first time.
   els.contentGroupButtons.forEach((button) => button.addEventListener('click', () => {
     setContentMode(WORSHIP_TABS.includes(state.lastWorshipMode) ? state.lastWorshipMode : WORSHIP_TABS[0]);
