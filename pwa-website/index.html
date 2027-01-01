@@ -267,6 +267,17 @@
           });
         });
 
+        // What was opened on demand stays as a list: the next install fetches each of those files afresh, and
+        // then the old cache goes (carryOver in sw.js). The page itself never reads them from here.
+        function forget(key) {
+          return caches.open(key).then(function (cache) {
+            return cache.keys().then(function (files) {
+              return Promise.all(files.filter(function (file) { return !/\/js\/(others|on-demand)\//.test(file.url); })
+                .map(function (file) { return cache.delete(file); }));
+            });
+          });
+        }
+
         function startClean() {
           var cleanup = [];
           if ('serviceWorker' in navigator) {
@@ -279,8 +290,7 @@
             // pictures are in caches of their own, and nothing in them can stop the app from opening.
             cleanup.push(caches.keys()
               .then(function (keys) {
-                return Promise.all(keys.filter(function (key) { return key.indexOf('fortress-of-muslim-') === 0; })
-                  .map(function (key) { return caches.delete(key); }));
+                return Promise.all(keys.filter(function (key) { return key.indexOf('fortress-of-muslim-') === 0; }).map(forget));
               })
               .catch(function () {}));
           }
@@ -685,8 +695,10 @@
           <div class="reader-card" id="readerCard">
             <div class="reader-heading">
               <h2 id="duaTitle"></h2>
-              <button class="star-button" id="readerFavouriteButton" aria-label="Toggle favourite">☆</button>
-              <a class="star-button pdf-button" id="readerPdfButton" target="_blank" rel="noopener" data-pdf="dua" aria-label="PDF of this dua" title="PDF of this dua"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg></a>
+              <span class="reader-heading-buttons">
+                <button class="star-button" id="readerFavouriteButton" aria-label="Toggle favourite">☆</button>
+                <a class="star-button pdf-button" id="readerPdfButton" target="_blank" rel="noopener" data-pdf="dua" aria-label="PDF of this dua" title="PDF of this dua"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg></a>
+              </span>
             </div>
             <div class="part-count" id="partCount"></div>
             <div class="dua-audio" id="duaAudio" hidden></div>

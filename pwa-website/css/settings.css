@@ -17,21 +17,30 @@
 }
 
 .reader-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   border-bottom: 1px solid var(--line);
   padding-bottom: 0.65rem;
 }
 
+/* With very large text the buttons go under the title, which needs the whole line for its words. */
 .reader-heading h2 {
+  flex: 1 1 9rem;
+  min-width: 0;
   margin: 0;
   font-size: calc(1.18rem * var(--font-scale));
   line-height: 1.28;
   text-align: start;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.reader-heading-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
 }
 
 .star-button {

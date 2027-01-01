@@ -205,7 +205,7 @@ async function carryOver(cache) {
   const home = new URL('./', self.location.href).pathname;
   const used = new Set();
   for (const name of await caches.keys()) {
-    if (!name.startsWith('fortress-of-muslim-') || name === CACHE_NAME) continue;
+    if (!name.startsWith('fortress-of-muslim-')) continue; // this build's own too: Reload app leaves its list there
     for (const { url } of await (await caches.open(name)).keys()) used.add(new URL(url).pathname.slice(home.length));
   }
   const wanted = new Set([...used].filter((path) => path.startsWith('js/on-demand/')));

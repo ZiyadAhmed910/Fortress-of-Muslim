@@ -27,6 +27,16 @@
       <p>Clearing the old local PWA cache and reopening the app.</p>
     </main>
     <script>
+      // The features opened before stay as a list, for the next install to fetch again (sw.js).
+      function forget(key) {
+        return caches.open(key).then(function (cache) {
+          return cache.keys().then(function (files) {
+            return Promise.all(files.filter(function (file) { return !/\/js\/(others|on-demand)\//.test(file.url); })
+              .map(function (file) { return cache.delete(file); }));
+          });
+        });
+      }
+
       // As the Reload app button in index.html does: nothing is taken away until the app can be reached, and
       // then only its own files, never the Quran and recitations saved on this device.
       fetch('sw.js?reset=' + Date.now(), { cache: 'no-store' }).then(function (response) {
@@ -41,8 +51,7 @@
             : Promise.resolve(),
           'caches' in window
             ? caches.keys().then(function (keys) {
-                return Promise.all(keys.filter(function (key) { return key.indexOf('fortress-of-muslim-') === 0; })
-                  .map(function (key) { return caches.delete(key); }));
+                return Promise.all(keys.filter(function (key) { return key.indexOf('fortress-of-muslim-') === 0; }).map(forget));
               })
             : Promise.resolve()
         ]).catch(function () {}).then(function () { location.replace('index.html?v=4'); });

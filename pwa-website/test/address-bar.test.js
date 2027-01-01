@@ -456,6 +456,16 @@ describe('the keyboard', () => {
     expect(asked.filter((url) => url.includes('/v1/hadith'))).toEqual([expect.stringMatching(/\/v1\/hadith\/search\?.*q=patience/)]);
   });
 
+  it('names a dua for both times by the list it is in', async () => {
+    await boot();
+    for (const [list, name] of [['evening', 'Evening'], ['morning', 'Morning']]) {
+      await click(`.advanced-card[data-advanced-filter="${list}"]`);
+      const row = [...document.querySelectorAll('#duaList > *')].find((item) => item.textContent.includes('In the morning and evening'));
+      expect(row.textContent).toContain(`25 parts - ${name}`);
+      await click('#backButton');
+    }
+  });
+
   it('is told which tab is open', async () => {
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (found, refused) => refused() } });
     await boot();

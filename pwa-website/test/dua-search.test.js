@@ -36,6 +36,10 @@ describe('searching the duas in Arabic', () => {
 });
 
 describe('searching the duas in English', () => {
+  it.each([['istikhara', 26], ['wudu', 8], ['adhan', 15], ['Janazah', 55], ['sujud', 19], ['iftar', 68], ['talbiyah', 115], ['qunut', 32], ['sayyidul istighfar', 27]])('knows %s', (name, id) => {
+    expect(find(name)).toContain(id);
+  });
+
   it('finds a pronunciation without its accents and signs', () => {
     expect(find('audhu billah')).toContain(40);
     expect(find("a'udhu billah")).toEqual(find('audhu billah'));

@@ -11,14 +11,20 @@ const SAVED = ['fortress-quran-v1', 'fortress-quran-audio-v1', 'fortress-dua-aud
 const settle = () => new Promise((done) => setTimeout(done, 20));
 
 let names;
+let files; // of the app's own cache
 let unregister;
 let replace;
 
 function world(answer) {
   names = new Set([SHELL, ...SAVED]);
+  files = new Set(['index.html', 'js/app.js', 'js/others.js', 'js/others/99-names.js', 'data/others/99-names/names.json', 'js/on-demand/quran-indopak.js']);
   unregister = vi.fn(async () => true);
   replace = vi.fn();
-  vi.stubGlobal('caches', { keys: async () => [...names], delete: async (name) => names.delete(name) });
+  const open = async (name) => {
+    if (name !== SHELL) throw new Error(`${name} was opened`);
+    return { keys: async () => [...files].map((file) => ({ url: `https://fortressofmuslim.org/${file}?v=build-old` })), delete: async ({ url }) => files.delete(url.slice(29, -12)) };
+  };
+  vi.stubGlobal('caches', { keys: async () => [...names], open, delete: async (name) => { throw new Error(`${name} was deleted`); } });
   window.caches = globalThis.caches;
   Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistrations: async () => [{ unregister }] } });
   return { fetch: vi.fn(async () => answer()), location: { pathname: '/quran/2/255', href: '', replace } };
@@ -37,6 +43,8 @@ function run(code, { fetch, location }) {
   });
   new Function('fetch', 'location', 'document', code)(fetch, location, page);
 }
+// All that stays of the app's own cache: what the next install reads to know which features to bring.
+const OPENED = ['js/others/99-names.js', 'js/on-demand/quran-indopak.js'];
 const theApp = () => new Response("const APP_VERSION = 'build-new';");
 
 beforeEach(() => { listening = []; });
@@ -61,7 +69,8 @@ describe('the Reload app button', () => {
 
   it('keeps every saved download, and takes away only the app\'s own files', async () => {
     await press(theApp);
-    expect([...names]).toEqual(SAVED);
+    expect([...names]).toEqual([SHELL, ...SAVED]);
+    expect([...files]).toEqual(OPENED);
     expect(unregister).toHaveBeenCalled();
     expect(replace.mock.calls[0][0]).toMatch(/^\/quran\/2\/255\?reset=\d+$/);
   });
@@ -73,7 +82,7 @@ describe('the Reload app button', () => {
   ]) {
     it(`takes nothing away when ${when}, and says so`, async () => {
       await press(answer);
-      expect([...names]).toEqual([SHELL, ...SAVED]);
+      expect(files.size).toBe(6);
       expect(unregister).not.toHaveBeenCalled();
       expect(replace).not.toHaveBeenCalled();
       expect(document.getElementById('bootFallbackText').textContent).toContain('nothing was changed');
@@ -91,10 +100,10 @@ describe('the reset page', () => {
 
   it('does the same', async () => {
     await page(theApp);
-    expect([...names]).toEqual(SAVED);
+    expect([...files]).toEqual(OPENED);
     expect(replace).toHaveBeenCalledWith('index.html?v=4');
     await page(() => { throw new TypeError('Failed to fetch'); });
-    expect([...names]).toEqual([SHELL, ...SAVED]);
+    expect(files.size).toBe(6);
     expect(replace).not.toHaveBeenCalled();
   });
 });

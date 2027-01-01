@@ -159,11 +159,22 @@ export function findMatch(text, query) {
 const NUMBERS = { 3: 'three', 4: 'four', 7: 'seven', 10: 'ten', 33: 'thirty three', 34: 'thirty four', 100: 'one hundred' };
 const countInWords = (part) => part.map((segment) => (NUMBERS[segment.times] ? `${NUMBERS[segment.times]} times` : '')).join(' ');
 
+// The names people search by where a chapter's own title says it in English.
+const KNOWN_AS = {
+  6: 'toilet', 7: 'toilet', 8: 'wudu wudhu', 9: 'wudu wudhu', 12: 'masjid', 13: 'masjid', 14: 'masjid', 15: 'adhan azan',
+  17: 'ruku', 18: 'ruku', 19: 'sujud sajdah', 20: 'sujud sajdah', 21: 'sujud sajdah tilawah', 22: 'attahiyat',
+  23: 'durood salawat', 25: 'ayatul kursi', 26: 'istikhara istikharah', 27: 'ayatul kursi sayyidul istighfar', 28: 'ayatul kursi',
+  30: 'nightmare', 31: 'nightmare', 32: 'qunut', 42: 'waswas', 45: 'waswas', 47: 'baby newborn', 49: 'illness',
+  55: 'janazah janaza', 56: 'janazah janaza', 67: 'new moon', 68: 'iftar', 73: 'iftar', 79: 'marriage nikah', 80: 'marriage',
+  107: 'durood salawat', 108: 'salam', 115: 'talbiyah', 129: 'istighfar tawbah',
+};
+
 function buildSearchText(entry) {
   const body = entry.parts.map((part) => `${partWords(part)} ${countInWords(part)}`).join(' ');
   const metadata = [
     entry.title,
     entry.titleArabic,
+    KNOWN_AS[entry.id],
     entry.id,
     ...(entry.categories || []),
     ...(entry.moods || []),
