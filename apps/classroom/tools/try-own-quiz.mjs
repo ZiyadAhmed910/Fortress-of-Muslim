@@ -114,6 +114,8 @@ try {
   const lobby = await board.until((m) => m.t === 'screen' && m.phase === 'lobby', 'the lobby');
   check(lobby.quiz?.title === 'Try: chemistry' && lobby.quiz.own === 'all', 'the big screen names the quiz and says a teacher wrote it');
   await phone.until((m) => m.t === 'you', 'a place in the class');
+  // A page can press nothing before it is connected; this script could.
+  await teacher.until((m) => m.t === 'host' && m.players.length === 1, 'the teacher\'s page');
   teacher.say({ t: 'next', from: 'lobby:0' });
   await teacher.until((m) => m.phase === 'ready', 'the first question');
   await wait(900);

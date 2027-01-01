@@ -377,8 +377,10 @@ const NEXT = {
 const SOLO = { open: NEXT.open, closed: (s) => (s.n === s.total ? 'Finish' : 'Next question') };
 
 /** For a lesson with a teacher's own quiz: its questions, and the same quiz again with other students. */
-const ownLinks = (s) => (owned(s) ? `${canChange() ? '<a class="btn" href="/class/my">Change the quiz</a>' : ''}<button class="btn" data-do="another">Use with another class</button>` : '');
+const ownLinks = (s) => (owned(s) ? `${canChange() ? `<a class="btn" href="/class/my${opens()}">Change the quiz</a>` : ''}<button class="btn" data-do="another">Use with another class</button>` : '');
 // Not on a phone that is only the remote, nor for a quiz somebody else shared.
+/** My quizzes, at the quiz being played. */
+const opens = () => (mine.pick && !share() ? `#quiz-${esc(mine.pick)}` : '');
 const canChange = () => Boolean(keeper?.who()) && !share();
 
 /** The lobby of a lesson that nobody joins: what to do on the other computer. */
@@ -418,7 +420,7 @@ function stagebox(s) {
 
 function results(s) {
   const hardest = s.review.length && s.players.length ? [...s.review].sort((a, b) => a.right - b.right)[0] : null;
-  return `<div class="results"><div class="panel"><h1>Quiz finished</h1><p class="big"><b>${s.share}%</b> of answers were right, across ${s.players.length} students.</p>
+  return `<div class="results"><div class="panel"><h1>Quiz finished</h1><p class="big"><b>${s.share}%</b> of answers were right, across ${plural(s.players.length, 'student')}.</p>
     ${hardest ? `<p class="explain">Worth going over again: "${esc(hardest.prompt)}" The answer is ${esc(hardest.answer)}, and ${hardest.right} of ${s.players.length} knew it.</p>` : ''}
     <div class="start"><button class="go" data-do="again">Play again with this class</button>${wanted.show === 'here' ? '<button class="btn" data-do="results">Back to the board</button>' : ''}${ownLinks(s)}<button class="btn" data-do="finish">Close the room and delete it</button></div>
     <p class="hint">${wanted.show === 'here' ? 'This page names every student, so keep it off the board.' : 'Only you can see this page.'} Names and answers are deleted by themselves half an hour after the quiz ends.</p></div>
@@ -551,7 +553,7 @@ const actions = {
   peek() { peek = !peek; draw(); },
   more() {
     const lobby = state.phase === 'lobby';
-    const change = owned(state) ? `${item('change', 'Time and choices', 'What you set for this lesson')}${canChange() ? '<a class="item" href="/class/my"><b>Change the quiz</b><small>This lesson keeps the questions it opened with</small></a>' : ''}`
+    const change = owned(state) ? `${item('change', 'Time and choices', 'What you set for this lesson')}${canChange() ? '<a class="item" href="/class/my' + opens() + '"><b>Change the quiz</b><small>This lesson keeps the questions it opened with</small></a>' : ''}`
       : item('change', 'Change the quiz', state.solo ? 'Topics, age, questions and countdown' : 'Topics, age, questions and time');
     if (state.solo) {
       open(`<h2>More</h2><div class="items">${lobby ? change : ''}

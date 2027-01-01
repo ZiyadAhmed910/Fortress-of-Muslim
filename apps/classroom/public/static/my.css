@@ -71,6 +71,7 @@ a.go{display:inline-flex;align-items:center;justify-content:center;text-decorati
 .qs .one{flex:1;display:flex;gap:.75rem;padding:.8rem .2rem .85rem .9rem;border:0;background:none;text-align:left;min-width:0}
 .qs .n{flex:none;min-width:1.3rem;color:var(--gold);font-weight:750;font-variant-numeric:tabular-nums}
 .qs .t{flex:1;min-width:0}
+.qs .t b,.qs .t .r{text-align:start}
 .qs .t b{display:block;line-height:1.3;color:#fff;overflow-wrap:anywhere}
 .qs .t span{display:block;margin-top:.2rem;color:var(--soft);overflow-wrap:anywhere}
 .qs .t .r::before{content:"\2713";margin-inline-end:.45em;color:var(--gold);font-weight:800}
