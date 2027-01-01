@@ -96,11 +96,9 @@ const ASSETS = [
   `./js/state.js?v=${APP_VERSION}`,
   `./js/storage.js?v=${APP_VERSION}`,
   `./js/tasbih.js?v=${APP_VERSION}`,
-  `./js/userData.js?v=${APP_VERSION}`,
   `./js/utils.js?v=${APP_VERSION}`,
   `./js/splash.js?v=${APP_VERSION}`,
   './manifest.json',
-  './data/duas.json',
   './data/duas.json?v=2026-09-11-hisn-roles',
   './data/quran/index.json',
   './data/quran/juz.json',
@@ -182,9 +180,45 @@ self.addEventListener('install', (event) => {
       await Promise.all(OPTIONAL_ASSETS.map((asset) => fetch(new Request(asset, { cache: 'reload' }))
         .then((response) => (response.ok ? cache.put(asset, response) : null))
         .catch(() => null)));
+      await carryOver(cache);
     })
   );
 });
+
+// ---- What someone has opened, in the new build too ----
+//
+// The features behind the Others tab and js/on-demand/ are saved on first use, in the cache of the build
+// they belong to, which goes when the next build takes over. That can happen before the app is opened with
+// a connection again, so the new build gets its own copy of them while it installs. Like the core files, a
+// connection lost on the way leaves the old build, and everything in it, in place until the next try.
+
+/** The files of each feature that works offline, by its id, read out of js/others-registry.js. */
+function offlineFeatures(registry) {
+  return Object.fromEntries(registry.split(/^    id: '/m).slice(1).filter((entry) => entry.includes('online: false')).map((entry) => {
+    const id = entry.slice(0, entry.indexOf("'"));
+    const files = [...entry.matchAll(/'((?:js|css|data)\/[^']+)'/g)].map((match) => match[1]);
+    return [id, [`js/others/${id}.js`, ...(entry.includes('css: true') ? [`css/others/${id}.css`] : []), ...files]];
+  }));
+}
+
+async function carryOver(cache) {
+  const home = new URL('./', self.location.href).pathname;
+  const used = new Set();
+  for (const name of await caches.keys()) {
+    if (!name.startsWith('fortress-of-muslim-') || name === CACHE_NAME) continue;
+    for (const { url } of await (await caches.open(name)).keys()) used.add(new URL(url).pathname.slice(home.length));
+  }
+  const wanted = new Set([...used].filter((path) => path.startsWith('js/on-demand/')));
+  const registry = await cache.match(`./js/others-registry.js?v=${APP_VERSION}`);
+  for (const [id, files] of Object.entries(offlineFeatures(await registry.text()))) {
+    if (used.has(`js/others/${id}.js`)) files.forEach((file) => wanted.add(file));
+  }
+  await Promise.all([...wanted].map(async (path) => {
+    const address = `./${path}?v=${APP_VERSION}`;
+    const response = await fetch(new Request(address, { cache: 'reload' }));
+    if (response.ok) await cache.put(address, response); // else the new build has no such file any more
+  }));
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -237,10 +271,11 @@ self.addEventListener('fetch', (event) => {
   // A downloaded dua plays from the cache. Only downloaded copies are answered here; a play that is
   // not saved goes to the network untouched, so the media host still sees -- and counts -- it. The
   // download itself (?intent=download) is never intercepted.
-  if (isDuaRecitation(url) && !url.search) {
+  // One fetched ahead of a press (?intent=ahead) is played on from the saved copy too.
+  if (isDuaRecitation(url) && (!url.search || url.search === '?intent=ahead')) {
     event.respondWith(
       caches.open(DUA_AUDIO_CACHE)
-        .then((cache) => cache.match(url.href))
+        .then((cache) => cache.match(url.origin + url.pathname))
         .then((cached) => (cached ? rangedResponse(cached, event.request) : fetch(event.request)))
         .catch(() => fetch(event.request))
     );

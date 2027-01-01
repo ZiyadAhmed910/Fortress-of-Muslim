@@ -6,7 +6,7 @@ let data;
 beforeAll(async () => {
   document.documentElement.innerHTML = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
   globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
-  data = await import('../js/userData.js');
+  data = await import('../js/on-demand/backup.js');
 });
 
 it('a backup carries the quiz: stars, history and bests, and brings them back', async () => {

@@ -1,5 +1,6 @@
 import { bindPdfLinks } from './pdf.js';
 import { state } from './state.js';
+import { toast } from './utils.js';
 import { els } from './dom.js';
 import { loadDuas } from './data.js';
 import { applySettings, initSettingsNav, refreshStorage, setFontScale, showSettingsCategoryList } from './settings.js';
@@ -17,7 +18,6 @@ import {
   showHome,
 } from './reader.js';
 import { applyWaitingUpdate, dismissInstallBanner, promptInstall, setupInstallPrompt, setupServiceWorker } from './pwa.js';
-import { exportUserData, importUserDataFile } from './userData.js';
 import { initAssistant } from './assistant.js';
 import { closeHadith, initHadith, isHadithOpen } from './hadith.js';
 import { leaveRecord, syncAddress } from './seo.js';
@@ -159,14 +159,20 @@ function renderLoadingSkeleton() {
   els.duaList.innerHTML = Array.from({ length: 6 }, () => '<div class="skeleton-row" aria-hidden="true"></div>').join('');
 }
 
+// Exporting or importing a backup: js/on-demand/backup.js, fetched when it is wanted.
+function withBackup(run) {
+  import('./on-demand/backup.js').then(run, () => toast('Backup could not open. Try again with a connection.'));
+}
+
 function bindEvents() {
   setupInstallPrompt();
 
   els.installButton.addEventListener('click', promptInstall);
-  els.exportDataButton.addEventListener('click', exportUserData);
+  els.exportDataButton.addEventListener('click', () => withBackup((backup) => backup.exportUserData()));
   els.importDataButton.addEventListener('click', () => els.importDataInput.click());
   els.importDataInput.addEventListener('change', () => {
-    importUserDataFile(els.importDataInput.files[0]);
+    const [file] = els.importDataInput.files;
+    withBackup((backup) => backup.importUserDataFile(file));
     els.importDataInput.value = '';
   });
   els.installBannerButton.addEventListener('click', promptInstall);

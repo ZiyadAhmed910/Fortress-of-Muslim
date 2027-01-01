@@ -17,8 +17,8 @@ const CLOCK_SECONDS = 60;
 const PRACTICE_COUNT = 10;
 const MATCH_ROUNDS = 3;
 // A second tap this soon was meant for what stood there before.
-const DOUBLE_TAP_MS = 450;
-// js/userData.js says so when a backup has just replaced what is kept here.
+const DOUBLE_TAP_MS = 600;
+// js/on-demand/backup.js says so when a backup has just replaced what is kept here.
 const RESTORED = 'fortress-data-restored';
 
 // The full-screen picture viewer, fetched when there is a picture to open.
@@ -28,7 +28,7 @@ const loadViewer = async () => { viewer ??= await import('./shared-picture-viewe
 // ---- What is kept on the device ------------------------------------------------------------------
 //   daily    { day: { age: { score, ids, picks } } }: each age has its own five
 //   history  { question id: { right, wrong, last } }
-//   open     { path: { day, age, ids, picks } }: sets left half way today, to go on with
+//   open     { 'age path': { day, ids, picks } }: sets left half way today, to go on with, each age its own
 function loadSaved() {
   let raw = {};
   try {
@@ -157,7 +157,7 @@ export async function mount(root, ctx) {
     ctx.setTitle('Quiz', 'A little knowledge every day');
     const today = dayKey();
     const done = saved.daily[today]?.[saved.age];
-    const begun = saved.open.daily?.age === saved.age && saved.open.daily.day === today;
+    const begun = saved.open[`${saved.age} daily`]?.day === today;
     const five = dailyQuestions(bank, saved.age, today);
     const streak = streakOf(saved.daily, today);
     const cover = five.find((q) => q.image)?.image.src ?? surahPicture(topicOf(five[0].topic).picture);
@@ -299,8 +299,8 @@ export async function mount(root, ctx) {
   // ---- A set of questions, one after another -------------------------------------------------------
   // `path` is where the set lives: half done, it is kept under it, so leaving or a reload loses nothing.
   const leftOpen = (path) => {
-    const set = saved.open[path];
-    if (set?.age !== saved.age || set.day !== dayKey() || !Array.isArray(set.ids) || !Array.isArray(set.picks)) return null;
+    const set = saved.open[`${saved.age} ${path}`];
+    if (set?.day !== dayKey() || !Array.isArray(set.ids) || !Array.isArray(set.picks)) return null;
     const questions = set.ids.map(byId);
     return questions.length && questions.every(Boolean) ? { questions, picks: set.picks } : null;
   };
@@ -324,7 +324,8 @@ export async function mount(root, ctx) {
         if (answers[at] || !options.some((o) => o.id === id)) return;
         const right = id === question.answer;
         answers[at] = { id: question.id, pick: id, right };
-        if (path) saved.open[path] = { day, age, ids: questions.map((q) => q.id), picks: answers.map((a) => a.pick) };
+        if (path) saved.open[`${age} ${path}`] = { day, ids: questions.map((q) => q.id), picks: answers.map((a) => a.pick) };
+        if (kind === 'daily' && at === questions.length - 1) countDay();
         remember(question, right);
         markOptions(question, id);
         changedAt = performance.now();
@@ -371,14 +372,15 @@ export async function mount(root, ctx) {
       const upcoming = questions[at + 1]?.image;
       if (upcoming) new Image().src = upcoming.src;
     };
+    // With the last answer, so the day's star is there even if the results are never looked at.
+    const countDay = () => {
+      saved.daily[day] = { ...saved.daily[day], [age]: { score: answers.filter((a) => a.right).length, ids: answers.map((a) => a.id), picks: answers.map((a) => a.pick) } };
+      // A year of days is plenty for the streak.
+      for (const key of Object.keys(saved.daily)) if (dayNumber(dayKey()) - dayNumber(key) > 370) delete saved.daily[key];
+    };
     const next = (at) => {
       if (at + 1 < questions.length) return ask(at + 1);
-      delete saved.open[path];
-      if (kind === 'daily') {
-        saved.daily[day] = { ...saved.daily[day], [age]: { score: answers.filter((a) => a.right).length, ids: answers.map((a) => a.id), picks: answers.map((a) => a.pick) } };
-        // A year of days is plenty for the streak.
-        for (const key of Object.keys(saved.daily)) if (dayNumber(dayKey()) - dayNumber(key) > 370) delete saved.daily[key];
-      }
+      delete saved.open[`${age} ${path}`];
       save(saved);
       return results(questions, answers, { title, kind, again });
     };

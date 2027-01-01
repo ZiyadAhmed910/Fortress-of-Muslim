@@ -433,6 +433,29 @@ describe('the keyboard', () => {
     expect(document.activeElement.dataset.other).toBe('99-names');
   });
 
+  it('says Others when its tab is pressed inside one of its features, and Back returns to the feature', async () => {
+    await boot();
+    await tab('others');
+    await click('[data-other="99-names"]');
+    expect(path()).toBe('/others/99-names');
+    await tab('others');
+    expect(path()).toBe('/others');
+    expect(document.getElementById('othersMenu').hidden).toBe(false);
+    await stack.travel(-1);
+    expect(path()).toBe('/others/99-names');
+  });
+
+  it('answers a Hadith search pressed before the tab was ready', async () => {
+    const asked = [];
+    vi.stubGlobal('fetch', vi.fn(async (input) => { asked.push(String(input?.url ?? input)); return answer(input); }));
+    await boot();
+    document.querySelector('[data-content-mode="hadith"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    document.getElementById('hadithSearchInput').value = ' patience ';
+    document.getElementById('hadithSearchForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle();
+    expect(asked.filter((url) => url.includes('/v1/hadith'))).toEqual([expect.stringMatching(/\/v1\/hadith\/search\?.*q=patience/)]);
+  });
+
   it('is told which tab is open', async () => {
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (found, refused) => refused() } });
     await boot();

@@ -13,7 +13,8 @@
 //   ready    false hides the tile and makes the address a 404. Turn it on with the feature's own
 //            pull request, so no site ever shows a tile that leads nowhere.
 //   online   the feature cannot work without a connection. Offline, the shell says so before running it.
-//   files    everything else the feature needs offline (paths from pwa-website/). Saved on first open.
+//   files    everything else the feature needs offline (paths from pwa-website/). Saved on first open, and
+//            fetched again by an update: sw.js reads them out of this file, so each is written out in full.
 export const OTHERS = [
   {
     id: '99-names',
@@ -26,7 +27,16 @@ export const OTHERS = [
       'data/others/99-names/names.json',
       'data/others/99-names/calligraphy.json',
       'data/others/99-names/about.json',
-      ...Array.from({ length: 10 }, (_, i) => `data/others/99-names/details-${i + 1}.json`),
+      'data/others/99-names/details-1.json',
+      'data/others/99-names/details-2.json',
+      'data/others/99-names/details-3.json',
+      'data/others/99-names/details-4.json',
+      'data/others/99-names/details-5.json',
+      'data/others/99-names/details-6.json',
+      'data/others/99-names/details-7.json',
+      'data/others/99-names/details-8.json',
+      'data/others/99-names/details-9.json',
+      'data/others/99-names/details-10.json',
     ],
     tint: 'gold',
     icon: '<rect x="5.4" y="5.4" width="13.2" height="13.2" rx="1.2"/><path d="m12 2.6 9.4 9.4-9.4 9.4L2.6 12Z"/><circle cx="12" cy="12" r="1.9"/>',

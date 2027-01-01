@@ -114,6 +114,7 @@ export function isAppRoute(pathname) {
  *   http://...                       -> https://
  *   www.fortressofmuslim.org         -> fortressofmuslim.org (attached to the production Worker for this)
  *   /hisn/chapter27/ (an app route)  -> /hisn/chapter27
+ *   /quran/93                        -> /quran/93/1, the surah's page (its PDF is /quran/93.pdf, so people try it)
  *
  * /index.html is deliberately NOT redirected, though it is the home page under a second name: the
  * service worker precaches it as the offline shell (sw.js), and a redirected response stored there
@@ -128,6 +129,7 @@ export function canonicalRedirect(url) {
     && (isAppRoute(target.pathname) || /^\/class\/+(about\/+)?$/.test(target.pathname))) {
     target.pathname = target.pathname.replace(/\/+$/, '');
   }
+  if (/^\/quran\/(?:[1-9]\d?|10\d|11[0-4])\/?$/.test(target.pathname)) target.pathname = `${target.pathname.replace(/\/$/, '')}/1`;
   return target.href === url.href ? null : target.href;
 }
 
