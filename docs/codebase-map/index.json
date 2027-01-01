@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:57:35.647Z",
+  "generatedAt": "2027-01-01T12:23:07.915Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1940,7 +1940,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray.js",
-      "lines": 446,
+      "lines": 451,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2364,7 +2364,7 @@
     },
     {
       "path": "pwa-website/test/others-quiz.test.js",
-      "lines": 460,
+      "lines": 472,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4344,6 +4344,7 @@
         "apps/classroom/src/desk.ts",
         "apps/classroom/src/room.ts",
         "pwa-website/js/others.js",
+        "pwa-website/js/others/how-to-pray.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/quran.js",
         "pwa-website/js/seo.js",
