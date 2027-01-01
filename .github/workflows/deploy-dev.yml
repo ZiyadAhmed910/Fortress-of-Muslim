@@ -26,6 +26,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The API, MCP and Ask read their own copy of the duas; this deploy must not get ahead of it. See docs/dua-data.md.
+      - name: Check that a migration carries these duas to the database
+        run: node apps/api/tools/compare-duas.mjs
+
       - name: Stamp PWA version
         run: python pwa-website/tools/stamp_version.py
 

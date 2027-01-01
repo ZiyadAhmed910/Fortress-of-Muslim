@@ -11,6 +11,7 @@
     "db:verify": "node tools/verify-migrations.mjs",
     "editorial:verify": "node tools/verify-editorial-workflow.mjs",
     "db:migrate:test": "wrangler d1 migrations apply fortress-platform-test --remote --env test",
+    "duas:compare": "node tools/compare-duas.mjs",
     "db:migrate:production": "wrangler d1 migrations apply fortress-platform-production --remote --env production",
     "openapi:verify": "node tools/verify-openapi.mjs",
     "rag:index:test": "node tools/index-rag.mjs test",

@@ -143,6 +143,8 @@ beforeAll(() => {
   revisionsBefore = fingerprint();
   // CR LF: what a Windows checkout with core.autocrlf hands to `wrangler d1 migrations apply`.
   db.exec(migrationWith('\r\n'));
+  // The repository of today reads the columns 0031 added.
+  db.exec(readFileSync(resolve(MIGRATIONS, '0031_segment_pieces.sql'), 'utf8'));
 });
 
 describe('migration 0018: reading roles', () => {
