@@ -24,7 +24,8 @@ export interface Q {
 }
 /** The part of a quiz that is saved as one piece. */
 export interface Sheet { title: string; by: string; rev: number; qs: Q[] }
-export interface Patch { title?: string; by?: string; order: string[]; known: string[]; qs: Q[] }
+/** `rev` is the save the sender last saw. */
+export interface Patch { rev?: number; title?: string; by?: string; order: string[]; known: string[]; qs: Q[] }
 
 export const MAX = { title: 60, by: 40, ask: 150, ar: 400, ayah: 600, answer: 60, note: 250, questions: 50, quizzes: 100 };
 const QUESTION = new RegExp(`^[${ALPHABET}]{8}$`);
@@ -35,10 +36,10 @@ export class TooLong extends Error {}
 
 // Letters that show nothing, or turn the text around them the other way: nobody types them on purpose
 // but a joiner, which Urdu and Persian need.
-const UNSEEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u202a-\u202e\u2060-\u2069\ufeff]/g;
+const UNSEEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u202a-\u202e\u2060-\u2069\ufeff\ufffe\uffff]/g;
 function text(value: unknown, most: number): string {
   if (typeof value !== 'string') return '';
-  const clean = value.replace(UNSEEN, '').replace(/[ \t]+/g, ' ').trim();
+  const clean = value.replace(UNSEEN, '').replace(/[\ud800-\udfff]/gu, '').replace(/[ \t]+/g, ' ').trim();
   if (clean.length > most) throw new TooLong();
   return clean;
 }
@@ -79,7 +80,7 @@ export function finished(q: Q): boolean {
   if (q.from) return true;
   if (!q.ask || q.unsure || !q.right) return false;
   if (q.kind === 'tf') return true;
-  const answers = [q.right, ...q.wrong.filter(Boolean)].map((t) => t.toLowerCase());
+  const answers = [q.right, ...q.wrong.filter(Boolean)];
   return answers.length > 1 && new Set(answers).size === answers.length;
 }
 
@@ -88,12 +89,14 @@ const words = ({ id: _id, r: _r, ...rest }: Q) => JSON.stringify(rest.from ? [re
 
 /**
  * Puts a save into the quiz as it now stands. A question changed on two devices keeps both versions; one
- * the sender has never seen is kept where it was. Null when that would make too many.
+ * the sender has never seen, or not since somebody changed it, is kept where it was. Null when that
+ * would make too many.
  */
 export function merge(sheet: Sheet, patch: Patch): { sheet: Sheet; twins: string[] } | null {
   const rev = sheet.rev + 1;
   const now = new Map(sheet.qs.map((q) => [q.id, q]));
   const known = new Set(patch.known);
+  const seen = patch.rev ?? Infinity;
   const wanted = [...new Set(patch.order)];
   const listed = new Set(wanted);
   const twinOf = new Map<string, Q>();
@@ -105,12 +108,13 @@ export function merge(sheet: Sheet, patch: Patch): { sheet: Sheet; twins: string
     now.set(q.id, { ...q, r: rev });
   }
   const order = wanted.filter((id) => now.has(id));
-  sheet.qs.forEach(({ id }, i) => {
-    if (listed.has(id) || known.has(id)) return;
+  sheet.qs.forEach(({ id, r }, i) => {
+    if (listed.has(id) || (known.has(id) && r <= seen)) return;
     const before = sheet.qs[i - 1]?.id;
     order.splice(before === undefined ? 0 : order.indexOf(before) + 1, 0, id);
   });
   if (order.length > MAX.questions && order.length > sheet.qs.length) return null;
+  if (order.length + twinOf.size > 2 * MAX.questions) return null;
   const qs = order.flatMap((id) => [now.get(id)!, ...(twinOf.has(id) ? [twinOf.get(id)!] : [])]);
   return { sheet: { title: patch.title ?? sheet.title, by: patch.by ?? sheet.by, rev, qs }, twins: [...twinOf.values()].map((q) => q.id) };
 }

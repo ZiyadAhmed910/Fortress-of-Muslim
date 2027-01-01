@@ -17,7 +17,8 @@ const KEPT_DAYS = 30;
 const UNUSED_DAYS = 365;
 const VERSIONS = 5;
 const NEW_A_DAY = 30;
-const SAVES_A_DAY = 400;
+/** What one teacher may write in a day, in the Desk's units: about a thousand saves. */
+const SPENT_A_DAY = 1500;
 const GRANT = 20;
 /** A long save costs more than a short one, so the budget also limits how fast storage can grow. */
 const costOf = (json: string) => 1 + Math.floor(json.length / 4096);
@@ -93,10 +94,12 @@ export class Shelf extends DurableObject<Env> {
   }
 
   /** Puts a new key in the place of this one. */
-  async rekey(key: string, next: string): Promise<No | null> {
+  async rekey(key: string, next: string, address: string): Promise<No | null> {
     const stop = await this.mine(key);
-    if (stop || !this.meta) return stop ?? no('key');
+    if (stop) return stop;
+    if (!(await this.budget(2, address))) return no('full');
     const hash = await hashOf(next);
+    if (!this.meta) return no('key');
     const old = [{ hash: this.meta.hash, since: Date.now() }, ...this.meta.old].slice(0, 20);
     this.keep({ ...this.meta, hash, old });
     return null;
@@ -149,12 +152,38 @@ export class Shelf extends DurableObject<Env> {
     return { id: row.id, ...this.sheet(row), changed: row.changed, share: this.share(row), paused: row.paused > 0 };
   }
 
-  private async budget(cost: number): Promise<boolean> {
-    return (await this.env.DESK?.getByName('desk').take(cost)) ?? false;
+  private async budget(cost: number, address: string): Promise<boolean> {
+    return (await this.env.DESK?.getByName('desk').take(cost, 0, address)) ?? false;
+  }
+
+  /** What this shelf has written today. */
+  private spent(): number {
+    return this.ctx.storage.sql.exec<{ n: number | null }>('SELECT SUM(saves) AS n FROM quizzes WHERE day = ?', today()).one().n ?? 0;
+  }
+
+  /**
+   * Pays for a change to one quiz from what was granted to it today, or asks for more. Asking lets other
+   * calls in between, so the quiz is read again afterwards, and `cost` worked out anew. What the change
+   * has to write into the row with it comes back.
+   */
+  private async pay(id: string, address: string, cost: (row: Row) => number | No, from: (id: string) => Row | null = (one) => this.row(one)): Promise<No | { row: Row; saves: number; left: number }> {
+    for (let granted = 0; ;) {
+      const row = from(id);
+      if (!row) return no('gone');
+      const price = cost(row);
+      if (typeof price !== 'number') return price;
+      const now = row.day === today();
+      const left = (now ? row.left : 0) + granted - price;
+      if (left >= 0) return { row, saves: (now ? row.saves : 0) + price, left };
+      if (this.spent() + price > SPENT_A_DAY) return no('full');
+      const ask = Math.max(GRANT, price);
+      if (!(await this.budget(ask, address))) return no('full');
+      granted += ask;
+    }
   }
 
   /** Adds quizzes. All of them or none. */
-  async add(key: string, sheets: Pick<Sheet, 'title' | 'by' | 'qs'>[]): Promise<No | { quiz: Quiz }> {
+  async add(key: string, sheets: Pick<Sheet, 'title' | 'by' | 'qs'>[], address: string): Promise<No | { quiz: Quiz }> {
     const stop = await this.mine(key);
     if (stop) return stop;
     const jsons = sheets.map((sheet) => JSON.stringify({ ...sheet, rev: 1, qs: copied(sheet.qs) } satisfies Sheet));
@@ -164,14 +193,16 @@ export class Shelf extends DurableObject<Env> {
       return rows.filter((row) => !row.gone).length + jsons.length <= MAX.quizzes && (rows.length === 0 || (rows.length < 2 * MAX.quizzes && fresh + jsons.length <= NEW_A_DAY));
     };
     if (!fits()) return no('too many');
-    if (!(await this.budget(GRANT + jsons.reduce((sum, json) => sum + costOf(json), 0)))) return no('full');
+    const cost = jsons.reduce((sum, json) => sum + costOf(json), 0);
+    if (this.rows().length && this.spent() + cost > SPENT_A_DAY) return no('full');
+    if (!(await this.budget(GRANT + cost, address))) return no('full');
     if (!fits() || !this.meta) return no('too many');
     let first = '';
     jsons.forEach((json, i) => {
       const id = newId(10);
       first ||= id;
-      this.ctx.storage.sql.exec('INSERT INTO quizzes (id, json, made, changed, day, saves, left, classes, token, paused, gone) VALUES (?, ?, ?, ?, ?, 0, ?, 0, NULL, 0, NULL)',
-        id, json, Date.now(), Date.now() - i, today(), i ? 0 : GRANT);
+      this.ctx.storage.sql.exec('INSERT INTO quizzes (id, json, made, changed, day, saves, left, classes, token, paused, gone) VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, 0, NULL)',
+        id, json, Date.now(), Date.now() - i, today(), costOf(json), i ? 0 : GRANT);
     });
     return { quiz: this.quiz(this.row(first)!) };
   }
@@ -189,40 +220,44 @@ export class Shelf extends DurableObject<Env> {
     return row ? { quiz: this.quiz(row) } : no('gone');
   }
 
-  async save(key: string, id: string, patch: Patch): Promise<No | { quiz: Quiz; twins: string[] }> {
+  async save(key: string, id: string, patch: Patch, address: string): Promise<No | { quiz: Quiz; twins: string[] }> {
     const stop = await this.mine(key);
     if (stop) return stop;
-    // Asking the budget lets other saves in between, so the quiz is read again after it.
-    for (let granted = 0; ;) {
-      const row = this.row(id);
-      if (!row) return no('gone');
-      const now = this.sheet(row);
-      const made = merge(now, patch);
+    const size = JSON.stringify(patch.qs);
+    let now: Sheet;
+    let made: ReturnType<typeof merge> = null;
+    let older = false;
+    let same = false;
+    const paid = await this.pay(id, address, (row) => {
+      now = this.sheet(row);
+      made = merge(now, patch);
       if (!made) return no('too many');
       // Sent twice, or changed back: nothing to write.
-      if (made.sheet.title === now.title && made.sheet.by === now.by && JSON.stringify(made.sheet.qs) === JSON.stringify(now.qs)) return { quiz: this.quiz(row), twins: [] };
-      const saves = row.day === today() ? row.saves : 0;
-      if (saves >= SAVES_A_DAY) return no('full');
-      const older = row.day !== today() && now.qs.length > 0;
-      const cost = costOf(JSON.stringify(patch)) + (older ? 1 + costOf(row.json) : 0);
-      const left = (row.day === today() ? row.left : 0) + granted - cost;
-      if (left < 0) {
-        const ask = Math.max(GRANT, cost);
-        if (!(await this.budget(ask))) return no('full');
-        granted += ask;
-        continue;
-      }
-      if (older) this.version(id, row);
-      this.ctx.storage.sql.exec('UPDATE quizzes SET json = ?, changed = ?, day = ?, saves = ?, left = ? WHERE id = ?', JSON.stringify(made.sheet), Date.now(), today(), saves + 1, left, id);
-      return { quiz: this.quiz(this.row(id)!), twins: made.twins };
-    }
+      same = made.sheet.title === now.title && made.sheet.by === now.by && JSON.stringify(made.sheet.qs) === JSON.stringify(now.qs);
+      if (same) return 0;
+      older = row.day !== today() && now.qs.length > 0;
+      return costOf(size) + (older ? 1 + costOf(row.json) : 0);
+    });
+    if ('error' in paid) return paid;
+    const { row, saves, left } = paid;
+    const { sheet, twins } = made!;
+    if (same) return { quiz: this.quiz(row), twins: [] };
+    if (older) this.version(id, row);
+    this.ctx.storage.sql.exec('UPDATE quizzes SET json = ?, changed = ?, day = ?, saves = ?, left = ? WHERE id = ?', JSON.stringify(sheet), Date.now(), today(), saves, left, id);
+    return { quiz: this.quiz(this.row(id)!), twins };
   }
 
-  /** Keeps the quiz as it was: once a day with changes, the last five. */
-  private version(id: string, row: Row): void {
+  /**
+   * Keeps the quiz as it was: once a day with changes, the last five. Looking through the earlier ones
+   * (`looking`) pushes none of them out, and one that is there already isn't kept twice.
+   */
+  private version(id: string, row: Row, looking = false): void {
     const { sql } = this.ctx.storage;
+    const words = (json: string) => { const { title, by, qs } = JSON.parse(json) as Sheet; return JSON.stringify([title, by, qs.map((q) => ({ ...q, r: 0 }))]); };
+    const was = words(row.json);
+    if (sql.exec<{ json: string }>('SELECT json FROM versions WHERE quiz = ?', id).toArray().some((one) => words(one.json) === was)) return;
     sql.exec('INSERT INTO versions (quiz, at, json) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET json = excluded.json', id, row.changed, row.json);
-    sql.exec('DELETE FROM versions WHERE quiz = ? AND at NOT IN (SELECT at FROM versions WHERE quiz = ? ORDER BY at DESC LIMIT ?)', id, id, VERSIONS);
+    sql.exec('DELETE FROM versions WHERE quiz = ? AND at NOT IN (SELECT at FROM versions WHERE quiz = ? ORDER BY at DESC LIMIT ?)', id, id, looking ? 2 * VERSIONS : VERSIONS);
   }
 
   async versions(key: string, id: string): Promise<No | { versions: { at: number; count: number }[] }> {
@@ -234,44 +269,49 @@ export class Shelf extends DurableObject<Env> {
   }
 
   /** Goes back to an earlier day. The quiz as it is now becomes a version too, so this can be undone. */
-  async back(key: string, id: string, at: number): Promise<No | { quiz: Quiz }> {
+  async back(key: string, id: string, at: number, address: string): Promise<No | { quiz: Quiz }> {
     const stop = await this.mine(key);
     if (stop) return stop;
-    const cost = 2 + costOf(this.row(id)?.json ?? '') * 2;
-    if (!(await this.budget(cost))) return no('full');
-    const row = this.row(id);
+    const paid = await this.pay(id, address, (one) => 2 + 2 * costOf(one.json));
+    if ('error' in paid) return paid;
+    const { row, saves, left } = paid;
     const then = this.ctx.storage.sql.exec<{ json: string }>('SELECT json FROM versions WHERE quiz = ? AND at = ?', id, at).toArray()[0];
-    if (!row || !then) return no('gone');
+    if (!then) return no('gone');
     const now = this.sheet(row);
     const was = JSON.parse(then.json) as Sheet;
-    this.version(id, row);
+    this.version(id, row, true);
     const rev = now.rev + 1;
-    this.ctx.storage.sql.exec('UPDATE quizzes SET json = ?, changed = ? WHERE id = ?', JSON.stringify({ ...was, rev, qs: was.qs.map((q) => ({ ...q, r: rev })) }), Date.now(), id);
+    this.ctx.storage.sql.exec('UPDATE quizzes SET json = ?, changed = ?, day = ?, saves = ?, left = ? WHERE id = ?', JSON.stringify({ ...was, rev, qs: was.qs.map((q) => ({ ...q, r: rev })) }), Date.now(), today(), saves, left, id);
     return { quiz: this.quiz(this.row(id)!) };
   }
 
-  /** Deletes a quiz for thirty days, or brings it back. It stops being shared either way. */
-  async bin(key: string, id: string, back: boolean): Promise<No | null> {
+  /** Deletes a quiz for thirty days, or brings it back. It stops being shared, but a pause stays. */
+  async bin(key: string, id: string, back: boolean, address: string): Promise<No | null> {
     const stop = await this.mine(key);
     if (stop) return stop;
-    const row = this.rows().find((one) => one.id === id);
-    if (!row) return no('gone');
-    if (Boolean(row.gone) !== back) return null;
+    const any = (one: string) => this.rows().find((row) => row.id === one) ?? null;
+    const paid = await this.pay(id, address, () => 1, any);
+    if ('error' in paid) return paid;
+    if (Boolean(paid.row.gone) !== back) return null;
     if (back && this.rows().filter((one) => !one.gone).length >= MAX.quizzes) return no('too many');
-    this.ctx.storage.sql.exec('UPDATE quizzes SET gone = ?, token = NULL, paused = 0 WHERE id = ?', back ? null : Date.now(), id);
+    this.ctx.storage.sql.exec('UPDATE quizzes SET gone = ?, token = iif(paused, token, NULL), day = ?, saves = ?, left = ? WHERE id = ?', back ? null : Date.now(), today(), paid.saves, paid.left, id);
     return null;
   }
 
   // ---------------------------------------------------------------- sharing
 
-  async sharing(key: string, id: string, on: boolean): Promise<No | { share: string | null; quiz: Quiz }> {
+  async sharing(key: string, id: string, on: boolean, address: string): Promise<No | { share: string | null; quiz: Quiz }> {
     const stop = await this.mine(key);
     if (stop) return stop;
     const row = this.row(id);
     if (!row) return no('gone');
     // A paused quiz can't get out of it with a new link: that would only take one press.
     if (row.paused && on) return no('paused');
-    if (Boolean(row.token) !== on && !row.paused) this.ctx.storage.sql.exec('UPDATE quizzes SET token = ? WHERE id = ?', on ? newId(10) : null, id);
+    if (Boolean(row.token) !== on && !row.paused) {
+      const paid = await this.pay(id, address, () => 1);
+      if ('error' in paid) return paid;
+      this.ctx.storage.sql.exec('UPDATE quizzes SET token = ?, day = ?, saves = ?, left = ? WHERE id = ?', on ? newId(10) : null, today(), paid.saves, paid.left, id);
+    }
     const now = this.row(id)!;
     return { share: on ? this.share(now) : null, quiz: this.quiz(now) };
   }
@@ -291,14 +331,16 @@ export class Shelf extends DurableObject<Env> {
 
   /** Pauses a shared quiz that was reported, or lets it go on. For the Desk, never for a visitor. */
   async pause(token: string, on: boolean): Promise<void> {
-    const row = this.byToken(token);
+    if (!this.meta) return;
+    // Also one that is deleted just now: it may be brought back.
+    const row = this.ctx.storage.sql.exec<Row>('SELECT * FROM quizzes WHERE token = ?', token).toArray()[0];
     if (row && row.paused > 0 !== on) this.ctx.storage.sql.exec('UPDATE quizzes SET paused = ? WHERE id = ?', on ? 1 : 0, row.id);
   }
 
   // ---------------------------------------------------------------- lessons
 
   /** The questions for a class, from the teacher's own page or through a share link. */
-  async lesson(from: { key: string; quiz: string } | { token: string }, settings: Settings, seen: string[]): Promise<No | { error: 'no questions' } | Lesson> {
+  async lesson(from: { key: string; quiz: string } | { token: string }, settings: Settings, seen: string[], address: string): Promise<No | { error: 'no questions' } | Lesson> {
     if ('key' in from) {
       const stop = await this.mine(from.key);
       if (stop) return stop;
@@ -308,7 +350,11 @@ export class Shelf extends DurableObject<Env> {
     if ('token' in from && row.paused) return no('paused');
     const lesson = lessonOf(this.sheet(row), settings, seen);
     if (!lesson) return { error: 'no questions' };
-    if ('key' in from) this.ctx.storage.sql.exec('UPDATE quizzes SET classes = classes + 1 WHERE id = ?', row.id);
+    if ('key' in from) {
+      // Only a count: a lesson never waits for the budget.
+      const paid = await this.pay(row.id, address, () => 1);
+      if (!('error' in paid)) this.ctx.storage.sql.exec('UPDATE quizzes SET classes = classes + 1, day = ?, saves = ?, left = ? WHERE id = ?', today(), paid.saves, paid.left, row.id);
+    }
     return lesson;
   }
 }

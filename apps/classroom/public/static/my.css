@@ -60,6 +60,8 @@ a.go{display:inline-flex;align-items:center;justify-content:center;text-decorati
 .head .title{flex:1}
 .adds{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1rem 0}
 .adds.alone{grid-template-columns:1fr}
+.adds.alone button{align-content:center;min-height:3rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .adds button{display:grid;justify-items:center;align-content:start;gap:.35rem;min-height:5.2rem;padding:.8rem .4rem .7rem;border:1.5px solid var(--line);border-radius:1rem;background:rgba(255,255,255,.05);font-weight:650;line-height:1.2}
 .adds svg{width:1.7rem;height:1.7rem;color:var(--gold)}
 .qs{display:grid;gap:.6rem;margin:0;padding:0;list-style:none}

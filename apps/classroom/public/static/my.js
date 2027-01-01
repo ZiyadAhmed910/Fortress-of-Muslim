@@ -193,11 +193,17 @@ function say(text, undo) {
 /** Does something to the questions, and offers to take it back. */
 async function change(text, act) {
   const one = book();
-  const before = copyOf(one.quiz.qs);
+  const before = copyOf(one.quiz);
   act(one.quiz);
+  const after = copyOf(one.quiz);
   touch();
   await toQuiz('quiz', 'back');
-  say(text, () => { store.restore(one, before); changed(one); if (S.id === one.id) draw(); });
+  say(text, () => takeBack(one, before, after));
+}
+function takeBack(one, before, after) {
+  store.undo(one, before, after);
+  changed(one);
+  if (S.id === one.id) draw();
 }
 
 store.watch((one, { news, twins, renamed }) => {
@@ -483,7 +489,11 @@ app.addEventListener('input', ({ target }) => {
   if (target.id === 'ask') $('#left').textContent = counter(value, MAX.ask);
   if (target.id === 'note') $('#noteleft').textContent = counter(value, MAX.note) || 'if you like';
   if (target.tagName === 'TEXTAREA') grow(target);
-  if (value.trim()) { target.classList.remove('miss'); target.removeAttribute('aria-invalid'); }
+  if (value.trim()) {
+    target.classList.remove('miss');
+    target.removeAttribute('aria-invalid');
+    if (current() && !needs(current())) for (const old of document.querySelectorAll('.split .warn')) old.remove();
+  }
   refresh();
 });
 app.addEventListener('focusout', ({ target }) => {
@@ -994,7 +1004,7 @@ const actions = {
       say(`"${title}" deleted`, () => { books.set(id, one); changed(one); draw(); });
       return;
     }
-    const answer = await busy(b, 'Deleting...', async () => { if (one) await saved(one); return askMine('delete', { quiz: id }); });
+    const answer = await busy(b, 'Deleting...', async () => (!one || await saved(one) ? askMine('delete', { quiz: id }) : { error: one.error || 'offline' }));
     if (answer.error && answer.error !== 'gone') { oops(why(answer.error)); return; }
     clearTimeout(one?.timer);
     books.delete(id);
@@ -1017,6 +1027,7 @@ const actions = {
     const answer = await busy(b, 'Deleting...', () => askMine('forget'));
     if (answer.error) { oops(why(answer.error)); return; }
     for (const [id, one] of books) { clearTimeout(one.timer); store.dropDraft(id); }
+    store.dropAll();
     books.clear();
     store.owe(false);
     forgetHere();
@@ -1029,8 +1040,15 @@ const actions = {
     const newest = cards()[0];
     const answer = await busy(b, 'Copying...', () => ask('my/start', { title: newest?.title || 'My new quiz', by: newest?.by ?? '', copy: { shelf: old, key } }));
     if (answer.error) { oops(why(answer.error)); return; }
+    // What could not be saved under the old link comes along as a quiz of its own.
+    const unsaved = [...books.values()].filter((one) => store.waiting(one)).map(({ quiz }) => quiz);
     books.clear();
     store.settle({ shelf: answer.shelf, key: answer.key });
+    for (const { title, by, qs } of unsaved) {
+      const one = store.newBook(`${title.slice(0, MAX.title - 9)} (latest)`, by);
+      one.quiz.qs = qs.map(store.question);
+      changed(one);
+    }
     store.owe(true);
     Object.assign(shelf, { cards: null, role: '', error: '' });
     await go('list');
@@ -1055,12 +1073,13 @@ async function bringBack(id) {
 async function goBackTo(when, button) {
   const one = await about();
   if (!one) return;
-  const before = copyOf(one.quiz.qs);
+  const before = copyOf(one.quiz);
   const answer = await busy(button, 'Going back...', async () => (await saved(one) ? askMine('version', { quiz: one.id, at: when }) : { error: one.error || 'offline' }));
   if (answer.error) { oops(why(answer.error)); return; }
   store.adopt(one, answer.quiz);
+  const after = copyOf(one.quiz);
   await go(`quiz-${one.id}`);
-  say('This is how it was then', () => { store.restore(one, before); changed(one); if (S.id === one.id) draw(); });
+  say('This is how it was then', () => takeBack(one, before, after));
 }
 
 // ---------------------------------------------------------------- buttons

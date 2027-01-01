@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanSettings } from '../src/bank';
-import { DAILY, Desk } from '../src/desk';
+import { DAILY, Desk, FROM_ONE_PLACE } from '../src/desk';
 import worker, { Shelf } from '../src/index';
 import { MAX, TooLong, cleanQuestion, finished, lessonOf, lessonSettings, merge, sameAgain } from '../src/own';
 import { hasSwearing, isRude } from '../src/rude';
@@ -21,6 +21,11 @@ describe('putting a save into a quiz', () => {
   it('keeps what another device added, where it was', () => {
     expect(ids(merge(sheet(q('b'), q('x'), q('c')), send('bc', 'bc')).sheet)).toBe('bxc');
     expect(ids(merge(sheet(q('x'), q('b')), send('b', 'b')).sheet)).toBe('xb');
+  });
+  it('does not delete a question that was changed since the sender looked', () => {
+    const now = { ...sheet(q('b', { r: 5 }), q('c')), rev: 5 };
+    expect(ids(merge(now, { ...send('c', 'bc'), rev: 4 }).sheet)).toBe('bc');
+    expect(ids(merge(now, { ...send('c', 'bc'), rev: 5 }).sheet)).toBe('c');
   });
   it('keeps both versions of a question changed twice, the later one first', () => {
     const { sheet: now, twins } = merge({ ...sheet(q('b', { r: 5, note: 'first' })), rev: 5 }, send('b', 'b', q('b', { r: 3, note: 'second' })));
@@ -60,7 +65,8 @@ describe('a question', () => {
   it('is finished only with one right answer and one wrong', () => {
     expect(finished(q('b'))).toBe(true);
     expect(finished(q('b', { wrong: ['', '', ''] }))).toBe(false);
-    expect(finished(q('b', { wrong: ['YES', '', ''] }))).toBe(false);
+    expect(finished(q('b', { wrong: ['yes', '', ''] }))).toBe(false);
+    expect(finished(q('b', { right: 'Co', wrong: ['CO', '', ''] }))).toBe(true);
     expect(finished(q('b', { unsure: ['a', 'b'] }))).toBe(false);
     expect(finished(q('b', { kind: 'tf', right: 'True', wrong: ['', '', ''] }))).toBe(true);
   });
@@ -175,7 +181,8 @@ describe('a teacher\'s shelf', () => {
   });
   it('stops when the day\'s budget is used up, and goes on the next day', async () => {
     await save('one');
-    for (const n of [500, 1]) while (await site.env.DESK.getByName('desk').take(n)) { /* somebody busy */ }
+    // Everybody else, from more addresses than one.
+    for (let i = 0; i < 6; i += 1) for (const n of [500, 1]) while (await site.env.DESK.getByName('desk').take(n, 0, `7.7.7.${i}`)) { /* busy */ }
     let last;
     for (let i = 0; i < 40; i += 1) last = await save(`${i}`);
     expect([last.status, last.error]).toEqual([503, 'full']);
@@ -187,6 +194,21 @@ describe('a teacher\'s shelf', () => {
     expect((await save('tomorrow')).status).toBe(200);
     expect(DAILY.writes).toBeLessThanOrEqual(20_000);
   });
+  it('lets no one teacher, and no one address, use up the budget', async () => {
+    const big = Array.from({ length: 50 }, (_, i) => q(`${String.fromCharCode(97 + (i % 26))}${2 + Math.floor(i / 26)}`, { r: 9999, note: 'n'.repeat(240), ask: 'x'.repeat(145) }));
+    const order = big.map((one) => one.id);
+    let last;
+    for (let i = 0; i < 400 && last?.error !== 'full'; i += 1) last = await site.ask('/api/my/save', { ...mine, quiz: quiz.id, order, known: order, qs: big.map((one) => ({ ...one, right: `${i}` })) });
+    expect(last.error).toBe('full');
+    expect((await site.ask('/api/my/start', { title: 'Next door' })).status).toBe(200);
+    let made = 0;
+    for (let round = 0; round < 12; round += 1) {
+      vi.setSystemTime(Date.now() + 11 * 60_000);
+      for (let i = 0; i < 20; i += 1) made += Number((await site.ask('/api/my/start', { title: 'Many' })).status === 200);
+    }
+    expect(made).toBeLessThanOrEqual(FROM_ONE_PLACE.shelves);
+    expect((await site.from('8.8.8.8')('/api/my/start', { title: 'Another school' })).status).toBe(200);
+  });
   it('keeps the last five days with changes, and goes back to one', async () => {
     for (let day = 0; day < 8; day += 1) { at(day); await save(`day ${day}`); await save(`day ${day}, later`); }
     const { versions } = await site.ask('/api/my/versions', { ...mine, quiz: quiz.id });
@@ -195,6 +217,8 @@ describe('a teacher\'s shelf', () => {
     expect(back.quiz.qs[0].note).toBe('day 6, later');
     const again = await site.ask('/api/my/versions', { ...mine, quiz: quiz.id });
     expect((await site.ask('/api/my/version', { ...mine, quiz: quiz.id, at: again.versions[0].at })).quiz.qs[0].note).toBe('day 7, later');
+    // Looking at each of them loses none.
+    for (const { at: when } of versions) expect((await site.ask('/api/my/version', { ...mine, quiz: quiz.id, at: when })).status).toBe(200);
   });
   it('lets a replaced link look for thirty days, then not at all', async () => {
     const { key } = await site.ask('/api/my/rekey', mine);
@@ -229,6 +253,10 @@ describe('a teacher\'s shelf', () => {
     expect((await site.ask('/api/my/read', { ...mine, quiz: quiz.id })).quiz.paused).toBe(true);
     expect((await site.ask('/api/questions', { own: { ...mine, quiz: quiz.id } })).questions).toHaveLength(1);
     expect((await site.ask('/api/questions', { own: { share } })).error).toBe('paused');
+
+    // Deleting it and bringing it back is no way round a pause.
+    for (const back of [false, true]) await site.ask('/api/my/delete', { ...mine, quiz: quiz.id, back });
+    expect((await site.ask('/api/my/share', { ...mine, quiz: quiz.id, on: true })).error).toBe('paused');
 
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('open sesame')));
     expect((await site.ask('/api/reports', { key: 'open sesame' })).error).toBe('key');

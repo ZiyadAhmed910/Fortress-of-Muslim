@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T20:24:02.282Z",
+  "generatedAt": "2027-01-01T06:06:46.488Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -140,7 +140,7 @@
     },
     {
       "path": "apps/api/src/rag.ts",
-      "lines": 1686,
+      "lines": 1707,
       "language": "ts",
       "exports": [
         "const EMBEDDING_MODEL",
@@ -200,7 +200,7 @@
     },
     {
       "path": "apps/api/src/repositories/d1-content-repository.ts",
-      "lines": 760,
+      "lines": 773,
       "language": "ts",
       "exports": [
         "class D1ContentRepository"
@@ -281,7 +281,7 @@
     },
     {
       "path": "apps/api/test/ask-citations.test.ts",
-      "lines": 152,
+      "lines": 174,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -396,6 +396,23 @@
         "vitest",
         "../src/lib/hisn-chapters",
         "../src/repositories/d1-content-repository"
+      ],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/api/test/dua-text-migration.test.ts",
+      "lines": 321,
+      "language": "ts",
+      "exports": [],
+      "imports": [
+        "better-sqlite3",
+        "node:fs",
+        "node:path",
+        "vitest",
+        "../src/rag",
+        "../src/repositories/d1-content-repository",
+        "../tools/build-dua-text-migration.mjs",
+        "../tools/compare-duas.mjs"
       ],
       "routeCount": 0
     },
@@ -527,7 +544,7 @@
     },
     {
       "path": "apps/api/test/reading-roles-migration.test.ts",
-      "lines": 264,
+      "lines": 266,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -618,7 +635,7 @@
     },
     {
       "path": "apps/auth/src/editorial-plane.ts",
-      "lines": 2340,
+      "lines": 2342,
       "language": "ts",
       "exports": [
         "type EditorialRole",
@@ -813,10 +830,11 @@
     },
     {
       "path": "apps/classroom/src/desk.ts",
-      "lines": 162,
+      "lines": 176,
       "language": "ts",
       "exports": [
         "const DAILY",
+        "const FROM_ONE_PLACE",
         "const PAUSE_AT",
         "const REASONS",
         "interface Report",
@@ -948,7 +966,7 @@
     },
     {
       "path": "apps/classroom/src/my.ts",
-      "lines": 191,
+      "lines": 192,
       "language": "ts",
       "exports": [
         "const SHELF",
@@ -986,7 +1004,7 @@
     },
     {
       "path": "apps/classroom/src/own.ts",
-      "lines": 173,
+      "lines": 177,
       "language": "ts",
       "exports": [
         "interface Q",
@@ -1062,7 +1080,7 @@
     },
     {
       "path": "apps/classroom/src/shelf.ts",
-      "lines": 315,
+      "lines": 361,
       "language": "ts",
       "exports": [
         "type No",
@@ -1123,7 +1141,7 @@
     },
     {
       "path": "apps/media/src/index.ts",
-      "lines": 150,
+      "lines": 153,
       "language": "ts",
       "exports": [
         "interface Env",
@@ -1139,7 +1157,7 @@
     },
     {
       "path": "apps/media/test/media.test.ts",
-      "lines": 181,
+      "lines": 184,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1150,7 +1168,7 @@
     },
     {
       "path": "packages/contracts/src/index.ts",
-      "lines": 165,
+      "lines": 171,
       "language": "ts",
       "exports": [
         "const API_VERSION",
@@ -1238,7 +1256,7 @@
     },
     {
       "path": "apps/classroom/public/static/my-store.js",
-      "lines": 354,
+      "lines": 416,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1246,7 +1264,7 @@
     },
     {
       "path": "apps/classroom/public/static/my.js",
-      "lines": 1173,
+      "lines": 1188,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1358,7 +1376,7 @@
     },
     {
       "path": "apps/classroom/test/own.test.js",
-      "lines": 254,
+      "lines": 281,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1630,7 +1648,7 @@
     },
     {
       "path": "pwa-website/edge/worker.js",
-      "lines": 232,
+      "lines": 234,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1646,7 +1664,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 260,
+      "lines": 266,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1734,7 +1752,7 @@
     },
     {
       "path": "pwa-website/js/hadith.js",
-      "lines": 66,
+      "lines": 70,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1766,7 +1784,7 @@
     },
     {
       "path": "pwa-website/js/modes.js",
-      "lines": 102,
+      "lines": 106,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1775,6 +1793,14 @@
     {
       "path": "pwa-website/js/offline-library.js",
       "lines": 140,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/on-demand/backup.js",
+      "lines": 167,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1790,7 +1816,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/hadith-library.js",
-      "lines": 156,
+      "lines": 157,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1822,7 +1848,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/sound.js",
-      "lines": 274,
+      "lines": 329,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1830,7 +1856,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/walkthrough.js",
-      "lines": 193,
+      "lines": 212,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1854,7 +1880,7 @@
     },
     {
       "path": "pwa-website/js/others/99-names.js",
-      "lines": 409,
+      "lines": 419,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1870,7 +1896,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray-words.js",
-      "lines": 84,
+      "lines": 86,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1910,7 +1936,7 @@
     },
     {
       "path": "pwa-website/js/others/quiz.js",
-      "lines": 690,
+      "lines": 692,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1942,7 +1968,7 @@
     },
     {
       "path": "pwa-website/js/others-registry.js",
-      "lines": 125,
+      "lines": 135,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1998,7 +2024,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 1148,
+      "lines": 1159,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2101,14 +2127,6 @@
       "routeCount": 0
     },
     {
-      "path": "pwa-website/js/userData.js",
-      "lines": 166,
-      "language": "js",
-      "exports": [],
-      "imports": [],
-      "routeCount": 0
-    },
-    {
       "path": "pwa-website/js/utils.js",
       "lines": 43,
       "language": "js",
@@ -2118,7 +2136,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 410,
+      "lines": 445,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2134,7 +2152,7 @@
     },
     {
       "path": "pwa-website/test/address-bar.test.js",
-      "lines": 518,
+      "lines": 541,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2230,7 +2248,7 @@
     },
     {
       "path": "pwa-website/test/edge-worker.test.js",
-      "lines": 185,
+      "lines": 192,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2246,7 +2264,7 @@
     },
     {
       "path": "pwa-website/test/guide-and-tasbih.test.js",
-      "lines": 185,
+      "lines": 251,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2286,7 +2304,7 @@
     },
     {
       "path": "pwa-website/test/others-99-names.test.js",
-      "lines": 258,
+      "lines": 265,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2294,7 +2312,7 @@
     },
     {
       "path": "pwa-website/test/others-how-to-pray.test.js",
-      "lines": 254,
+      "lines": 261,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2310,7 +2328,7 @@
     },
     {
       "path": "pwa-website/test/others-quiz.test.js",
-      "lines": 437,
+      "lines": 460,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2406,7 +2424,7 @@
     },
     {
       "path": "pwa-website/test/quran-background-playback.test.js",
-      "lines": 270,
+      "lines": 286,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2486,7 +2504,7 @@
     },
     {
       "path": "pwa-website/test/reading-roles.test.js",
-      "lines": 167,
+      "lines": 192,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2526,7 +2544,7 @@
     },
     {
       "path": "pwa-website/test/sound.test.js",
-      "lines": 218,
+      "lines": 295,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2550,7 +2568,7 @@
     },
     {
       "path": "pwa-website/test/stamp.test.js",
-      "lines": 70,
+      "lines": 76,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2559,6 +2577,14 @@
     {
       "path": "pwa-website/test/storage.test.js",
       "lines": 163,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/sw-carry-over.test.js",
+      "lines": 98,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2582,7 +2608,7 @@
     },
     {
       "path": "pwa-website/test/sw-recitation-range.test.js",
-      "lines": 63,
+      "lines": 81,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2590,7 +2616,7 @@
     },
     {
       "path": "pwa-website/test/sw-shell.test.js",
-      "lines": 83,
+      "lines": 88,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2863,6 +2889,22 @@
     {
       "path": "apps/api/migrations/0030_app_settings.sql",
       "lines": 20,
+      "language": "sql",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/api/migrations/0031_segment_pieces.sql",
+      "lines": 18,
+      "language": "sql",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/api/migrations/0032_hisn_dua_text.sql",
+      "lines": 4366,
       "language": "sql",
       "exports": [],
       "imports": [],
@@ -3987,6 +4029,78 @@
       "referencedBy": []
     },
     {
+      "name": "_m0032_change_plan",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_current_reference",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_eligible",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_expected_reference",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_expected_segment",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_new_reference",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_new_segment",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_record_plan",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
+      "name": "_m0032_role_plan",
+      "kind": "table",
+      "definedIn": [
+        "apps/api/migrations/0032_hisn_dua_text.sql"
+      ],
+      "referencedBy": []
+    },
+    {
       "name": "a",
       "kind": "unknown",
       "definedIn": [],
@@ -4009,6 +4123,7 @@
         "apps/pdf/src/hb.js",
         "pwa-website/edge/others/classroom.js",
         "pwa-website/js/dua-audio.js",
+        "pwa-website/js/on-demand/backup.js",
         "pwa-website/js/others/99-names.js",
         "pwa-website/js/others/shared-picture-viewer.js",
         "pwa-website/js/pdf.js",
@@ -4018,7 +4133,6 @@
         "pwa-website/js/routes.js",
         "pwa-website/js/seo.js",
         "pwa-website/js/sky.js",
-        "pwa-website/js/userData.js",
         "pwa-website/sw.js",
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/deep-links.test.js",
@@ -4309,8 +4423,8 @@
       "referencedBy": [
         "apps/admin/public/app.js",
         "apps/api/src/rag.ts",
+        "pwa-website/js/on-demand/backup.js",
         "pwa-website/js/quran-audio.js",
-        "pwa-website/js/userData.js",
         "pwa-website/test/others-quiz.test.js"
       ]
     },
@@ -4340,6 +4454,7 @@
         "apps/api/src/lib/record-query.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/dua-canonical-url.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/api/test/record-query.test.ts",
@@ -4380,6 +4495,7 @@
       ],
       "referencedBy": [
         "apps/api/src/rag.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/src/editorial-plane.ts",
@@ -4397,6 +4513,7 @@
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/arabic-search.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
@@ -4425,6 +4542,7 @@
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/arabic-search.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
         "apps/api/test/rag-index.test.ts",
@@ -4441,13 +4559,15 @@
         "apps/api/migrations/0018_hisn_reading_roles.sql"
       ],
       "referencedBy": [
-        "apps/api/src/repositories/d1-content-repository.ts"
+        "apps/api/src/repositories/d1-content-repository.ts",
+        "apps/api/test/dua-text-migration.test.ts"
       ]
     },
     {
       "name": "canonical_records",
       "kind": "table",
       "definedIn": [
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/search-aliases.test.ts",
         "apps/api/migrations/0006_canonical_editorial.sql"
       ],
@@ -4457,6 +4577,7 @@
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/arabic-search.test.ts",
         "apps/api/test/dua-canonical-url.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/hadith-reference.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
@@ -4472,10 +4593,12 @@
       "name": "canonical_references",
       "kind": "table",
       "definedIn": [
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/migrations/0006_canonical_editorial.sql"
       ],
       "referencedBy": [
         "apps/api/src/repositories/d1-content-repository.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/test/editorial-pilot.test.ts"
@@ -4505,6 +4628,7 @@
       "referencedBy": [
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/arabic-search.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
         "apps/api/test/search-aliases.test.ts",
@@ -4537,6 +4661,7 @@
         "apps/api/src/lib/record-query.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/dua-canonical-url.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/test/editorial-pilot.test.ts"
@@ -4588,6 +4713,7 @@
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/dua-canonical-url.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/hadith-reference.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
@@ -4647,6 +4773,7 @@
       "referencedBy": [
         "apps/api/test/arabic-search.test.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/hadith-reference.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
@@ -4669,6 +4796,7 @@
         "apps/api/test/arabic-search.test.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
         "apps/api/test/dua-canonical-url.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/hadith-reference.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
@@ -4783,6 +4911,7 @@
       ],
       "referencedBy": [
         "apps/api/test/canonical-withdrawal.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/src/editorial-plane.ts"
@@ -4943,6 +5072,7 @@
         "apps/api/migrations/0006_canonical_editorial.sql"
       ],
       "referencedBy": [
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/hadith-reference.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
@@ -5276,6 +5406,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/auth/src/admin-plane.ts",
         "apps/media/src/index.ts",
         "pwa-website/js/assistant.js",
@@ -5512,6 +5643,14 @@
       "referencedBy": [
         "pwa-website/edge/worker.js",
         "pwa-website/test/edge-worker.test.js"
+      ]
+    },
+    {
+      "name": "more",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/test/own.test.js"
       ]
     },
     {
@@ -5763,6 +5902,16 @@
       ]
     },
     {
+      "name": "places",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/desk.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/desk.ts"
+      ]
+    },
+    {
       "name": "plan_limits",
       "kind": "table",
       "definedIn": [
@@ -5965,6 +6114,7 @@
       ],
       "referencedBy": [
         "apps/api/src/rag.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/api/test/search-aliases.test.ts",
@@ -6074,6 +6224,7 @@
       ],
       "referencedBy": [
         "apps/api/src/repositories/d1-content-repository.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/test/editorial-pilot.test.ts"
       ]
@@ -6089,6 +6240,7 @@
         "apps/api/src/lib/record-query.ts",
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/hadith-reference.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
@@ -6110,6 +6262,7 @@
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
@@ -6128,6 +6281,7 @@
         "apps/api/src/rag.ts",
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/rag-filters.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
@@ -6321,6 +6475,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/classroom/src/room.ts",
         "apps/classroom/src/shelf.ts"
@@ -6411,6 +6566,7 @@
         "pwa-website/js/prayer-times.js",
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
+        "pwa-website/test/sw-carry-over.test.js",
         "pwa-website/test/sw-navigation.test.js",
         "pwa-website/test/sw-shell.test.js",
         "pwa-website/test/worship-nav.test.js"
@@ -6433,6 +6589,7 @@
         "apps/api/test/ask-scope.test.ts",
         "apps/api/test/canonical-withdrawal.test.ts",
         "apps/api/test/dua-canonical-url.test.ts",
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/api/test/publish-hadith-migration.test.ts",
         "apps/api/test/quran-search.test.ts",
         "apps/api/test/search-aliases.test.ts",
@@ -6451,6 +6608,7 @@
         "apps/classroom/src/shelf.ts",
         "apps/classroom/test/slides.test.js",
         "apps/developers/public/console.js",
+        "apps/media/test/media.test.ts",
         "apps/pdf/src/books.js",
         "apps/pdf/src/documents.js",
         "apps/pdf/src/layout.js",
@@ -6559,6 +6717,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my-store.js",
         "apps/classroom/public/static/my.js",
         "apps/classroom/src/directory.ts",
         "pwa-website/js/assistant.js",
@@ -6571,6 +6730,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/api/test/dua-text-migration.test.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/classroom/public/static/my.js",
         "apps/classroom/public/static/pretend.js",
@@ -6580,6 +6740,7 @@
         "apps/status/public/app.js",
         "pwa-website/js/calendar.js",
         "pwa-website/js/on-demand/quran-verse-search.js",
+        "pwa-website/js/on-demand/walkthrough.js",
         "pwa-website/js/quran.js",
         "pwa-website/js/settings.js",
         "pwa-website/sw.js",
@@ -6767,6 +6928,7 @@
         "apps/api/src/repositories/d1-content-repository.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/test/editorial-pilot.test.ts",
+        "apps/classroom/src/shelf.ts",
         "apps/pdf/src/layout.js",
         "pwa-website/js/on-demand/quran-offline.js",
         "pwa-website/js/on-demand/sound.js",

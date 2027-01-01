@@ -55,7 +55,7 @@ async function start(env: Building, body: Body, address: string): Promise<Respon
   const [shelf, key] = [newId(10), newId(20)];
   const place = shelfOf(env, shelf);
   if (!(await place.create(shelf, key))) return refuse('slow');
-  const made = await place.add(key, sheets);
+  const made = await place.add(key, sheets, address);
   if ('error' in made) {
     await place.forget(key);
     return refuse(made.error);
@@ -80,18 +80,19 @@ async function my(call: string, env: Building, body: Body, address: string): Pro
     case 'open': return say(await shelf.open(key));
     case 'read': return say(await shelf.read(key, quiz));
     case 'versions': return say(await shelf.versions(key, quiz));
-    case 'version': return say(await shelf.back(key, quiz, Number(body.at) || 0));
-    case 'delete': return say(await shelf.bin(key, quiz, body.back === true));
+    case 'version': return say(await shelf.back(key, quiz, Number(body.at) || 0, address));
+    case 'delete': return say(await shelf.bin(key, quiz, body.back === true, address));
     case 'add': {
       const sheets = await begin(env, body);
-      return say('error' in sheets ? sheets : await shelf.add(key, sheets.slice(0, 1)));
+      return say('error' in sheets ? sheets : await shelf.add(key, sheets.slice(0, 1), address));
     }
     case 'save': {
       const patch = {
+        ...(Number.isInteger(body.rev) ? { rev: body.rev as number } : {}),
         ...(body.title === undefined ? {} : { title: titleOf(body.title) }), ...(body.by === undefined ? {} : { by: byOf(body.by) }),
         order: words(body.order, 200), known: words(body.known, 5000), qs: cleanQuestions(body.qs),
       };
-      return say(await shelf.save(key, quiz, patch));
+      return say(await shelf.save(key, quiz, patch, address));
     }
     case 'share': {
       const on = body.on === true;
@@ -101,12 +102,12 @@ async function my(call: string, env: Building, body: Body, address: string): Pro
         const all = [found.quiz.title, found.quiz.by, ...found.quiz.qs.filter((q) => !q.from).flatMap((q) => [q.ask, q.right, ...q.wrong, q.note, q.ref ? '' : q.ar])];
         if (all.some(hasSwearing)) return refuse('rude');
       }
-      const done = await shelf.sharing(key, quiz, on);
+      const done = await shelf.sharing(key, quiz, on, address);
       return say('error' in done ? done : { share: done.share });
     }
     case 'rekey': {
       const next = newId(20);
-      const no = await shelf.rekey(key, next);
+      const no = await shelf.rekey(key, next, address);
       if (no) return refuse(no.error);
       await desk.drop(who.shelf);
       return json({ key: next });
@@ -115,7 +116,7 @@ async function my(call: string, env: Building, body: Body, address: string): Pro
       const found = await shelf.open(key);
       if ('error' in found) return refuse(found.error);
       if (found.role === 'old') return refuse('old');
-      const lent = await desk.lend(who.shelf, key);
+      const lent = await desk.lend(who.shelf, key, address);
       return lent ? json(lent) : refuse('slow');
     }
     case 'forget': {
@@ -178,13 +179,13 @@ async function reports(env: Building, body: Body): Promise<Response> {
 }
 
 /** The teacher's own quiz a lesson asks for; null when it asks for none. */
-export async function lessonFrom(env: Building, own: unknown, settings: Settings, seen: string[]): Promise<{ error: string } | Lesson | null> {
+export async function lessonFrom(env: Building, own: unknown, settings: Settings, seen: string[], address: string): Promise<{ error: string } | Lesson | null> {
   if (typeof own !== 'object' || !own) return null;
   const body = own as Body;
   if (body.share !== undefined) {
     const from = split(body.share);
-    return from ? shelfOf(env, from.shelf).lesson({ token: from.token }, settings, seen) : { error: 'gone' };
+    return from ? shelfOf(env, from.shelf).lesson({ token: from.token }, settings, seen, address) : { error: 'gone' };
   }
   const who = holder(body);
-  return who ? shelfOf(env, who.shelf).lesson({ key: who.key, quiz: word(body.quiz) }, settings, seen) : { error: 'key' };
+  return who ? shelfOf(env, who.shelf).lesson({ key: who.key, quiz: word(body.quiz) }, settings, seen, address) : { error: 'key' };
 }
