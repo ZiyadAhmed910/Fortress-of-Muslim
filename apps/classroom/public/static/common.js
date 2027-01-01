@@ -107,6 +107,21 @@ const SEEN = 'classSeen';
 export const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '[]'); } catch { return []; } };
 export const saw = (...ids) => { try { localStorage.setItem(SEEN, JSON.stringify([...seen().filter((x) => !ids.includes(x)), ...ids].slice(-400))); } catch { /* private browsing */ } };
 
+/** Why a teacher's own quiz (OWN-QUIZZES.md) could not be had: what happened, then what to do. */
+export const OWN_WHY = {
+  gone: ['That quiz is not there any more', 'It was deleted, or its teacher stopped sharing it.'],
+  paused: ['That quiz is paused', 'Somebody reported it, so it cannot be used just now.'],
+  key: ['This browser does not have that quiz', 'Open My quizzes here with your private link, then start it again.'],
+  old: ['Your private link was replaced', 'Open My quizzes here with your new link.'],
+  slow: ['That was a lot of tries', 'Wait a few minutes and try again.'],
+  full: ['Too many people are using this today', 'Please try again tomorrow.'],
+  'no questions': ['That quiz has no finished questions yet', 'Finish at least one in My quizzes.'],
+  offline: ['That did not work', 'Check your connection and try again.'],
+};
+export const BY = 'Written by the teacher';
+/** For a whole quiz: 'all' of its questions are the teacher's, or 'some'. */
+export const byline = (own) => (own === 'some' ? 'Some questions written by the teacher' : 'Questions written by the teacher');
+
 /** The room a big screen's key belongs to; the same steps as src/keys.ts. */
 export async function roomFor(viewKey) {
   const letters = 'abcdefghijkmnpqrstuvwxyz23456789';
