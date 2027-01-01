@@ -327,11 +327,14 @@ views.list = () => {
 
 // ---------------------------------------------------------------- a new quiz
 
+const schoolBox = () => `<label class="switch gap"><input type="checkbox" id="school"${store.shared() ? ' checked' : ''}><span><b>This is a shared school computer</b><small>Forget my quizzes here when I close the page. My private link opens them again.</small></span></label>`;
+document.addEventListener('change', (event) => { if (event.target.id === 'school') store.onShared(event.target.checked); });
+
 views.new = () => {
   app.innerHTML = `<form class="page" id="newquiz">${backTo('list', 'My quizzes')}<h1>Make a new quiz</h1>
-    <label class="field"><span>What is it about?</span><input class="in" id="title" maxlength="${MAX.title}" placeholder="For example, Ramadan week 2" dir="auto" autocomplete="off"></label>
-    <label class="field"><span>Class or teacher <i>if you like</i></span><input class="in" id="by" maxlength="${MAX.by}" placeholder="For example, Class 4" dir="auto" autocomplete="off"></label>
-    <p class="soft small gap">Please leave out students' names.</p>
+    <label class="field"><span>What is it about?</span><input class="in" id="title" maxlength="${MAX.title}" placeholder="For example, Ramadan week 2" enterkeyhint="next" dir="auto" autocomplete="off"></label>
+    <label class="field"><span>Class or teacher <i>if you like</i></span><input class="in" id="by" maxlength="${MAX.by}" placeholder="For example, Class 4" enterkeyhint="go" dir="auto" autocomplete="off"></label>
+    <p class="soft small gap">Please leave out students' names.</p>${who() ? '' : schoolBox()}
     <h2>How do you want to start?</h2><div class="items">
       ${item('start', 'Write the questions', 'One at a time, here on this screen', ' data-to="edit"')}
       ${item('start', 'Paste a list', 'From Word, Excel, a message or your notes', ' data-to="paste"')}
@@ -396,7 +399,7 @@ app.addEventListener('pointerover', (event) => {
   S.qid = x.id;
   refresh();
 });
-const grow = (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 3}px`; };
+const grow = CSS.supports('field-sizing', 'content') ? () => {} : (el) => { el.style.height = 'auto'; el.style.height = `${el.scrollHeight + 3}px`; };
 function refresh() {
   const box = $('.preview');
   if (box && wide.matches && current()) box.outerHTML = preview(current(), place() + 1, quiz().qs.length);
@@ -511,6 +514,8 @@ app.addEventListener('paste', (event) => {
 app.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || event.isComposing) return;
   if (event.target.id === 'name') { event.preventDefault(); event.target.blur(); return; }
+  if (event.target.id === 'title') { event.preventDefault(); $('#by').focus(); return; }
+  if (event.target.id === 'by') { event.preventDefault(); start('edit'); return; }
   if (S.view !== 'edit' || !event.target.matches('.in:not(#note):not(#ar)')) return;
   event.preventDefault();
   const boxes = [...app.querySelectorAll('.in:not([readonly])')];
@@ -518,6 +523,12 @@ app.addEventListener('keydown', (event) => {
 });
 app.addEventListener('submit', (event) => { event.preventDefault(); if (event.target.id === 'newquiz') start('edit'); });
 sheet.addEventListener('submit', (event) => { event.preventDefault(); $('.go', sheet)?.click(); });
+// A form with two boxes and no button of the kind "submit" does nothing at Enter by itself.
+sheet.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input.in')) return;
+  event.preventDefault();
+  $('.go', sheet)?.click();
+});
 
 // ---------------------------------------------------------------- one question on the whole screen
 
@@ -750,7 +761,7 @@ function linkFirst(next) {
   if (!store.owed() || !(book() ? ready(quiz()).length : true)) { next(); return; }
   S.after = next;
   keepSheet('One thing first: keep your link');
-  sheet.insertAdjacentHTML('beforeend', '<button class="go full" data-do="later">I have kept it, carry on</button><button class="btn full" data-do="later">Later</button>');
+  sheet.insertAdjacentHTML('beforeend', `${schoolBox()}<button class="go full" data-do="later">I have kept it, carry on</button><button class="btn full" data-do="later">Later</button>`);
 }
 
 async function use(name, button) {
@@ -759,7 +770,7 @@ async function use(name, button) {
   const { book: one, error } = books.has(id) || !shelf.cards ? await store.load(id) : {};
   if (error) { say(why(error)); return; }
   if (!one) { linkFirst(() => location.assign(teach)); return; }
-  if (!await busy(button, 'Saving...', () => saved(one))) { say('Your last changes are not saved yet, so the class would not see them. Check your connection and try again.'); return; }
+  if (!await busy(button, 'Saving...', () => saved(one))) { say(`Your last changes are not saved yet, so the class would not see them. ${one.error && one.error !== 'offline' ? why(one.error) : 'Check your connection and try again.'}`); return; }
   linkFirst(() => location.assign(`/class/teach?own=${encodeURIComponent(one.id)}`));
 }
 
@@ -1168,6 +1179,8 @@ sheet.addEventListener('close', () => { S.after = null; });
 
 const leaving = () => books.forEach((one) => { if (waiting(one) && !one.error) store.push(one, true); });
 addEventListener('pagehide', leaving);
+// On a shared computer the quizzes go with the page, so nobody leaves without having seen the link to them.
+addEventListener('beforeunload', (event) => { if (store.shared() && store.owed()) event.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { leaving(); return; }
   look();

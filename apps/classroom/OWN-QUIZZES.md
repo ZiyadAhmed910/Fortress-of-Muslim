@@ -98,10 +98,13 @@ shared computer) and makes the calls. The pages use it and never touch those key
   changes; reading, lessons and the rest of the site go on.
 - A lesson copies its questions when it opens. Changing the quiz, its link or a pause doesn't touch it.
 
+The form for a first quiz asks whether this is a shared school computer. If it is, everything is kept in
+this tab only, and the page warns before it closes until the private link has been shown.
+
 ## Reports
 
 A shared quiz has a Report button. Three reports from different places pause the share link; the teacher can
-still use the quiz. Everything reported is listed at `/class/reports`, which opens with a key after a #
+still use the quiz. Up to 300 reports are taken also on a day when the budget is used up. Everything reported is listed at `/class/reports`, which opens with a key after a #
 (`/class/reports#<key>`); `REPORTS_HASH` in wrangler.jsonc is that key's SHA-256. To change who can read it,
 make a new key of 20 letters from the alphabet in `keys.ts` and put its hash there. Nobody is told of a new
 report yet.

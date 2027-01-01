@@ -117,7 +117,7 @@ async function my(call: string, env: Building, body: Body, address: string): Pro
       if ('error' in found) return refuse(found.error);
       if (found.role === 'old') return refuse('old');
       const lent = await desk.lend(who.shelf, key, address);
-      return lent ? json(lent) : refuse('slow');
+      return typeof lent === 'string' ? refuse(lent) : json(lent);
     }
     case 'forget': {
       const no = await shelf.forget(key);

@@ -21,6 +21,7 @@ const REPORTS_HERE = 10;
 /** From this many different places, a report pauses the share link until somebody has looked. */
 export const PAUSE_AT = 3;
 const REPORTS_KEPT = 2000;
+const REPORTS_ASIDE = 300;
 const REPORT_DAYS = 180;
 
 const WORDS = `apple amber autumn bamboo basket berry bridge bright butter candle canyon carpet castle cedar cherry circle
@@ -91,8 +92,9 @@ export class Desk extends DurableObject<Env> {
    * A code that stands for a private link for ten minutes, once. The key is here for just that long:
    * it is the one time the server knows it.
    */
-  async lend(shelf: string, key: string, address: string): Promise<{ code: string; until: number } | null> {
-    if (this.count(`lend ${shelf}`) > 10 || !(await this.take(4, 0, address))) return null;
+  async lend(shelf: string, key: string, address: string): Promise<{ code: string; until: number } | 'slow' | 'full'> {
+    if (this.count(`lend ${shelf}`) > 10) return 'slow';
+    if (!(await this.take(4, 0, address))) return 'full';
     const { sql } = this.ctx.storage;
     const until = Date.now() + CODE_MS;
     sql.exec('DELETE FROM codes WHERE until < ? OR shelf = ?', Date.now(), shelf);
@@ -137,7 +139,9 @@ export class Desk extends DurableObject<Env> {
     const { sql } = this.ctx.storage;
     const who = await this.scramble(share, address);
     if (sql.exec('SELECT 1 FROM reports WHERE share = ? AND who = ?', share, who).toArray().length) return false;
-    if (this.count(`report ${address}`) > REPORTS_HERE || !(await this.take(2, 0, address))) return 'slow';
+    if (this.count(`report ${address}`) > REPORTS_HERE) return 'slow';
+    // Also on a day when the teachers' budget is used up, or a bad quiz could not be stopped: some are kept aside.
+    if (!(await this.take(2, 0, address)) && sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM reports WHERE at >= ?', today() * 86_400_000).one().n >= REPORTS_ASIDE) return 'slow';
     sql.exec('DELETE FROM reports WHERE at < ?', Date.now() - REPORT_DAYS * 86_400_000);
     if (sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM reports').one().n >= REPORTS_KEPT) return 'slow';
     sql.exec('INSERT INTO reports (share, who, title, reason, at, seen) VALUES (?, ?, ?, ?, ?, 0)', share, who, title, REASONS.includes(reason) ? reason : 'other', Date.now());

@@ -181,12 +181,17 @@ describe('a teacher\'s shelf', () => {
   });
   it('stops when the day\'s budget is used up, and goes on the next day', async () => {
     await save('one');
+    const { share } = await site.ask('/api/my/share', { ...mine, quiz: quiz.id, on: true });
     // Everybody else, from more addresses than one.
     for (let i = 0; i < 6; i += 1) for (const n of [500, 1]) while (await site.env.DESK.getByName('desk').take(n, 0, `7.7.7.${i}`)) { /* busy */ }
     let last;
     for (let i = 0; i < 40; i += 1) last = await save(`${i}`);
     expect([last.status, last.error]).toEqual([503, 'full']);
     expect((await site.ask('/api/my/start', { title: 'T' })).error).toBe('full');
+    expect((await site.ask('/api/my/lend', mine)).error).toBe('full');
+    // A bad quiz can still be stopped.
+    for (const address of ['2.2.2.2', '3.3.3.3', '4.4.4.4']) expect((await site.from(address)('/api/report', { share, reason: 'rude' })).status).toBe(200);
+    expect((await site.ask('/api/shared', { share })).error).toBe('paused');
     // Reading and teaching go on.
     expect((await site.ask('/api/my/read', { ...mine, quiz: quiz.id })).status).toBe(200);
     expect((await site.ask('/api/questions', { own: { ...mine, quiz: quiz.id } })).questions).toHaveLength(1);
