@@ -65,7 +65,8 @@ describe('a question', () => {
   it('is finished only with one right answer and one wrong', () => {
     expect(finished(q('b'))).toBe(true);
     expect(finished(q('b', { wrong: ['', '', ''] }))).toBe(false);
-    expect(finished(q('b', { wrong: ['YES', '', ''] }))).toBe(false);
+    expect(finished(q('b', { wrong: ['yes', '', ''] }))).toBe(false);
+    expect(finished(q('b', { right: 'Co', wrong: ['CO', '', ''] }))).toBe(true);
     expect(finished(q('b', { unsure: ['a', 'b'] }))).toBe(false);
     expect(finished(q('b', { kind: 'tf', right: 'True', wrong: ['', '', ''] }))).toBe(true);
   });

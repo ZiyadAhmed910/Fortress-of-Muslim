@@ -80,7 +80,7 @@ export function finished(q: Q): boolean {
   if (q.from) return true;
   if (!q.ask || q.unsure || !q.right) return false;
   if (q.kind === 'tf') return true;
-  const answers = [q.right, ...q.wrong.filter(Boolean)].map((t) => t.toLowerCase());
+  const answers = [q.right, ...q.wrong.filter(Boolean)];
   return answers.length > 1 && new Set(answers).size === answers.length;
 }
 

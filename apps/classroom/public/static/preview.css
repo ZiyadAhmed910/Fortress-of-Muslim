@@ -40,8 +40,9 @@
 @media (max-aspect-ratio:1/1){
   #board .stage{--u:min(2.1739vw,calc((100dvh - 78px)*.017));width:calc(var(--u)*46);height:calc(100dvh - 78px);padding:calc(var(--u)*2.6) calc(var(--u)*2.4) calc(var(--u)*2.2);overflow-y:auto}
   .full .top{font-size:calc(var(--u)*1.9)}
-  .full .askrow{flex-direction:column;align-items:stretch;gap:calc(var(--u)*1.4);min-height:0;padding:calc(var(--u)*1.8) 0}
+  .full .askrow{flex:none;flex-direction:column;align-items:stretch;gap:calc(var(--u)*1.4);min-height:0;padding:calc(var(--u)*1.8) 0}
   .full .askrow .pic{align-self:center;width:calc(var(--u)*22)}
+  .full .ask-wrap{flex:none}
   .full .ask,.full .ask.long{font-size:calc(var(--u)*3.1)}
   .full .ar{text-align:center;font-size:calc(var(--u)*3.8)}
   .full .ar.long{font-size:calc(var(--u)*2.9)}

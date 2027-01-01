@@ -489,7 +489,11 @@ app.addEventListener('input', ({ target }) => {
   if (target.id === 'ask') $('#left').textContent = counter(value, MAX.ask);
   if (target.id === 'note') $('#noteleft').textContent = counter(value, MAX.note) || 'if you like';
   if (target.tagName === 'TEXTAREA') grow(target);
-  if (value.trim()) { target.classList.remove('miss'); target.removeAttribute('aria-invalid'); }
+  if (value.trim()) {
+    target.classList.remove('miss');
+    target.removeAttribute('aria-invalid');
+    if (current() && !needs(current())) for (const old of document.querySelectorAll('.split .warn')) old.remove();
+  }
   refresh();
 });
 app.addEventListener('focusout', ({ target }) => {

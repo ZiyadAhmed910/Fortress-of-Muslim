@@ -61,7 +61,7 @@ export function readList(text) {
         const rest = row.filter((_, i) => i > 0 && i !== col).map((c) => c.replace(STAR, ''));
         const key = (row[col] ?? '').replace(/^(answer|option)\s*/i, '').trim();
         const nth = /^[1-4]$/.test(key) ? Number(key) - 1 : /^[a-d]$/i.test(key) ? 'abcd'.indexOf(key.toLowerCase()) : -1;
-        const same = rest.find((c) => c.toLowerCase() === key.toLowerCase());
+        const same = rest.find((c) => c === key) ?? rest.find((c) => c.toLowerCase() === key.toLowerCase());
         return make(row[0], rest, same ?? (nth >= 0 ? rest[nth] : key));
       });
     }

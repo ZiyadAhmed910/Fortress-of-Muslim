@@ -19,7 +19,7 @@ export function needs(x) {
   if (x.unsure) return 'Which answer is right?';
   if (!x.right.trim()) return 'Needs the right answer';
   if (!x.wrong.some((w) => w.trim())) return 'Needs a wrong answer';
-  const all = [x.right, ...x.wrong].map((t) => t.trim().toLowerCase()).filter(Boolean);
+  const all = [x.right, ...x.wrong].map(trim).filter(Boolean); // "Co" and "CO" are two different things
   return new Set(all).size < all.length ? 'Two answers are the same' : '';
 }
 export const blank = (x) => !x.from && !x.ask.trim() && !x.unsure && !x.right.trim() && !x.wrong.some((w) => w.trim()) && !x.ar.trim() && !x.note.trim();
