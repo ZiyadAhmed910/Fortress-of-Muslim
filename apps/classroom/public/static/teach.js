@@ -21,7 +21,7 @@ const store = {
 };
 
 // A phone about to be the remote arrives with a ticket after the #, good for one use. It asks the
-// teacher's page for the key, and that page asks the teacher.
+// teacher for control of just this lesson. It never receives the teacher's key.
 const borrowing = /^#b=([a-z2-9]{20})\.([a-z2-9]{20})$/.exec(location.hash);
 if (borrowing) history.replaceState(null, '', location.pathname);
 // The try-it page lends a key for its own room, which must not replace the teacher's.
@@ -356,7 +356,12 @@ async function connect() {
   line = new Line(room, { t: 'host', key: hostKey }, (message) => {
     // The room is gone, so there is nothing to stay connected to until the next one is opened.
     if (message.t === 'empty') { line.end(); line = null; state = null; net.hidden = true; setup(); return; }
-    if (message.t === 'borrow') { asked(message.ticket); return; }
+    if (message.t === 'offered' && lending?.ticket === message.ticket && sheet.open) {
+      const ticket = message.ticket;
+      open(`<h2>Your phone as the remote</h2><p>Scan this with your own phone. Check the number on both screens before you say yes. The code works once, for two minutes.</p>${qrSvg(`${location.origin}/class/teach#b=${line.room}.${ticket}`, 'QR code for the teacher remote')}`);
+      return;
+    }
+    if (message.t === 'borrow') { asked(message.ticket, message.number); return; }
     if (message.t !== 'host') return;
     if (pointed) { still = message.phase !== 'final'; line.end(); line = null; net.hidden = true; setup(); return; }
     if (message.phase === 'open' && message.q.id && !message.q.own && !lent) saw(message.q.id);
@@ -377,7 +382,7 @@ const NEXT = {
 const SOLO = { open: NEXT.open, closed: (s) => (s.n === s.total ? 'Finish' : 'Next question') };
 
 /** For a lesson with a teacher's own quiz: its questions, and the same quiz again with other students. */
-const ownLinks = (s) => (owned(s) ? `${canChange() ? `<a class="btn" href="/class/my${opens()}">Change the quiz</a>` : ''}<button class="btn" data-do="another">Use with another class</button>` : '');
+const ownLinks = (s) => (!borrowing && owned(s) ? `${canChange() ? `<a class="btn" href="/class/my${opens()}">Change the quiz</a>` : ''}<button class="btn" data-do="another">Use with another class</button>` : '');
 // Not on a phone that is only the remote, nor for a quiz somebody else shared.
 /** My quizzes, at the quiz being played. */
 const opens = () => (mine.pick && !share() ? `#quiz-${esc(mine.pick)}` : '');
@@ -466,10 +471,21 @@ function drawSolo(s) {
 function draw() {
   const s = state;
   if (!s) return;
-  if (owned(s) && !keeper) {
+  if (!borrowing && owned(s) && !keeper) {
     import('./own-store.js').then((own) => { keeper = own; if (shown === 'final' || shown.startsWith('solo final')) { shown = ''; draw(); } }, () => {});
   }
   if (s.solo) { drawSolo(s); return; }
+  if (borrowing && s.phase === 'lobby') {
+    // The permanent board address belongs only to the teacher's device.
+    if (shown !== 'remote lobby') {
+      shown = 'remote lobby';
+      app.innerHTML = `<div class="live alone"><div class="bar1"><p class="code">Code <b>${spaced(s.code)}</b></p><button class="btn" data-do="more">More</button></div>
+        <button class="go" data-do="next">Start</button><section class="panel people"></section></div>`;
+    }
+    $('[data-do="next"]', app).disabled = !s.players.length;
+    $('.people', app).innerHTML = people(s);
+    return;
+  }
   const list = sheet.open && $('.people', sheet);
   if (list) list.innerHTML = people(s);
   const onBoard = s.phase === 'lobby' || (wanted.show === 'here' && !aside);
@@ -508,29 +524,43 @@ function open(html) {
 }
 
 /** A phone has come with a ticket. Only the one on show counts, and only once. */
-function asked(ticket) {
-  if (!lending || lending.ticket !== ticket || lending.asked) return;
+function asked(ticket, number) {
+  if (!lending || lending.ticket !== ticket || lending.asked || !/^\d{6}$/.test(number)) return;
   lending.asked = true;
-  confirm('Is this your phone?', 'A phone has just scanned the code. Say yes only if it is yours: it will be able to run your quizzes.', 'Yes, it is mine', () => {
+  confirm(`Does your phone show ${spaced(number)}?`, 'Only say yes if the numbers match. This phone can then run this lesson. To stop it, choose More, then Disconnect phone.', 'Yes, they match', () => {
     lending = null;
-    line.say({ t: 'lend', ticket, key: hostKey });
+    line.say({ t: 'lend', ticket, number });
   });
 }
 sheet.addEventListener('close', () => {
-  if (lending?.asked) line?.say({ t: 'lend', ticket: lending.ticket });
+  if (lending) line?.say({ t: 'lend', ticket: lending.ticket });
   lending = null;
 });
 
-/** On the phone: asks for the key, and waits for the teacher to agree on the other screen. */
+/** The lesson token lives only in this tab, including while reconnecting. */
 function borrow([, room, ticket]) {
-  const word = (title, text, more = '') => { app.innerHTML = `<div class="setup"><h1>${title}</h1><p>${text}</p>${more}</div>`; };
-  word('Look at your other screen', 'It is asking whether this phone is yours. Press Yes there, and the controls appear here.');
-  const asker = new Line(room, { t: 'borrow', ticket }, async (message) => {
-    const good = message.t === 'lent' && /^[0-9a-f]{40}$/.test(message.key) && await roomFor(await viewFor(message.key)) === room;
-    asker.end();
+  const word = (title, text) => { app.innerHTML = `<div class="setup"><h1>${title}</h1><p>${text}</p></div>`; };
+  word('Connecting to the lesson', 'Wait for a number to appear.');
+  const timeout = setTimeout(stop, 120000);
+  function stop() {
+    clearTimeout(timeout);
+    line.end();
+    state = null;
+    sheet.close();
     net.hidden = true;
-    if (good) { hostKey = message.key; store.set(KEY, hostKey); connect(); return; }
-    word('That code is no longer good', 'On your other screen, open More, then "Run it from my phone", and scan the new one.');
+    word('This remote is off', 'To connect, open More on the other screen, choose "Run it from my phone" and scan the new code.');
+  }
+  line = new Line(room, { t: 'borrow', ticket }, (message) => {
+    if (message.t === 'match') {
+      word(spaced(message.number), 'Check this number on your other screen. Only say yes if the numbers match.');
+    } else if (message.t === 'lent') {
+      clearTimeout(timeout);
+      line.hello = { t: 'remote', token: message.token };
+    } else if (message.t === 'host') {
+      if (state?.phase !== message.phase || state.n !== message.n) { peek = false; shown = ''; }
+      state = message;
+      draw();
+    } else stop();
   }, (up) => { net.hidden = up; });
 }
 
@@ -553,12 +583,19 @@ const actions = {
   peek() { peek = !peek; draw(); },
   more() {
     const lobby = state.phase === 'lobby';
+    if (borrowing) {
+      open(`<h2>More</h2><div class="items">
+        ${state.solo ? '' : item('students', 'Students', 'See who is in, and remove a name')}
+        ${lobby ? item('finish', 'Close the room', 'The code stops working') : item('end', 'End the quiz here', 'Show the final results')}</div>`);
+      return;
+    }
+    const remote = state.remote ? item('revoke', 'Disconnect phone', 'Stop the phone controlling this lesson') : item('remote', 'Run it from my phone', 'Scan a code to use your phone as the remote');
     const change = owned(state) ? `${item('change', 'Time and choices', 'What you set for this lesson')}${canChange() ? '<a class="item" href="/class/my' + opens() + '"><b>Change the quiz</b><small>This lesson keeps the questions it opened with</small></a>' : ''}`
       : item('change', 'Change the quiz', state.solo ? 'Topics, age, questions and countdown' : 'Topics, age, questions and time');
     if (state.solo) {
       open(`<h2>More</h2><div class="items">${lobby ? change : ''}
         ${item('elsewhere', 'Show it on another screen', 'The address and the code for the board')}
-        ${item('remote', 'Run it from my phone', 'Scan a code to use your phone as the remote')}
+        ${remote}
         ${lobby ? item('finish', 'Close it', 'The code stops working') : item('end', 'End the quiz here', 'The board goes to its last page')}</div>`);
       return;
     }
@@ -567,7 +604,7 @@ const actions = {
       ${lobby ? change : ''}
       ${item('elsewhere', 'Show it on another screen', 'A smart board, a projector or PowerPoint')}
       ${lobby ? '' : wanted.show === 'here' ? item('mine', 'Use this screen as my own', 'Scores and answers only you should see') : item('here', 'Show the board on this screen', 'For sharing or mirroring it')}
-      ${item('remote', 'Run it from my phone', 'Scan a code to use your phone as the remote')}
+      ${remote}
       ${state.phase === 'final' ? item('finish', 'Close the room', 'Deletes every name and answer now') : item('end', lobby ? 'Close the room' : 'End the quiz here', lobby ? 'The code stops working' : 'Goes to the final results')}
     </div>${state.phase === 'final' ? '' : `<label class="switch"><input type="checkbox" id="lock"${state.locked ? ' checked' : ''}><span><b>Stop more students joining</b></span></label>`}`);
     const lock = $('#lock', sheet);
@@ -600,14 +637,17 @@ const actions = {
   },
   copy(button) { copy(screenUrl(), button); },
   copyboard(button) { copy(boardUrl(), button); },
+  revoke() { sheet.close(); line.say({ t: 'revoke' }); },
   remote() {
     const letters = 'abcdefghijkmnpqrstuvwxyz23456789';
     const ticket = [...crypto.getRandomValues(new Uint8Array(20))].map((b) => letters[b % 32]).join('');
+    if (!line.say({ t: 'offer', ticket })) return open('<h2>Wait for the connection, then try again.</h2>');
     lending = { ticket, asked: false };
-    open(`<h2>Your phone as the remote</h2><p>Scan this with your own phone. This screen then asks you to say yes. The code works once.</p>${qrSvg(`${location.origin}/class/teach#b=${line.room}.${ticket}`, 'QR code for the teacher remote')}`);
+    setTimeout(() => { if (lending?.ticket === ticket) sheet.close(); }, 120000);
+    open('<h2>Making a code for your phone…</h2>');
   },
   change() { setup({ again: true }); },
-  again() { setup({ again: true }); },
+  again() { if (borrowing) line.say({ t: 'again' }); else setup({ again: true }); },
   /** Sets up a new lesson. The one that is open stays until that one starts. */
   another() { sheet.close(); line?.end(); line = null; net.hidden = true; setup(); },
   shelf() { shelf = null; form(); fillShelf(); },

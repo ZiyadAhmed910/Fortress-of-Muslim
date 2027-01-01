@@ -54,6 +54,17 @@ describe('the colours', () => {
     expect(file('css/others/tajweed.css')).not.toMatch(/--tj-(?:red|orange|amber|green|teal|blue|purple|pink|grey)\s*:/);
   });
 
+  it('keeps every light-theme rule readable on white and off-white paper', () => {
+    const luminance = (hex) => hex.match(/../g).map((pair) => parseInt(pair, 16) / 255)
+      .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((total, value, i) => total + value * [0.2126, 0.7152, 0.0722][i], 0);
+    const colours = [...file('css/online.css').match(/:root\s*\{[^}]*--tj-red:[^}]*\}/)[0].matchAll(/--tj-(\w+): #([\da-f]{6});/g)];
+    expect(colours).toHaveLength(9);
+    for (const [, name, hex] of colours) {
+      expect((luminance('f3f3f0') + 0.05) / (luminance(hex) + 0.05), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('cover every class in the Quran text', () => {
     const taught = new Set(guide.lessons.flatMap((lesson) => lesson.cls));
     const used = new Set([...file('css/online.css').matchAll(/\.tj-([a-z_]+)/g)].map((match) => match[1]));
@@ -101,6 +112,18 @@ describe('practice', () => {
     // Inside a true single word nothing changes: the second long sound of haa'ulaa'i, and jaa'a.
     expect(findRules(ayah('2:31').plain).filter((hit) => hit.rule === 'madd-connected').length).toBeGreaterThan(0);
     expect(findRules(ayah('110:1').plain).some((hit) => hit.rule === 'madd-connected')).toBe(true);
+  });
+
+  it('only asks the reader to continue when the example spans two words in one ayah', () => {
+    const questions = askLength(guide, { count: guide.ex.length });
+    expect(questions.some(({ note }) => note.includes('read on'))).toBe(true);
+    for (const { example, note } of questions) {
+      if (example.z) expect(note, example.k).toContain('You stop');
+      if (note.includes('read on')) {
+        expect(example.w, example.k).toBeLessThan(ayah(example.k).plain.split(' ').length);
+        expect(example.p.join(''), example.k).toContain(' ');
+      }
+    }
   });
 
   it('asks to find only what is there, all of it', () => {

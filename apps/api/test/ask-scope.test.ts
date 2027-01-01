@@ -89,7 +89,7 @@ const generousRepository = {
 } as unknown as ContentRepository;
 
 /** Everything scores well, so nothing is dropped for irrelevance and only the scope can exclude. */
-const env = ({ verses = true } = {}) => ({
+const env = ({ verses = true, response = 'Reliance upon Allah is described in the source cited [1].' } = {}) => ({
   CONTENT_DB: {
     prepare: (sql: string) => {
       if (/ask_settings/.test(sql)) {
@@ -126,7 +126,7 @@ const env = ({ verses = true } = {}) => ({
         return { response: (input.contexts ?? []).map((_context, id) => ({ id, score: 0.9 })) };
       }
       if (model.includes('llama')) return { response: '' };
-      return { response: 'Reliance upon Allah is described in the source cited [1].' };
+      return { response };
     },
   },
   // One index, two namespaces: the editorial records live under the dataset id and the verses under
@@ -156,6 +156,27 @@ describe('the source scope the user chose', () => {
     expect(result.sources.map((source) => source.contentType)).toEqual(
       result.sources.map(() => 'quran'),
     );
+  });
+
+  it('quotes the matching verified hadith instead of an uncited generation', async () => {
+    const result = await answerQuestion(env({ response: 'Uncited claim.' }), generousRepository,
+      'What did the Prophet say about intentions?', 'ask-scope-test', { contentType: 'hadith' });
+    expect(result.meta.generated).toBe(false);
+    expect(result.answer).toContain('[1]');
+    expect(result.answer).toContain(result.sources[0]!.translation);
+    expect(result.answer).not.toContain('Uncited claim.');
+  });
+
+  it('labels a retrieved quotation from a source still awaiting review', async () => {
+    const repository = {
+      ...generousRepository,
+      getAskHadith: async (id: string) => ({ ...hadith(id), verificationStatus: 'unverified' }),
+    } as unknown as ContentRepository;
+    const result = await answerQuestion(env({ response: 'Uncited claim.' }), repository,
+      'What did the Prophet say about intentions?', 'ask-scope-test', { contentType: 'hadith' });
+    expect(result.answer).toContain('(unverified) [1]');
+    expect(result.answer).toContain(result.sources[0]!.translation);
+    expect(result.meta.includesUnverifiedSource).toBe(true);
   });
 
   it('returns only hadith when scoped to hadith', async () => {

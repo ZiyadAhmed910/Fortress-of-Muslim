@@ -2,7 +2,7 @@
 
     python3 tools/indopak-tajweed/build.py <script.json> <out of run-digitalkhatt.mjs> [report.json]
 
-A colour is written only where two sources that know nothing of each other agree on the rule at the same
+Except for the moved standing alif, a colour is written only where two sources that know nothing of each other agree on the rule at the same
 letter: this site's own marking of the Uthmani text (data/quran/surah-N.json), and DigitalKhatt's rules
 read off the IndoPak text itself (run-digitalkhatt.mjs). The class names and so the colours are the site's.
 Where they do not agree the letter is left plain, and the report says why. The makers' IndoPak text is not
@@ -166,6 +166,15 @@ def colour_ayah(text, words, colours, markup):
                     hit = (i, 1)
                 if hit:
                     break
+            # A standing alif can move from waw to the preceding letter. Use the Uthmani
+            # length only at the same consonant position, with a confirmed silent waw.
+            if not hit and rule == 'madda_normal' and plain[start:stop] == 'وٰ':
+                for i in near:
+                    at = indopak[i]['at']
+                    if (i and text[at - 1:at + 1] == 'ٰو' and indopak[i]['colour'] == 'lgray'
+                            and (i - 1, 1) not in used and carries(indopak[i - 1], 'ٰ')):
+                        hit = (i - 1, 1)
+                        break
             if not hit:
                 leave('the rules read off the IndoPak text do not give this lengthening here')
                 continue

@@ -85,11 +85,28 @@ check((await lastWeek.closed) === 4004, 'and not without having looked the code 
 const intruder = new Client(opened.room, { t: 'host', key: '0'.repeat(40) });
 check((await intruder.closed) === 4004, 'a made-up teacher key is turned away');
 
-const phone = new Client(opened.room, { t: 'borrow', ticket: 'abcdefghijkmnpqrstuv' });
-check((await teacher.until((m) => m.t === 'borrow', 'the phone asking')).ticket === 'abcdefghijkmnpqrstuv', 'a phone asks the teacher\'s page before it can be the remote');
-check(!phone.last, 'and is told nothing until the teacher agrees');
-teacher.say({ t: 'lend', ticket: 'abcdefghijkmnpqrstuv', key: opened.key });
-check((await phone.until((m) => m.t === 'lent', 'the key')).key === opened.key && !screen.all.some((m) => m.raw.includes(opened.key)), 'only that phone is lent the key');
+const ticket = 'abcdefghijkmnpqrstuv';
+teacher.say({ t: 'offer', ticket });
+await teacher.until((m) => m.t === 'offered', 'the QR code');
+const phone = new Client(opened.room, { t: 'borrow', ticket });
+const pair = await teacher.until((m) => m.t === 'borrow', 'the phone asking');
+const match = await phone.until((m) => m.t === 'match', 'the number');
+check(pair.ticket === ticket && /^\d{6}$/.test(pair.number) && pair.number === match.number, 'the teacher and phone see the same number');
+const second = new Client(opened.room, { t: 'borrow', ticket }, true);
+await second.until((m) => m.why === 'used', 'the second phone refused');
+teacher.say({ t: 'lend', ticket, number: match.number });
+const { token } = await phone.until((m) => m.t === 'lent', 'one lesson on this phone');
+await phone.until((m) => m.t === 'host', 'remote controls');
+check(Boolean(token) && !second.all.some((m) => m.t === 'lent' || m.t === 'host') &&
+  ![phone, second, screen].some((c) => c.all.some((m) => m.raw.includes(opened.key))), 'only the first phone gets control and nobody gets the permanent key');
+second.ws.close();
+const reconnected = new Client(opened.room, { t: 'remote', token });
+await reconnected.until((m) => m.t === 'host', 'remote reconnect');
+teacher.say({ t: 'revoke' });
+await Promise.all([phone.closed, reconnected.closed]);
+const revoked = new Client(opened.room, { t: 'remote', token });
+check((await revoked.until((m) => m.t, 'remote revoked')).why === 'used', 'all connections lose access when the teacher disconnects the phone');
+revoked.ws.close();
 
 let started = performance.now();
 const students = Array.from({ length: COUNT }, (_, i) => new Client(opened.room, { t: 'join', ...door, name: `Student ${i + 1}` }, i % 4 === 3));

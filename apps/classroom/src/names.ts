@@ -8,7 +8,7 @@ const FIRST = ['Bright', 'Gentle', 'Golden', 'Silver', 'Swift', 'Kind', 'Brave',
 const SECOND = ['Falcon', 'Lantern', 'Cedar', 'River', 'Star', 'Gazelle', 'Palm', 'Crescent', 'Dove', 'Olive',
   'Camel', 'Pearl', 'Hillside', 'Rain', 'Honeybee', 'Hoopoe', 'Garden', 'Horizon', 'Meadow', 'Compass'];
 
-export const MAX_NAME = 16;
+export const MAX_NAME = 24;
 
 /** A nickname as it will be shown, or null if there is nothing usable in it. */
 export function cleanName(input: unknown): string | null {

@@ -82,9 +82,9 @@ describe('a dua in an answer', () => {
 
   it('is given whole when the model stops halfway, and once', () => {
     expect(quoteFromSources('بسم الله [1]', duas([bathroom!]), ASKED)).toBe(`${bathroom} [1]`);
-    expect(quoteFromSources('الدعاء: بسم الله', duas([bathroom!]), 'ماذا أقول عند دخول الحمام؟')).toBe(`الدعاء: ${bathroom}`);
+    expect(quoteFromSources('الدعاء: بسم الله', duas([bathroom!]), 'ماذا أقول عند دخول الحمام؟')).toBe(`الدعاء: ${bathroom} [1]`);
     expect(quoteFromSources('**Arabic:** بسم الله [1]', duas([bathroom!]), ASKED)).toBe(`**Arabic:** ${bathroom} [1]`);
-    expect(quoteFromSources('بسم الله\nاللهم إني أعوذ بك من الخبث والخبائث\nMeaning. [1]', duas([bathroom!]), ASKED)).toBe(`${bathroom}\nMeaning. [1]`);
+    expect(quoteFromSources('بسم الله\nاللهم إني أعوذ بك من الخبث والخبائث\nMeaning. [1]', duas([bathroom!]), ASKED)).toBe(`${bathroom} [1]\nMeaning. [1]`);
   });
 
   it('is not taken for another that has the same words', () => {

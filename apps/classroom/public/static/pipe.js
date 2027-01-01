@@ -16,7 +16,7 @@ export function openPipe(room, on) {
     on.close(code || 1006);
   }
   function post(body) {
-    return fetch(path + '/poll', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+    return fetch(path + '/poll', { method: 'POST', keepalive: !!body.bye, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       if (!r.ok) throw new Error('refused');
       return r.json();
     });

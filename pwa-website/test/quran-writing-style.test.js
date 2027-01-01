@@ -83,6 +83,7 @@ describe('choosing the writing style', () => {
   };
 
   beforeEach(() => {
+    window.happyDOM.setURL('http://localhost/');
     localStorage.clear();
     requested = [];
     fontWorks = true;
@@ -130,6 +131,48 @@ describe('choosing the writing style', () => {
     expect(loadPrefs().script).toBe('uthmani');
   });
 
+  it.each([['https://fortressofmuslim.org/', false], ['https://test.fortressofmuslim.org/', true]])(
+    'keeps Settings, restored preferences and walkthrough step four in agreement at %s', async (url, enabled) => {
+      window.happyDOM.setURL(url);
+      localStorage.setItem(KEY, JSON.stringify({ script: 'indopak' }));
+      const { quran } = await openReader();
+      expect(quran.loadPrefs().script).toBe(enabled ? 'indopak' : 'uthmani');
+      expect(document.getElementById('quranScriptOptions').hidden).toBe(!enabled);
+      expect(document.getElementById('quranDownloadSize').textContent).toBe(enabled ? '10.6' : '9');
+      const { openWalkthrough } = await import('../js/on-demand/walkthrough.js');
+      openWalkthrough({});
+      document.querySelector('[data-onboarding-dot="3"]').click();
+      const step = document.getElementById('onboardingBody').textContent;
+      expect(step).toContain('turn the translation off');
+      expect(step.includes('IndoPak')).toBe(enabled);
+      await quran.openSurah(112);
+      expect(requested.join().includes('indopak')).toBe(enabled);
+    },
+  );
+
+  it('gives screen readers the whole Uthmani text even for the private glyph in 18:19', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ script: 'indopak', translation: false }));
+    const { quran, reader } = await openReader();
+    await quran.openSurah(18);
+    const row = reader.querySelector('#ayah-18-19');
+    const spoken = row.querySelector('.visually-hidden[lang="ar"]');
+    const expected = json('data/quran/surah-18.json').ayahs[18].tj.replace(/<span class=end>.*?<\/span>|<[^>]+>/g, '').trim();
+    expect(spoken.textContent).toEqual(expected);
+    expect(row.querySelector('.ayah-arabic[aria-hidden="true"]').textContent).toContain('\uf658');
+  });
+
+  it('indicates a pending switch, including a quick change back', async () => {
+    const { quran } = await openReader();
+    await quran.openSurah(112);
+    const loading = document.getElementById('quranScriptLoading');
+    const change = choose('indopak');
+    expect(loading.hidden).toBe(false);
+    await change;
+    expect(loading.hidden).toBe(true);
+    await choose('uthmani');
+    expect(document.getElementById('quranDownloadSize').textContent).toBe('9');
+  });
+
   it('never leaves a pause sign or an ayah number to begin a line', async () => {
     localStorage.setItem(KEY, JSON.stringify({ script: 'indopak' }));
     const { quran, reader } = await openReader();
@@ -147,6 +190,7 @@ describe('choosing the writing style', () => {
     await quran.openSurah(112);
     expect(reader.querySelector('.is-indopak')).toBeNull();
     expect(reader.querySelectorAll('.ayah-arabic .tj').length).toBeGreaterThan(0);
+    expect(document.getElementById('toast').textContent).toContain('font could not load');
   });
 
   it('says why the numbers differ in Al-Fatihah, the one surah where they do', async () => {

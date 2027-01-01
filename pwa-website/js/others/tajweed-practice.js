@@ -71,7 +71,8 @@ function lengthQuestion(guide, example) {
     rule: example.r, example, answer: lesson.length.label,
     options: LENGTHS.map((text) => ({ id: text, text })),
     prompt: 'How long do you hold the marked sound?',
-    note: example.z ? 'You stop at the end of this word.' : 'You read on without stopping.',
+    note: example.z ? 'You stop at the end of this word.'
+      : example.r === 'madd-separated' ? 'You read on without stopping.' : '',
     explain: `${lesson.name}: ${lesson.length.label}. ${lesson.short}`,
   };
 }

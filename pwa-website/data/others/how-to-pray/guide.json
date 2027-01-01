@@ -123,7 +123,7 @@
         "Place your right hand over your left, and look down to where your forehead will rest.",
         "Say an opening dua quietly. Either of these is from the Sunnah."
       ],
-      "say": [{"dua": "dua-016", "part": 2}, {"dua": "dua-016", "part": 1, "label": "Or this one"}]
+      "say": [{"dua": "dua-016", "part": 2}, {"dua": "dua-016", "part": 1, "label": "Another wording"}]
     },
     {
       "id": "fatihah",
@@ -191,7 +191,7 @@
         "Say the takbir and sit up until you are settled.",
         "Sit on your left foot and keep the right foot upright, with its toes towards the qibla. Rest your hands on your thighs."
       ],
-      "say": [{"phrase": "takbir"}, {"dua": "dua-020", "part": 1}, {"dua": "dua-020", "part": 2, "label": "Or this one"}]
+      "say": [{"phrase": "takbir"}, {"dua": "dua-020", "part": 1}, {"dua": "dua-020", "part": 2, "label": "Another wording"}]
     },
     {
       "id": "sujud2",
@@ -309,7 +309,7 @@
     {
       "title": "What ends wudu",
       "items": [{"text": "Using the toilet."}, {"text": "Passing wind."}, {"text": "Deep sleep."}, {"text": "Fainting or losing consciousness."}],
-      "note": "Some other things can end it too. Ask a teacher you trust."
+      "note": "This list is not complete. If you are unsure whether you still have wudu, ask a teacher you trust."
     },
     {
       "title": "What breaks the prayer",

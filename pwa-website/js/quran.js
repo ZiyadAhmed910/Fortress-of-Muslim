@@ -2,7 +2,7 @@ import { pdfIcon } from './pdf.js';
 import { els } from './dom.js';
 import { leaveRecord, setScreen, syncAddress } from './seo.js';
 import { state } from './state.js';
-import { escapeHtml, toast } from './utils.js';
+import { escapeHtml, indopakEnabled, toast } from './utils.js';
 import { setFontScale } from './settings.js';
 import { formatBytes } from './storage.js';
 import {
@@ -83,7 +83,7 @@ export function loadPrefs() {
       lastRead: parsed.lastRead && Number.isInteger(parsed.lastRead.surah) ? parsed.lastRead : null,
       tajweed: parsed.tajweed !== false,
       translation: parsed.translation !== false,
-      script: parsed.script === 'indopak' ? 'indopak' : 'uthmani',
+      script: indopakEnabled() && parsed.script === 'indopak' ? 'indopak' : 'uthmani',
       paginated: parsed.paginated === true,
       browseMode: parsed.browseMode === 'juz' ? 'juz' : 'surah',
     };
@@ -158,6 +158,12 @@ async function loadIndopak(number) {
   } catch {
     return false;
   }
+}
+
+function explainIndopakFailure() {
+  toast(navigator.onLine === false
+    ? 'This surah is not saved in the IndoPak style yet. Showing Uthmani instead.'
+    : 'The IndoPak text or font could not load. Showing Uthmani instead. Try again later.');
 }
 
 const indopakSurah = (number) => (prefs.script === 'indopak' && indopak?.surahText(number)) || null;
@@ -436,14 +442,23 @@ export function initQuranSettings() {
     }
     redrawSurah();
   });
+  for (const row of document.querySelectorAll('[data-indopak]')) row.hidden = !indopakEnabled();
+  let change = 0;
   els.quranScriptOptions.addEventListener('change', async (event) => {
+    if (!indopakEnabled()) return;
+    const current = ++change;
     prefs.script = event.target.value === 'indopak' ? 'indopak' : 'uthmani';
     savePrefs();
     syncQuranSettingsControls();
     showWhatIsSaved();
     const number = state.quranSurah;
-    if (prefs.script === 'indopak' && !(await loadIndopak(number || 1))) {
-      toast('The IndoPak style needs a connection the first time. Until then the Quran stays in the Uthmani style.');
+    const loading = document.getElementById('quranScriptLoading');
+    loading.hidden = prefs.script !== 'indopak';
+    if (prefs.script === 'indopak') {
+      const ready = await loadIndopak(number || 1);
+      if (current !== change) return;
+      loading.hidden = true;
+      if (!ready && number === state.quranSurah) explainIndopakFailure();
     }
     if (!number || number !== state.quranSurah) return;
     redrawSurah();
@@ -474,6 +489,7 @@ export function syncQuranSettingsControls() {
   els.quranReadingModeSelect.value = prefs.paginated ? 'pages' : 'scroll';
   for (const option of els.quranScriptOptions.querySelectorAll('input')) option.checked = option.value === prefs.script;
   els.quranScriptNote.hidden = prefs.script !== 'indopak';
+  document.getElementById('quranDownloadSize').textContent = prefs.script === 'indopak' ? '10.6' : '9';
 }
 
 function toggleSurahFavourite(number) {
@@ -814,8 +830,9 @@ export async function openSurah(number, scrollToAyah = null) {
   if (left()) return;
 
   if (prefs.script === 'indopak') {
-    if (!(await loadIndopak(number))) toast('This surah is not saved in the IndoPak style yet, so it is shown in the Uthmani style.');
+    const ready = await loadIndopak(number);
     if (left()) return;
+    if (!ready && prefs.script === 'indopak') explainIndopakFailure();
   }
 
   // Word data is a separate ~25KB-to-200KB file per surah, fetched only when word mode is on. A
@@ -1183,7 +1200,8 @@ function renderAyah(surah, ayah) {
         <span class="ayah-number">${key}</span>
         ${ayah.sajdah ? '<span class="sajdah-mark" title="Verse of prostration (sajdah)">۩ Sajdah</span>' : ''}
       </div>
-      ${words || `<p class="ayah-arabic${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar">${arabic}</p>`}
+      ${!words && inIndopak ? `<span class="visually-hidden" lang="ar" dir="rtl">${escapeHtml(stripTajweed(ayah.tj))}</span>` : ''}
+      ${words || `<p class="ayah-arabic${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar"${inIndopak ? ' aria-hidden="true"' : ''}>${arabic}</p>`}
       ${prefs.translation ? `<p class="ayah-english" lang="en">${escapeHtml(ayah.en)}</p>` : ''}
       <div class="ayah-actions">
         <button class="ayah-action" type="button" data-play-ayah="${key}" aria-label="Play ayah ${key}">▶ Play</button>

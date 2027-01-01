@@ -398,7 +398,7 @@ function keepAwake(signal) {
 // for a surah, whose ayah on the page is marked as it is heard. `about` is what the lock screen says.
 function createSound(root, signal) {
   const sounds = new Map();
-  const player = createPlayer({ signal, onState: refresh, onFail: () => toast(navigator.onLine === false ? 'Recitation needs a connection unless it has been downloaded.' : 'This recitation could not be played.') });
+  const player = createPlayer({ signal, onState: refresh, onFail: () => toast(navigator.onLine === false ? 'Recitation needs a connection unless it has been downloaded.' : 'This recitation could not be played. Check your connection and try again.') });
 
   function refresh() {
     const { key, state, index } = player;
@@ -409,7 +409,17 @@ function createSound(root, signal) {
       button.classList.toggle('is-loading', mine && state === 'loading');
       button.setAttribute('aria-pressed', String(active));
     });
-    root.querySelectorAll('[data-sound-part]').forEach((part) => part.classList.toggle('is-heard', key !== null && part.dataset.soundPart === `${key}:${index}`));
+    root.querySelectorAll('[data-sound-part]').forEach((part) => {
+      const current = key !== null && part.dataset.soundPart === `${key}:${index}`;
+      const started = current && !part.classList.contains('is-heard');
+      part.classList.toggle('is-heard', current);
+      if (started && !document.hidden) {
+        const { top, bottom } = part.getBoundingClientRect();
+        if (top < 64 || bottom > window.innerHeight - 64) {
+          part.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+      }
+    });
   }
 
   return {

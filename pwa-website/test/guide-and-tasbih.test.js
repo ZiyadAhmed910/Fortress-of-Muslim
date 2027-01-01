@@ -85,7 +85,7 @@ describe('first-run guide, against the app it describes', () => {
     expect(html).toContain('id="quranTranslationToggle"');
     for (const [style, words] of [['uthmani', 'Uthmani'], ['indopak', 'IndoPak']]) {
       expect(html).toContain(`name="quranScript" value="${style}"`);
-      expect(bodies).toContain(words);
+      expect(steps).toContain(words);
     }
     for (const [file, what] of [['js/quran.js', 'surah'], ['js/on-demand/hadith-library.js', 'hadith']]) {
       expect(read(file), what).toMatch(new RegExp(`pdfIcon\\(.*'${what}'\\)`));
