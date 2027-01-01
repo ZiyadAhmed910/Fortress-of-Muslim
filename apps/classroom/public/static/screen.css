@@ -237,6 +237,8 @@ h1,h2,p{margin:0}
   .lobby{gap:1rem}
   .qr{width:21rem;height:21rem}
   .named .qr{width:17.5rem;height:17.5rem}
+}
+@media (max-aspect-ratio:1/1) and (min-aspect-ratio:1/2){
   /* Use the space next to a picture so all four choices stay above the controls. */
   .askrow:has(.pic){flex-direction:row;align-items:center;padding:1rem 0}
   .askrow .pic{width:13rem;max-height:13rem;object-fit:contain}
@@ -244,5 +246,11 @@ h1,h2,p{margin:0}
   .askrow:has(.pic)+.opts{gap:.8rem}
   .askrow:has(.pic)+.opts .opt{min-height:6rem;font-size:2.1rem;padding:.5rem 1rem}
   .askrow:has(.pic)+.opts .badge{width:4rem;height:4rem}
+}
+/* On the answer page leave room for the counts beside longer choices. */
+@media (aspect-ratio > 1/1){
+  .askrow:has(.pic) .pic{width:15rem}
+  .askrow:has(.pic)+.opts .opt:has(em){gap:1rem;font-size:2.35rem;padding:.65rem 1.25rem}
+  .askrow:has(.pic)+.opts .opt:has(em) .badge{width:5rem;height:5rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.opt,.opt .fill,.rows .grow{transition:none!important}}

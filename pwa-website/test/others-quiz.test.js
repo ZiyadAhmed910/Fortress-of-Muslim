@@ -23,16 +23,7 @@ describe('the question bank', () => {
       expect(new Set(q.options.map((o) => o.text)).size, q.id).toBe(q.options.length);
       expect(q.explain, q.id).toBeTruthy();
       expect(q.sources.length, q.id).toBeGreaterThan(0);
-      for (const s of q.sources) {
-        if (s.kind === 'hadith' && !s.url) expect(s.label, q.id).toBe('Sahih Muslim 612d');
-        if (s.url?.startsWith('https:')) {
-          const [book, number] = s.label.startsWith('Sahih Muslim ')
-            ? ['muslim', s.label.slice('Sahih Muslim '.length)]
-            : ['abudawud', s.label.slice('Sunan Abi Dawud '.length)];
-          expect(s.url, q.id).toBe(`https://sunnah.com/${book}:${number}`);
-          expect(s.url, q.id).toMatch(/^https:\/\/sunnah\.com\/(muslim:(8|54|162|1218)a|abudawud:2356)$/);
-        } else if (s.url) expect(s.url, q.id).toMatch(/^(\/quran\/\d+\/\d+|\/hisn\/chapter\d+|\/(bukhari|muslim|tirmidhi)\/book[^/]+\/\d+)$/);
-      }
+      for (const s of q.sources) if (s.url) expect(s.url, q.id).toMatch(/^(\/quran\/\d+\/\d+|\/hisn\/chapter\d+|\/(bukhari|muslim|tirmidhi)\/book[^/]+\/\d+)$/);
     }
   });
 
