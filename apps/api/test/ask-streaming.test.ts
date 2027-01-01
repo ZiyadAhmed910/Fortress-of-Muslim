@@ -165,6 +165,18 @@ describe('streaming an answer', () => {
     expect((done.data.meta as { model: string | null }).model).toBeNull();
   });
 
+  it('keeps a dua that was copied without its number, and drops only what nothing supports', async () => {
+    const events = await collect(streamAnswer(
+      envWith(['O Allah, I seek protection in You.\n', 'It keeps every harm away.']),
+      repositoryWith(1),
+      'what do I say before entering the toilet',
+      'stream-test',
+    ));
+    const done = events.at(-1)!;
+    expect(done.data.answer).toBe('O Allah, I seek protection in You. [1]');
+    expect((done.data.meta as { generated: boolean }).generated).toBe(true);
+  });
+
   it('flags an answer built on unverified sources, whichever path found them', async () => {
     // The flag used to mean "the unverified-content fallback contributed something", which stopped
     // being the only way an unverified record could appear once 0022 published 14,357 hadith
