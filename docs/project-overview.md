@@ -87,7 +87,9 @@ both indexes, an exact-reference fast path for questions like `"Bukhari 52"`, op
 labeled) when verified results are thin — `ask_settings.unverified_fallback`, off by default:
 its LIKE-over-every-segment query has no index and can read ~200,000 rows for one question — and
 citation-validated generated answers with a
-deterministic non-generated fallback when citations don't check out. Which model answers, how much
+deterministic non-generated fallback when citations don't check out. What an answer quotes is taken
+from the sources and not from the model (`rag-quotes.ts`): a dua's Arabic, pronunciation and meaning
+appear whole and letter for letter as published, and Arabic that is in no source is not shown. Which model answers, how much
 of each model may be spent per day, and the per-client daily limit are admin-set (`ask_settings`,
 `ask_model_usage`, migration `0019`): the better reasoning model answers until a configured share of
 its allowance is gone, then the cheaper one does, so a busy day serves more questions rather than

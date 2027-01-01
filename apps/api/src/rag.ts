@@ -1,7 +1,7 @@
 import type { ContentSegment, Dua, Hadith } from '@fortress/contracts';
 import type { ContentRepository, RagFilters } from './repositories/content-repository';
 import { parseExactHadithReference } from './rag-reference';
-import { citeCopiedLines, createQuoter, quoteFromSources } from './rag-quotes';
+import { createQuoter, quoteFromSources, settleCopiedLines, type SourceText } from './rag-quotes';
 import { detectAskIntent, type AskIntent } from './rag-intent';
 import { expandRetrievalQuery } from './rag-synonyms';
 import { ayahRerankText, quranCandidates } from './quran-search';
@@ -1004,8 +1004,7 @@ export function streamAnswer(
         const contexts = prepared.grounded
           .map((item, index) => contextBlock(item.record, item.contentType, index + 1))
           .join('\n\n');
-        const arabic = arabicTexts(prepared.grounded);
-        const quoter = createQuoter(arabic, question);
+        const quoter = createQuoter(sourceTexts(prepared.grounded, ARABIC_SCRIPT), question);
         let answer = '';
         let generated = true;
         let rejectedText: string | null = null;
@@ -1046,14 +1045,15 @@ export function streamAnswer(
           answer = '';
         }
 
-        answer = citeCopiedLines(answer.trim(), latinTexts(prepared.grounded));
+        answer = answer.trim();
+        const shown = answer && !answer.startsWith(NO_ANSWER) ? citedAnswer(answer, prepared.grounded, question) : null;
         if (answer.startsWith(NO_ANSWER)) {
           // Asked for and given. Saying so is more useful than the deterministic list of sources
           // the model has just judged irrelevant.
           answer = NOTHING_FOUND;
           generated = false;
           send('replace', { answer });
-        } else if (!answer || !hasValidCitations(answer, sources.length)) {
+        } else if (shown === null) {
           if (answer) {
             console.error(JSON.stringify({
               event: 'rag_generation_uncited',
@@ -1067,7 +1067,7 @@ export function streamAnswer(
           generated = false;
           send('replace', { answer });
         } else {
-          answer = quoteFromSources(answer, arabic, question);
+          answer = shown;
         }
         if (generated) await recordModelUse(env.CONTENT_DB, prepared.chosen.model);
         await logAskQuery(env, {
@@ -1126,7 +1126,7 @@ async function generateGroundedAnswer(
       max_tokens: GENERATION_MAX_TOKENS,
       temperature: 0.1,
     });
-    answer = citeCopiedLines(extractAnswerText(response), latinTexts(grounded));
+    answer = extractAnswerText(response);
     if (!answer) {
       // Distinguished in the log from an answer rejected for citations: the causes and the fixes are
       // nothing alike, and both previously arrived as the same fallback text.
@@ -1137,13 +1137,14 @@ async function generateGroundedAnswer(
         shape: Object.keys((response ?? {}) as Record<string, unknown>).join(','),
       }));
     }
+    const shown = answer && citedAnswer(answer, grounded, question);
     if (answer.replace(/[^A-Z_]/g, '').startsWith(NO_ANSWER)) {
       // The model was asked to say this and did. Reporting it as "could not generate a fully cited
       // answer" alongside the sources it just judged irrelevant was the least useful thing Ask said.
       answer = NOTHING_FOUND;
       generated = false;
       model = null;
-    } else if (!hasValidCitations(answer, sources.length)) {
+    } else if (!shown) {
       // Answers are discarded unless every paragraph carries a citation. That rule protects the
       // one commitment that matters most here -- nothing is asserted about religious content
       // without a source -- but discarding silently made a well-behaved model look broken, so the
@@ -1159,7 +1160,7 @@ async function generateGroundedAnswer(
       generated = false;
       model = null;
     } else {
-      answer = quoteFromSources(answer, arabicTexts(grounded), question);
+      answer = shown;
     }
   } catch (error) {
     console.error(JSON.stringify({ event: 'rag_generation_failed', datasetId: dataset.id, message: errorMessage(error) }));
@@ -1528,22 +1529,38 @@ const PIECE_NAMES: Record<string, string> = {
   context: 'when and how', heading: 'heading', count: 'how many times', note: 'note', virtue: 'reward',
 };
 
-/** Every Arabic text of a source, each on its own: a quotation may not run from one into the next. */
-function arabicTexts(grounded: GroundedRecord[]) {
-  return grounded.flatMap((item) => {
-    if (item.contentType === 'quran') return [asAyah(item.record).arabic];
-    const segments = item.contentType === 'dua' ? (item.record as Dua).parts.flat() : (item.record as Hadith).segments;
-    return segments.filter((segment) => /\p{Script=Arabic}/u.test(segment.text)).map((segment) => segment.text);
+/** The texts of each source in one script, each on its own: a quotation may not run from one into the next. */
+function sourceTexts(grounded: GroundedRecord[], script: RegExp): SourceText[] {
+  return grounded.flatMap((item, index) => {
+    const number = index + 1;
+    if (item.contentType === 'quran') {
+      return [asAyah(item.record).arabic, asAyah(item.record).translation].filter((text) => script.test(text)).map((text) => ({ text, number }));
+    }
+    const dua = item.contentType === 'dua';
+    const segments = dua ? (item.record as Dua).parts.flat() : (item.record as Hadith).segments;
+    // Words to say are given whole. What surrounds them, and a narration, can be quoted in part.
+    const recited = dua && (item.record as Dua).readingRole !== 'instruction' && (item.record as Dua).readingRole !== 'virtue';
+    return segments.filter((segment) => script.test(segment.text))
+      .map((segment) => ({ text: segment.text, number, whole: recited && segment.kind !== 'comment' }));
   });
 }
 
-/** What each source says in Latin letters, one text for each, in the order of their numbers. */
-function latinTexts(grounded: GroundedRecord[]) {
-  return grounded.map((item) => {
-    if (item.contentType === 'quran') return asAyah(item.record).translation;
-    const segments = item.contentType === 'dua' ? (item.record as Dua).parts.flat() : (item.record as Hadith).segments;
-    return segments.filter((segment) => /\p{Script=Latin}/u.test(segment.text)).map((segment) => segment.text).join('\n');
-  });
+const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
+const LATIN_SCRIPT = /\p{Script=Latin}/u;
+
+/**
+ * The model's text as it may be shown, or null when it has to be replaced. Lines copied from a source
+ * are settled first. Around a dua the model likes to add a sentence of its own without a citation; that
+ * sentence goes, and the dua, which is the answer, stays.
+ */
+function citedAnswer(raw: string, grounded: GroundedRecord[], question: string): string | null {
+  const { answer: settled, duas } = settleCopiedLines(raw, sourceTexts(grounded, LATIN_SCRIPT));
+  let answer = settled;
+  if (duas > 0 && !hasValidCitations(answer, grounded.length)) {
+    answer = answer.split('\n').filter((line) => !line.trim() || isQuotedText(line) || CITATION_BRACKET.test(line) || line.trim().endsWith(':')).join('\n');
+  }
+  if (!hasValidCitations(answer, grounded.length)) return null;
+  return quoteFromSources(answer, sourceTexts(grounded, ARABIC_SCRIPT), question);
 }
 
 function contextBlock(record: AskRecord, contentType: 'dua' | 'hadith' | 'quran', index: number) {
