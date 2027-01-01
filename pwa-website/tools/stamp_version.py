@@ -86,6 +86,17 @@ def write_quran_versions() -> int:
     return len(versions)
 
 
+# The address the app reads the duas from, and the service worker keeps them under. It was a date somebody
+# had to remember to change; taken from the file itself, a changed dua is always a new address.
+def stamp_duas() -> None:
+    path = ROOT / "data" / "duas.json"
+    if not path.exists():
+        return
+    version = f"duas-{hashlib.sha256(path.read_bytes()).hexdigest()[:10]}"
+    replace(ROOT / "js" / "constants.js", r"export const DATA_VERSION = '[^']+';", f"export const DATA_VERSION = '{version}';")
+    replace(ROOT / "sw.js", r"(data/duas\.json\?v=)[^']+", rf"\g<1>{version}")
+
+
 # The version people see in Settings. It used to be "1." plus `git rev-list --count HEAD`, which
 # counts every commit on the branch being deployed. main and dev reach the same code through
 # different merge commits (each release to production adds one on main only), so test showed 1.382
@@ -155,6 +166,7 @@ def main() -> None:
     stamp_artwork(build_version)
     stamp_brand(build_version)
     quran_files = write_quran_versions()
+    stamp_duas()
 
     print(f"Stamped app version {shown_version} ({build_version}); {stamped_modules} module file(s) re-imported at this build, {quran_files} Quran files listed")
 
