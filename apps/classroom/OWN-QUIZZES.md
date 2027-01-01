@@ -33,7 +33,7 @@ and copy, nothing else), `gone` 404, `paused` 403, `slow` 429 (too many from thi
 | `/my/open` | who | `{ role: 'own' or 'old', since?, quizzes: Card[] }` |
 | `/my/add` | who, `title, by, copy?` | `{ quiz }`. `copy: { quiz }` or `copy: { share }` |
 | `/my/read` | who, `quiz` | `{ quiz }` |
-| `/my/save` | who, `quiz, title?, by?, order?, known, qs` | `{ quiz, twins }`. See "Saving" |
+| `/my/save` | who, `quiz, title?, by?, order, rev, known, qs` | `{ quiz, twins }`. See "Saving" |
 | `/my/share` | who, `quiz, on, sure?` | `{ share }` or `{ share: null }`. `rude` the first time if a word looks rude; `sure: true` shares it all the same |
 | `/my/delete` | who, `quiz, back?` | `{}`. Deleted quizzes stay 30 days; `back: true` brings one back |
 | `/my/versions` | who, `quiz` | `{ versions: [{ at, count }] }`, newest first, at most five |
@@ -71,8 +71,8 @@ Q     { id, r, kind: 'choice' | 'tf', ask, ar, ref, right, wrong: [3 texts], uns
 
 The page writes every change to the browser first, then sends it 2 seconds after the last one:
 `qs` holds only the questions that changed (each with the `r` it was read with), `known` every question id
-the page has had for this quiz, deleted ones included, and `order` the ids in order. A question in `known`
-and not in `order` was deleted. One that the server has and `known` lacks was added on another device and
+the page has had for this quiz, deleted ones included, `order` the ids in order, and `rev` the quiz's `rev` as
+the page last had it. A question in `known` and not in `order` was deleted, unless it was changed after `rev`. One that the server has and `known` lacks was added on another device and
 is kept. A question whose `r` is behind was changed on two devices: the one now sent wins and the earlier
 one is kept right after it as a new question with `twin: true`, its id listed in `twins`. The answer is the
 whole quiz as it now stands.
@@ -94,7 +94,7 @@ shared computer) and makes the calls. The pages use it and never touch those key
   has a key, for ten minutes), the reports, and the day's budget.
 - **The free plan.** All Durable Objects of the account share 100,000 written rows a day, and past that no
   lesson could start until midnight UTC. So the quizzes get 20,000 rows and 300 new shelves a day
-  (`DAILY` in desk.ts). When those are used up, saving waits until tomorrow and the page keeps the
+  (`DAILY` in desk.ts); one teacher gets 1,500 of them and one address 5,000, so nobody uses them up alone. When those are used up, saving waits until tomorrow and the page keeps the
   changes; reading, lessons and the rest of the site go on.
 - A lesson copies its questions when it opens. Changing the quiz, its link or a pause doesn't touch it.
 

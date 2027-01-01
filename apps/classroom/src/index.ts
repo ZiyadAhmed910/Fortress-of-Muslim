@@ -86,7 +86,7 @@ async function openRoom(request: Request, env: Env): Promise<Response> {
   } catch { return json({ error: 'not json' }, 400); }
   const key = typeof body?.key === 'string' && HOST_KEY.test(body.key) ? body.key : newHostKey();
   const settings = lessonSettings(body?.settings, buildingOn(env), Boolean(body?.own));
-  const own = buildingOn(env) ? await lessonFrom(env, body?.own, settings, ids(body?.seen)) : null;
+  const own = buildingOn(env) ? await lessonFrom(env, body?.own, settings, ids(body?.seen), whoIs(request)) : null;
   if (own && 'error' in own) return refuse(own.error);
   const view = await viewKeyOf(key);
   const room = await roomIdOf(view);
@@ -110,7 +110,7 @@ async function questionsFor(request: Request, env: Env): Promise<Response> {
   try {
     const body = JSON.parse(text) as { settings?: unknown; seen?: unknown; own?: unknown };
     const settings = lessonSettings(body?.settings, buildingOn(env), Boolean(body?.own));
-    const own = buildingOn(env) ? await lessonFrom(env, body?.own, settings, ids(body?.seen)) : null;
+    const own = buildingOn(env) ? await lessonFrom(env, body?.own, settings, ids(body?.seen), whoIs(request)) : null;
     if (own && 'error' in own) return refuse(own.error);
     // Arabic goes out as its text alone, as it does in a live class: the board reads both.
     const flat = (q: Question) => ({ ...q, arabic: q.arabic?.text, ...(q.own && q.arabic?.ref ? { ref: q.arabic.ref } : {}) });

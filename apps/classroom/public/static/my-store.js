@@ -56,18 +56,40 @@ export function settle(mine, remember = !shared()) {
 export const owed = () => Boolean(who()) && quietly(() => place().getItem(OWED)) === who().shelf;
 export const owe = (on) => quietly(() => (on ? place().setItem(OWED, who().shelf) : place().removeItem(OWED)));
 
+// A draft is kept as classDraft:<quiz>~<tab>, so that two tabs never write over each other's. A tab holds
+// a lock with its own name for as long as it is open: a draft whose lock is free was left behind.
+const TAB = some(8);
+const LOCK = 'classTab:';
+navigator.locks?.request(LOCK + TAB, () => new Promise(() => {})).catch(() => {});
+const nameOf = (id, slot = TAB) => `${DRAFT}${id}~${slot}`;
+
 function jot(book) {
   quietly(() => {
-    if (!waiting(book) && !book.sent) { place().removeItem(DRAFT + book.id); return; }
-    place().setItem(DRAFT + book.id, JSON.stringify({ shelf: book.shelf, made: book.made, quiz: book.quiz, base: book.base, known: [...book.known], sent: book.sent }));
+    if (!waiting(book) && !book.sent) { place().removeItem(nameOf(book.id, book.slot)); return; }
+    place().setItem(nameOf(book.id, book.slot), JSON.stringify({ shelf: book.shelf, made: book.made, quiz: book.quiz, base: book.base, known: [...book.known], sent: book.sent, at: Date.now() }));
   });
 }
-const drafts = () => quietly(() => Object.keys(place()).filter((name) => name.startsWith(DRAFT)).map((name) => name.slice(DRAFT.length))) ?? [];
-function draftOf(id) {
-  const found = quietly(() => JSON.parse(place().getItem(DRAFT + id)));
-  return found?.quiz && (found.shelf === null || found.shelf === (who()?.shelf ?? null)) ? found : null;
+const drafts = () => (quietly(() => Object.keys(place()).filter((name) => name.startsWith(DRAFT))) ?? []).map((name) => {
+  const [id, slot = ''] = name.slice(DRAFT.length).split('~');
+  return { name, id, tab: slot.split('.')[0] };
+}).filter(({ tab }) => tab !== TAB);
+const read = (name) => quietly(() => JSON.parse(place().getItem(name)));
+const fits = (found) => Boolean(found?.quiz) && (found.shelf === null || found.shelf === (who()?.shelf ?? null));
+/** Takes over a draft that a closed page left behind, or gives null if its page is still open. */
+async function claim({ name, id, tab }, slot) {
+  const take = () => {
+    const found = read(name);
+    if (!fits(found)) return null;
+    quietly(() => { place().setItem(nameOf(id, slot), JSON.stringify(found)); place().removeItem(name); });
+    return found;
+  };
+  // An old browser without locks: a page that is open writes again as it is typed in.
+  if (!navigator.locks || !tab) return !tab || Date.now() - (read(name)?.at ?? 0) > 60000 ? take() : null;
+  return navigator.locks.request(LOCK + tab, { ifAvailable: true }, (free) => (free ? take() : null)).catch(() => null);
 }
-export function dropDraft(id) { quietly(() => place().removeItem(DRAFT + id)); }
+export function dropDraft(id) { quietly(() => place().removeItem(nameOf(id))); }
+/** With the shelf itself deleted, nothing of it stays in this browser. */
+export function dropAll() { for (const { name } of drafts()) if (fits(read(name))) quietly(() => place().removeItem(name)); }
 
 // ---------------------------------------------------------------- one quiz
 
@@ -78,12 +100,17 @@ export function dropDraft(id) { quietly(() => place().removeItem(DRAFT + id)); }
  * sent   a save whose answer never came, so it may or may not have arrived
  */
 export const books = new Map();
-let tell = () => {};
+let heard = () => {};
 /** Calls back with (book, news) after anything the page did not do itself. */
-export const watch = (act) => { tell = act; };
+export const watch = (act) => { heard = act; };
+const tell = (one, news) => { if (books.get(one.id) === one) heard(one, news); };
 
+const bookOf = (id, fields) => {
+  const one = { id, slot: TAB, made: true, shelf: who()?.shelf ?? null, quiz: null, base: null, known: new Set(), sent: null, busy: null, timer: 0, error: '', tried: 0, saves: 0, touched: false, ...fields };
+  return one;
+};
 const book = (id, fields) => {
-  const one = { id, made: true, shelf: who()?.shelf ?? null, quiz: null, base: null, known: new Set(), sent: null, busy: null, timer: 0, error: '', tried: 0, saves: 0, touched: false, ...fields };
+  const one = bookOf(id, fields);
   books.set(id, one);
   return one;
 };
@@ -137,11 +164,12 @@ export function merge(one, from, sent = null, done = false) {
     else if (untouched) { now.set(x.id, copyOf(y)); if (!done || !told.has(x.id)) news = true; }
     else {
       // Changed here since. It goes out as a change to the server's version only if that one is ours.
-      const ours = (told.has(x.id) && (done || same(told.get(x.id), y))) || (was.has(x.id) && same(was.get(x.id), y));
+      const ours = (told.has(x.id) && (done || same(told.get(x.id), y))) || (was.has(x.id) && x.r >= was.get(x.id).r && same(was.get(x.id), y));
       now.set(x.id, { ...x, r: ours ? y.r : x.r });
     }
   }
-  for (const y of server.qs) if (!now.has(y.id) && !one.known.has(y.id)) { now.set(y.id, copyOf(y)); news = true; }
+  // One that was deleted here comes back if somebody changed it, or undid deleting it, since this page looked.
+  for (const y of server.qs) if (!now.has(y.id) && (!one.known.has(y.id) || (y.r > one.base.rev && !told.has(y.id)))) { now.set(y.id, copyOf(y)); news = true; }
 
   const mine = ids(one.quiz.qs).filter((id) => now.has(id));
   const other = ids(server.qs).filter((id) => now.has(id));
@@ -170,10 +198,26 @@ export function adopt(one, from) {
   one.saves += 1;
 }
 
-/** Goes back to an earlier list of questions, whatever was saved since. */
-export function restore(one, list) {
-  const there = new Map((one.base?.qs ?? []).map((x) => [x.id, x.r]));
-  one.quiz.qs = list.map((x) => ({ ...copyOf(x), r: there.get(x.id) ?? 0 }));
+/**
+ * Takes back what turned the quiz `before` into `after`, and nothing else: a question that came or was
+ * changed since stays as it is now.
+ */
+export function undo(one, before, after) {
+  const was = new Map(before.qs.map((x) => [x.id, x]));
+  const then = new Map(after.qs.map((x) => [x.id, x]));
+  const now = new Map(one.quiz.qs.map((x) => [x.id, x]));
+  for (const name of ['title', 'by']) if (one.quiz[name] === after[name]) one.quiz[name] = before[name];
+  for (const [id, x] of now) {
+    if (!then.has(id) || !same(x, then.get(id))) continue;
+    if (!was.has(id)) now.delete(id); else now.set(id, { ...copyOf(was.get(id)), r: x.r });
+  }
+  const back = before.qs.filter((x) => !then.has(x.id) && !now.has(x.id));
+  for (const x of back) now.set(x.id, { ...copyOf(x), r: 0 });
+  // The old order, with what came since where it is now; or, if only other things changed, today's.
+  const list = ids([...now.values()]);
+  const moved = ids(before.qs).filter((id) => then.has(id)).join() !== ids(after.qs).filter((id) => was.has(id)).join();
+  const order = moved || back.length ? weave(ids(before.qs).filter((id) => now.has(id)), ids(one.quiz.qs).filter((id) => now.has(id))) : list;
+  one.quiz.qs = order.map((id) => now.get(id));
 }
 
 // ---------------------------------------------------------------- saving
@@ -243,7 +287,7 @@ async function send(one, leaving) {
   list.forEach((x) => one.known.add(x.id));
   one.sent = copyOf({ title, by, order: ids(list), qs });
   jot(one);
-  const body = { quiz: one.id, ...(title === base.title.trim() ? {} : { title }), ...(by === base.by.trim() ? {} : { by }), order: one.sent.order, known: [...one.known], qs };
+  const body = { quiz: one.id, ...(title === base.title.trim() ? {} : { title }), ...(by === base.by.trim() ? {} : { by }), order: one.sent.order, rev: base.rev, known: [...one.known], qs };
   const answer = await (leaving ? parting(body) : askMine('save', body));
   if (answer.error) { if (answer.error !== 'offline') one.sent = null; return answer.error; }
   const { sent } = one;
@@ -304,7 +348,9 @@ export async function saved(one) {
 export async function load(id) {
   const here = books.get(id);
   if (here) return { book: here };
-  const draft = draftOf(id);
+  let draft = null;
+  for (const left of drafts()) if (left.id === id && !draft) draft = await claim(left);
+  if (books.get(id)) return { book: books.get(id) };
   if (draft && !draft.made) return { book: book(id, { made: false, shelf: draft.shelf, quiz: draft.quiz, touched: true }) };
   if (!who()) return { error: 'gone' };
   const found = await askMine('read', { quiz: id });
@@ -334,10 +380,26 @@ export async function refresh(one) {
 
 /** Sends the drafts that a closed page or a lost connection left behind. */
 export async function resume() {
-  for (const id of drafts()) {
-    if (books.has(id) || !draftOf(id)) continue;
-    const { book: one } = await load(id);
-    if (one && !one.error) await push(one);
+  for (const left of drafts()) {
+    const { id } = left;
+    if (!fits(read(left.name))) continue;
+    if (!books.has(id)) {
+      const { book: one } = await load(id);
+      if (one && !one.error) await push(one);
+      if (!read(left.name)) continue;
+    }
+    // A second tab's draft of a quiz that is open here goes to the server by itself, and comes back from there.
+    const slot = `${TAB}.${some(4)}`;
+    const draft = await claim(left, slot);
+    if (!draft?.made) continue;
+    const one = bookOf(id, { slot, quiz: draft.quiz, base: draft.base, known: new Set(draft.known), sent: draft.sent });
+    const found = await askMine('read', { quiz: id });
+    if (found.error) { if (found.error === 'gone') quietly(() => place().removeItem(nameOf(id, slot))); continue; }
+    merge(one, found.quiz, one.sent);
+    one.sent = null;
+    await push(one);
+    jot(one);
+    if (books.has(id)) await refresh(books.get(id));
   }
 }
 
