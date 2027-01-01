@@ -339,7 +339,11 @@ export function renderTurn(turn) {
   `;
 }
 
-const formatAnswer = (answer) => escapeHtml(answer || '').replace(/\n/g, '<br>');
+/** Each line reads in the direction of its own first letter: a dua from the right, its meaning from the left. */
+export const formatAnswer = (answer) => String(answer || '').split('\n').map((line) => {
+  const arabic = /^[^\p{L}]*\p{Script=Arabic}/u.test(line);
+  return `<span class="assistant-line"${arabic ? ' dir="rtl" lang="ar"' : ''}>${escapeHtml(line) || '<br>'}</span>`;
+}).join('');
 
 const unverifiedNote = (meta) => (meta && meta.includesUnverifiedSource
   ? '<p class="assistant-note">At least one source below has not been checked against its original text yet -- each is marked.</p>'
