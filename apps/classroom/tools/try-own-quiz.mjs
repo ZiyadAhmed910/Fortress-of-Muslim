@@ -141,7 +141,7 @@ try {
   const wall = new Screen(solo.room, { t: 'screen', key: solo.view });
   const lateDoor = await fetch(`/class/api/code/${solo.code}`).then((r) => r.json());
   const eager = new Screen(solo.room, { t: 'join', code: solo.code, pass: lateDoor.pass, knock: true });
-  check((await eager.until((m) => m.t === 'no', 'the closed door')).why === 'closed', 'nobody can join a lesson for the smart board only');
+  check((await eager.until((m) => m.t === 'no', 'the closed door')).why === 'solo', 'nobody can join a lesson for the smart board only');
   await remote.until((m) => m.t === 'host', 'the remote');
   remote.say({ t: 'next', from: 'lobby:0' });
   const shown = await wall.until((m) => m.phase === 'open', 'a question on the wall');
