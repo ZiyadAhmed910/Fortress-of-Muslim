@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:33:07.013Z",
+  "generatedAt": "2027-01-01T15:38:40.267Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1700,7 +1700,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 253,
+      "lines": 254,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2156,7 +2156,7 @@
     },
     {
       "path": "pwa-website/js/utils.js",
-      "lines": 47,
+      "lines": 106,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2421,6 +2421,14 @@
     {
       "path": "pwa-website/test/preload.test.js",
       "lines": 46,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/press-feedback.test.js",
+      "lines": 56,
       "language": "js",
       "exports": [],
       "imports": [],

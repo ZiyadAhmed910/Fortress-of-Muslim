@@ -353,3 +353,43 @@ body:has(#onboarding:not([hidden])) #installBanner {
 .onboarding-jump:hover {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
+
+:root {
+  -webkit-tap-highlight-color: transparent;
+  --press-tint: color-mix(in srgb, var(--accent, #2984bc) 12%, transparent);
+}
+
+/* Independent scale preserves transforms used for positioning. Inset paint
+   follows the control's radius and leaves its dimensions and focus ring alone. */
+:where(button, a[href], summary, [role="button"], [role="tab"], select, input):focus-visible {
+  outline: 3px solid var(--accent-strong, Highlight);
+  outline-offset: 3px;
+}
+
+:root [data-press="down"],
+.standalone :is(a[href], button:enabled, summary):active {
+  transition: none;
+  /* Override inset separators on adjacent rows and shadows on image tiles. */
+  box-shadow: inset 0 0 0 100vmax var(--press-tint) !important;
+}
+
+/* Artwork covers an inset shadow, so paint above the image instead. */
+:is(.advanced-card, .qz-picture, .qz-topic)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+:is(.advanced-card, .qz-picture, .qz-topic)[data-press="down"]::after { background: var(--press-tint); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .standalone button:enabled:active,
+  :root [data-press="down"]:not(.row-main, .surah-row, .saved-ayah, .ayah, .tjg-ayah, .verse-result,
+    .settings-category-row, .setting-row, .pray-row, .hadith-row, .others-tool, .verse-search-prompt, li, summary) {
+    scale: 0.98;
+  }
+  .standalone :is(a[href], button, summary):not(:active),
+  :root [data-press="release"] { transition: box-shadow 150ms ease-out, scale 150ms ease-out; }
+  :is(.advanced-card, .qz-picture, .qz-topic)[data-press="release"]::after { transition: background-color 150ms ease-out; }
+}

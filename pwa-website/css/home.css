@@ -75,9 +75,6 @@
   outline-offset: 3px;
 }
 
-.advanced-card:active {
-  transform: scale(0.985);
-}
 
 .advanced-bottom-nav {
   position: fixed;

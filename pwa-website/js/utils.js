@@ -44,3 +44,62 @@ export const indopakEnabled = () => INDOPAK_IN_PRODUCTION || isTestHost();
 export function isLocalPreview() {
   return ['127.0.0.1', 'localhost'].includes(window.location.hostname);
 }
+
+// Only the nearest control reacts (a star inside a row, for example). Leave
+// activation and scrolling to the browser, including native keyboard clicks.
+export function bindPressFeedback() {
+  const targets = [
+    'button', 'a[href]', 'summary', '[role="button"]', '[role="tab"]', '.tjg-ayah', '.ayah',
+    'label:has(input:is([type=checkbox], [type=radio]))', 'label[for]', 'select',
+    'input:is([type=button], [type=submit], [type=checkbox], [type=radio])',
+  ].join(', ');
+  let press;
+  const timers = new WeakMap();
+  function end(cancel) {
+    if (!press) return;
+    const { node, frame } = press;
+    press = null;
+    cancelAnimationFrame(frame);
+    if (cancel || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      delete node.dataset.press;
+      return;
+    }
+    node.dataset.press = 'release';
+    timers.set(node, setTimeout(() => {
+      delete node.dataset.press;
+      timers.delete(node);
+    }, 160));
+  }
+  const capture = { capture: true, passive: true };
+  document.addEventListener('pointerdown', (event) => {
+    end(true);
+    if (!event.isPrimary || event.button !== 0) return;
+    let node = event.target.closest(targets);
+    if (!node || node.matches(':disabled, [aria-disabled="true"]')) return;
+    if (node.matches('input')) node = node.closest('label') || node;
+    if (node.matches('label') && node.control?.disabled) return;
+    if (node.matches('.qz-ages label')) node = node.querySelector('span');
+    clearTimeout(timers.get(node));
+    const show = () => { node.dataset.press = 'down'; };
+    press = { node, id: event.pointerId, x: event.clientX, y: event.clientY };
+    // Coalesce touch movement before paint. A quick tap still gets its
+    // release animation even when pointerup arrives in the first frame.
+    if (event.pointerType === 'touch') press.frame = requestAnimationFrame(show);
+    else show();
+  }, capture);
+  document.addEventListener('pointermove', (event) => {
+    if (press && press.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 7) end(true);
+  }, capture);
+  document.addEventListener('pointerup', (event) => {
+    if (!press || press.id !== event.pointerId) return;
+    const { node } = press;
+    if (node.dataset.press !== 'down') {
+      node.dataset.press = 'down';
+      node.getBoundingClientRect();
+    }
+    end(false);
+  }, capture);
+  window.addEventListener('pointercancel', () => end(true), capture);
+  window.addEventListener('scroll', () => end(true), capture);
+  window.addEventListener('blur', () => end(true));
+}
