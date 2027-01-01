@@ -123,7 +123,7 @@ function quoteLine(line: string, sources: Searchable[], strict: boolean, given: 
     if (!dua) continue;
     if (given.has(dua)) return null;
     given.add(dua);
-    return lead + dua.text.trim() + cited;
+    return lead + dua.text.trim() + ` [${dua.number}]`;
   }
   return line.replace(RUN, (run) => {
     const words = quote(run, sources);

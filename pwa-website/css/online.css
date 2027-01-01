@@ -642,9 +642,12 @@
   font-weight: 700;
 }
 
+.ayah-arabic, .qword-ar {
+  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+}
+
 .ayah-arabic {
   margin: 0;
-  font-family: "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
   font-size: calc(1.6rem * var(--font-scale) * var(--arabic-scale));
   line-height: 2.15;
   text-align: right;
@@ -713,15 +716,15 @@
    (merging), teal for ikhfa, and grey for letters written but not pronounced. This is the only place the
    colours are written down: the tajweed guide in Others uses the same classes. */
 :root {
-  --tj-red: #e2211c;
-  --tj-orange: #cc7a00;
-  --tj-amber: #e08a1e;
-  --tj-green: #1f8a3c;
-  --tj-teal: #1f7a8a;
+  --tj-red: #cb1d18;
+  --tj-orange: #a44b00;
+  --tj-amber: #915700;
+  --tj-green: #187332;
+  --tj-teal: #176b78;
   --tj-blue: #2a63b8;
   --tj-purple: #7a3fb8;
   --tj-pink: #b8365f;
-  --tj-grey: #9a9384;
+  --tj-grey: #686359;
 }
 
 :root.dark {
@@ -1210,7 +1213,6 @@ body.has-player .reader-controls {
 }
 
 .qword-ar {
-  font-family: var(--arabic-font, inherit);
   font-size: calc(1.35rem * var(--font-scale, 1));
   line-height: 1.9;
 }

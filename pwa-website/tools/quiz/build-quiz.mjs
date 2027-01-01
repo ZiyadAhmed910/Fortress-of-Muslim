@@ -40,8 +40,11 @@ const fail = (id, why) => problems.push(`${id}: ${why}`);
 // narrations (8a, 8b), the page shows one of them, which may not be the one meant, so those are named
 // without a link. The ones listed here were read and do hold what the question relies on.
 const SAME_NARRATION = new Set(['muslim 613a']);
+// Preserve the exact edition and suffix of references without a unique local page.
+const external = new Set(['muslim 8a', 'muslim 54a', 'muslim 162a', 'muslim 1218a', 'abudawud 2356']);
 const sitemaps = new Map();
 function hadithPage(collection, number) {
+  if (external.has(`${collection} ${number}`)) return `https://sunnah.com/${collection}:${number}`;
   const file = join(root, `sitemap-hadith-${collection}.xml`);
   if (!existsSync(file) || (/[a-z]$/.test(number) && !SAME_NARRATION.has(`${collection} ${number}`))) return null;
   if (!sitemaps.has(collection)) sitemaps.set(collection, readFileSync(file, 'utf8'));
@@ -285,7 +288,7 @@ if (at > 0) {
       lines.push(`- [ ] \`${q.id}\` (${q.ages.join(', ')}) ${q.prompt}${extra}`);
       lines.push(`  - ${q.options.map((o) => (o.id === q.answer ? `**${o.text}**` : o.text)).join(' / ')}`);
       lines.push(`  - Shown after: ${q.explain}`);
-      lines.push(`  - Source: ${q.sources.map((s) => (s.url ? `[${s.label}](https://fortressofmuslim.org${s.url})` : s.label)).join(', ')}`);
+      lines.push(`  - Source: ${q.sources.map((s) => (s.url ? `[${s.label}](${new URL(s.url, 'https://fortressofmuslim.org')})` : s.label)).join(', ')}`);
     }
     lines.push('');
   }

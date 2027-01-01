@@ -81,6 +81,8 @@ const RERANK_RELATIVE_CUT = 0.35;
 // verified is still the primary path, this only fills gaps when it's thin.
 const MIN_VERIFIED_SOURCES = 2;
 const GENERATION_SYSTEM_PROMPT = 'You are the Fortress of Muslim canonical source assistant. '
+  + 'Explain in the language of the question. Keep quotations in the source language. '
+  + 'Preserve the context of a narrative. Do not turn dialogue into general advice. '
   + 'Answer only from the numbered source contexts. Every non-empty paragraph must include a '
   + 'citation such as [1]. Never invent a ruling, grading, source type, attribution, or quotation. '
   + 'Do not identify text as Quran or Hadith unless the context explicitly does so. Each context '
@@ -1708,6 +1710,14 @@ function hasValidCitations(answer: string, sourceCount: number) {
 }
 
 function groundedFallback(sources: RagSource[]) {
+  // A rejected generation must never be shown. For a hadith, show the complete
+  // retrieved translation as a quotation, separate from any interpretation.
+  const first = sources[0];
+  if (first?.contentType === 'hadith' && first.translation?.trim() &&
+      first.translation.length < SOURCE_TEXT_LIMIT) {
+    const status = first.verificationStatus === 'verified' ? '' : ' (unverified)';
+    return `From the first matching hadith${status} [${first.index}]:\n\n${first.translation}`;
+  }
   const references = sources.slice(0, 3).map((source) => `${source.title} [${source.index}]`).join('; ');
   return `I found relevant published Fortress sources, but could not generate a fully cited answer. Review: ${references}.`;
 }

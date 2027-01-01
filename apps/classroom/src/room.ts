@@ -4,7 +4,7 @@ import { buildingOn } from './env';
 import type { Env } from './env';
 import { AWAY_MS, GRACE_MS, MAX_PLAYERS, TWICE_MS, hostView, pointsFor, readingMs, screenView, secsFor, studentView } from './game';
 import type { Answer, Game, Player, Settings, Table } from './game';
-import { HOST_KEY, SHORT_KEY, newToken, roomIdOf, roomIdOfHost } from './keys';
+import { HOST_KEY, SHORT_KEY, newCode, newToken, roomIdOf, roomIdOfHost } from './keys';
 import { cleanName, friendlyName, nameCore, nameKey } from './names';
 import { lessonSettings, sameAgain } from './own';
 import type { Lesson } from './own';
@@ -27,7 +27,7 @@ const HELLO_MS = 15_000;
 // A child who has knocked and is thinking of a name gets longer than a stranger who says nothing.
 const NAMING_MS = 10 * 60_000;
 
-type Seat = { room: string; role: 'new'; at: number; ask?: string } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
+type Seat = { room: string; role: 'new'; at: number; ask?: string } | { room: string; role: 'remote'; token: string } | { room: string; role: 'host' | 'screen' } | { room: string; role: 'student'; id: number };
 
 /** Someone connected, by a socket or by asking. */
 interface Conn {
@@ -129,7 +129,9 @@ export class Room extends DurableObject<Env> {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     for (const conn of this.conns()) {
-      if (conn.seat?.role === 'student') {
+      if (conn.seat?.role === 'remote' || (conn.seat?.role === 'new' && conn.seat.ask)) {
+        this.disconnectPhone(conn);
+      } else if (conn.seat?.role === 'student') {
         this.send(conn, { t: 'over' });
         conn.close(4003, 'room closed');
       } else if (conn.seat && conn.seat.role !== 'new') {
@@ -242,7 +244,8 @@ export class Room extends DurableObject<Env> {
         if (player) this.send(conn, { t: 'you', ...studentView(table, player) });
         continue;
       }
-      conn.send(seat.role === 'host' ? host : screen);
+      if (seat.role === 'remote' && seat.token !== table.game.remote) this.disconnectPhone(conn);
+      else conn.send(seat.role === 'screen' ? screen : host);
     }
   }
 
@@ -267,6 +270,11 @@ export class Room extends DurableObject<Env> {
     if (!message || typeof message !== 'object') return;
     if (seat.role === 'new') return this.introduce(conn, seat.room, message);
     if (seat.role === 'host') return this.command(message);
+    if (seat.role === 'remote') {
+      if (seat.token !== this.game?.remote) return this.disconnectPhone(conn);
+      if (message.t === 'offer' || message.t === 'lend' || message.t === 'revoke') return;
+      return this.command(message);
+    }
     if (seat.role === 'student' && message.t === 'answer') return this.answer(conn, seat.id, message);
   }
 
@@ -285,15 +293,35 @@ export class Room extends DurableObject<Env> {
       const table = this.table();
       return this.send(conn, table ? { t: 'screen', ...screenView(table) } : { t: 'empty' });
     }
-    // The teacher's phone asking to be the remote. The room only passes this on: the teacher's page made
-    // the ticket, knows whether it is still good, and asks the teacher before it lends its key.
-    if (t === 'borrow' && this.game && typeof message.ticket === 'string' && SHORT_KEY.test(message.ticket)) {
-      conn.sit({ room, role: 'new', at: Date.now() + NAMING_MS, ask: message.ticket });
-      for (const other of this.conns()) if (other.seat?.role === 'host') this.send(other, { t: 'borrow', ticket: message.ticket });
+    // Reserve the ticket before any await. A second scan can never take the
+    // first phone's place, even if the first one disconnects before approval.
+    if (t === 'borrow') {
+      const game = this.game;
+      const pair = game?.pairing;
+      if (!game || !pair || message.ticket !== pair.ticket || pair.number || Date.now() >= pair.until) {
+        return this.refuse(conn, 'used');
+      }
+      const number = newCode();
+      conn.sit({ room, role: 'new', at: pair.until, ask: pair.ticket });
+      await this.save({ ...game, pairing: { ...pair, number } });
+      this.send(conn, { t: 'match', number });
+      for (const other of this.conns()) if (other.seat?.role === 'host') this.send(other, { t: 'borrow', ticket: pair.ticket, number });
       return;
+    }
+    if (t === 'remote') {
+      const token = this.game?.remote;
+      const table = this.table();
+      if (!token || token !== message.token || !table) return this.refuse(conn, 'used');
+      conn.sit({ room, role: 'remote', token });
+      return this.send(conn, { t: 'host', ...hostView(table) });
     }
     if (t === 'join') return this.join(conn, room, message);
     conn.close(4004, 'not known');
+  }
+
+  private disconnectPhone(conn: Conn): void {
+    this.send(conn, { t: 'no', why: 'used' });
+    conn.close(4003, 'remote ended');
   }
 
   /** Both the code and the pass that came with it: knowing the room from last week is not enough. */
@@ -400,9 +428,8 @@ export class Room extends DurableObject<Env> {
     if (game?.phase !== 'open') return false;
     const done = new Set(this.answers.filter((a) => a.q === game.index).map((a) => a.player));
     const here = this.online();
-    if (here.size === 0) return false;
     for (const [id, since] of this.away) if (Date.now() - since < AWAY_MS) here.add(id); else this.away.delete(id);
-    if (done.size === 0 || ![...here].every((id) => done.has(id))) return false;
+    if (here.size === 0 || done.size === 0 || ![...here].every((id) => done.has(id))) return false;
     await this.go('closed');
     return true;
   }
@@ -462,11 +489,29 @@ export class Room extends DurableObject<Env> {
       case 'lock':
         await this.save({ ...game, locked: message.on === true, expiresAt: Math.max(game.expiresAt, Date.now() + AFTER_FINAL_MS) });
         return this.tell(false);
-      case 'lend':
-        for (const conn of this.conns()) {
-          if (conn.seat?.role === 'new' && conn.seat.ask && conn.seat.ask === message.ticket) this.send(conn, typeof message.key === 'string' ? { t: 'lent', key: message.key } : { t: 'no', why: 'used' });
-        }
+      case 'offer': {
+        if (game.remote || typeof message.ticket !== 'string' || !SHORT_KEY.test(message.ticket)) return;
+        for (const conn of this.conns()) if (conn.seat?.role === 'new' && conn.seat.ask) this.disconnectPhone(conn);
+        await this.save({ ...game, pairing: { ticket: message.ticket, until: Date.now() + 120_000 } });
+        for (const conn of this.conns()) if (conn.seat?.role === 'host') this.send(conn, { t: 'offered', ticket: message.ticket });
         return;
+      }
+      case 'lend': {
+        const pair = game.pairing;
+        if (!pair || pair.ticket !== message.ticket) return;
+        const phone = this.conns().find(({ seat }) => seat?.role === 'new' && seat.ask === pair.ticket);
+        const allow = phone && pair.number && pair.number === message.number && Date.now() < pair.until;
+        const remote = allow ? newToken() : undefined;
+        await this.save({ ...game, pairing: undefined, remote });
+        if (phone && remote) {
+          phone.sit({ room: game.room, role: 'remote', token: remote });
+          this.send(phone, { t: 'lent', token: remote });
+        } else if (phone) this.disconnectPhone(phone);
+        return this.tell(false);
+      }
+      case 'revoke':
+        await this.save({ ...game, remote: undefined, pairing: undefined });
+        return this.tell(false);
       case 'remove': return this.remove(message.id);
       case 'finish': return this.clear();
     }

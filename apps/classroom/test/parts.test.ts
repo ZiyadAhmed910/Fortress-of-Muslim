@@ -77,12 +77,14 @@ describe('names', () => {
     for (const bad of ['', '   ', '...', '\u200B', 7, null, 'x'.repeat(500), '\u3164', '\u115F', '\u3164\u3164']) expect(cleanName(bad)).toBeNull();
   });
   it('keeps swear words off the wall, however they are spelled', () => {
-    for (const name of ['shit', 'SHIT', 'sh1t', '$h!t', 's h i t', 's.h.i.t', 'sh*t', 'shiiit', 'shít', 'bullshit', 'Ali shit', 'fu ck', 'f_u_c_k', 'fvck',
+    for (const name of ['fcuk', 'kunt', 'twat', 'prick', 'madrchod', 'benchod', 'طيزي', 'زبك', 'منيك', 'भोसडीके', 'shit', 'SHIT', 'sh1t', '$h!t', 's h i t', 's.h.i.t', 'sh*t', 'shiiit', 'shít', 'bullshit', 'Ali shit', 'fu ck', 'f_u_c_k', 'fvck',
       'ｆｕｃｋ', 'fuсk', 'fuck123', 'ass', 'Ass!', 'a55', 'a s s', 'dick', 'cunt', 'b1tch', 'n1gger', 'chutiya', 'madarchod', 'bhenchod', 'gandu', 'sharmouta', 'siktir',
       'كس', 'كُس', 'شرموطة', 'شـرمـوطة', 'ك س', 'كلب', 'چوتیا', 'گانڈو', 'حرامی', 'رنڈی', 'चूतिया', 'Allah', 'اللہ']) expect(isRude(cleanName(name)!), name).toBe(true);
   });
   it('lets real names in', () => {
-    for (const name of ['Muhammad', 'Fatimah', 'Aisha', 'Hamza', 'Assad', 'Asad', 'Hassan', 'Shittu', 'Dikshit', 'Harshita', 'Cockburn', 'Hancock', "Nu'man", 'Abdul-Rahman', 'Abdullah', 'Abd Allah',
+    expect(cleanName('Abdul Rahman Assad')).toBe('Abdul Rahman Assad');
+    for (const name of ['Ishita', 'Nishita', 'Rishita', 'Varshitha', 'Harshith', 'Rakshith', 'Akshith', 'Kshitij', 'Nishith', 'Shital', 'Mashitah', 'Siti Mashitah', 'Phukan', 'Randi', 'Lund', 'Abdul Rahman Assad',
+      'Muhammad', 'Fatimah', 'Aisha', 'Hamza', 'Assad', 'Asad', 'Hassan', 'Shittu', 'Dikshit', 'Harshita', 'Cockburn', 'Hancock', "Nu'man", 'Abdul-Rahman', 'Abdullah', 'Abd Allah',
       'Ana L', 'Dope Nis', 'Azz Eddin', 'Titus', 'Kutty', 'Butt', 'Sami1', 'Ali 455', 'Umm Kulthum', 'Bashir', 'Yusuf A', 'Nick', 'Gandhi', 'Cassie', 'Sussex', 'Essex', 'Lawdan',
       'محمد', 'عائشة', 'فاطمہ', 'أبو بكر', 'حمزة', 'نور', 'عبد الله', 'عبدالله', 'خولة', 'زبيدة', 'زبير', 'كسرى', 'رحمت اللہ', 'مریم', 'आयशा', 'Мухаммад', 'Аиша']) expect(isRude(cleanName(name)!), name).toBe(false);
     const taken = new Set<string>();

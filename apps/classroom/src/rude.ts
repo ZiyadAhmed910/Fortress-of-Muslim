@@ -5,20 +5,17 @@
 // The hard part is what must NOT be refused. "Assad", "Shittu", "Dikshit" and "Cockburn" are people. So
 // most words count only when they stand alone, and only those found inside no real name count anywhere.
 
-const ANYWHERE = `fuck fvck fukk phuck phuk motherf shit bitch biatch cunt nigg faggot whore slut penis vagina pussy
+const ANYWHERE = `fuck fvck fukk phuck motherf bullshit bitch biatch cunt nigg faggot whore slut penis vagina pussy
   bastard asshole arsehole dickhead cocksuck bollock wanker jackass dumbass retard pornhub porns blowjob boobs
   chutiy chootiy madarch maderch bhench behench bhosd bhosad haramza sharmout sharmut kosom kussom qahba kahba
   siktir orospu kontol ngentot bangsat mierda pendejo putain connard salope`.split(/\s+/);
 const ALONE = `ass arse asses tit tits cock cocks dick dicks cum sex sexy porn anal anus wank fuk fck sht dildo hoe hitler nazi
-  gand gaand gandu lund lawda lavda loda lodu choot chut chod randi kutta harami bsdk manyak manyouk amk memek puta puto merde`.split(/\s+/);
-// Real names with one of the words above inside them.
-const NAMES = /^(shittu|dikshit|dixit|shitta|shittabey|bakshit|parikshit|rakshit|lakshit|harshit|takeshita|kinoshita|yamashita|matsushita|akshit|akshita|harshita|rakshita|lakshita)$/;
-
+  shit phuk fcuk kunt twat prick madrchod benchod gand gaand gandu lawda lavda loda lodu choot chut chod kutta harami bsdk manyak manyouk amk memek puta puto merde`.split(/\s+/);
 const ARABIC_ANYWHERE = ['شرموط', 'شراميط', 'قحبة', 'منيوك', 'متناك', 'عاهرة', 'كسمك', 'كسامك', 'ابن الكلب',
   'چوتیا', 'مادرچود', 'مادر چود', 'بہنچود', 'بہن چود', 'گانڈ', 'حرامزاد'];
-const ARABIC_ALONE = ['كس', 'طيز', 'زب', 'زبي', 'نيك', 'خرا', 'خراء', 'خول', 'عرص', 'كلب', 'حمار', 'خنزير',
+const ARABIC_ALONE = ['كس', 'طيز', 'طيزي', 'زبك', 'منيك', 'زب', 'زبي', 'نيك', 'خرا', 'خراء', 'خول', 'عرص', 'كلب', 'حمار', 'خنزير',
   'چوت', 'چود', 'لنڈ', 'لوڑا', 'لوڑے', 'رنڈی', 'حرامی', 'کتا', 'کتیا', 'کنجر'];
-const DEVANAGARI = ['चूतिया', 'चुतिया', 'मादरचोद', 'भेनचोद', 'बहनचोद', 'गांडू', 'रंडी', 'लौड़ा', 'भोसड़ी', 'हरामी'];
+const DEVANAGARI = ['चूतिया', 'चुतिया', 'मादरचोद', 'भेनचोद', 'बहनचोद', 'गांडू', 'रंडी', 'लौड़ा', 'भोसड़ी', 'भोसडीके', 'हरामी'];
 
 // What stands in for a letter when somebody is getting round a filter.
 const LOOKS: Record<string, string> = { a: 'a4@^', e: 'e3€', i: 'i1!|', l: 'l1|', o: 'o0', u: 'uv', s: 's5$', t: 't7+', b: 'b8', g: 'g9', c: 'c(' };
@@ -45,7 +42,7 @@ const once = (text: string) => text.replace(/(.)\1+/gu, '$1');
 export function isRude(name: string): boolean {
   const parts = plain(name).split(/[^\p{L}\p{M}\p{N}!@$|+*#€^(]+/u).map((part) => part.replace(/^[!|+*#^(]+|[!|+#^(]+$/g, '')).filter(Boolean);
   if (parts.some((part) => !/^\d+$/.test(part) && NEAR.some((word) => word.test(part)))) return true;
-  if (parts.some((part) => !NAMES.test(part) && FAR.some((word) => { word.lastIndex = 0; return word.test(part); }))) return true;
+  if (parts.some((part) => FAR.some((word) => { word.lastIndex = 0; return word.test(part); }))) return true;
   if (parts.length === 1 && SACRED.has(parts[0]!)) return true;
   // Letters with gaps between them: "s h i t", "fu.ck". A word found across a gap has to begin and end
   // where the pieces do, or "Dope Nis" would be refused.
@@ -70,5 +67,5 @@ export function isRude(name: string): boolean {
  */
 export function hasSwearing(text: string): boolean {
   const parts = plain(text).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
-  return parts.some((part) => (!NAMES.test(part) && FAR.some((word) => { word.lastIndex = 0; return word.test(part); })) || ARABIC_FAR.some((word) => part.includes(word)));
+  return parts.some((part) => /^(shit|phuk)$/.test(part) || FAR.some((word) => { word.lastIndex = 0; return word.test(part); }) || ARABIC_FAR.some((word) => part.includes(word)));
 }

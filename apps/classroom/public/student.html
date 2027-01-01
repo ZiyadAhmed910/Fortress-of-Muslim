@@ -89,9 +89,10 @@ __PIPE__
   var stores = [], LESSON = 3 * 3600000;
   try { stores.push(sessionStorage); if (window.top === window) stores.push(localStorage); } catch (e) {}
   function stored(i) { try { return JSON.parse(stores[i].getItem(KEY)); } catch (e) { return null; } }
-  function keep() {
+  function keep(tabOnly) {
     if (me) me.at = Date.now();
     stores.forEach(function (s, i) {
+      if (tabOnly && i !== 0) return;
       try { if (me && (i === 0 || me.token)) s.setItem(KEY, JSON.stringify(me)); else if (i === 0 || !me) s.removeItem(KEY); } catch (e) {}
     });
   }
@@ -180,7 +181,7 @@ __PIPE__
       return;
     }
     show(MARK + '<h1>What should we call you?</h1><p class="sub">Everyone in class can see it, so a first name or a nickname is best. It is deleted after the quiz.</p>'
-      + '<form id="f"><input id="name" autocomplete="off" autocapitalize="words" maxlength="16" aria-label="Your name" placeholder="Nickname" dir="auto" value="' + esc(typedName) + '"><button class="go">I\'m ready</button>'
+      + '<form id="f"><input id="name" autocomplete="off" autocapitalize="words" maxlength="24" aria-label="Your name" placeholder="Nickname" dir="auto" value="' + esc(typedName) + '"><button class="go">I\'m ready</button>'
       + '<button type="button" class="quiet" id="pick">Pick one for me</button></form><p class="err" role="alert">' + esc(WHY[why] || '') + '</p>', true);
     $('#f').onsubmit = function (e) { e.preventDefault(); typedName = $('#name').value.trim(); typedName ? join({ name: typedName }) : askName('name'); };
     $('#pick').onclick = function () { typedName = ''; join({ pick: true }); };
@@ -206,7 +207,7 @@ __PIPE__
       close: function (code) {
         if (mine !== pipe || quit) return;
         pipe = null; up = false;
-        if (code === 4001) return over('You opened this quiz somewhere else.', 'This page has stopped so that you play in one place.');
+        if (code === 4001) return over('You opened this quiz somewhere else.', 'This page has stopped so that you play in one place.', true);
         net.hidden = false;
         net.textContent = navigator.onLine === false ? 'No internet. Trying again...' : 'Reconnecting...';
         setTimeout(function () { if (!quit && !pipe && me) connect(); }, Math.min(5000, 400 * Math.pow(1.7, tries++)) * (.7 + Math.random() * .6));
@@ -220,6 +221,10 @@ __PIPE__
     setTimeout(function () { if (pingAt && pipe) { pingAt = 0; pipe.close(); } }, wait);
   }
   setInterval(function () { check(5000); }, 10000);
+  // When sockets are blocked the room cannot see a tab disappear. Return its
+  // polling connection explicitly, and rejoin if the browser restores the page.
+  window.addEventListener('pagehide', drop);
+  window.addEventListener('pageshow', function (e) { if (e.persisted && !quit && !pipe && me && me.room) connect(); });
   window.addEventListener('offline', function () { if (pipe) pipe.close(); });
   window.addEventListener('online', function () { tries = 0; if (!quit && !pipe && me && me.room) connect(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(3000); });
@@ -236,8 +241,8 @@ __PIPE__
     else if (m.t === 'got') { if (view && view.n === m.n) { view.choice = m.choice; paint(); } }
     else if (m.t === 'you') { if (me && me.name !== m.name) { me.name = m.name; keep(); } view = m; view.at = Date.now(); draw(); }
   }
-  function over(title, text) {
-    quit = true; drop(); me = null; keep(); net.hidden = true; drawn = 'over';
+  function over(title, text, moved) {
+    quit = true; drop(); me = null; keep(moved); net.hidden = true; drawn = 'over';
     show(MARK + '<h1>' + esc(title) + '</h1><p class="sub">' + esc(text) + '</p><form id="f"><button class="go">Join another class</button></form>', true);
     $('#f').onsubmit = function (e) { e.preventDefault(); askCode(); };
   }

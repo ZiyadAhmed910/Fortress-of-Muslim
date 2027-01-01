@@ -777,7 +777,7 @@
             </div>
             <div class="settings-group">
               <button type="button" class="settings-category-row" data-settings-toggle="quran" aria-expanded="false" aria-controls="settings-panel-quran">
-                <span><strong>Quran</strong><small>Writing style, translation, tajweed, reading mode, offline download</small></span>
+                <span><strong>Quran</strong><small>Translation, tajweed, reading mode, offline download</small></span>
                 <span class="settings-category-chevron" aria-hidden="true">›</span>
               </button>
               <section class="settings-panel" id="settings-panel-quran" data-settings-panel="quran" hidden>
@@ -788,7 +788,7 @@
               </span>
               <input id="quranTranslationToggle" type="checkbox">
             </label>
-            <div class="setting-row setting-row-stack" id="quranScriptOptions" role="radiogroup" aria-labelledby="quranScriptLabel">
+            <div class="setting-row setting-row-stack" id="quranScriptOptions" data-indopak hidden role="radiogroup" aria-labelledby="quranScriptLabel">
               <span>
                 <strong id="quranScriptLabel">Writing style</strong>
                 <small>The same Quran in two ways of writing. IndoPak is the one printed in Pakistan, India and Bangladesh.</small>
@@ -805,6 +805,7 @@
                   <span class="quran-script-name">IndoPak</span>
                 </label>
               </div>
+              <small role="status" id="quranScriptLoading" hidden>Loading IndoPak…</small>
               <small id="quranScriptNote" hidden>Word by word, search, copying and sharing use the Uthmani style.</small>
             </div>
             <label class="setting-row">
@@ -859,7 +860,7 @@
             <div class="setting-row">
               <span>
                 <strong>Offline Quran</strong>
-                <small>Surahs are saved as you read them. Download everything, word-by-word included (about 9 MB), to read with no connection, in the writing style chosen above. Recitation audio downloads per surah, from the reader.</small>
+                <small>Surahs are saved as you read them. Download everything, word-by-word included (about <span id="quranDownloadSize">9</span> MB), to read with no connection. Recitation audio downloads per surah, from the reader.</small>
               </span>
               <button class="small-action-button" id="quranDownloadButton" type="button">Download</button>
             </div>
@@ -1000,7 +1001,7 @@
                   </span>
                   <button class="small-action-button" id="replayOnboardingButton" type="button">Show</button>
                 </div>
-                <div class="setting-row">
+                <div class="setting-row" data-indopak hidden>
                   <span>
                     <strong>IndoPak Quran style</strong>
                     <small>Made by Ayman Siddiqui and R. Siddiqua of <a href="https://quranwbw.com" target="_blank" rel="noopener">QuranWBW.com</a> as Sadaqa-e-Jaria, and published by the <a href="https://qul.tarteel.ai/resources/font/242" target="_blank" rel="noopener">Quranic Universal Library</a>. Used here unchanged. Its tajweed colours were worked out with <a href="https://github.com/DigitalKhatt/digitalkhatt-js" target="_blank" rel="noopener">DigitalKhatt</a>'s open-source rules.</small>

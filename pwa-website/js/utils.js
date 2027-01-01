@@ -37,6 +37,10 @@ export function isTestHost(hostname = window.location.hostname) {
     || hostname.startsWith('test.') || hostname.startsWith('fortress-pwa-test.');
 }
 
+// Keep the writing style on test hosts only pending permission from QuranWBW.
+const INDOPAK_IN_PRODUCTION = false;
+export const indopakEnabled = () => INDOPAK_IN_PRODUCTION || isTestHost();
+
 export function isLocalPreview() {
   return ['127.0.0.1', 'localhost'].includes(window.location.hostname);
 }

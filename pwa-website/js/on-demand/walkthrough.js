@@ -1,3 +1,4 @@
+import { indopakEnabled } from '../utils.js';
 import { els } from '../dom.js';
 import { readyOthers } from '../others-registry.js';
 
@@ -74,7 +75,7 @@ const STEPS = [
   },
   {
     title: 'Read and listen to the Quran',
-    body: 'All 114 surahs with English translation and tajweed colouring. Tap play on any ayah and the recitation carries on through the surah. In Settings you can turn the translation off to read only the Arabic, and choose the Uthmani or IndoPak writing style.',
+    body: 'All 114 surahs with English translation and tajweed colouring. Tap play on any ayah and the recitation carries on through the surah. In Settings you can turn the translation off to read only the Arabic.' + (indopakEnabled() ? ' You can also choose the Uthmani or IndoPak writing style.' : ''),
     visual: () => `<div class="onboarding-hero">${icon('quran', 'is-large')}<span class="onboarding-plus">+</span>${icon('play', 'is-large')}</div>`,
     action: { label: 'Open the Quran', mode: 'quran' },
   },

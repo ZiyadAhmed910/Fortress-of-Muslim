@@ -9,7 +9,7 @@ export class DurableObject {
 /** How many rows were written, counted the way the free plan does (an alarm is one too). */
 export const written = { rows: 0 };
 
-function storage() {
+export function storage() {
   let db = new DatabaseSync(':memory:');
   let alarm = null;
   const exec = (query, ...values) => {

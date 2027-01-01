@@ -43,6 +43,34 @@ const meets = {
 const TANWEEN = /[\u064b\u064c\u064d]/;
 
 describe('the tajweed colours of the IndoPak text', () => {
+  it('carries every Uthmani standing alif colour over to its carrier before a silent waw', () => {
+    let matched = 0;
+    for (const number of numbers) {
+      const { ayahs } = json(`data/quran/indopak-v1/${number}.json`);
+      const uthmani = json(`data/quran/surah-${number}.json`).ayahs;
+      const colours = json(`data/quran/indopak-tajweed-v1/${number}.json`);
+      ayahs.forEach((text, index) => {
+        const marks = new Map();
+        const flat = colours[index];
+        for (let i = 0, at = 0; i < flat.length; i += 3) {
+          const start = at + flat[i];
+          at = start + flat[i + 1];
+          marks.set(start, { end: at, rule: RULES[flat[i + 2]] });
+        }
+        const sources = [...uthmani[index].tj.matchAll(/<tajweed class=(madda_normal)>وٰ<\/tajweed>/g)];
+        const waws = [...text.matchAll(/ٰو/g)].map((hit) => hit.index + 1).filter((at) => marks.get(at)?.rule === 'slnt');
+        if (sources.length || waws.length) {
+          expect(waws, `${number}:${index + 1}`).toHaveLength(sources.length);
+          waws.forEach((at, i) => {
+            expect(marks.get(at - 2), `${number}:${index + 1}`).toEqual({ end: at, rule: sources[i][1] });
+            matched += 1;
+          });
+        }
+      });
+    }
+    expect(matched).toBe(182);
+  });
+
   it('stand on letters their rule applies to, all of them', () => {
     const wrong = [];
     let count = 0;

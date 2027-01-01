@@ -43,6 +43,9 @@ export interface Game {
   pass: string;
   /** Names the teacher has taken off, which cannot be used again in this room. */
   removed: string[];
+  /** One pending scan or one revocable remote. Neither survives a new room. */
+  pairing?: { ticket: string; until: number; number?: string };
+  remote?: string;
   phase: Phase;
   index: number;
   /** When the current phase began, and when it ends by itself (0: when the teacher says). */
@@ -222,7 +225,7 @@ export function hostView(t: Table) {
   const answeredBy = new Set(answers.filter((a) => a.q === game.index).map((a) => a.player));
   const table = standings(players, answers, game.questions, shownUpTo(game), game.settings.speed);
   const view: Record<string, unknown> = {
-    ...common(t), code: game.code, locked: game.locked, settings: game.settings, answered: answeredBy.size,
+    ...common(t), code: game.code, locked: game.locked, remote: Boolean(game.remote), settings: game.settings, answered: answeredBy.size,
     q: questionFor(game, true),
     players: table.map((p) => ({ ...p, on: online.has(p.id), done: game.phase !== 'lobby' && answeredBy.has(p.id) })),
   };

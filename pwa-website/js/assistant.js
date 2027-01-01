@@ -195,7 +195,10 @@ export function shouldStickToBottom(scrollTop, scrollHeight, clientHeight, toler
  */
 function pinToLatest() {
   const thread = els.assistantResult;
-  thread.scrollTo({ top: thread.scrollHeight, behavior: 'instant' });
+  const turn = thread.lastElementChild;
+  if (!turn) return;
+  const top = thread.scrollTop + turn.getBoundingClientRect().top - thread.getBoundingClientRect().top;
+  thread.scrollTo({ top, behavior: 'instant' });
 }
 
 /** Grows the composer to fit what is typed, up to the max-height the stylesheet sets. */
@@ -346,7 +349,7 @@ export const formatAnswer = (answer) => String(answer || '').split('\n').map((li
 }).join('');
 
 const unverifiedNote = (meta) => (meta && meta.includesUnverifiedSource
-  ? '<p class="assistant-note">At least one source below has not been checked against its original text yet -- each is marked.</p>'
+  ? '<p class="assistant-note">At least one source above has not been checked against its original text yet -- each is marked.</p>'
   : '');
 
 /**

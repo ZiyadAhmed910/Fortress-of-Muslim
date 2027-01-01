@@ -2,7 +2,8 @@ Tajweed colours for the IndoPak writing style
 
 Each file says which letters of ../indopak-v1/ to colour, and by which rule. It holds no Quran text.
 Made by tools/indopak-tajweed/: a colour is kept only where this site's own marking of the Uthmani text and
-DigitalKhatt's tajweed rules, read off the IndoPak text, agree.
+DigitalKhatt's tajweed rules, read off the IndoPak text, agree. For a standing alif immediately before
+a confirmed silent waw, the lengthening comes from the corresponding Uthmani standing alif on that waw.
 
 DigitalKhatt's rules: https://github.com/DigitalKhatt/digitalkhatt-js
 MIT License, Copyright (c) 2020-present DigitalKhatt contributors.

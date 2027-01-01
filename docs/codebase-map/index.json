@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T06:44:43.925Z",
+  "generatedAt": "2027-01-01T11:37:21.431Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -119,13 +119,14 @@
     },
     {
       "path": "apps/api/src/rag-quotes.ts",
-      "lines": 146,
+      "lines": 226,
       "language": "ts",
       "exports": [
         "const ARABIC_IN_SOURCE",
+        "type SourceText",
         "function createQuoter",
         "function quoteFromSources",
-        "function citeCopiedLines"
+        "function settleCopiedLines"
       ],
       "imports": [],
       "routeCount": 0
@@ -153,7 +154,7 @@
     },
     {
       "path": "apps/api/src/rag.ts",
-      "lines": 1753,
+      "lines": 1780,
       "language": "ts",
       "exports": [
         "const EMBEDDING_MODEL",
@@ -345,7 +346,7 @@
     },
     {
       "path": "apps/api/test/ask-quotes.test.ts",
-      "lines": 93,
+      "lines": 118,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -373,7 +374,7 @@
     },
     {
       "path": "apps/api/test/ask-scope.test.ts",
-      "lines": 200,
+      "lines": 221,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -388,7 +389,7 @@
     },
     {
       "path": "apps/api/test/ask-streaming.test.ts",
-      "lines": 235,
+      "lines": 247,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -910,7 +911,7 @@
     },
     {
       "path": "apps/classroom/src/game.ts",
-      "lines": 239,
+      "lines": 242,
       "language": "ts",
       "exports": [
         "type Phase",
@@ -1073,7 +1074,7 @@
     },
     {
       "path": "apps/classroom/src/room.ts",
-      "lines": 505,
+      "lines": 550,
       "language": "ts",
       "exports": [
         "class Room"
@@ -1095,7 +1096,7 @@
     },
     {
       "path": "apps/classroom/src/rude.ts",
-      "lines": 75,
+      "lines": 72,
       "language": "ts",
       "exports": [
         "function plain",
@@ -1139,7 +1140,7 @@
     },
     {
       "path": "apps/classroom/test/parts.test.ts",
-      "lines": 166,
+      "lines": 168,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1387,7 +1388,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 657,
+      "lines": 697,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1420,6 +1421,14 @@
     {
       "path": "apps/classroom/test/qr.test.js",
       "lines": 26,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/test/room.test.js",
+      "lines": 91,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1707,7 +1716,7 @@
     },
     {
       "path": "pwa-website/js/assistant.js",
-      "lines": 398,
+      "lines": 405,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1883,7 +1892,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/walkthrough.js",
-      "lines": 212,
+      "lines": 213,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1931,7 +1940,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray.js",
-      "lines": 436,
+      "lines": 446,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1979,7 +1988,7 @@
     },
     {
       "path": "pwa-website/js/others/tajweed-practice.js",
-      "lines": 133,
+      "lines": 134,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2067,7 +2076,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1263,
+      "lines": 1281,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2155,7 +2164,7 @@
     },
     {
       "path": "pwa-website/js/utils.js",
-      "lines": 43,
+      "lines": 47,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2180,6 +2189,14 @@
     {
       "path": "pwa-website/test/address-bar.test.js",
       "lines": 551,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/ask-answer.test.js",
+      "lines": 18,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2355,7 +2372,7 @@
     },
     {
       "path": "pwa-website/test/others-quiz.test.js",
-      "lines": 460,
+      "lines": 469,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2363,7 +2380,7 @@
     },
     {
       "path": "pwa-website/test/others-tajweed.test.js",
-      "lines": 209,
+      "lines": 232,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2475,7 +2492,7 @@
     },
     {
       "path": "pwa-website/test/quran-indopak-tajweed.test.js",
-      "lines": 135,
+      "lines": 163,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2523,7 +2540,7 @@
     },
     {
       "path": "pwa-website/test/quran-writing-style.test.js",
-      "lines": 176,
+      "lines": 220,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -4213,10 +4230,11 @@
       "definedIn": [],
       "referencedBy": [
         "apps/admin/public/app.js",
+        "apps/api/src/rag-quotes.ts",
         "apps/api/src/rag.ts",
         "apps/api/test/ask-follow-up.test.ts",
         "apps/api/test/ask-policy.test.ts",
-        "apps/api/test/ask-quotes.test.ts",
+        "apps/api/test/ask-scope.test.ts",
         "apps/api/test/dua-canonical-url.test.ts",
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/api/test/record-query.test.ts",
@@ -4226,6 +4244,7 @@
         "apps/classroom/public/static/my-sets.js",
         "apps/classroom/public/static/my.js",
         "apps/classroom/test/own.test.js",
+        "apps/classroom/test/room.test.js",
         "apps/media/src/index.ts",
         "apps/media/test/media.test.ts",
         "apps/pdf/src/hb.js",
@@ -4348,6 +4367,7 @@
       "definedIn": [],
       "referencedBy": [
         "apps/admin/public/app.js",
+        "apps/api/src/rag.ts",
         "pwa-website/test/hijri.test.js"
       ]
     },
@@ -5391,6 +5411,14 @@
       ]
     },
     {
+      "name": "general",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/api/src/rag.ts"
+      ]
+    },
+    {
       "name": "hadith_grades",
       "kind": "table",
       "definedIn": [
@@ -6201,6 +6229,14 @@
       ]
     },
     {
+      "name": "QuranWBW",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/utils.js"
+      ]
+    },
+    {
       "name": "R2",
       "kind": "unknown",
       "definedIn": [],
@@ -6769,6 +6805,7 @@
         "pwa-website/js/state.js",
         "pwa-website/sw.js",
         "pwa-website/test/address-bar.test.js",
+        "pwa-website/test/ask-answer.test.js",
         "pwa-website/test/boot-theme.test.js",
         "pwa-website/test/calendar.test.js",
         "pwa-website/test/categories.test.js",
