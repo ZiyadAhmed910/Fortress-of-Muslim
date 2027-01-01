@@ -124,6 +124,7 @@ export function isAppRoute(pathname) {
 export function canonicalRedirect(url) {
   const target = new URL(url);
   if (target.protocol === 'http:') target.protocol = 'https:';
+  if (['/credits/', '/credits/index.html'].includes(target.pathname)) target.pathname = '/credits';
   if (target.hostname.startsWith('www.')) target.hostname = target.hostname.slice(4);
   if (target.pathname.length > 1 && target.pathname.endsWith('/')
     && (isAppRoute(target.pathname) || /^\/class\/+(about\/+)?$/.test(target.pathname))) {
@@ -204,7 +205,8 @@ export default {
     if (canonical) return Response.redirect(canonical, 301);
     if (isClassroom) return env.CLASSROOM.fetch(request);
     if (env.PDF && isPdfRoute(url.pathname)) return servePdf(request, env, url, context);
-    let response = await env.ASSETS.fetch(request);
+    const asset = url.pathname === '/credits' ? new Request(new URL('/credits/index.html', url), request) : request;
+    let response = await env.ASSETS.fetch(asset);
     let body = response.body;
     if (response.status === 404 && isAppRoute(url.pathname)) {
       const shell = await env.ASSETS.fetch(new Request(new URL('/index.html', url), { method: 'GET' }));

@@ -31,10 +31,10 @@ describe('categories come from curated data, never from the text', () => {
     expect(ruqyah).toEqual([45, 48, 49, 51, 124, 125]);
   });
 
-  it('serves the morning reminder only genuine morning adhkar', () => {
+  it('shows only morning adhkar in the morning category', () => {
     const morning = enriched.filter((e) => e.categories.includes('morning')).map((e) => e.id).sort((a, b) => a - b);
     expect(morning).toEqual([1, 27]);
-    // "Before sleeping" used to appear here, which is what a Fajr notification opened.
+    // "Before sleeping" used to appear here, alongside the morning adhkar.
     expect(byId(28).categories).not.toContain('morning');
   });
 

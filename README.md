@@ -49,7 +49,7 @@ the nearest latitude where the sun rises and sets. Every derived time is labelle
 
 **Tasbih** — presets, custom phrases, lifetime totals, progress ring and haptics.
 
-**Reminders** — opt-in local notifications for the five prayers and for morning and evening adhkar.
+**Reminders are Android-only.** The PWA keeps the prayer timetable and adhkar reader. See [the platform decision](docs/adr/0006-android-only-reminders.md).
 
 **Throughout** — installable PWA with update banner, simple and advanced layouts, per-feature
 show/hide, dark mode, adjustable Arabic size, first-run walkthrough, and backup export/import

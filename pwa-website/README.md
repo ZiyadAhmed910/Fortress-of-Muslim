@@ -2,6 +2,10 @@
 
 Responsive offline-first reader backed by Fortress Platform's published canonical dua snapshot.
 
+## Product decisions
+
+Prayer and adhkar reminders are Android-only. See [ADR 0006](../docs/adr/0006-android-only-reminders.md). The standalone privacy page links to `/credits`. Keep source attributions there and retain references with the readings.
+
 ## Local preview
 
 Run a static server from this folder:
@@ -32,9 +36,9 @@ all of the visible circle and looks cramped on a home screen.
 
 Rebuild all brand files with `node pwa-website/tools/build-brand.mjs` from the repository root.
 The generator uses installed Edge (or `EDGE_EXECUTABLE_PATH`) to rasterize the same vector
-geometry for every size. Header, gallery, manifest, media-session and notification references
+geometry for every size. Header, gallery, manifest, and media-session references
 are versioned at deployment. The icons the running app shows -- the header mark, the favicon, and
-the 192/512px art used by notifications and the lock-screen player -- are in the offline cache.
+the 192/512px art used by the lock-screen player -- are in the offline cache.
 The maskable and Apple touch icons are not: the OS reads them once, at install, which needs a
 connection anyway, and precaching them would add 58KB to every user's download on every deploy.
 

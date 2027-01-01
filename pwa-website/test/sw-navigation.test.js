@@ -72,6 +72,7 @@ describe('opening the app', () => {
   it('keeps such a page under its own address, so the app does not open to it afterwards', async () => {
     const worker = loadWorker({ cached: { './index.html': 'cached shell' } });
     expect(await worker.navigate('/privacy.html')).toBe('from network');
+    expect(await worker.navigate('/credits')).toBe('from network');
     await new Promise((done) => setTimeout(done, 5));
     expect(await worker.navigate('/')).toBe('cached shell');
     worker.network.mockRejectedValue(new TypeError('offline'));

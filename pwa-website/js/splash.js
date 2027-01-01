@@ -11,7 +11,7 @@
  * it, and any error just removes the cover.
  *
  * It plays once per visit (per tab), on the home address only: not for reduced motion or still artwork,
- * deep links, shortcuts, reminders, background tabs or automated browsers. ?splash plays it anyway.
+ * deep links, shortcuts, background tabs or automated browsers. ?splash plays it anyway.
  */
 (function () {
   'use strict';

@@ -150,7 +150,7 @@ export function renderDuaAudio(entry, partIndex) {
   current = { entry, partIndex };
   const tracks = tracksFor(entry.uid, partIndex);
   els.duaAudio.hidden = tracks.length === 0;
-  els.duaAudio.innerHTML = reciterLine() + tracks.map((track, index) => `
+  els.duaAudio.innerHTML = tracks.map((track, index) => `
     <button class="dua-audio-button" type="button" data-dua-track="${index}" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-play" d="M8 5.5v13l10.5-6.5z"/><path class="icon-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>
       <span>${escapeHtml(track.label || 'Listen')}</span>
@@ -160,11 +160,6 @@ export function renderDuaAudio(entry, partIndex) {
   renderButtons();
   if (tracks.length && !ahead) loadAhead();
   else if (tracks.length) warmAhead();
-}
-
-// Named once, above the buttons, rather than on each: the same voice reads every dua.
-function reciterLine() {
-  return map?.reciter ? `<p class="dua-audio-reciter">Recited by ${escapeHtml(map.reciter)}</p>` : '';
 }
 
 function toggleTrack(index) {

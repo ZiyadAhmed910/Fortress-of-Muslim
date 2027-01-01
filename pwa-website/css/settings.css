@@ -403,24 +403,6 @@
   display: none;
 }
 
-.reminder-note {
-  margin: 0;
-  padding: 0.7rem 1rem;
-  border-left: 3px solid #b7791f;
-  background: color-mix(in srgb, #b7791f 10%, var(--paper));
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.45;
-}
-
-.reminder-subrow {
-  padding-left: 1.9rem;
-}
-
-.setting-row:has(#remindersEnabledToggle:not(:checked)) ~ .reminder-subrow {
-  display: none;
-}
-
 /* Always shown. It used to be hidden unless the browser offered an install prompt, which meant
    iOS -- where that event never fires -- and anyone who had already installed saw nothing at all,
    with no way to tell which case they were in. The row now says which. */
@@ -499,8 +481,7 @@
   display: none;
 }
 
-.settings-panel > .setting-row + .setting-row,
-.settings-panel > .reminder-note + .setting-row {
+.settings-panel > .setting-row + .setting-row {
   box-shadow: inset 0 1px 0 var(--line);
 }
 

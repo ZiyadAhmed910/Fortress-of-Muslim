@@ -140,3 +140,16 @@ describe('when a feature\'s data cannot be read', () => {
     expect(await response.text()).not.toContain('id="prerender"');
   });
 });
+
+it('serves credits separately from the app and cross-links the privacy page', async () => {
+  const html = await (await get('/credits')).text();
+  expect(html).toContain('href="/privacy.html"');
+  expect(html).toContain('href="https://fortressofmuslim.org/credits"');
+  expect(html).not.toContain('<script');
+  for (const [, path] of html.matchAll(/href="(\/data\/[^"]+)"/g)) {
+    expect((await get(path)).status, path).toBe(200);
+  }
+  expect((await get('/credits/')).headers.get('location')).toBe(ORIGIN + '/credits');
+  expect(await (await get('/privacy.html')).text()).toContain('href="/credits"');
+  expect(readFileSync('index.html', 'utf8')).not.toMatch(/credits/i);
+});

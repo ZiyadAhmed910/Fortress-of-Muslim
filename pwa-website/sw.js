@@ -88,7 +88,6 @@ const ASSETS = [
   `./js/onboarding.js?v=${APP_VERSION}`,
   `./js/prayer-times.js?v=${APP_VERSION}`,
   `./js/pwa.js?v=${APP_VERSION}`,
-  `./js/reminders.js?v=${APP_VERSION}`,
   `./js/reader.js?v=${APP_VERSION}`,
   `./js/routes.js?v=${APP_VERSION}`,
   `./js/seo.js?v=${APP_VERSION}`,
@@ -328,7 +327,7 @@ self.addEventListener('fetch', (event) => {
   // Every app route (/, /hisn/chapter27, /quran/2/255, ...) is index.html on the server too (see
   // .htaccess). Real pages -- reset.html above all, the escape hatch for a broken worker -- are not
   // the shell and still go to the network.
-  const isRealPage = /\.html$/.test(url.pathname) && !url.pathname.endsWith('/index.html');
+  const isRealPage = /^\/credits\/?$/.test(url.pathname) || /\.html$/.test(url.pathname) && !url.pathname.endsWith('/index.html');
   if (event.request.mode === 'navigate' && !isRealPage) {
     event.respondWith(
       caches.open(CACHE_NAME)
@@ -363,25 +362,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       });
-    })
-  );
-});
-
-// Reminder notifications (registration.showNotification, used whenever this service worker
-// controls the page) carry {category: 'morning'|'evening'} in event.notification.data. Clicking
-// one should open the matching adhkar category directly rather than just opening the app.
-self.addEventListener('notificationclick', (event) => {
-  const category = event.notification.data?.category;
-  event.notification.close();
-  if (!category) return;
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      const existing = clientList.find((client) => 'focus' in client);
-      if (existing) {
-        existing.postMessage({ type: 'OPEN_ADHKAR', category });
-        return existing.focus();
-      }
-      return self.clients.openWindow(`./?adhkar=${category}`);
     })
   );
 });

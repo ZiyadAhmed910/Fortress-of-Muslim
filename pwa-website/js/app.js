@@ -28,7 +28,6 @@ import { refreshAppConfig } from './app-config.js';
 import { initOnboarding, maybeShowOnboarding, replayOnboarding } from './onboarding.js';
 import { initContentModes, setContentMode } from './modes.js';
 import { initPrayer } from './prayer.js';
-import { initReminders, openAdhkarFromNotification } from './reminders.js';
 import { initTasbih } from './tasbih.js';
 import { openCanonicalRoute, shortcutScreen } from './routes.js';
 import { activateCalendar } from './calendar.js';
@@ -53,7 +52,6 @@ async function init() {
   initDuaAudioDownload({ onChange: refreshStorage });
   initAssistant();
   initPrayer();
-  initReminders();
   initTasbih();
   initOthers({ goTo: setContentMode });
   initContentModes();
@@ -90,7 +88,6 @@ async function init() {
     // Before the address is opened: Back must work while its surah is still on the way.
     window.addEventListener('popstate', followHistory);
     await openCanonicalRoute();
-    openAdhkarFromNotificationUrl();
     openScreenFromShortcutUrl();
     syncAddress();
     // A phone app is left open across midnight far more often than it is reloaded, so the calendar
@@ -138,16 +135,6 @@ function clearRecoveryMarker() {
   history.replaceState(null, '', location.pathname + (query ? `?${query}` : ''));
 }
 
-function openAdhkarFromNotificationUrl() {
-  const category = new URLSearchParams(location.search).get('adhkar');
-  if (!category) return;
-  openAdhkarFromNotification(category);
-  history.replaceState(null, '', location.pathname);
-}
-
-// An install shortcut lands on ./?screen=qibla and friends (manifest.json). Handled exactly like
-// the notification link above: act on it once, then strip it, so a reload or a copied link is the
-// plain app rather than the shortcut being replayed.
 function openScreenFromShortcutUrl() {
   const screen = shortcutScreen();
   if (!screen) return;

@@ -20,7 +20,14 @@ it('a backup carries the quiz: stars, history and bests, and brings them back', 
   localStorage.removeItem('fortress_quiz_v1');
   const restored = vi.fn();
   window.addEventListener('fortress-data-restored', restored);
-  data.importUserDataFile(saved);
+  const legacy = JSON.parse(await saved.text());
+  const obsolete = ['remindersEnabled', 'prayerAdhanEnabled', 'morningAdhkarEnabled', 'eveningAdhkarEnabled'];
+  for (const key of obsolete) {
+    expect(legacy.settings).not.toHaveProperty(key);
+    legacy.settings[key] = true;
+  }
+  data.importUserDataFile(new Blob([JSON.stringify(legacy)]));
   await vi.waitFor(() => expect(restored).toHaveBeenCalled());
+  for (const key of obsolete) expect(localStorage.getItem(key)).toBeNull();
   expect(JSON.parse(localStorage.getItem('fortress_quiz_v1'))).toEqual(quiz);
 });

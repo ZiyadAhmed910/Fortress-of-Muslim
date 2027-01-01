@@ -69,10 +69,12 @@ describe('a surah with the translation hidden', () => {
     expect(toggle.checked).toBe(false);
 
     await quran.openSurah(112);
-    const rows = [...reader.querySelectorAll('.ayah-list.is-arabic-only > .ayah')];
+    const listClass = reader.querySelector('.ayah-list').className;
+    const rows = [...reader.querySelectorAll('.ayah-list > .ayah')];
     expect(rows.map((row) => row.id)).toEqual(['ayah-112-1', 'ayah-112-2', 'ayah-112-3', 'ayah-112-4']);
     expect(reader.querySelector('.ayah-english')).toBeNull();
     for (const row of rows) {
+      expect([...row.children].map((child) => child.className)).toEqual(['ayah-head', 'ayah-arabic', 'ayah-actions']);
       expect(row.querySelector('.ayah-arabic').textContent.trim()).toBeTruthy();
       for (const action of ['play', 'fav', 'copy', 'share']) expect(row.querySelector(`[data-${action}-ayah]`), action).not.toBeNull();
     }
@@ -83,7 +85,11 @@ describe('a surah with the translation hidden', () => {
 
     toggle.checked = true;
     toggle.dispatchEvent(new Event('change'));
-    expect(reader.querySelector('.is-arabic-only')).toBeNull();
+    // Both settings share the same grid. The translation is the only row inserted before the actions.
+    expect(reader.querySelector('.ayah-list').className).toBe(listClass);
+    for (const row of reader.querySelectorAll('.ayah-list > .ayah')) {
+      expect([...row.children].map((child) => child.className)).toEqual(['ayah-head', 'ayah-arabic', 'ayah-english', 'ayah-actions']);
+    }
     expect(reader.querySelector('#ayah-112-2').classList.contains('is-favourite')).toBe(true);
     expect(reader.querySelectorAll('.ayah-english')).toHaveLength(4);
     expect(JSON.parse(localStorage.getItem(KEY)).translation).toBe(true);
