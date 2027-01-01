@@ -15,7 +15,7 @@
       "title": "Wash your hands",
       "times": "3 times",
       "picture": "wudu-hands",
-      "alt": "Both hands rubbed together under running water",
+      "alt": "Rubbing both hands palm to palm under running water. A close view shows the two hands from above",
       "do": ["Intend in your heart to make wudu for the prayer.", "Say Bismillah, then wash both hands up to the wrists."],
       "say": [{"dua": "dua-008", "part": 1}]
     },
@@ -24,7 +24,7 @@
       "title": "Rinse your mouth",
       "times": "3 times",
       "picture": "wudu-mouth",
-      "alt": "The cupped right hand brings water to the mouth",
+      "alt": "Leaning forward, the cupped right hand brings water to the lips",
       "do": ["Take water with your right hand, move it around your mouth and let it out."]
     },
     {
@@ -32,7 +32,7 @@
       "title": "Rinse your nose",
       "times": "3 times",
       "picture": "wudu-nose",
-      "alt": "Finger and thumb of the left hand at the nose, water running out",
+      "alt": "Two pictures: 1, the cupped right hand brings water to the nose. 2, the finger and thumb of the left hand on the nose, water running out",
       "do": ["Breathe a little water into your nose, then blow it out using your left hand.", "Be gentle if you are fasting, so no water goes down."]
     },
     {
@@ -40,7 +40,7 @@
       "title": "Wash your face",
       "times": "3 times",
       "picture": "wudu-face",
-      "alt": "Both hands wash the face",
+      "alt": "Both palms on the face, fingertips at the hairline, water running off",
       "do": ["Wash the whole face: from the hairline down to the chin, and from ear to ear."]
     },
     {
@@ -48,7 +48,7 @@
       "title": "Wash your arms",
       "times": "3 times each",
       "picture": "wudu-arms",
-      "alt": "The right arm under running water while the left hand rubs it below the elbow",
+      "alt": "The right arm held out while the left hand rubs it at the elbow. An arrow runs from the fingertips to the elbow",
       "do": [
         "Wash the right arm from the fingertips up to and including the elbow.",
         "Then wash the left arm the same way. Let water pass between your fingers."
@@ -59,7 +59,7 @@
       "title": "Wipe your head",
       "times": "Once",
       "picture": "wudu-head",
-      "alt": "Both wet hands on top of the head, with an arrow to the back of the head and forward again",
+      "alt": "Both wet hands at the front of the head, with an arrow to the back of the head and forward again",
       "do": ["Wet your hands. Start at the front of your head, pass them back to the nape of the neck, then bring them forward again."]
     },
     {
@@ -67,7 +67,7 @@
       "title": "Wipe your ears",
       "times": "Once",
       "picture": "wudu-ears",
-      "alt": "The index finger inside the ear and the thumb behind it",
+      "alt": "The index finger inside the ear and the thumb behind it, with a close view",
       "do": ["With your hands still wet, wipe the inside of your ears with your index fingers and the back of them with your thumbs."]
     },
     {
@@ -75,7 +75,7 @@
       "title": "Wash your feet",
       "times": "3 times each",
       "picture": "wudu-feet",
-      "alt": "Sitting on a stool, washing the right foot under running water. A close view shows the little finger between the toes",
+      "alt": "Sitting on a stool, the left hand washing the right foot under running water. A close view shows the little finger between the last two toes",
       "do": [
         "Wash the right foot up to and including the ankle, then the left.",
         "Rub between your toes with your little finger, and check that your heels are wet."
@@ -150,7 +150,7 @@
       "title": "Bow in ruku",
       "short": "Ruku",
       "picture": "ruku",
-      "alt": "Bowing with a level back, the head in line with it and the hands holding the knees",
+      "alt": "Bowing with a level back and the head in line with it. A close view from the front shows both hands holding the knees, fingers spread",
       "do": [
         "Say the takbir and bow. Hold your knees with your fingers spread.",
         "Keep your back straight and your head level with it. Be still, then say the words below."
@@ -186,7 +186,7 @@
       "title": "Sit between the two sujuds",
       "short": "Sit",
       "picture": "sit",
-      "alt": "Sitting on the left foot with the right foot upright, hands flat on the thighs",
+      "alt": "Sitting on the left foot with the right foot upright, hands flat on the thighs. A close view from behind shows the left foot flat under him",
       "do": [
         "Say the takbir and sit up until you are settled.",
         "Sit on your left foot and keep the right foot upright, with its toes towards the qibla. Rest your hands on your thighs."
@@ -226,7 +226,7 @@
         "Rest your hands on your thighs and point with your right index finger."
       ],
       "say": [{"phrase": "takbir"}, {"dua": "dua-022", "part": 1}],
-      "note": "Fajr has only two rak‘ahs, so this is its last sitting. Go on to the last sitting below."
+      "note": "If you are praying Fajr, this is already your last sitting, because Fajr has two rak‘ahs. Go on to the last sitting below."
     },
     {
       "id": "third",
@@ -248,7 +248,7 @@
       "picture": "last-sitting",
       "alt": "Sitting on the mat with the left foot out under the right shin and the right foot upright",
       "do": [
-        "After the second sujud of your last rak‘ah, say the takbir and sit up. Sit on the ground with your left foot out under your right leg, as in the picture, or sit the way you did before.",
+        "After the second sujud of your last rak‘ah, say the takbir and sit up. Sit on the ground with your left foot out under your right leg, as in the picture, or on your left foot as you did before. Either way is right.",
         "Say the tashahhud, then ask Allah to bless the Prophet ﷺ and his family."
       ],
       "say": [{"phrase": "takbir"}, {"dua": "dua-022", "part": 1}, {"dua": "dua-023", "part": 1}]
