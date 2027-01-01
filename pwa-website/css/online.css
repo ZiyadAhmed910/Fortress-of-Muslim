@@ -648,7 +648,8 @@
   src: url("../data/quran/amiri-quran-v1.woff2") format("woff2");
   font-display: swap;
   size-adjust: 115%;
-  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+  /* Keep the space in word chips and the non-joiner in the reader in the same shaping run as each pause. */
+  unicode-range: U+0020, U+200C, U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
 
 .ayah-arabic, .qword-ar, .surah-bismillah-text {
@@ -658,7 +659,7 @@
 .ayah-arabic {
   margin: 0;
   font-size: calc(1.6rem * var(--font-scale) * var(--arabic-scale));
-  line-height: 2.4;
+  line-height: 2.8;
   text-align: right;
 }
 
@@ -1199,7 +1200,7 @@ body.has-player .reader-controls {
 
 .qword-ar {
   font-size: calc(1.35rem * var(--font-scale, 1));
-  line-height: 2.4;
+  line-height: 2.8;
 }
 
 .qword-en {

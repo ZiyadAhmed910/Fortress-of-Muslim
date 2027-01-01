@@ -162,7 +162,7 @@
 
 .tjg-examples { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
 .tjg-example { display: grid; gap: 0.2rem; min-width: 0; padding: 0.6rem 1rem 0.7rem; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--paper-strong); }
-.tjg-body .tjg-word { color: var(--ink); font-size: min(2.3rem * var(--font-scale) * var(--arabic-scale), var(--fit)); line-height: 1.95; text-align: center; }
+.tjg-body .tjg-word { color: var(--ink); font-size: min(2.3rem * var(--font-scale) * var(--arabic-scale), var(--fit)); line-height: 2.8; text-align: center; }
 .tjg-example-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
 .tjg-where { display: grid; justify-items: end; }
 .tjg-where .tjg-ref { padding: 0.35rem 0; }
