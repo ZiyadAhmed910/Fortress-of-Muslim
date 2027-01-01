@@ -327,7 +327,9 @@ self.addEventListener('fetch', (event) => {
   // Every app route (/, /hisn/chapter27, /quran/2/255, ...) is index.html on the server too (see
   // .htaccess). Real pages -- reset.html above all, the escape hatch for a broken worker -- are not
   // the shell and still go to the network.
-  const isRealPage = /^\/credits\/?$/.test(url.pathname) || /\.html$/.test(url.pathname) && !url.pathname.endsWith('/index.html');
+  const isRealPage = /^\/credits(?:\/(?:index\.html)?)?$/.test(url.pathname)
+    || /^\/data\/quran\/.+\.txt$/.test(url.pathname)
+    || (/\.html$/.test(url.pathname) && !url.pathname.endsWith('/index.html'));
   if (event.request.mode === 'navigate' && !isRealPage) {
     event.respondWith(
       caches.open(CACHE_NAME)

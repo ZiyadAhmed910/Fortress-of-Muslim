@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:55:44.512Z",
+  "generatedAt": "2027-01-01T11:57:35.647Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -2164,7 +2164,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 426,
+      "lines": 428,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2628,7 +2628,7 @@
     },
     {
       "path": "pwa-website/test/sw-navigation.test.js",
-      "lines": 92,
+      "lines": 95,
       "language": "js",
       "exports": [],
       "imports": [],

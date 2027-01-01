@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-01T11:55:44.512Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-01T11:57:35.647Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -279,7 +279,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/storage.js` | js | 135 |  |  |
 | `pwa-website/js/tasbih.js` | js | 205 |  |  |
 | `pwa-website/js/utils.js` | js | 47 |  |  |
-| `pwa-website/sw.js` | js | 426 | 2 |  |
+| `pwa-website/sw.js` | js | 428 | 2 |  |
 | `pwa-website/test/accent-contrast.test.js` | js | 47 |  |  |
 | `pwa-website/test/address-bar.test.js` | js | 551 |  |  |
 | `pwa-website/test/ask-answer.test.js` | js | 18 |  |  |
@@ -337,7 +337,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/stamp.test.js` | js | 76 |  |  |
 | `pwa-website/test/storage.test.js` | js | 163 |  |  |
 | `pwa-website/test/sw-carry-over.test.js` | js | 105 |  |  |
-| `pwa-website/test/sw-navigation.test.js` | js | 92 |  |  |
+| `pwa-website/test/sw-navigation.test.js` | js | 95 |  |  |
 | `pwa-website/test/sw-quran-corrections.test.js` | js | 118 |  |  |
 | `pwa-website/test/sw-recitation-range.test.js` | js | 81 |  |  |
 | `pwa-website/test/sw-shell.test.js` | js | 88 |  |  |

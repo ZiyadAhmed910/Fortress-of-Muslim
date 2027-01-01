@@ -12,7 +12,7 @@ export async function pages(load) {
     heading: 'PDF books',
     html: heading('The Quran')
       + para('All 114 surahs and 6,236 ayahs in Arabic, in the Uthmani script. The list of contents leads to every surah, each page names its surah and juz, and the text can be searched and copied.')
-      + links([['/books/quran-arabic.pdf', 'The Quran in Arabic (PDF)'], ['/books/quran-arabic-english.pdf', 'The Quran in Arabic and English, Saheeh International (PDF)']])
+      + links([['/books/quran-arabic.pdf', 'The Quran in Arabic (PDF)'], ['/books/quran-arabic-english.pdf', 'The Quran in Arabic and English (PDF)']])
       + heading('Hisn al-Muslim')
       + para(`All ${entries.length} chapters of duas and remembrances: the Arabic, how to say it, what it means, and the source of each.`)
       + links([['/books/hisn-al-muslim.pdf', 'Hisn al-Muslim in Arabic and English (PDF)']])
