@@ -7,7 +7,7 @@
 // So the server stores no keys and there are no accounts, the big screen's address is the same every
 // lesson, and a student who looks closely at their own phone cannot open either of the others.
 
-const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+export const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 
 export const HOST_KEY = /^[0-9a-f]{40}$/;
 export const SHORT_KEY = /^[a-z2-9]{20}$/;

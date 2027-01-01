@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:11:01.063Z",
+  "generatedAt": "2026-12-31T20:24:02.282Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -794,18 +794,38 @@
     },
     {
       "path": "apps/classroom/src/bank.ts",
-      "lines": 112,
+      "lines": 124,
       "language": "ts",
       "exports": [
         "interface Bank",
+        "function shuffle",
         "const optionText",
         "function catalogue",
         "function pick",
+        "function ownOf",
         "function cleanSettings"
       ],
       "imports": [
         "./game",
         "../../../pwa-website/data/others/quiz/questions.json"
+      ],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/src/desk.ts",
+      "lines": 162,
+      "language": "ts",
+      "exports": [
+        "const DAILY",
+        "const PAUSE_AT",
+        "const REASONS",
+        "interface Report",
+        "class Desk"
+      ],
+      "imports": [
+        "cloudflare:workers",
+        "./env",
+        "./keys"
       ],
       "routeCount": 0
     },
@@ -828,20 +848,24 @@
     },
     {
       "path": "apps/classroom/src/env.ts",
-      "lines": 9,
+      "lines": 22,
       "language": "ts",
       "exports": [
-        "interface Env"
+        "interface Env",
+        "type Building",
+        "const buildingOn"
       ],
       "imports": [
+        "./desk",
         "./directory",
-        "./room"
+        "./room",
+        "./shelf"
       ],
       "routeCount": 0
     },
     {
       "path": "apps/classroom/src/game.ts",
-      "lines": 219,
+      "lines": 239,
       "language": "ts",
       "exports": [
         "type Phase",
@@ -856,6 +880,7 @@
         "const TWICE_MS",
         "const GRACE_MS",
         "function pointsFor",
+        "const secsFor",
         "function readingMs",
         "function standings",
         "function shownUpTo",
@@ -869,7 +894,7 @@
     },
     {
       "path": "apps/classroom/src/http.ts",
-      "lines": 39,
+      "lines": 41,
       "language": "ts",
       "exports": [
         "function whoIs",
@@ -883,7 +908,7 @@
     },
     {
       "path": "apps/classroom/src/index.ts",
-      "lines": 144,
+      "lines": 174,
       "language": "ts",
       "exports": [
         "default export"
@@ -891,10 +916,14 @@
       "imports": [
         "./bank",
         "./env",
+        "./env",
+        "./game",
         "./game",
         "./http",
         "./http",
         "./keys",
+        "./my",
+        "./own",
         "./powerpoint"
       ],
       "routeCount": 0
@@ -904,6 +933,7 @@
       "lines": 40,
       "language": "ts",
       "exports": [
+        "const ALPHABET",
         "const HOST_KEY",
         "const SHORT_KEY",
         "function newHostKey",
@@ -914,6 +944,28 @@
         "function newToken"
       ],
       "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/src/my.ts",
+      "lines": 191,
+      "language": "ts",
+      "exports": [
+        "const SHELF",
+        "const refuse",
+        "function mine",
+        "function lessonFrom"
+      ],
+      "imports": [
+        "./env",
+        "./game",
+        "./http",
+        "./keys",
+        "./own",
+        "./own",
+        "./rude",
+        "./shelf"
+      ],
       "routeCount": 0
     },
     {
@@ -933,6 +985,37 @@
       "routeCount": 0
     },
     {
+      "path": "apps/classroom/src/own.ts",
+      "lines": 173,
+      "language": "ts",
+      "exports": [
+        "interface Q",
+        "interface Sheet",
+        "interface Patch",
+        "const MAX",
+        "const newId",
+        "class TooLong",
+        "const titleOf",
+        "const byOf",
+        "function cleanQuestion",
+        "const cleanQuestions",
+        "const fresh",
+        "function finished",
+        "function merge",
+        "const copied",
+        "interface Lesson",
+        "function lessonOf",
+        "function sameAgain",
+        "function lessonSettings"
+      ],
+      "imports": [
+        "./bank",
+        "./game",
+        "./keys"
+      ],
+      "routeCount": 0
+    },
+    {
       "path": "apps/classroom/src/powerpoint.ts",
       "lines": 47,
       "language": "ts",
@@ -945,7 +1028,7 @@
     },
     {
       "path": "apps/classroom/src/room.ts",
-      "lines": 495,
+      "lines": 505,
       "language": "ts",
       "exports": [
         "class Room"
@@ -954,23 +1037,47 @@
         "cloudflare:workers",
         "./bank",
         "./env",
+        "./env",
         "./game",
         "./game",
         "./keys",
         "./names",
+        "./own",
+        "./own",
         "./rude"
       ],
       "routeCount": 0
     },
     {
       "path": "apps/classroom/src/rude.ts",
-      "lines": 66,
+      "lines": 75,
       "language": "ts",
       "exports": [
         "function plain",
-        "function isRude"
+        "function isRude",
+        "function hasSwearing"
       ],
       "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/src/shelf.ts",
+      "lines": 315,
+      "language": "ts",
+      "exports": [
+        "type No",
+        "interface Card",
+        "interface Quiz",
+        "function hashOf",
+        "class Shelf"
+      ],
+      "imports": [
+        "cloudflare:workers",
+        "./env",
+        "./own",
+        "./own",
+        "./game"
+      ],
       "routeCount": 0
     },
     {
@@ -1016,7 +1123,7 @@
     },
     {
       "path": "apps/media/src/index.ts",
-      "lines": 137,
+      "lines": 150,
       "language": "ts",
       "exports": [
         "interface Env",
@@ -1032,7 +1139,7 @@
     },
     {
       "path": "apps/media/test/media.test.ts",
-      "lines": 156,
+      "lines": 181,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1099,7 +1206,7 @@
     },
     {
       "path": "apps/classroom/public/static/board.js",
-      "lines": 122,
+      "lines": 145,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1107,7 +1214,55 @@
     },
     {
       "path": "apps/classroom/public/static/common.js",
-      "lines": 121,
+      "lines": 136,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/my-board.js",
+      "lines": 38,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/my-sets.js",
+      "lines": 45,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/my-store.js",
+      "lines": 354,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/my.js",
+      "lines": 1173,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/own-store.js",
+      "lines": 59,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/public/static/paste.js",
+      "lines": 124,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1146,8 +1301,16 @@
       "routeCount": 0
     },
     {
+      "path": "apps/classroom/public/static/reports.js",
+      "lines": 38,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "apps/classroom/public/static/screen-view.js",
-      "lines": 140,
+      "lines": 152,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1171,7 +1334,7 @@
     },
     {
       "path": "apps/classroom/public/static/slides.js",
-      "lines": 197,
+      "lines": 215,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1179,7 +1342,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 473,
+      "lines": 655,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1188,6 +1351,22 @@
     {
       "path": "apps/classroom/public/static/try.js",
       "lines": 18,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/test/own.test.js",
+      "lines": 254,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/test/paste.test.js",
+      "lines": 91,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1203,7 +1382,23 @@
     },
     {
       "path": "apps/classroom/test/slides.test.js",
-      "lines": 46,
+      "lines": 75,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/test/workers.js",
+      "lines": 43,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "apps/classroom/vitest.config.js",
+      "lines": 6,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1251,7 +1446,7 @@
     },
     {
       "path": "apps/pdf/src/books.js",
-      "lines": 245,
+      "lines": 247,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1259,7 +1454,7 @@
     },
     {
       "path": "apps/pdf/src/documents.js",
-      "lines": 481,
+      "lines": 512,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1291,7 +1486,7 @@
     },
     {
       "path": "apps/pdf/src/layout.js",
-      "lines": 268,
+      "lines": 339,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1315,7 +1510,7 @@
     },
     {
       "path": "apps/pdf/test/books.test.js",
-      "lines": 64,
+      "lines": 78,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1323,7 +1518,7 @@
     },
     {
       "path": "apps/pdf/test/text.test.js",
-      "lines": 88,
+      "lines": 112,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1387,7 +1582,7 @@
     },
     {
       "path": "pwa-website/edge/others/how-to-pray.js",
-      "lines": 98,
+      "lines": 102,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1435,7 +1630,7 @@
     },
     {
       "path": "pwa-website/edge/worker.js",
-      "lines": 229,
+      "lines": 232,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1451,7 +1646,7 @@
     },
     {
       "path": "pwa-website/js/app.js",
-      "lines": 256,
+      "lines": 260,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1483,7 +1678,7 @@
     },
     {
       "path": "pwa-website/js/categories.js",
-      "lines": 148,
+      "lines": 184,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1507,7 +1702,7 @@
     },
     {
       "path": "pwa-website/js/dom.js",
-      "lines": 191,
+      "lines": 192,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1515,7 +1710,7 @@
     },
     {
       "path": "pwa-website/js/dua-audio.js",
-      "lines": 291,
+      "lines": 348,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1539,7 +1734,7 @@
     },
     {
       "path": "pwa-website/js/hadith.js",
-      "lines": 171,
+      "lines": 66,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1555,7 +1750,7 @@
     },
     {
       "path": "pwa-website/js/home.js",
-      "lines": 228,
+      "lines": 225,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1571,7 +1766,7 @@
     },
     {
       "path": "pwa-website/js/modes.js",
-      "lines": 92,
+      "lines": 102,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1580,6 +1775,22 @@
     {
       "path": "pwa-website/js/offline-library.js",
       "lines": 140,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/on-demand/dua-artwork.js",
+      "lines": 44,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/js/on-demand/hadith-library.js",
+      "lines": 156,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1610,6 +1821,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/js/on-demand/sound.js",
+      "lines": 274,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/js/on-demand/walkthrough.js",
       "lines": 193,
       "language": "js",
@@ -1627,7 +1846,7 @@
     },
     {
       "path": "pwa-website/js/online.js",
-      "lines": 22,
+      "lines": 26,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1635,7 +1854,7 @@
     },
     {
       "path": "pwa-website/js/others/99-names.js",
-      "lines": 357,
+      "lines": 409,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1651,7 +1870,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray-words.js",
-      "lines": 36,
+      "lines": 84,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1659,7 +1878,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray.js",
-      "lines": 397,
+      "lines": 436,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1667,7 +1886,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-books.js",
-      "lines": 35,
+      "lines": 34,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1675,7 +1894,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-share.js",
-      "lines": 29,
+      "lines": 59,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1683,7 +1902,7 @@
     },
     {
       "path": "pwa-website/js/others/quiz-bank.js",
-      "lines": 130,
+      "lines": 137,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1691,7 +1910,7 @@
     },
     {
       "path": "pwa-website/js/others/quiz.js",
-      "lines": 538,
+      "lines": 690,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1707,7 +1926,7 @@
     },
     {
       "path": "pwa-website/js/others/tajweed-practice.js",
-      "lines": 126,
+      "lines": 133,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1715,7 +1934,7 @@
     },
     {
       "path": "pwa-website/js/others/tajweed.js",
-      "lines": 455,
+      "lines": 475,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1723,7 +1942,7 @@
     },
     {
       "path": "pwa-website/js/others-registry.js",
-      "lines": 122,
+      "lines": 125,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1731,7 +1950,7 @@
     },
     {
       "path": "pwa-website/js/others.js",
-      "lines": 343,
+      "lines": 354,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1747,7 +1966,7 @@
     },
     {
       "path": "pwa-website/js/player-artwork.js",
-      "lines": 200,
+      "lines": 216,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1771,7 +1990,7 @@
     },
     {
       "path": "pwa-website/js/pwa.js",
-      "lines": 160,
+      "lines": 168,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1779,7 +1998,7 @@
     },
     {
       "path": "pwa-website/js/quran-audio.js",
-      "lines": 1131,
+      "lines": 1148,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1795,7 +2014,7 @@
     },
     {
       "path": "pwa-website/js/quran.js",
-      "lines": 1240,
+      "lines": 1263,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1803,7 +2022,7 @@
     },
     {
       "path": "pwa-website/js/reader.js",
-      "lines": 147,
+      "lines": 149,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1819,7 +2038,7 @@
     },
     {
       "path": "pwa-website/js/routes.js",
-      "lines": 74,
+      "lines": 77,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1827,7 +2046,7 @@
     },
     {
       "path": "pwa-website/js/seo.js",
-      "lines": 158,
+      "lines": 172,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1883,7 +2102,7 @@
     },
     {
       "path": "pwa-website/js/userData.js",
-      "lines": 160,
+      "lines": 166,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1891,7 +2110,7 @@
     },
     {
       "path": "pwa-website/js/utils.js",
-      "lines": 33,
+      "lines": 43,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1899,7 +2118,7 @@
     },
     {
       "path": "pwa-website/sw.js",
-      "lines": 391,
+      "lines": 410,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1907,7 +2126,7 @@
     },
     {
       "path": "pwa-website/test/accent-contrast.test.js",
-      "lines": 38,
+      "lines": 47,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1915,7 +2134,7 @@
     },
     {
       "path": "pwa-website/test/address-bar.test.js",
-      "lines": 342,
+      "lines": 518,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1970,8 +2189,24 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/dua-artwork.test.js",
+      "lines": 41,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/dua-audio.test.js",
       "lines": 134,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/dua-search.test.js",
+      "lines": 75,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1995,7 +2230,7 @@
     },
     {
       "path": "pwa-website/test/edge-worker.test.js",
-      "lines": 174,
+      "lines": 185,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2011,7 +2246,7 @@
     },
     {
       "path": "pwa-website/test/guide-and-tasbih.test.js",
-      "lines": 184,
+      "lines": 185,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2034,6 +2269,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/no-media-host.js",
+      "lines": 7,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/offline-library.test.js",
       "lines": 126,
       "language": "js",
@@ -2043,7 +2286,7 @@
     },
     {
       "path": "pwa-website/test/others-99-names.test.js",
-      "lines": 176,
+      "lines": 258,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2051,7 +2294,7 @@
     },
     {
       "path": "pwa-website/test/others-how-to-pray.test.js",
-      "lines": 156,
+      "lines": 254,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2067,7 +2310,7 @@
     },
     {
       "path": "pwa-website/test/others-quiz.test.js",
-      "lines": 240,
+      "lines": 437,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2075,7 +2318,7 @@
     },
     {
       "path": "pwa-website/test/others-tajweed.test.js",
-      "lines": 166,
+      "lines": 209,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2083,7 +2326,7 @@
     },
     {
       "path": "pwa-website/test/others.test.js",
-      "lines": 138,
+      "lines": 134,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2091,7 +2334,7 @@
     },
     {
       "path": "pwa-website/test/pdf-link.test.js",
-      "lines": 116,
+      "lines": 165,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2099,7 +2342,7 @@
     },
     {
       "path": "pwa-website/test/player-artwork.test.js",
-      "lines": 149,
+      "lines": 167,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2132,6 +2375,14 @@
     {
       "path": "pwa-website/test/qibla-compass.test.js",
       "lines": 209,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/quiz-backup.test.js",
+      "lines": 27,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2250,6 +2501,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/reload-app.test.js",
+      "lines": 109,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/shortcuts.test.js",
       "lines": 69,
       "language": "js",
@@ -2260,6 +2519,14 @@
     {
       "path": "pwa-website/test/sky.test.js",
       "lines": 232,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/sound.test.js",
+      "lines": 218,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2299,7 +2566,7 @@
     },
     {
       "path": "pwa-website/test/sw-navigation.test.js",
-      "lines": 70,
+      "lines": 91,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2322,8 +2589,24 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/sw-shell.test.js",
+      "lines": 83,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/tajweed-corrections.test.js",
       "lines": 37,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
+      "path": "pwa-website/test/tajweed-spelling.test.js",
+      "lines": 38,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2339,7 +2622,7 @@
     },
     {
       "path": "pwa-website/vitest.config.js",
-      "lines": 12,
+      "lines": 13,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -3643,7 +3926,7 @@
       "path": "/health",
       "matchKind": "exact",
       "file": "apps/media/src/index.ts",
-      "line": 97
+      "line": 103
     },
     {
       "style": "manual",
@@ -3718,6 +4001,9 @@
         "apps/auth/src/admin-plane.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/src/index.ts",
+        "apps/classroom/public/static/my-sets.js",
+        "apps/classroom/public/static/my.js",
+        "apps/classroom/test/own.test.js",
         "apps/media/src/index.ts",
         "apps/media/test/media.test.ts",
         "apps/pdf/src/hb.js",
@@ -3730,14 +4016,19 @@
         "pwa-website/js/quran-audio.js",
         "pwa-website/js/reminders.js",
         "pwa-website/js/routes.js",
+        "pwa-website/js/seo.js",
         "pwa-website/js/sky.js",
         "pwa-website/js/userData.js",
         "pwa-website/sw.js",
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/deep-links.test.js",
         "pwa-website/test/offline-library.test.js",
+        "pwa-website/test/others-99-names.test.js",
+        "pwa-website/test/others-tajweed.test.js",
         "pwa-website/test/sky.test.js",
-        "pwa-website/test/tajweed-corrections.test.js"
+        "pwa-website/test/sw-shell.test.js",
+        "pwa-website/test/tajweed-corrections.test.js",
+        "pwa-website/test/tajweed-spelling.test.js"
       ]
     },
     {
@@ -3799,7 +4090,8 @@
         "apps/api/src/rag.ts",
         "pwa-website/js/prayer-times.js",
         "pwa-website/js/prayer.js",
-        "pwa-website/test/quran-audio-host.test.js"
+        "pwa-website/test/quran-audio-host.test.js",
+        "pwa-website/test/sw-shell.test.js"
       ]
     },
     {
@@ -3807,9 +4099,12 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my.js",
+        "apps/classroom/src/desk.ts",
         "apps/classroom/src/room.ts",
         "pwa-website/js/others.js",
         "pwa-website/js/quran-audio.js",
+        "pwa-website/js/quran.js",
         "pwa-website/js/seo.js",
         "pwa-website/test/address-bar.test.js"
       ]
@@ -4015,7 +4310,16 @@
         "apps/admin/public/app.js",
         "apps/api/src/rag.ts",
         "pwa-website/js/quran-audio.js",
-        "pwa-website/js/userData.js"
+        "pwa-website/js/userData.js",
+        "pwa-website/test/others-quiz.test.js"
+      ]
+    },
+    {
+      "name": "beginning",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/how-to-pray.js"
       ]
     },
     {
@@ -4058,6 +4362,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/src/rag.ts"
+      ]
+    },
+    {
+      "name": "can",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/src/game.ts"
       ]
     },
     {
@@ -4255,6 +4567,16 @@
       ]
     },
     {
+      "name": "codes",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/desk.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/desk.ts"
+      ]
+    },
+    {
       "name": "collections",
       "kind": "table",
       "definedIn": [
@@ -4273,6 +4595,14 @@
         "apps/api/test/record-query.test.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/test/editorial-pilot.test.ts"
+      ]
+    },
+    {
+      "name": "coming",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/my-store.js"
       ]
     },
     {
@@ -4467,6 +4797,16 @@
       ]
     },
     {
+      "name": "days",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/desk.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/desk.ts"
+      ]
+    },
+    {
       "name": "developer_profiles",
       "kind": "table",
       "definedIn": [
@@ -4509,6 +4849,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my.js",
         "pwa-website/test/quran-words.test.js"
       ]
     },
@@ -4556,6 +4897,14 @@
         "apps/api/test/ask-policy.test.ts",
         "pwa-website/js/others/quiz-bank.js",
         "pwa-website/js/others/tajweed-practice.js"
+      ]
+    },
+    {
+      "name": "early",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/on-demand/sound.js"
       ]
     },
     {
@@ -4622,6 +4971,14 @@
       ]
     },
     {
+      "name": "elsewhere",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/my-store.js"
+      ]
+    },
+    {
       "name": "ever",
       "kind": "unknown",
       "definedIn": [],
@@ -4639,7 +4996,7 @@
         "apps/api/test/reading-roles-migration.test.ts",
         "apps/auth/test/admin-mfa-gate.test.ts",
         "pwa-website/edge/dua-search.js",
-        "pwa-website/js/hadith.js",
+        "pwa-website/js/on-demand/hadith-library.js",
         "pwa-website/test/others-tajweed.test.js"
       ]
     },
@@ -4649,6 +5006,14 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/test/quran-audio-host.test.js"
+      ]
+    },
+    {
+      "name": "everywhere",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/src/desk.ts"
       ]
     },
     {
@@ -4675,6 +5040,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/src/rag.ts"
+      ]
+    },
+    {
+      "name": "Excel",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/my.js"
       ]
     },
     {
@@ -4734,7 +5107,8 @@
       "definedIn": [],
       "referencedBy": [
         "pwa-website/js/others/quiz-bank.js",
-        "pwa-website/js/others/quiz.js"
+        "pwa-website/js/others/quiz.js",
+        "pwa-website/test/others-quiz.test.js"
       ]
     },
     {
@@ -4751,6 +5125,9 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my-board.js",
+        "apps/classroom/public/static/my.js",
+        "apps/classroom/public/static/teach.js",
         "apps/pdf/src/books.js"
       ]
     },
@@ -4881,12 +5258,17 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my-store.js",
         "apps/classroom/src/index.ts",
+        "pwa-website/js/on-demand/sound.js",
         "pwa-website/js/others/shared-picture-viewer.js",
+        "pwa-website/js/others/tajweed-practice.js",
+        "pwa-website/js/pwa.js",
         "pwa-website/js/quran-audio.js",
         "pwa-website/sw.js",
         "pwa-website/test/preload.test.js",
-        "pwa-website/test/quran-audio-host.test.js"
+        "pwa-website/test/quran-audio-host.test.js",
+        "pwa-website/test/sound.test.js"
       ]
     },
     {
@@ -4904,9 +5286,11 @@
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/categories.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
+        "pwa-website/test/others-how-to-pray.test.js",
         "pwa-website/test/quran-audio-host.test.js",
         "pwa-website/test/quran-bismillah.test.js",
         "pwa-website/test/quran-indopak-tajweed.test.js",
+        "pwa-website/test/sound.test.js",
         "pwa-website/test/sw-quran-corrections.test.js"
       ]
     },
@@ -4975,6 +5359,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/public/static/screen-view.js"
+      ]
+    },
+    {
+      "name": "light",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/test/paste.test.js"
       ]
     },
     {
@@ -5079,6 +5471,17 @@
       ]
     },
     {
+      "name": "meta",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/shelf.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/shelf.ts",
+        "apps/classroom/test/own.test.js"
+      ]
+    },
+    {
       "name": "metal",
       "kind": "unknown",
       "definedIn": [],
@@ -5092,6 +5495,14 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/src/http.ts"
+      ]
+    },
+    {
+      "name": "missed",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/others-quiz.test.js"
       ]
     },
     {
@@ -5249,7 +5660,8 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "pwa-website/test/hijri.test.js"
+        "pwa-website/test/hijri.test.js",
+        "pwa-website/test/sw-shell.test.js"
       ]
     },
     {
@@ -5288,6 +5700,14 @@
       ],
       "referencedBy": [
         "apps/auth/src/admin-plane.ts"
+      ]
+    },
+    {
+      "name": "or",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/dua-search.test.js"
       ]
     },
     {
@@ -5460,6 +5880,24 @@
       ]
     },
     {
+      "name": "questions",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/paste.js"
+      ]
+    },
+    {
+      "name": "quizzes",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/shelf.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/shelf.ts"
+      ]
+    },
+    {
       "name": "quran",
       "kind": "unknown",
       "definedIn": [],
@@ -5611,6 +6049,16 @@
       ]
     },
     {
+      "name": "reports",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/desk.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/desk.ts"
+      ]
+    },
+    {
       "name": "retrieved",
       "kind": "unknown",
       "definedIn": [],
@@ -5712,6 +6160,14 @@
       ]
     },
     {
+      "name": "saves",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/test/sw-shell.test.js"
+      ]
+    },
+    {
       "name": "screen",
       "kind": "unknown",
       "definedIn": [],
@@ -5723,9 +6179,11 @@
       "name": "secret",
       "kind": "table",
       "definedIn": [
+        "apps/classroom/src/desk.ts",
         "apps/classroom/src/directory.ts"
       ],
       "referencedBy": [
+        "apps/classroom/src/desk.ts",
         "apps/classroom/src/directory.ts"
       ]
     },
@@ -5765,8 +6223,10 @@
         "apps/auth/src/admin-plane.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/src/index.ts",
+        "apps/classroom/src/desk.ts",
         "apps/classroom/src/directory.ts",
         "apps/classroom/src/room.ts",
+        "apps/classroom/src/shelf.ts",
         "apps/media/src/index.ts"
       ]
     },
@@ -5862,7 +6322,8 @@
       "definedIn": [],
       "referencedBy": [
         "apps/api/test/reading-roles-migration.test.ts",
-        "apps/classroom/src/room.ts"
+        "apps/classroom/src/room.ts",
+        "apps/classroom/src/shelf.ts"
       ]
     },
     {
@@ -5951,6 +6412,7 @@
         "pwa-website/test/address-bar.test.js",
         "pwa-website/test/guide-and-tasbih.test.js",
         "pwa-website/test/sw-navigation.test.js",
+        "pwa-website/test/sw-shell.test.js",
         "pwa-website/test/worship-nav.test.js"
       ]
     },
@@ -5977,10 +6439,17 @@
         "apps/auth/src/admin-plane.ts",
         "apps/auth/src/editorial-plane.ts",
         "apps/auth/test/editorial-pilot.test.ts",
+        "apps/classroom/public/static/my-sets.js",
+        "apps/classroom/public/static/my-store.js",
+        "apps/classroom/public/static/my.js",
         "apps/classroom/public/static/pipe.js",
+        "apps/classroom/public/static/slides.js",
         "apps/classroom/public/static/teach.js",
         "apps/classroom/src/directory.ts",
         "apps/classroom/src/keys.ts",
+        "apps/classroom/src/own.ts",
+        "apps/classroom/src/shelf.ts",
+        "apps/classroom/test/slides.test.js",
         "apps/developers/public/console.js",
         "apps/pdf/src/books.js",
         "apps/pdf/src/documents.js",
@@ -6012,6 +6481,7 @@
         "pwa-website/js/others/99-names.js",
         "pwa-website/js/others/how-to-pray-words.js",
         "pwa-website/js/others/how-to-pray.js",
+        "pwa-website/js/others/quiz-bank.js",
         "pwa-website/js/others/shared-picture-viewer.js",
         "pwa-website/js/others/tajweed-practice.js",
         "pwa-website/js/others/tajweed.js",
@@ -6037,7 +6507,6 @@
         "pwa-website/test/others-99-names.test.js",
         "pwa-website/test/others-how-to-pray.test.js",
         "pwa-website/test/others.test.js",
-        "pwa-website/test/pdf-link.test.js",
         "pwa-website/test/prayer-times.test.js",
         "pwa-website/test/qibla-compass.test.js",
         "pwa-website/test/quran-arabic-only.test.js",
@@ -6049,9 +6518,13 @@
         "pwa-website/test/quran-words.test.js",
         "pwa-website/test/quran-writing-style.test.js",
         "pwa-website/test/reading-roles.test.js",
+        "pwa-website/test/reload-app.test.js",
         "pwa-website/test/sky.test.js",
+        "pwa-website/test/sound.test.js",
         "pwa-website/test/storage.test.js",
+        "pwa-website/test/sw-navigation.test.js",
         "pwa-website/test/sw-recitation-range.test.js",
+        "pwa-website/test/sw-shell.test.js",
         "pwa-website/test/tajweed-corrections.test.js",
         "pwa-website/test/worship-nav.test.js"
       ]
@@ -6074,10 +6547,19 @@
       ]
     },
     {
+      "name": "then",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/sw.js"
+      ]
+    },
+    {
       "name": "there",
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my.js",
         "apps/classroom/src/directory.ts",
         "pwa-website/js/assistant.js",
         "pwa-website/js/quran.js",
@@ -6090,8 +6572,11 @@
       "definedIn": [],
       "referencedBy": [
         "apps/auth/src/editorial-plane.ts",
+        "apps/classroom/public/static/my.js",
         "apps/classroom/public/static/pretend.js",
+        "apps/classroom/public/static/teach.js",
         "apps/classroom/public/static/try.js",
+        "apps/classroom/src/desk.ts",
         "apps/status/public/app.js",
         "pwa-website/js/calendar.js",
         "pwa-website/js/on-demand/quran-verse-search.js",
@@ -6163,6 +6648,14 @@
       ]
     },
     {
+      "name": "until",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/sw.js"
+      ]
+    },
+    {
       "name": "unverified",
       "kind": "unknown",
       "definedIn": [],
@@ -6229,6 +6722,16 @@
       ]
     },
     {
+      "name": "versions",
+      "kind": "table",
+      "definedIn": [
+        "apps/classroom/src/shelf.ts"
+      ],
+      "referencedBy": [
+        "apps/classroom/src/shelf.ts"
+      ]
+    },
+    {
       "name": "webhook_deliveries",
       "kind": "table",
       "definedIn": [
@@ -6266,7 +6769,9 @@
         "apps/auth/test/editorial-pilot.test.ts",
         "apps/pdf/src/layout.js",
         "pwa-website/js/on-demand/quran-offline.js",
-        "pwa-website/test/quran-offline-text.test.js"
+        "pwa-website/js/on-demand/sound.js",
+        "pwa-website/test/quran-offline-text.test.js",
+        "pwa-website/test/sw-shell.test.js"
       ]
     },
     {
@@ -6320,6 +6825,14 @@
       ]
     },
     {
+      "name": "Word",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/my.js"
+      ]
+    },
+    {
       "name": "words",
       "kind": "unknown",
       "definedIn": [],
@@ -6328,10 +6841,19 @@
       ]
     },
     {
+      "name": "would",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "apps/classroom/public/static/my-board.js"
+      ]
+    },
+    {
       "name": "your",
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my.js",
         "pwa-website/js/calendar.js",
         "pwa-website/js/on-demand/walkthrough.js",
         "pwa-website/js/others/classroom.js",

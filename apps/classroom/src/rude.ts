@@ -63,3 +63,12 @@ export function isRude(name: string): boolean {
   if (parts.some((part) => ARABIC_NEAR.has(part) || ARABIC_NEAR.has(once(part)))) return true;
   return parts.length > 1 && parts.every((part) => part.length === 1) && squeezed.some((text) => ARABIC_NEAR.has(text));
 }
+
+/**
+ * For a quiz somebody is about to share: only the words that are never anything else. A lesson on halal
+ * food needs its pigs and its dogs, which no child's nickname does.
+ */
+export function hasSwearing(text: string): boolean {
+  const parts = plain(text).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+  return parts.some((part) => (!NAMES.test(part) && FAR.some((word) => { word.lastIndex = 0; return word.test(part); })) || ARABIC_FAR.some((word) => part.includes(word)));
+}

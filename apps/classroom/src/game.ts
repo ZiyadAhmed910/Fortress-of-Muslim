@@ -14,6 +14,10 @@ export interface Question {
   answer: number;
   explain: string;
   source?: string;
+  /** Written by the teacher (own.ts), and said so wherever it is shown. */
+  own?: true;
+  /** Twice the time to answer. */
+  long?: boolean;
 }
 
 export interface Settings {
@@ -25,6 +29,11 @@ export interface Settings {
   speed: boolean;
   /** 'typed': children type a nickname. 'given': the game hands each one a friendly name. */
   names: 'typed' | 'given';
+  /** Nobody joins: a big screen, and the teacher's page as its remote. There may be no countdown then (secs 0). */
+  solo?: boolean;
+  /** For a teacher's own quiz: its order, and how many ready questions follow it. */
+  order?: 'mine' | 'mixed';
+  extra?: number;
 }
 
 export interface Game {
@@ -43,6 +52,9 @@ export interface Game {
   settings: Settings;
   questions: Question[];
   used: string[];
+  /** The teacher's own quiz being played, if it is one, its questions in the order they
+   *  were written, and how many ready ones come after them. */
+  own?: { title: string; own: 'all' | 'some'; order: string[]; extra: number };
   createdAt: number;
   expiresAt: number;
 }
@@ -68,6 +80,9 @@ export function pointsFor(correct: boolean, ms: number, settings: Pick<Settings,
   const left = 1 - Math.min(1, Math.max(0, ms / (settings.secs * 1000)));
   return BASE_POINTS + Math.round(SPEED_POINTS * left);
 }
+
+/** How long a question is open, in seconds. */
+export const secsFor = (game: Pick<Game, 'settings' | 'questions'>, index: number) => game.settings.secs * (game.questions[index]?.long ? 2 : 1);
 
 /** Time to read the question before the answers appear, longer for a longer question. */
 export function readingMs(question: Pick<Question, 'prompt' | 'arabic'>): number {
@@ -108,7 +123,10 @@ function questionFor(game: Game, teacher: boolean) {
   return {
     ...(teacher ? { id: q.id } : {}),
     prompt: q.prompt,
+    ...(q.own ? { own: true } : {}),
     ...(q.arabic ? { arabic: q.arabic.text } : {}),
+    // Where an ayah is from can be the very thing being asked.
+    ...(q.own && q.arabic?.ref && answerOut ? { ref: q.arabic.ref } : {}),
     ...(q.image ? { image: q.image } : {}),
     // The answers are held back while the question is being read, so nobody gets them early.
     ...(optionsOut || teacher ? { options: q.options } : {}),
@@ -125,9 +143,11 @@ const common = ({ game, now }: Table) => ({
   phase: game.phase,
   n: game.index + 1,
   total: game.questions.length,
-  secs: game.settings.secs,
+  secs: secsFor(game, game.index),
   left: game.endsAt ? Math.max(0, game.endsAt - now) : 0,
   span: game.endsAt ? game.endsAt - game.phaseAt : 0,
+  ...(game.settings.solo ? { solo: true } : {}),
+  ...(game.own ? { quiz: { title: game.own.title, own: game.own.own } } : {}),
 });
 
 function countsFor(game: Game, answers: Answer[]) {

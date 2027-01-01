@@ -1,15 +1,22 @@
 // The smart board only: a teacher shows the questions, the class guesses out loud, and the teacher
 // shows the answer. Nobody joins, so there is no room, no code and nothing to delete. What to ask is
 // in this page's address, so a link on a slide opens the same kind of quiz every time.
-import { saw, seen } from './common.js';
+import { OWN_WHY, saw, seen } from './common.js';
 import { screenView } from './screen-view.js';
 
 const byId = (id) => document.getElementById(id);
 const dock = byId('dock');
-const view = screenView(byId('stage'));
+const view = screenView(byId('stage'), { tap: true });
 const query = new URLSearchParams(location.search);
 const secs = [10, 20, 30, 45].includes(Number(query.get('secs'))) ? Number(query.get('secs')) : 0;
 const settings = { topics: (query.get('topics') ?? '').split(',').filter(Boolean), age: query.get('age') ?? 'any', count: Number(query.get('count')) || 10 };
+
+// A teacher's own quiz: one of this browser's, or one somebody shared.
+const mine = query.get('own');
+const share = query.get('quiz');
+const written = Boolean(mine || share);
+if (written) Object.assign(settings, { order: query.get('order') === 'mixed' ? 'mixed' : 'mine', extra: [3, 5, 10].includes(Number(query.get('extra'))) ? Number(query.get('extra')) : 0 });
+const setup = written ? `/class/teach?${new URLSearchParams(share ? { quiz: share } : { own: mine })}` : '/class/teach';
 
 const ICON = {
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -46,9 +53,13 @@ function draw() {
   const common = { solo: true, n: index + 1, total: questions.length, q };
   if (step >= last) view.draw({ solo: true, phase: 'final' });
   else if (answered) view.draw({ ...common, phase: 'closed', picked });
-  else { saw(q.id); view.draw({ ...common, phase: 'open', left: secs * 1000, span: secs * 1000 }); }
+  else {
+    const span = secs * 1000 * (q.long ? 2 : 1);
+    if (!q.own) saw(q.id);
+    view.draw({ ...common, phase: 'open', left: span, span });
+  }
   const main = step >= last ? 'Play again' : !answered ? 'Show the answer' : index + 1 === questions.length ? 'Finish' : 'Next question';
-  dock.innerHTML = `<a href="/class/teach" aria-label="Set up">${ICON.setup}<span class="word">Set up</span></a>
+  dock.innerHTML = `<a href="${setup}" aria-label="Set up">${ICON.setup}<span class="word">Set up</span></a>
     <button data-do="back" aria-label="Back"${step ? '' : ' disabled'}>${ICON.back}<span class="word">Back</span></button>
     <button class="main" data-do="next">${main}</button>
     ${document.fullscreenEnabled ? `<button data-do="full" aria-label="Full screen">${ICON.full}</button>` : ''}`;
@@ -57,10 +68,14 @@ function draw() {
 async function load() {
   view.waiting('Getting the questions', '');
   dock.innerHTML = '';
+  let error = '';
+  const from = share ? { share } : mine ? { ...(await import('./own-store.js').then((own) => own.who(), () => null)), quiz: mine } : null;
+  if (mine && !share && !from.key) { refused('key'); return; }
   try {
-    const reply = await fetch('/class/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings, seen: seen() }) });
-    ({ questions } = await reply.json());
+    const reply = await fetch('/class/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings, seen: seen(), ...(from ? { own: from } : {}) }) });
+    ({ questions, error } = await reply.json());
   } catch { questions = []; }
+  if (written && !questions?.length) { refused(error ?? (questions ? 'no questions' : 'offline')); return; }
   if (!questions?.length) {
     view.waiting('The questions could not be loaded', 'Check the connection, then try again.');
     dock.innerHTML = `<a href="/class/teach">${ICON.setup}Set up</a><button class="main" data-do="again">Try again</button>`;
@@ -70,6 +85,14 @@ async function load() {
   picked = null;
   getPictures();
   draw();
+}
+
+/** The teacher's quiz cannot be shown: says why, and goes where that is put right. */
+function refused(error) {
+  questions = [];
+  view.waiting(...(OWN_WHY[error] ?? OWN_WHY.offline));
+  const again = !['gone', 'paused', 'key', 'old', 'no questions'].includes(error);
+  dock.innerHTML = `<a href="${setup}">${ICON.setup}Set up</a>${again ? '<button class="main" data-do="again">Try again</button>' : '<a class="main" href="/class/my">My quizzes</a>'}`;
 }
 
 function getPictures() {
