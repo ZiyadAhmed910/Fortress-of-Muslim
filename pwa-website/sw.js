@@ -237,10 +237,11 @@ self.addEventListener('fetch', (event) => {
   // A downloaded dua plays from the cache. Only downloaded copies are answered here; a play that is
   // not saved goes to the network untouched, so the media host still sees -- and counts -- it. The
   // download itself (?intent=download) is never intercepted.
-  if (isDuaRecitation(url) && !url.search) {
+  // One fetched ahead of a press (?intent=ahead) is played on from the saved copy too.
+  if (isDuaRecitation(url) && (!url.search || url.search === '?intent=ahead')) {
     event.respondWith(
       caches.open(DUA_AUDIO_CACHE)
-        .then((cache) => cache.match(url.href))
+        .then((cache) => cache.match(url.origin + url.pathname))
         .then((cached) => (cached ? rangedResponse(cached, event.request) : fetch(event.request)))
         .catch(() => fetch(event.request))
     );

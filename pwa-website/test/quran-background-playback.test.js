@@ -129,6 +129,22 @@ describe('the player in the background', () => {
     expect(audioModule.isKeepingAlive()).toBe(true);
   });
 
+  it('leaves the lock screen to a dua that starts after it, until it is resumed', async () => {
+    const session = { metadata: null, playbackState: 'none', setActionHandler() {} };
+    vi.stubGlobal('navigator', { onLine: true, mediaSession: session });
+    vi.stubGlobal('MediaMetadata', class { constructor(words) { Object.assign(this, words); } });
+    await audioModule.playAyah(112, 2, { total: 4 });
+    expect(session.metadata.title).toBe('Al-Ikhlas · Ayah 2');
+    document.dispatchEvent(new CustomEvent('fortress:audio-start', { detail: 'dua' }));
+    session.metadata = { title: 'When waking up' };
+    session.playbackState = 'playing';
+    // A real pause is told a moment later, which is when this player used to write over the dua's words.
+    recitation().dispatchEvent(new Event('pause'));
+    expect(session).toMatchObject({ metadata: { title: 'When waking up' }, playbackState: 'playing' });
+    audioModule.togglePlayback();
+    expect(session.metadata.title).toBe('Al-Ikhlas · Ayah 2');
+  });
+
   it('stops it when the recitation is stopped', async () => {
     await audioModule.playAyah(112, 2, { total: 4 });
     audioModule.stopPlayback();
