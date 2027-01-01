@@ -10,7 +10,8 @@ import { escapeHtml } from '../utils.js';
 
 const view = { collection: '', query: '', cursor: null, loading: false, initialized: false, controller: null };
 
-export function initHadith() {
+export function initHadith({ searched = false } = {}) {
+  if (searched) view.query = els.hadithSearchInput.value.trim();
   els.hadithSearchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     view.query = els.hadithSearchInput.value.trim();

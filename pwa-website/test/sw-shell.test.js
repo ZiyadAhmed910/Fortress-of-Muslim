@@ -29,6 +29,11 @@ describe('what an update saves', () => {
     expect(modules.filter((file) => !assets.has(file))).toEqual([]);
   });
 
+  it('has the duas once, at the address the app asks for', () => {
+    const version = /DATA_VERSION = '([^']+)'/.exec(read('js/constants.js'))[1];
+    expect(read('sw.js').match(/'\.\/data\/duas\.json[^']*'/g)).toEqual([`'./data/duas.json?v=${version}'`]);
+  });
+
   it('has every script and stylesheet the page itself names', () => {
     const page = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
     const named = [...page.matchAll(/(?:src|href)="((?:js|css|styles)[^"?]*\.(?:js|css))/g)].map((match) => match[1]);

@@ -7,12 +7,13 @@ import { state } from './state.js';
 // it (js/on-demand/hadith-library.js) and is no part of what every visitor downloads.
 let library = null;
 let tries = 0;
+let searched = false; // the search was pressed before the library was here to answer it
 
 function load() {
   // A browser may remember that a module failed to load, so another try uses an address it has not seen.
   const retry = tries ? `&retry=${tries}` : '';
   library ??= import(/* @vite-ignore */ `./on-demand/hadith-library.js?v=${BUILD_VERSION}${retry}`).then((module) => {
-    module.initHadith();
+    module.initHadith({ searched });
     return module;
   }).catch((error) => {
     library = null;
@@ -30,7 +31,10 @@ export function initHadith() {
     if (event.target.closest('[data-close-hadith]')) leaveRecord(closeHadith);
   });
   // Pressed before the library is here, the form would send the page away.
-  els.hadithSearchForm.addEventListener('submit', (event) => event.preventDefault());
+  els.hadithSearchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    searched = true;
+  });
 }
 
 export async function activateHadith() {
