@@ -66,7 +66,7 @@ describe('first-run guide, against the app it describes', () => {
   });
 
   it('says only what is true about working without a connection', () => {
-    const first = steps.match(/body: '([^']*)'/)[1];
+    const first = steps.match(/Works without a connection',\s*body: '([^']*)'/)[1];
     // A surah is saved when it is opened, not with the app, so the whole Quran is not there from the start.
     expect(read('sw.js')).not.toContain("'./data/quran/surah-");
     expect(first).toMatch(/Each surah is kept once you open it/);
@@ -146,10 +146,24 @@ describe('first-run guide, when it is shown', () => {
     await settle();
   });
 
+  it('lets a pupil go straight to class from the first step', async () => {
+    guide.replayOnboarding();
+    await settle();
+    const tile = document.createElement('button');
+    tile.dataset.other = 'classroom';
+    const open = vi.fn();
+    tile.onclick = open;
+    at('othersMenu').append(tile);
+    document.querySelector('[data-tour-feature="classroom"]').click();
+    expect(goTo).toHaveBeenCalledWith('others');
+    expect(open).toHaveBeenCalledOnce();
+    expect(at('onboarding').hidden).toBe(true);
+  });
+
   it('shows every ready Others tile, says their names, and opens the menu', async () => {
     guide.replayOnboarding();
     await settle();
-    while (at('onboardingAction').textContent !== 'Open Others') at('onboardingNext').click();
+    expect(at('onboardingAction').textContent).toBe('Open Others');
     const names = [...document.querySelectorAll('.onboarding-tiles li')].map((tile) => tile.textContent.trim());
     expect(names).toEqual(readyOthers().map((entry) => entry.name));
     expect(at('onboardingVisual').getAttribute('aria-hidden')).toBe('false');
@@ -197,9 +211,9 @@ describe('first-run guide, with a keyboard', () => {
 
   it('keeps the arrow keys from the page behind it', () => {
     press('ArrowRight');
-    expect(at('onboardingTitle').textContent).toBe('Everything sits on one bar');
+    expect(at('onboardingTitle').textContent).toBe('Find your way around');
     press('ArrowLeft');
-    expect(at('onboardingTitle').textContent).toBe('Works without a connection');
+    expect(at('onboardingTitle').textContent).toBe('Where would you like to start?');
     expect(behind).not.toHaveBeenCalled();
   });
 

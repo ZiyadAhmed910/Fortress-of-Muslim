@@ -55,10 +55,11 @@ export function renderAdvancedCardCounts() {
 
 export function renderList() {
   renderFilterControls();
-  const label = shouldUseFavouriteFilter() ? 'favourite' : 'dua';
+  const label = shouldUseFavouriteFilter() ? 'favourite' : 'chapter';
   const listed = state.filtered;
+  const readings = listed.reduce((n, entry) => n + (entry.parts?.length || 1), 0);
   const visibleEntries = listed.slice(0, state.visibleCount);
-  els.resultCount.textContent = `${state.filtered.length} ${label}${state.filtered.length === 1 ? '' : 's'}`;
+  els.resultCount.textContent = `${listed.length} ${label}${listed.length === 1 ? '' : 's'}${readings > listed.length ? ` · ${readings} readings` : ''}`;
   els.favouritesButton.classList.toggle('active', shouldUseFavouriteFilter());
   els.favouritesButton.querySelector('span:last-child').textContent = shouldUseFavouriteFilter() ? 'All duas' : 'Favourites';
 

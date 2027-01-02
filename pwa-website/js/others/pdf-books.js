@@ -20,8 +20,9 @@ export async function mount(root, ctx) {
         <div>
           <h2>${book.title}</h2>
           <p>${book.text}</p>
-          <a class="o-button" href="/books/${book.file}.pdf" target="_blank" rel="noopener" data-pdf="book" aria-label="${book.title} as a PDF">Open the PDF</a>
-          <span class="pdf-book-size" data-size="${book.file}"></span>
+          <div class="pdf-actions"><a class="o-button" href="/books/${book.file}.pdf" target="_blank" rel="noopener" data-pdf="book" aria-label="${book.title} as a PDF">Open PDF</a>
+          <a class="o-button is-quiet" href="/books/${book.file}.pdf" download aria-label="Save ${book.title} as a PDF">Save PDF</a>
+          <span class="pdf-book-size" data-size="${book.file}"></span></div>
         </div>
       </section>`).join('')}
     <p class="pdf-book-note">Only want one? Every dua, surah and hadith has its own PDF button at the top.</p>`;

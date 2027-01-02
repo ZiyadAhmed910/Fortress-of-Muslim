@@ -295,7 +295,7 @@ body:has(#onboarding:not([hidden])) #installBanner {
   font-weight: 700;
 }
 
-/* The Others menu in small: its tiles (css/others.css), three across. Shown, not pressed. */
+/* The Others menu in small: its tiles (css/others.css), three across. Opens the feature. */
 .onboarding-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
@@ -319,7 +319,8 @@ body:has(#onboarding:not([hidden])) #installBanner {
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
 }
 
 .onboarding-tiles .others-tile::before,

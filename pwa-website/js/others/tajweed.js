@@ -56,6 +56,7 @@ const wide = (text) => `style="--n:${Math.max(...text.split(' ').map((word) => w
 const wideOf = (example) => wide(example.p.join(''));
 
 export async function mount(root, ctx) {
+  root.innerHTML = '<p role="status">Loading the tajweed guide…</p>';
   const guide = await ctx.asset(GUIDE);
   const { lessons, colours } = guide;
   const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
@@ -259,6 +260,7 @@ export async function mount(root, ctx) {
       </header>
       <div class="tjg-body">
         <p class="tjg-lead">${escapeHtml(lesson.short)}</p>
+        <button class="o-button is-quiet" type="button" data-go="practice/${lesson.id}">Practise this rule</button><p class="tjg-hint">Some questions ask you to tell this rule apart from similar rules.</p>
         <section><h3>What happens</h3><p>${escapeHtml(lesson.what)}</p></section>
         <section><h3>How to say it</h3><ol class="tjg-how ${colourOf(lesson)}">${lesson.how.map((line) => `<li><span>${escapeHtml(line)}</span></li>`).join('')}</ol>
           <p class="tjg-tip">${escapeHtml(lesson.tip)}</p></section>
@@ -270,7 +272,7 @@ export async function mount(root, ctx) {
         <section><h3>In the Quran</h3><ul class="tjg-examples">${lesson.ex.map((n) => exampleCard(guide.ex[n], lesson)).join('')}</ul></section>
         ${lesson.onSite ? `<section><h3>On this site</h3><p>${escapeHtml(lesson.onSite)}</p></section>` : ''}
         ${lesson.differ ? `<section class="tjg-care"><h3>Good to know</h3><p>${escapeHtml(lesson.differ)}</p></section>` : ''}
-        <button class="o-button tjg-cta" type="button" data-go="practice/${lesson.id}">Practise this rule</button>
+        <button class="o-button tjg-cta" type="button" data-go="practice/${lesson.id}">Practise this rule</button><p class="tjg-hint">Some questions ask you to tell this rule apart from similar rules.</p>
         ${sourcesHtml(lesson.src)}
         <nav class="tjg-steps" aria-label="Other rules">${step(lessons[at - 1], 'previous')}${step(lessons[at + 1], 'next')}</nav>
       </div>

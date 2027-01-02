@@ -90,8 +90,8 @@ export const OTHERS = [
   },
   {
     id: 'quiz',
-    name: 'Quiz',
-    summary: 'A few questions every day, and topics to practise',
+    name: 'Solo quiz',
+    summary: 'Today’s five and practice by topic',
     ready: true,
     online: true,
     css: true,
@@ -102,7 +102,7 @@ export const OTHERS = [
   {
     id: 'classroom',
     name: 'Class quiz',
-    summary: 'A live quiz that a whole class joins with a code',
+    summary: 'Join with a code or teach with phones or a smart board',
     ready: true,
     online: true,
     css: true,
