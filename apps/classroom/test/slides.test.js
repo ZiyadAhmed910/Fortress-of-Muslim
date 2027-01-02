@@ -56,6 +56,22 @@ describe('the quiz as a PowerPoint file', () => {
     for (const n of [4, 5]) expect(say(some, n)).not.toContain('Written by the teacher');
     expect(say(parts([ready], ['Places'], new Map()), 1)[0]).toBe('Class quiz');
   });
+  it('fits E below A to D and highlights it only on the answer slide', async () => {
+    const files = await make([{ ...written, options: ['one', 'two', 'three', 'four', 'five'], answer: 4, explain: 'A note' }]);
+    for (const n of [2, 3]) {
+      const xml = files[`ppt/slides/slide${n}.xml`];
+      const answers = xml.split('<p:sp>').filter((part) => part.includes('name="Answer '));
+      expect(answers).toHaveLength(5);
+      expect(answers[4]).toContain('name="Answer E"');
+      expect(answers[4].includes('<a:ln w=')).toBe(n === 3);
+      expect(say(files, n)).toContain('E');
+      const box = (part) => part.match(/<a:off x="\d+" y="(\d+)"\/><a:ext cx="\d+" cy="(\d+)"/).slice(1).map(Number);
+      const [top, height] = box(answers[2]);
+      const [last, h] = box(answers[4]);
+      expect(last).toBeGreaterThan(top + height);
+      if (n === 3) expect(last + h).toBeLessThan(box(xml.split('name="Good to know"')[1])[0]);
+    }
+  });
   it('has no empty note under a question without one', async () => {
     const { parts } = await import('../public/static/slides.js');
     const files = parts([written, { ...written, explain: 'So.' }], [], new Map(), 'Mine');
@@ -71,4 +87,17 @@ describe('the quiz as a PowerPoint file', () => {
     expect(fileName([], '../..')).toBe('Class quiz.pptx');
     expect(fileName(['Places'])).toBe('Class quiz - Places.pptx');
   });
+});
+
+it('previews five choices including an unmarked paste, with an accessible E badge', async () => {
+  const { face } = await import('../public/static/my-board.js');
+  const q = { id: 'aaaabbbb', ask: '2 + 3?', right: '5', wrong: ['1', '2', '3', '4'] };
+  for (const unsure of [null, ['1', '2', '3', '4', '5']]) {
+    const html = face({ ...q, unsure }, 1, 1, { live: true });
+    expect(html.match(/data-choose=/g)).toHaveLength(5);
+    expect(html).toContain('<b class="sr">E.</b>');
+    expect(html).not.toContain('undefined');
+    const answer = face({ ...q, unsure }, 1, 1, { answered: true });
+    expect(answer.includes('opt yes')).toBe(!unsure);
+  }
 });

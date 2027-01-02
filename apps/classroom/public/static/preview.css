@@ -24,6 +24,11 @@
 .stage .opt.long{font-size:calc(var(--u)*2.2)}
 .stage .badge{flex:none;width:calc(var(--u)*6.2);height:calc(var(--u)*6.2)}
 .stage .mark2{flex:none;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.stage .opt:nth-child(5){grid-column:1/-1}
+.stage .opts:has(.opt:nth-child(5)){gap:calc(var(--u)*1) calc(var(--u)*1.5)}
+.stage .opts:has(.opt:nth-child(5)) .opt{padding:calc(var(--u)*.4) calc(var(--u)*1.2);gap:var(--u);font-size:calc(var(--u)*2.25)}
+.stage .opts:has(.opt:nth-child(5)) .opt.long{font-size:calc(var(--u)*1.7)}
+.stage .opts:has(.opt:nth-child(5)) :is(.badge,.mark2){width:calc(var(--u)*4);height:calc(var(--u)*4)}
 .stage .opt.no{opacity:.5}
 .stage .opt.picked{opacity:.8;box-shadow:0 0 0 calc(var(--u)*.4) #d98a6a}
 .stage .opt.yes{background:linear-gradient(180deg,#fdebbd,var(--gold));box-shadow:0 0 0 calc(var(--u)*.4) var(--glow),0 0 calc(var(--u)*5) rgba(231,197,129,.55)}

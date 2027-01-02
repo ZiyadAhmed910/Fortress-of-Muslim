@@ -37,7 +37,7 @@ export function shuffle<T>(list: T[], random: () => number): T[] {
   return out;
 }
 
-const usable = (bank: Bank) => bank.questions.filter((q) => !q.audio && q.options.length >= 2 && q.options.length <= 4);
+const usable = (bank: Bank) => bank.questions.filter((q) => !q.audio && q.options.length >= 2 && q.options.length <= 5);
 const matches = (q: BankQuestion, topics: string[], age: string) =>
   (topics.length === 0 || topics.includes(q.topic)) && (age === 'any' || q.ages.includes(age));
 
@@ -102,7 +102,7 @@ export function ownOf(id: string, bank: Bank = BANK) {
   const wrong = q.options.filter((o) => o.id !== q.answer).map((o) => o.text);
   return {
     kind: 'choice' as const, ask: q.prompt, ar: q.arabic?.text ?? '', ref: q.arabic?.ref ?? '',
-    right: q.options.find((o) => o.id === q.answer)?.text ?? '', wrong: [...wrong, '', '', ''].slice(0, 3),
+    right: q.options.find((o) => o.id === q.answer)?.text ?? '', wrong,
     unsure: null, note: q.explain, from: q.id,
   };
 }

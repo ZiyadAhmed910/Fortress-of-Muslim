@@ -17,14 +17,14 @@ export const banked = () => known.size > 0;
 
 const PUT = {
   topic: (q) => q.topic, ask: (q) => q.prompt, right: (q) => q.options.find((o) => o.id === q.answer).text,
-  wrong: (q) => [...q.options.filter((o) => o.id !== q.answer).map((o) => o.text), '', '', ''].slice(0, 3),
+  wrong: (q) => q.options.filter((o) => o.id !== q.answer).map((o) => o.text),
   note: (q) => q.explain ?? '', ar: (q) => q.arabic?.text ?? '', ref: (q) => q.arabic?.ref ?? '',
   source: (q) => q.sources?.[0]?.label ?? '', image: (q) => q.image ?? null,
 };
 
 /** { topics, list }: every ready question but the ones that need a recitation played. */
 export const bank = () => get('/data/others/quiz/questions.json', (file) => {
-  const list = file.questions.filter((q) => !q.audio).map((q) => ({ id: q.id, ...Object.fromEntries(Object.entries(PUT).map(([name, from]) => [name, from(q)])) }));
+  const list = file.questions.filter((q) => !q.audio && q.options.length >= 2 && q.options.length <= 5).map((q) => ({ id: q.id, ...Object.fromEntries(Object.entries(PUT).map(([name, from]) => [name, from(q)])) }));
   known = new Map(list.map((q) => [q.id, q]));
   return { topics: file.topics.filter((t) => list.some((q) => q.topic === t.id)).map(({ id, name }) => ({ id, name })), list };
 });

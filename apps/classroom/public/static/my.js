@@ -421,6 +421,34 @@ function addBlank() {
 }
 const counter = (value, max) => (value.length > max * 0.8 ? `${max - value.length} left` : '');
 
+function choiceFields(x) {
+  const { options, marked } = store.optionsOf(x);
+  const issue = store.optionIssue(x);
+  return `<div class="field choices" role="group" aria-label="Options" aria-describedby="optionHint">
+    <span>Options <i>${options.length} of 5</i></span>
+    <p id="optionHint" class="small ${S.tried && issue ? 'warn' : 'soft'}" role="status">${marked < 0 || S.tried ? issue : ''}</p>
+    ${options.map((text, i) => `<div class="choice">
+      <input class="in" id="option${i}" data-option="${i}" aria-label="Option ${i + 1}" placeholder="Option ${i + 1}" value="${esc(text)}" maxlength="${MAX.answer}" dir="auto" autocomplete="off" enterkeyhint="next">
+      <button type="button" data-mark="${i}" aria-pressed="${marked === i}" aria-label="Mark option ${i + 1} correct">${marked === i ? '✓ Correct' : '○ Mark'}</button>
+      ${options.length > 2 ? `<button type="button" data-remove-option="${i}" aria-label="Remove option ${i + 1}">×</button>` : ''}
+    </div>`).join('')}
+    ${options.length < 5 ? '<button class="btn" type="button" data-add-option>+ Add option</button>' : ''}
+    <p class="soft small">The class sees the options in mixed order.</p></div>`;
+}
+
+function keepOptionVisible() {
+  const el = document.activeElement;
+  if (!el?.matches('[data-option]')) return;
+  const rect = el.getBoundingClientRect();
+  const top = window.visualViewport?.offsetTop ?? 0;
+  const height = window.visualViewport?.height ?? innerHeight;
+  if (rect.bottom > top + height - 16 || rect.top < top + 64) {
+    window.scrollBy(0, rect.top + rect.height / 2 - top - height / 2);
+  }
+}
+app.addEventListener('focusin', () => requestAnimationFrame(keepOptionVisible));
+window.visualViewport?.addEventListener('resize', keepOptionVisible);
+
 views.edit = () => {
   S.drawn = words(current());
   const x = shown(current());
@@ -437,10 +465,7 @@ views.edit = () => {
     ${x.ar || S.arabic === x.id ? `<label class="field"><span>Arabic line <i>${x.ref ? `Quran ${esc(x.ref)}, copied from the site` : ''}</i></span><textarea class="in ar" id="ar" rows="1" maxlength="${MAX.ar}" dir="rtl" lang="ar"${x.ref ? ' readonly' : ''}>${esc(x.ar)}</textarea></label><button class="link" data-do="noar">Take the Arabic line away</button>`
     : '<div class="pair"><button class="btn" data-do="ayah">Add an ayah</button><button class="btn" data-do="arabic">Add an Arabic line</button></div>'}
     ${x.kind === 'tf' ? `<div class="field" role="group" aria-label="Which is right?"><span>Which is right?</span><div class="tf"><button data-tf="True" aria-pressed="${x.right === 'True'}">True</button><button data-tf="False" aria-pressed="${x.right === 'False'}">False</button></div>${hint('True or False')}</div>`
-    : x.unsure ? `<div class="field" role="group" aria-label="Which answer is right?"><span>Which answer is right? Tap it</span><div class="items flush">${x.unsure.map((a, n) => `<button class="item" data-sure="${n}"><b dir="auto">${esc(a)}</b></button>`).join('')}</div></div>`
-    : `<label class="field"><span>Right answer</span><input class="in right${miss(!x.right.trim())}" id="right" maxlength="${MAX.answer}" dir="auto" autocomplete="off" enterkeyhint="next" value="${esc(x.right)}" placeholder="Type the right answer here"></label>${hint('the right')}
-    <div class="field" role="group" aria-label="Wrong answers"><span>Wrong answers <i>one to three</i></span><div class="wrongs">${[0, 1, 2].map((n) => `<input class="in${n === 0 ? miss(!x.wrong.some((w) => w.trim()) || need.includes('same')) : ''}" data-wrong="${n}" id="wrong${n}" maxlength="${MAX.answer}" dir="auto" autocomplete="off" enterkeyhint="next" aria-label="Wrong answer ${n + 1}" value="${esc(x.wrong[n])}" placeholder="${n ? 'Another, if you like' : 'A wrong answer'}">`).join('')}</div>${hint('wrong answer')}${hint('the same')}</div>
-    <p class="soft small gap">The class sees the answers in mixed order.</p>`}
+    : choiceFields(x)}
     <label class="field"><span>Shown with the answer <i id="noteleft">${x.from ? '' : counter(x.note, MAX.note) || 'if you like'}</i></span><textarea class="in" id="note" rows="2" maxlength="${MAX.note}" dir="auto" placeholder="Why it is right, and where it comes from">${esc(x.note)}</textarea></label>
     <label class="switch"><input type="checkbox" id="long"${x.long ? ' checked' : ''}><span><b>Give this one double time</b><small>For a long question, when you use a countdown.</small></span></label>
     <button class="btn full see" data-do="see">See it on the board</button>
@@ -485,9 +510,13 @@ app.addEventListener('input', ({ target }) => {
   }
   if (S.view !== 'edit') return;
   const { value } = target;
-  if (target.dataset.wrong) rewrite({ wrong: shown(current()).wrong.map((w, i) => (i === Number(target.dataset.wrong) ? value : w)) });
-  else if (target.id === 'long') rewrite({ long: target.checked }, true);
-  else if (['ask', 'right', 'note', 'ar'].includes(target.id)) rewrite({ [target.id]: value });
+  if (target.dataset.option !== undefined) {
+    const { options, marked } = store.optionsOf(shown(current()));
+    options[Number(target.dataset.option)] = value;
+    rewrite(store.answersOf(options, marked));
+    if (S.tried || marked < 0) $('#optionHint').textContent = store.optionIssue(current());
+  } else if (target.id === 'long') rewrite({ long: target.checked }, true);
+  else if (['ask', 'note', 'ar'].includes(target.id)) rewrite({ [target.id]: value });
   else return;
   if (target.id === 'ask') $('#left').textContent = counter(value, MAX.ask);
   if (target.id === 'note') $('#noteleft').textContent = counter(value, MAX.note) || 'if you like';
@@ -495,7 +524,7 @@ app.addEventListener('input', ({ target }) => {
   if (value.trim()) {
     target.classList.remove('miss');
     target.removeAttribute('aria-invalid');
-    if (current() && !needs(current())) for (const old of document.querySelectorAll('.split .warn')) old.remove();
+    if (current() && !needs(current())) for (const old of document.querySelectorAll('.split .warn:not(#optionHint)')) old.remove();
   }
   refresh();
 });
@@ -574,13 +603,13 @@ sheet.addEventListener('input', ({ target }) => {
 
 views.paste = () => {
   app.innerHTML = `<div class="page">${backTo('quiz', esc(quiz().title))}<h1>Paste a list</h1>
-    <ul class="how"><li><b>From Word, a message or notes:</b> put a * by each right answer.</li><li><b>From Excel or Google Sheets:</b> copy the cells. Question first, then the right answer, then the wrong ones.</li></ul>
+    <ul class="how"><li><b>From Word, a message or notes:</b> put a * by each right answer.</li><li><b>From Excel or Google Sheets:</b> copy the cells. Use headings Question, A, B, C, D, E, Correct. Leave out unused options. Put the right letter in Correct. Without headings, put the right answer just after the question.</li></ul>
     <textarea class="in paste" id="text" dir="auto" aria-label="Your questions" placeholder="Paste here">${esc(paste.text)}</textarea>
     <p class="soft small gap">Please leave out students' names.</p>
     <div id="found"></div></div>`;
   found();
 };
-const tooLong = (x) => (x.ask.length > MAX.ask ? `The question is ${plural(x.ask.length - MAX.ask, 'letter')} too long. Make it shorter in the box above.`
+const tooLong = (x) => (x.many ? trouble(x) : x.ask.length > MAX.ask ? `The question is ${plural(x.ask.length - MAX.ask, 'letter')} too long. Make it shorter in the box above.`
   : x.all.some((a) => a.length > MAX.answer) ? `An answer has more than ${MAX.answer} letters. Make it shorter in the box above.` : '');
 const read = () => readList(paste.text).map((x, i) => ({ ...x, i, ...(paste.choices[i] ? { right: paste.choices[i] } : {}) })).filter((x) => !paste.dropped.has(x.i));
 const room = () => MAX.questions - quiz().qs.filter((x) => !blank(x)).length;
@@ -589,8 +618,8 @@ function found() {
   const good = list.filter((x) => !tooLong(x));
   const stuck = good.filter((x) => x.all.length >= 2 && !x.right).length;
   const fit = Math.min(good.length, room());
-  $('#found').innerHTML = !list.length ? '' : `<h2 role="status">${plural(list.length, 'question')} found</h2><p class="soft small under">The gold answer is the right one. Tap another to change it.</p>
-    <ol class="found">${list.map((x) => { const bad = tooLong(x) || trouble(x); return `<li class="${tooLong(x) || (!x.right && x.all.length > 1) ? 'bad' : ''}"><button class="drop" data-drop="${x.i}" aria-label="Leave out: ${esc(x.ask)}">&times;</button><b dir="auto">${esc(x.ask)}</b>${bad ? `<p>${bad}</p>` : ''}<div class="opt2">${x.all.map((a, n) => `<button class="${a === x.right ? 'ok' : ''}" aria-pressed="${a === x.right}" data-choice="${x.i},${n}" dir="auto">${esc(a)}</button>`).join('')}</div></li>`; }).join('')}</ol>
+  $('#found').innerHTML = !list.length ? '' : `<h2 role="status">${plural(list.length, 'question')} found</h2><p class="soft small under">A tick shows the correct option. Tap another to change it.</p>
+    <ol class="found">${list.map((x) => { const bad = tooLong(x) || trouble(x); return `<li class="${tooLong(x) || (!x.right && x.all.length > 1) ? 'bad' : ''}"><button class="drop" data-drop="${x.i}" aria-label="Leave out: ${esc(x.ask)}">&times;</button><b dir="auto">${esc(x.ask)}</b>${bad ? `<p>${bad}</p>` : ''}<div class="opt2">${x.all.map((a, n) => `<button class="${a === x.right ? 'ok' : ''}" aria-pressed="${a === x.right}" data-choice="${x.i},${n}" dir="auto">${a === x.right ? '✓ Correct · ' : ''}${esc(a)}</button>`).join('')}</div></li>`; }).join('')}</ol>
     ${good.length > fit ? `<p class="warn">A quiz holds up to ${MAX.questions} questions, so ${fit ? `only the first ${fit} fit` : 'none of these fit'}.</p>` : ''}
     <div class="foot2"><button class="go" data-do="addpaste"${fit ? '' : ' disabled'}>Add ${fit === 1 ? 'this question' : `these ${fit} questions`}</button></div>
     ${stuck ? `<p class="soft small">${stuck === 1 ? 'One still needs' : `${stuck} still need`} a right answer. You can choose it now, or later in your quiz.</p>` : ''}
@@ -606,8 +635,10 @@ function addPaste() {
   paste.choices = [];
   paste.dropped.clear();
   add(good.map((x) => {
-    const wrong = x.kind === 'tf' || !x.right ? [] : x.all.filter((a) => a !== x.right).slice(0, 3);
-    return question({ kind: x.kind ?? 'choice', ask: x.ask, right: x.right, wrong: [...wrong, '', '', ''].slice(0, 3), unsure: x.right || !x.all.length ? null : x.all.slice(0, 4) });
+    if (x.kind === 'tf') return question({ kind: 'tf', ask: x.ask, right: x.right });
+    const options = [...x.all];
+    while (options.length < 2) options.push('');
+    return question({ ask: x.ask, ...store.answersOf(options, x.right ? options.indexOf(x.right) : -1) });
   }), `${plural(good.length, 'question')} added${open1 ? `, ${open1} ${open1 === 1 ? 'needs' : 'need'} a right answer` : ''}${left.length ? `. ${left.length} not added, still in the paste box` : ''}`);
 }
 const add = (list, text) => change(text, (z) => { z.qs = [...z.qs.filter((x) => !blank(x)), ...list]; });
@@ -1128,20 +1159,36 @@ document.addEventListener('click', (event) => {
   if (d.kind) {
     const x = shown(current());
     if (x.kind !== d.kind) {
-      const { right, wrong, unsure } = x;
+      const { right, wrong, unsure, slot } = x;
       const back = held.get(x.id);
-      held.set(x.id, { right, wrong: [...wrong], unsure });
-      rewrite({ right: '', wrong: ['', '', ''], unsure: null, ...back, kind: d.kind });
+      held.set(x.id, { right, wrong: [...wrong], unsure, slot });
+      rewrite({ right: '', wrong: ['', '', ''], unsure: null, slot: undefined, ...back, kind: d.kind });
       again();
     }
     return;
   }
   if (d.tf) { rewrite({ right: d.tf }); again(); return; }
-  if (d.sure) {
-    const { unsure } = current();
-    rewrite({ right: unsure[d.sure], wrong: [...unsure.filter((_, i) => i !== Number(d.sure)), '', '', ''].slice(0, 3), unsure: null });
+  if ('mark' in d || 'addOption' in d || 'removeOption' in d) {
+    const { options, marked } = store.optionsOf(shown(current()));
+    let slot = marked;
+    let focus;
+    if ('mark' in d) {
+      slot = Number(d.mark);
+      focus = `[data-mark="${slot}"]`;
+    } else if ('addOption' in d && options.length < 5) {
+      focus = `#option${options.length}`;
+      options.push('');
+    } else if ('removeOption' in d && options.length > 2) {
+      const i = Number(d.removeOption);
+      options.splice(i, 1);
+      if (i === marked) slot = -1;
+      else if (i < marked) slot--;
+      focus = `#option${Math.min(i, options.length - 1)}`;
+    } else return;
+    rewrite(store.answersOf(options, slot));
     again();
-    $('#right').focus({ preventScroll: true });
+    if (marked >= 0 && slot < 0) $('#optionHint').textContent = 'You removed the correct option. Choose another.';
+    $(focus)?.focus();
     return;
   }
   if (d.turn) { S.ayah = Math.max(1, Number(d.turn) + 1); $('#nth', sheet).value = S.ayah; drawAyahs().then(() => $('[data-ayah]', sheet)?.focus()); return; }

@@ -48,6 +48,8 @@ header b{min-width:0;overflow:hidden;color:var(--cream);white-space:nowrap;text-
 .full img{max-width:100%;max-height:100%;width:min(100vw,100dvh);height:auto;border-radius:1rem;touch-action:pinch-zoom}
 .opts{flex:1;display:grid;grid-auto-rows:1fr;gap:.7rem;margin-top:1.1rem;max-height:30rem}
 .opt{display:flex;align-items:center;gap:.9rem;width:100%;min-height:4.3rem;padding:.6rem .9rem;border:0;border-radius:1.15rem;color:var(--ink);background:var(--cream);font-size:1.2rem;font-weight:650;line-height:1.2;text-align:left;box-shadow:0 4px 0 rgba(3,22,27,.55);transition:transform .12s,opacity .25s,background .2s;touch-action:manipulation}
+.opts:has(.opt:nth-child(5)){max-height:none;grid-auto-rows:auto}
+.opt:nth-child(5){grid-column:1/-1}
 .opt:active{transform:translateY(3px)}
 .opt span{flex:1;min-width:0;overflow-wrap:break-word}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -107,9 +109,10 @@ __PIPE__
     ['#1c6b68', '<path d="M50 3L61.5 22.2 83.2 16.8 77.8 38.5 97 50 77.8 61.5 83.2 83.2 61.5 77.8 50 97 38.5 77.8 16.8 83.2 22.2 61.5 3 50 22.2 38.5 16.8 16.8 38.5 22.2Z"/>'],
     ['#93482a', '<path d="M10 97V48C10 24 38 22 50 3C62 22 90 24 90 48V97Z"/>'],
     ['#5a4889', '<circle cx="50" cy="50" r="46"/>'],
-    ['#7d6015', '<path d="M50 3L92 26V74L50 97 8 74V26Z"/>']];
+    ['#7d6015', '<path d="M50 3L92 26V74L50 97 8 74V26Z"/>'],
+    ['#26578d', '<rect x="6" y="6" width="88" height="88" rx="10"/>']];
   function badge(i) {
-    return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + SHAPES[i][0] + '">' + SHAPES[i][1] + '</g><text x="50" y="' + (i === 1 ? 74 : 66) + '" text-anchor="middle" font-size="' + (i ? 46 : 42) + '" font-weight="800" fill="#fff">' + 'ABCD'[i] + '</text></svg>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + SHAPES[i][0] + '">' + SHAPES[i][1] + '</g><text x="50" y="' + (i === 1 ? 74 : 66) + '" text-anchor="middle" font-size="' + (i ? 46 : 42) + '" font-weight="800" fill="#fff">' + 'ABCDE'[i] + '</text></svg>';
   }
   function show(html, mid) {
     app.className = mid ? 'mid' : '';
@@ -279,7 +282,7 @@ __PIPE__
       if (was !== drawn) {
         sent = 0;
         show(head(v) + '<div class="bar"><i></i></div>' + by(v.q) + '<div class="row"><h1 class="ask" dir="auto">' + esc(v.q.prompt) + '</h1>' + picture(v.q) + '</div>' + arabic(v.q) + '<div class="opts">' + v.q.options.map(function (o, i) {
-          return '<button class="opt" data-i="' + i + '">' + badge(i) + '<b class="sr">' + 'ABCD'[i] + '.</b><span dir="auto">' + esc(o) + '</span></button>';
+          return '<button class="opt" data-i="' + i + '">' + badge(i) + '<b class="sr">' + 'ABCDE'[i] + '.</b><span dir="auto">' + esc(o) + '</span></button>';
         }).join('') + '</div><p class="note"></p>');
         Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (b) { b.onclick = function () { tap(+b.dataset.i); }; });
       }

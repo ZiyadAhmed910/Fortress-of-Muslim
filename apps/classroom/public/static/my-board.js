@@ -24,7 +24,7 @@ export function face(question, n, total, { answered = false, chosen = null, live
   const long = x.ask.length > 75 || x.ar || x.image ? ' long' : '';
   return `<div class="top"><span>Question <b>${n}</b> of ${total}</span><span class="who">${x.from ? 'From Fortress of Muslim' : 'Written by the teacher'}</span></div>
     <div class="askrow">${x.image ? `<img class="pic" src="/${esc(x.image.src.replace(/^\/+/, ''))}" alt="${esc(x.image.alt)}">` : ''}<div class="ask-wrap"><p class="ask${long}" dir="auto">${esc(x.ask) || 'Your question'}</p>${x.ar ? `<p class="ar${x.ar.length > 140 ? ' long' : ''}" dir="rtl" lang="ar">${esc(x.ar)}</p>${x.ref && !hint ? `<p class="ref">Quran ${esc(x.ref)}</p>` : ''}` : ''}</div></div>
-    <div class="opts">${(list.length ? list : ['Right answer', 'Wrong answer']).slice(0, 4).map((text, i) => {
+    <div class="opts">${(list.length ? list : ['Right answer', 'Wrong answer']).slice(0, 5).map((text, i) => {
     const right = !x.unsure && text === x.right.trim();
     const cls = `opt${text.length > 42 ? ' long' : ''}${answered ? (right ? ' yes' : ' no') : ''}${answered && chosen === i && !right ? ' picked' : ''}`;
     const inner = `${badge(i)}${letter(i)}<span dir="auto">${esc(text)}</span>${answered ? (right ? TICK : chosen === i ? CROSS : '') : ''}`;
