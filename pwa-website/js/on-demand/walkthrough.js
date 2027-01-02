@@ -48,23 +48,25 @@ const settingsControl = () => `
 const othersTiles = () => `
   <ul class="onboarding-tiles">
     ${readyOthers().map((entry) => `
-      <li class="others-tile" data-tint="${entry.tint}">
+      <li><button type="button" class="others-tile" data-tour-feature="${entry.id}" data-tint="${entry.tint}">
         <svg viewBox="0 0 24 24" aria-hidden="true">${entry.icon}</svg>
         <span>${entry.name}</span>
-      </li>
+      </button></li>
     `).join('')}
   </ul>
 `;
 
 const STEPS = [
   {
-    title: 'Works without a connection',
-    body: 'Duas, prayer times, qibla, the tasbih counter and the Islamic calendar all run on your device. Each surah is kept once you open it, and Settings can save the whole Quran. Hadith, Ask, PDFs and anything marked Online need the internet.',
-    visual: () => `<div class="onboarding-hero">${icon('offline', 'is-large')}</div>`,
+    title: 'Where would you like to start?',
+    body: 'Tap a tile to open it, or find it later under Others. Next continues the tour. Skip closes it.',
+    visual: othersTiles,
+    spoken: true,
+    action: { label: 'Open Others', mode: 'others' },
   },
   {
-    title: 'Everything sits on one bar',
-    body: 'These tabs are the whole app. Prayer holds prayer times, qibla, the tasbih counter and the Islamic calendar. Others is a menu of more to learn.',
+    title: 'Find your way around',
+    body: 'Use Prayer for prayer times, qibla, the tasbih counter and the Islamic calendar. To learn how to pray, choose Others.',
     visual: () => navStrip('prayer'),
   },
   {
@@ -86,11 +88,9 @@ const STEPS = [
     action: { label: 'Show prayer times', mode: 'prayerTimes' },
   },
   {
-    title: 'More to learn in Others',
-    body: 'Guides to learn from, quizzes for yourself or a whole class, and books to save or print. Tap Others on the bar to find them.',
-    visual: othersTiles,
-    spoken: true,
-    action: { label: 'Open Others', mode: 'others' },
+    title: 'Works without a connection',
+    body: 'Duas and the Prayer tools work offline. Each surah is kept once you open it, and Settings can save the whole Quran. Hadith, Ask, PDFs and anything marked Online need the internet.',
+    visual: () => `<div class="onboarding-hero">${icon('offline', 'is-large')}</div>`,
   },
   {
     title: 'Make it yours',
@@ -147,6 +147,12 @@ function keepTabInside(event) {
 function onClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
+  if (button.dataset.tourFeature) {
+    finish();
+    nav.goTo?.('others');
+    els.othersMenu.querySelector(`[data-other="${button.dataset.tourFeature}"]`)?.click();
+    return;
+  }
   if (button.dataset.onboardingSkip !== undefined) return finish();
   if (button.dataset.onboardingNext !== undefined) return go(1);
   if (button.dataset.onboardingBack !== undefined) return go(-1);
@@ -189,6 +195,7 @@ function render() {
   const current = STEPS[step];
   const last = step === STEPS.length - 1;
   els.onboardingVisual.innerHTML = current.visual();
+  if (current.visual === othersTiles && !nav.canGoTo('others')) els.onboardingVisual.replaceChildren();
   // The other steps' pictures only repeat their words.
   els.onboardingVisual.setAttribute('aria-hidden', String(!current.spoken));
   els.onboarding.firstElementChild.scrollTop = 0;

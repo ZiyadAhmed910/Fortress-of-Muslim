@@ -21,6 +21,7 @@ describe('the PDF books page', () => {
     vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
     await mount(root, ctx);
     await settle();
-    expect(root.querySelectorAll('a.o-button')).toHaveLength(BOOKS.length);
+    expect(root.querySelectorAll('a.o-button[data-pdf]')).toHaveLength(BOOKS.length);
+    expect([...root.querySelectorAll('a[download]')].map((link) => link.getAttribute('href'))).toEqual(BOOKS.map(({ path }) => path));
   });
 });

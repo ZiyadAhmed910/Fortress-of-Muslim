@@ -154,7 +154,7 @@ export async function mount(root, ctx) {
   }
 
   function home() {
-    ctx.setTitle('Quiz', 'A little knowledge every day');
+    ctx.setTitle('Solo quiz', 'A little knowledge every day');
     const today = dayKey();
     const done = saved.daily[today]?.[saved.age];
     const begun = saved.open[`${saved.age} daily`]?.day === today;

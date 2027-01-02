@@ -21,5 +21,6 @@
 }
 .others-feature[data-feature="pdf-books"] .pdf-book-cover span { font-family: var(--arabic-font, inherit); font-size: 1.35rem; line-height: 1.7; }
 .others-feature[data-feature="pdf-books"] .pdf-book-cover small { color: #fff; font-size: 0.72rem; font-weight: 700; }
-.others-feature[data-feature="pdf-books"] .pdf-book-size { margin-left: 0.6rem; color: var(--muted); font-size: 0.87rem; }
+.others-feature[data-feature="pdf-books"] .pdf-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.others-feature[data-feature="pdf-books"] .pdf-book-size { color: var(--muted); font-size: 0.87rem; }
 .others-feature[data-feature="pdf-books"] .pdf-book-note { margin: 0; text-align: center; font-size: 0.92rem; }

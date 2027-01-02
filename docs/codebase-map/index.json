@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:30:49.773Z",
+  "generatedAt": "2027-01-02T03:35:16.955Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1804,7 +1804,7 @@
     },
     {
       "path": "pwa-website/js/home.js",
-      "lines": 228,
+      "lines": 229,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1892,7 +1892,7 @@
     },
     {
       "path": "pwa-website/js/on-demand/walkthrough.js",
-      "lines": 213,
+      "lines": 220,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1924,7 +1924,7 @@
     },
     {
       "path": "pwa-website/js/others/classroom.js",
-      "lines": 36,
+      "lines": 42,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1948,7 +1948,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-books.js",
-      "lines": 34,
+      "lines": 35,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1996,7 +1996,7 @@
     },
     {
       "path": "pwa-website/js/others/tajweed.js",
-      "lines": 475,
+      "lines": 477,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2300,7 +2300,7 @@
     },
     {
       "path": "pwa-website/test/guide-and-tasbih.test.js",
-      "lines": 251,
+      "lines": 265,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2356,7 +2356,7 @@
     },
     {
       "path": "pwa-website/test/others-pdf-books.test.js",
-      "lines": 27,
+      "lines": 28,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -5957,8 +5957,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
-        "pwa-website/edge/others/classroom.js",
-        "pwa-website/js/others/classroom.js"
+        "pwa-website/edge/others/classroom.js"
       ]
     },
     {
@@ -6562,6 +6561,14 @@
       ]
     },
     {
+      "name": "similar",
+      "kind": "unknown",
+      "definedIn": [],
+      "referencedBy": [
+        "pwa-website/js/others/tajweed.js"
+      ]
+    },
+    {
       "name": "six",
       "kind": "unknown",
       "definedIn": [],
@@ -7146,7 +7153,8 @@
       "definedIn": [],
       "referencedBy": [
         "apps/classroom/public/static/my.js",
-        "apps/classroom/src/index.ts"
+        "apps/classroom/src/index.ts",
+        "pwa-website/js/others-registry.js"
       ]
     },
     {
