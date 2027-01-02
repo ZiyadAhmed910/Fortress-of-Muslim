@@ -319,6 +319,9 @@ export async function mount(root, ctx) {
         <div class="tjg-top"><div class="o-progress" style="--value:${(at / questions.length) * 100}%"></div><span>${at + 1} of ${questions.length}</span></div>
         <h2 class="tjg-ask" tabindex="-1">${escapeHtml(question.prompt)}</h2>
         ${question.note ? `<p class="tjg-asknote">${escapeHtml(question.note)}</p>` : ''}
+        ${lesson && !question.find ? `<details class="tjg-help"><summary>Compare the rules</summary>
+          ${question.options.map((option) => `<p><strong>${escapeHtml(option.text)}</strong> · ${escapeHtml(lessonById.get(option.id).short)}</p>`).join('')}
+        </details>` : ''}
         ${question.find
           ? `<div class="tjg-page tjg-search" dir="rtl" lang="ar" ${wide(words.join(' '))}>${words.map((word, i) => `<button type="button" data-word-at="${i}" aria-pressed="false">${escapeHtml(word)}</button>`).join(' ')}</div>
              <button class="o-button tjg-check" type="button" disabled>Check</button>`

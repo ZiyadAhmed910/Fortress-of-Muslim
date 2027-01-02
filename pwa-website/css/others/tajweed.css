@@ -258,3 +258,5 @@
 @media (prefers-reduced-motion: reduce) {
   .tjg-beats i, .tjg-sheet, .tjg-play[data-state="loading"] .tjg-play-icon { animation: none; }
 }
+.tjg-help summary { cursor: pointer; padding: .75rem 0; font-weight: 700; color: var(--accent); }
+.tjg-help p { margin: .5rem 0; }

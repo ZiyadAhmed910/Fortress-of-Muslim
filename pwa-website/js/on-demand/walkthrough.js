@@ -59,7 +59,7 @@ const othersTiles = () => `
 const STEPS = [
   {
     title: 'Where would you like to start?',
-    body: 'Tap a tile to open it, or find it later under Others. Next continues the tour. Skip closes it.',
+    body: 'Opening a tile ends the tour. Find these in Others later. Replay the tour in Settings under About.',
     visual: othersTiles,
     spoken: true,
     action: { label: 'Open Others', mode: 'others' },

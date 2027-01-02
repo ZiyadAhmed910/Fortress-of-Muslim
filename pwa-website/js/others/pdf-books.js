@@ -23,9 +23,14 @@ export async function mount(root, ctx) {
           <div class="pdf-actions"><a class="o-button" href="/books/${book.file}.pdf" target="_blank" rel="noopener" data-pdf="book" aria-label="${book.title} as a PDF">Open PDF</a>
           <a class="o-button is-quiet" href="/books/${book.file}.pdf" download aria-label="Save ${book.title} as a PDF">Save PDF</a>
           <span class="pdf-book-size" data-size="${book.file}"></span></div>
+          <p role="status" hidden>Check your browser’s Downloads for this book. Once saved, you can read it offline.</p>
         </div>
       </section>`).join('')}
     <p class="pdf-book-note">Only want one? Every dua, surah and hadith has its own PDF button at the top.</p>`;
+  root.addEventListener('click', (event) => {
+    const link = event.target.closest('a[download]');
+    if (link) link.closest('section').querySelector('[role="status"]').hidden = false;
+  }, { signal: ctx.signal });
   // The size is a courtesy; the buttons work without it.
   fetch('/books/sizes.json', { signal: ctx.signal }).then((response) => response.json()).then((sizes) => {
     for (const { file } of BOOKS) root.querySelector(`[data-size="${file}"]`).textContent = `${(sizes[`${file}.pdf`] / 1048576).toFixed(1)} MB`;

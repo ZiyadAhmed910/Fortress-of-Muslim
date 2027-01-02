@@ -192,6 +192,7 @@ describe('the screens', () => {
     ctx.navigate('practice/iqlab');
     for (let i = 0; i < 5; i += 1) {
       const option = root.querySelector('[data-option]');
+      if (option) expect(root.querySelectorAll(".tjg-help p")).toHaveLength(4);
       if (option) option.click();
       else { root.querySelector('[data-word-at]').click(); root.querySelector('.tjg-check').click(); }
       expect(root.querySelector('.tjg-sheet').hidden).toBe(false);
