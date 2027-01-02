@@ -35,6 +35,7 @@ const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name
 const numberWord = (n) => ['no', 'one', 'two', 'three', 'four'][n];
 
 export async function mount(root, ctx) {
+  root.innerHTML = '<p role="status">Loading the prayer guide…</p>';
   const [guide, entries] = await Promise.all([
     ctx.asset(DATA),
     state.entries.length ? state.entries : loadDuas().then((data) => data.entries),

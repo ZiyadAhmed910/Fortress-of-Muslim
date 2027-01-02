@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-02T03:37:27.681Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-02T03:43:41.809Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -253,14 +253,14 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/others/99-names.js` | js | 419 |  |  |
 | `pwa-website/js/others/classroom.js` | js | 42 |  |  |
 | `pwa-website/js/others/how-to-pray-words.js` | js | 86 |  |  |
-| `pwa-website/js/others/how-to-pray.js` | js | 451 |  |  |
-| `pwa-website/js/others/pdf-books.js` | js | 35 |  |  |
+| `pwa-website/js/others/how-to-pray.js` | js | 452 |  |  |
+| `pwa-website/js/others/pdf-books.js` | js | 40 |  |  |
 | `pwa-website/js/others/pdf-share.js` | js | 59 |  |  |
 | `pwa-website/js/others/quiz-bank.js` | js | 137 |  |  |
 | `pwa-website/js/others/quiz.js` | js | 692 |  |  |
 | `pwa-website/js/others/shared-picture-viewer.js` | js | 286 |  |  |
 | `pwa-website/js/others/tajweed-practice.js` | js | 134 |  |  |
-| `pwa-website/js/others/tajweed.js` | js | 477 |  |  |
+| `pwa-website/js/others/tajweed.js` | js | 480 |  |  |
 | `pwa-website/js/pdf.js` | js | 31 |  |  |
 | `pwa-website/js/player-artwork.js` | js | 216 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
@@ -288,6 +288,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/calendar.test.js` | js | 43 |  |  |
 | `pwa-website/test/card-labels.test.js` | js | 47 |  |  |
 | `pwa-website/test/categories.test.js` | js | 121 |  |  |
+| `pwa-website/test/classroom-entry.test.js` | js | 28 |  |  |
 | `pwa-website/test/deep-links.test.js` | js | 55 |  |  |
 | `pwa-website/test/dua-artwork.test.js` | js | 41 |  |  |
 | `pwa-website/test/dua-audio.test.js` | js | 134 |  |  |
@@ -303,9 +304,9 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/offline-library.test.js` | js | 126 |  |  |
 | `pwa-website/test/others-99-names.test.js` | js | 265 |  |  |
 | `pwa-website/test/others-how-to-pray.test.js` | js | 261 |  |  |
-| `pwa-website/test/others-pdf-books.test.js` | js | 28 |  |  |
+| `pwa-website/test/others-pdf-books.test.js` | js | 36 |  |  |
 | `pwa-website/test/others-quiz.test.js` | js | 472 |  |  |
-| `pwa-website/test/others-tajweed.test.js` | js | 232 |  |  |
+| `pwa-website/test/others-tajweed.test.js` | js | 233 |  |  |
 | `pwa-website/test/others.test.js` | js | 134 |  |  |
 | `pwa-website/test/pdf-link.test.js` | js | 165 |  |  |
 | `pwa-website/test/player-artwork.test.js` | js | 167 |  |  |

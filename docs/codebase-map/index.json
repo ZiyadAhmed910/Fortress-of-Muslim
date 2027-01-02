@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:37:27.681Z",
+  "generatedAt": "2027-01-02T03:43:41.809Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1940,7 +1940,7 @@
     },
     {
       "path": "pwa-website/js/others/how-to-pray.js",
-      "lines": 451,
+      "lines": 452,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1948,7 +1948,7 @@
     },
     {
       "path": "pwa-website/js/others/pdf-books.js",
-      "lines": 35,
+      "lines": 40,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1996,7 +1996,7 @@
     },
     {
       "path": "pwa-website/js/others/tajweed.js",
-      "lines": 477,
+      "lines": 480,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2235,6 +2235,14 @@
       "routeCount": 0
     },
     {
+      "path": "pwa-website/test/classroom-entry.test.js",
+      "lines": 28,
+      "language": "js",
+      "exports": [],
+      "imports": [],
+      "routeCount": 0
+    },
+    {
       "path": "pwa-website/test/deep-links.test.js",
       "lines": 55,
       "language": "js",
@@ -2356,7 +2364,7 @@
     },
     {
       "path": "pwa-website/test/others-pdf-books.test.js",
-      "lines": 28,
+      "lines": 36,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2372,7 +2380,7 @@
     },
     {
       "path": "pwa-website/test/others-tajweed.test.js",
-      "lines": 232,
+      "lines": 233,
       "language": "js",
       "exports": [],
       "imports": [],
