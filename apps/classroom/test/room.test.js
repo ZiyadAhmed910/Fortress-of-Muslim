@@ -117,3 +117,18 @@ it('scores E, rejects a sixth choice and reports the result to the screen and pa
   await phone.say({ t: 'next', from: 'closed:0' });
   expect((await host.hear()).at(-1)).toMatchObject({ phase: 'final', share: 100, review: [{ answer: '5', right: 1 }] });
 });
+
+it('lets the teacher move past a result without showing ranks or skipping a question twice', async () => {
+  const { host, join, next } = await lesson();
+  const pupil = await join('Sam');
+  await next();
+  await pupil.say({ t: 'answer', n: 1, choice: 0 });
+  expect((await host.hear()).at(-1).phase).toBe('closed');
+  vi.setSystemTime(Date.now() + 1000);
+  const direct = { t: 'next', from: 'closed:0', skipBoard: true };
+  await host.say(direct);
+  expect((await pupil.hear()).at(-1)).toMatchObject({ n: 2, phase: 'ready' });
+  vi.setSystemTime(Date.now() + 1000);
+  await host.say(direct);
+  expect((await host.hear()).at(-1)).toMatchObject({ n: 2, phase: 'ready' });
+});

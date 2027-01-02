@@ -41,7 +41,7 @@ const letters = 'abcdefghijkmnpqrstuvwxyz23456789';
 const id = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => letters[b % 32]).join('');
 const blank = { r: 0, kind: 'choice', ar: '', ref: '', unsure: null, note: '', long: false, from: '', twin: false };
 const Q = {
-  salt: { ...blank, id: id(), ask: 'What is table salt made of?', right: 'Sodium and chlorine', wrong: ['Carbon and oxygen', 'Iron', 'All of these'], note: 'NaCl.', long: true },
+  salt: { ...blank, id: id(), ask: 'What is table salt made of?', right: 'Sodium and chlorine', slot: 3, wrong: ['Carbon and oxygen', 'Iron', 'Copper', 'All of these'], note: 'NaCl.', long: true },
   boil: { ...blank, id: id(), kind: 'tf', ask: 'Water boils at 100 degrees at sea level.', right: 'True', wrong: ['', '', ''] },
   half: { ...blank, id: id(), ask: 'Not finished yet', right: '', wrong: ['', '', ''] },
 };
@@ -63,7 +63,7 @@ try {
   const list = [Q.salt, Q.boil, Q.half];
   const order = list.map((q) => q.id);
   const first = await ask('my/save', { ...about, order, known: order, qs: list });
-  check(first.quiz?.qs.length === 3 && first.quiz.qs[0].ask === Q.salt.ask, 'a quiz is saved and comes back as it was written');
+  check(first.quiz?.qs.length === 3 && first.quiz.qs[0].ask === Q.salt.ask && first.quiz.qs[0].slot === 3, 'a quiz is saved and comes back as it was written');
   const card = (await ask('my/open', mine)).quizzes?.[0];
   check(card?.count === 3 && card.ready === 2, 'the list counts the finished questions apart');
 
@@ -121,7 +121,7 @@ try {
   await wait(900);
   teacher.say({ t: 'next', from: 'ready:0' });
   const asked = await phone.until((m) => m.t === 'you' && m.phase === 'open', 'the answers');
-  check(asked.q.own === true && asked.q.options.length === 4 && asked.q.options[3] === 'All of these', 'the phone gets the teacher\'s question, "All of these" last');
+  check(asked.q.own === true && asked.q.options.length === 5 && asked.q.options[4] === 'All of these', 'the phone gets the teacher\'s question, "All of these" last');
   check(asked.q.answer === undefined && asked.q.explain === undefined, 'without the right answer');
   check(asked.span === 20000 && asked.secs === 20, 'a question with extra time has twice the time');
   // The teacher changes the quiz in the middle of the lesson.
