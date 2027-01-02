@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-02T03:17:25.228Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-02T03:30:49.773Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -149,7 +149,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/my-board.js` | js | 38 |  |  |
 | `apps/classroom/public/static/my-sets.js` | js | 45 |  |  |
 | `apps/classroom/public/static/my-store.js` | js | 453 |  |  |
-| `apps/classroom/public/static/my.js` | js | 1253 |  |  |
+| `apps/classroom/public/static/my.js` | js | 1255 |  |  |
 | `apps/classroom/public/static/own-store.js` | js | 59 |  |  |
 | `apps/classroom/public/static/paste.js` | js | 151 |  |  |
 | `apps/classroom/public/static/pipe.js` | js | 66 |  |  |
@@ -161,7 +161,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen.js` | js | 68 |  |  |
 | `apps/classroom/public/static/sizes.js` | js | 42 |  |  |
 | `apps/classroom/public/static/slides.js` | js | 221 |  |  |
-| `apps/classroom/public/static/teach.js` | js | 697 |  |  |
+| `apps/classroom/public/static/teach.js` | js | 699 |  |  |
 | `apps/classroom/public/static/try.js` | js | 18 |  |  |
 | `apps/classroom/src/bank.ts` | ts | 124 |  | interface Bank, function shuffle, const optionText, function catalogue, function pick, function ownOf, +1 more |
 | `apps/classroom/src/desk.ts` | ts | 180 |  | const DAILY, const FROM_ONE_PLACE, const PAUSE_AT, const REASONS, interface Report, class Desk |
@@ -780,7 +780,7 @@ Not all of these are bugs; verify before assuming.
 | where | unknown | `(not defined in scanned files)` | `pwa-website/js/modes.js` |
 | wherever | unknown | `(not defined in scanned files)` | `pwa-website/test/qibla-compass.test.js` |
 | while | unknown | `(not defined in scanned files)` | `pwa-website/js/quran.js` |
-| with | unknown | `(not defined in scanned files)` | `apps/classroom/src/index.ts` |
+| with | unknown | `(not defined in scanned files)` | `apps/classroom/public/static/my.js`, `apps/classroom/src/index.ts` |
 | Word | unknown | `(not defined in scanned files)` | `apps/classroom/public/static/my.js` |
 | words | unknown | `(not defined in scanned files)` | `apps/pdf/src/layout.js` |
 | would | unknown | `(not defined in scanned files)` | `apps/classroom/public/static/my-board.js` |

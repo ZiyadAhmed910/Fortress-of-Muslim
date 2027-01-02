@@ -141,7 +141,8 @@ async function startOwn() {
 function quizPicker() {
   if (!shelf) return '<p class="hint">Getting your quizzes...</p>';
   const { error, list, note, empty } = shelf;
-  const links = '<div class="pair"><a class="btn" href="/class/my">Make or change a quiz</a><a class="btn" href="/class/my">I have a link or code</a></div>';
+  const fresh = !list.length && !empty && !error && !note;
+  const links = `<div class="pair"><a class="btn" href="/class/my${fresh ? '#new' : ''}">${fresh ? 'Make a new quiz' : 'Make or change a quiz'}</a><a class="btn" href="/class/my#enter">I have a link or code</a></div>`;
   const said = note || (error ? (error === 'key' ? 'The private link in this browser does not work. Open My quizzes with the right one.' : why(error)) : '');
   return `${said ? `<p class="err">${esc(said)}</p>` : ''}${error && !['old', 'key'].includes(error) ? '<button type="button" class="btn" data-do="shelf">Try again</button>' : ''}
     ${list.length ? `<div class="mine">${list.map((z) => chip('radio', 'pick', z.id, `<span dir="auto">${esc(z.title) || 'No name yet'}${z.by ? `<small>${esc(z.by)}</small>` : ''}</span><small>${plural(z.ready, 'question')}</small>`, z.id === mine.pick)).join('')}</div><p class="hint">Use a quiz with as many classes as you like. Every start is a new lesson.</p>`
@@ -224,9 +225,10 @@ function form(error = '') {
   app.innerHTML = `<form class="setup">${came && !again && builder() ? BACK : ''}
     <h1>${again ? (round ? 'Another round' : 'Change the quiz') : 'Set up the quiz'}</h1>
     ${again || lent ? '' : '<p class="lead"><a href="/class/about">How it works</a> <a href="/class/try">Try it with a pretend class</a></p>'}${still && !again ? STILL : ''}
+    ${!again && !lent && builder() && !came ? '<a class="btn create-quiz" href="/class/my#new">Make a new quiz</a>' : ''}
     ${again ? '' : `<fieldset><legend>How will the class answer?</legend><div class="ways">
-      ${card('way', wanted.way, 'join', PHONES, 'On phones or tablets', 'Students scan to join. The quickest right answers lead.')}
-      ${card('way', wanted.way, 'board', BOARD, 'Smart board only', 'Nobody needs a phone. The class guesses out loud, then you show the answer.')}</div></fieldset>`}${again || !builder() ? '' : `
+      ${card('way', wanted.way, 'join', PHONES, 'On phones or tablets', 'Scan the code to join.')}
+      ${card('way', wanted.way, 'board', BOARD, 'Smart board only', 'Answer out loud. No phones needed.')}</div></fieldset>`}${again || !builder() ? '' : `
     <fieldset><legend>Which questions?</legend><div class="ways three">
       ${card('source', mine.source, 'site', READY, 'Ready made', 'From Fortress of Muslim, by topic and age.')}
       ${card('source', mine.source, 'own', PEN, 'My own quiz', 'Questions you wrote or chose.')}

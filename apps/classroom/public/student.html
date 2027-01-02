@@ -138,6 +138,7 @@ __PIPE__
 
   // ---- joining
   var WHY = {
+    incomplete: 'Enter all six numbers from your teacher.',
     unknown: 'No class is using that code. Check the big screen and try again.',
     slow: 'Too many tries from here. Wait a few minutes, then try again.',
     closed: 'That quiz has finished. Ask your teacher for the new code.',
@@ -162,7 +163,7 @@ __PIPE__
     if (!code) input.focus();
   }
   function find(code) {
-    if (code.length !== 6) return askCode('unknown', code);
+    if (code.length !== 6) return askCode('incomplete', code);
     var b = $('.go'); if (b) { b.disabled = true; b.textContent = 'Looking...'; }
     fetch('/class/api/code/' + code).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.room) return askCode(d.error, code);
@@ -272,7 +273,9 @@ __PIPE__
     var v = view, was = drawn;
     drawn = v.phase + v.n;
     if (v.phase === 'lobby') {
-      return show(LAMP + '<h1>You\'re in, <bdi>' + esc(v.name) + '</bdi></h1><p class="sub">Look at the big screen. The quiz starts when your teacher is ready.</p>', true);
+      show(LAMP + '<h1>You\'re in, <bdi>' + esc(v.name) + '</bdi></h1><p class="sub">Class ' + esc(me.code) + ' · Waiting for your teacher to start.</p><button class="quiet" id="switchClass">Join another class</button>', true);
+      $('#switchClass').onclick = function () { location.assign('/others/classroom'); };
+      return;
     }
     if (v.phase === 'ready') {
       show(head(v) + '<div class="bar"><i></i></div>' + by(v.q) + '<h1 class="ask big" dir="auto">' + esc(v.q.prompt) + '</h1>' + arabic(v.q) + picture(v.q, true) + '<p class="note">Read it well. The answers are coming.</p>');
@@ -327,7 +330,7 @@ __PIPE__
       b.disabled = mine >= 0;
     });
     var n = $('.note');
-    if (n) n.textContent = view.choice != null ? 'Your lantern is lit. Waiting for the others.' : sent ? 'Sending...' : '';
+    if (n) n.textContent = view.choice != null ? 'Answer saved. Waiting for the others.' : sent ? 'Sending...' : '';
   }
 
   var typed = (location.pathname.match(/\/class\/(\d{6})/) || [])[1];
