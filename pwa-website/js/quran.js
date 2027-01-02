@@ -1204,7 +1204,7 @@ function renderAyah(surah, ayah) {
       ${words || `<p class="ayah-arabic${inIndopak ? ' is-indopak' : ''}" dir="rtl" lang="ar"${inIndopak ? ' aria-hidden="true"' : ''}>${arabic}</p>`}
       ${prefs.translation ? `<p class="ayah-english" lang="en">${escapeHtml(ayah.en)}</p>` : ''}
       <div class="ayah-actions">
-        <button class="ayah-action" type="button" data-play-ayah="${key}" aria-label="Play ayah ${key}">▶ Play</button>
+        <button class="ayah-action" type="button" data-play-ayah="${key}" aria-label="Play ayah ${key} and continue">▶ Play</button>
         <button class="ayah-action${faved ? ' active' : ''}" type="button" data-fav-ayah="${key}" aria-label="${faved ? 'Remove' : 'Save'} ayah ${key}">${faved ? '★' : '☆'}</button>
         <button class="ayah-action" type="button" data-copy-ayah="${key}" aria-label="Copy ayah ${key}">Copy</button>
         <button class="ayah-action" type="button" data-share-ayah="${key}" aria-label="Share ayah ${key}">Share</button>
@@ -1227,7 +1227,7 @@ function renderUtilityBar(surah, faved) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
       <button class="tool-button" type="button" data-play-surah aria-label="Play this surah from the beginning">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M9 5v14l11-7z"/></svg>
       </button>
       <button class="tool-button" type="button" data-download-audio aria-label="Download this recitation for offline listening">⬇</button>
       <button class="tool-button${faved ? ' active' : ''}" type="button" data-fav-surah="${surah.number}" aria-label="${faved ? 'Remove surah from favourites' : 'Save surah to favourites'}">${faved ? '★' : '☆'}</button>

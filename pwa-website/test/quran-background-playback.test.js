@@ -230,12 +230,15 @@ describe('the player in the background', () => {
   });
 
   it('lights the Bismillah line while it plays, then ayah 1', async () => {
-    document.body.insertAdjacentHTML('beforeend', '<div class="surah-bismillah" id="bismillah-112"></div><ol><li class="ayah" id="ayah-112-1"></li></ol>');
+    document.body.insertAdjacentHTML('beforeend', '<div class="surah-bismillah" id="bismillah-112"><button data-play-bismillah="112" aria-label="Play the Bismillah">▶ Play</button></div><ol><li class="ayah" id="ayah-112-1"><button data-play-ayah="112:1" aria-label="Play ayah 112:1">▶ Play</button></li></ol>');
     Element.prototype.scrollIntoView ??= () => {};
     await audioModule.playAyah(112, 1, { total: 4 });
     expect(document.getElementById('bismillah-112').classList.contains('is-playing')).toBe(true);
     expect(document.getElementById('quranPlayerLabel').textContent).toBe('Bismillah · Surah 112');
     await finishFile();
+    expect(document.querySelector('[data-play-bismillah]').textContent).toBe('▶ Play');
+    expect(document.querySelector('[data-play-ayah]').textContent).toBe('↻ Replay');
+    expect(document.querySelector('[data-play-ayah]').getAttribute('aria-label')).toBe('Replay ayah 112:1');
     expect(document.getElementById('bismillah-112').classList.contains('is-playing')).toBe(false);
     expect(document.getElementById('ayah-112-1').classList.contains('is-playing')).toBe(true);
     expect(document.getElementById('quranPlayerLabel').textContent).toBe('Ayah 112:1 of 4');
