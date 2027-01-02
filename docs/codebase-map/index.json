@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T15:38:40.267Z",
+  "generatedAt": "2027-01-02T03:17:25.228Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1032,7 +1032,7 @@
     },
     {
       "path": "apps/classroom/src/own.ts",
-      "lines": 177,
+      "lines": 185,
       "language": "ts",
       "exports": [
         "interface Q",
@@ -1140,7 +1140,7 @@
     },
     {
       "path": "apps/classroom/test/parts.test.ts",
-      "lines": 168,
+      "lines": 176,
       "language": "ts",
       "exports": [],
       "imports": [
@@ -1260,7 +1260,7 @@
     },
     {
       "path": "apps/classroom/public/static/common.js",
-      "lines": 136,
+      "lines": 137,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1284,7 +1284,7 @@
     },
     {
       "path": "apps/classroom/public/static/my-store.js",
-      "lines": 433,
+      "lines": 453,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1292,7 +1292,7 @@
     },
     {
       "path": "apps/classroom/public/static/my.js",
-      "lines": 1206,
+      "lines": 1253,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1308,7 +1308,7 @@
     },
     {
       "path": "apps/classroom/public/static/paste.js",
-      "lines": 148,
+      "lines": 151,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1380,7 +1380,7 @@
     },
     {
       "path": "apps/classroom/public/static/slides.js",
-      "lines": 215,
+      "lines": 221,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1404,7 +1404,7 @@
     },
     {
       "path": "apps/classroom/test/own.test.js",
-      "lines": 287,
+      "lines": 315,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1412,7 +1412,7 @@
     },
     {
       "path": "apps/classroom/test/paste.test.js",
-      "lines": 118,
+      "lines": 128,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1428,7 +1428,7 @@
     },
     {
       "path": "apps/classroom/test/room.test.js",
-      "lines": 91,
+      "lines": 120,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1436,7 +1436,7 @@
     },
     {
       "path": "apps/classroom/test/slides.test.js",
-      "lines": 75,
+      "lines": 104,
       "language": "js",
       "exports": [],
       "imports": [],

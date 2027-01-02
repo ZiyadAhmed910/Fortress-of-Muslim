@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogue, cleanSettings, pick } from '../src/bank';
+import { catalogue, cleanSettings, ownOf, pick } from '../src/bank';
 import type { Bank } from '../src/bank';
 import { listed, policyFor, sameOrigin, whoIs } from '../src/http';
 import { HOST_KEY, SHORT_KEY, newCode, newHostKey, roomIdOf, roomIdOfHost, viewKeyOf } from '../src/keys';
@@ -31,6 +31,14 @@ describe('choosing questions', () => {
         if (q.id === 'q5') expect(q.options).toEqual(['True', 'False']);
       }
     }
+  });
+  it('keeps all five choices when copying a question and shuffling for a game', () => {
+    const options = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, text: id }));
+    const five = { ...bank, questions: [question('sum', 'one', ['teen'], { options, answer: 'e' })] };
+    expect(ownOf('sum', five)).toMatchObject({ right: 'e', wrong: ['a', 'b', 'c', 'd'] });
+    const [q] = pick({ topics: [], age: 'any', count: 1 }, [], () => 0, five);
+    expect(q!.options).toHaveLength(5);
+    expect(q!.options[q!.answer]).toBe('e');
   });
   it('brings new questions before repeating any', () => {
     expect(pick({ topics: [], age: 'any', count: 2 }, ['q1', 'q3'], Math.random, bank).map((q) => q.id).sort()).toEqual(['q2', 'q5']);

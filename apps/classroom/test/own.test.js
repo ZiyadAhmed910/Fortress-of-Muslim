@@ -62,6 +62,15 @@ describe('a question', () => {
     expect([copy.ask, copy.right]).toEqual(['How many surahs are in the Quran?', '114']);
     expect(cleanQuestion(q('b', { from: 'not-one' })).from).toBe('');
   });
+  it('keeps all five unfinished options and rejects a sixth without truncating', () => {
+    const unsure = ['A', 'B', '', 'D', 'E'];
+    const draft = cleanQuestion(q('b', { right: '', slot: -1, wrong: [], unsure }));
+    expect(draft.unsure).toEqual(unsure);
+    expect(finished(draft)).toBe(false);
+    expect(() => cleanQuestion(q('b', { wrong: unsure }))).toThrow(TooLong);
+    expect(() => cleanQuestion(q('b', { unsure: [...unsure, 'F'] }))).toThrow(TooLong);
+  });
+
   it('is finished only with one right answer and one wrong', () => {
     expect(finished(q('b'))).toBe(true);
     expect(finished(q('b', { wrong: ['', '', ''] }))).toBe(false);
@@ -164,6 +173,25 @@ describe('a teacher\'s shelf', () => {
     ({ quiz, ...mine } = await site.ask('/api/my/start', { title: 'T', by: '' }));
     delete mine.status;
     return () => vi.useRealTimers();
+  });
+
+  it('preserves five choices and the marked position across devices, sharing and history', async () => {
+    const question = q('b', { right: '5', wrong: ['1', '2', '3', '4'], slot: 4 });
+    const request = { ...mine, quiz: quiz.id };
+    const result = await site.ask('/api/my/save', { ...request, ...send('b', '', question) });
+    expect(result.status).toBe(200);
+    const second = await site.ask('/api/my/read', request);
+    expect(second.quiz.qs[0]).toMatchObject({ slot: 4, right: '5', wrong: question.wrong });
+    const { share } = await site.ask('/api/my/share', { ...request, on: true });
+    expect((await site.ask('/api/shared', { share })).questions[0]).toMatchObject({ slot: 4, wrong: question.wrong });
+    const [played] = (await site.ask('/api/questions', { own: { share } })).questions;
+    expect(played.options).toHaveLength(5);
+    expect(played.options[played.answer]).toBe('5');
+    at(1);
+    await save('replacement');
+    const { versions } = await site.ask('/api/my/versions', request);
+    const restored = await site.ask('/api/my/version', { ...request, at: versions[0].at });
+    expect(restored.quiz.qs[0]).toMatchObject({ slot: 4, wrong: question.wrong });
   });
 
   it('keeps no key, only a hash of it', () => {

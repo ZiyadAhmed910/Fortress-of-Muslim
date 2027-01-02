@@ -25,7 +25,7 @@ function make(ask, answers, right) {
     return { ask: q.ask, kind: 'tf', right: YES.test(q.right) ? 'True' : 'False', all: ['True', 'False'] };
   }
   if (q.right && !all.includes(q.right)) all.unshift(q.right);
-  if (all.length > 4) q.many = true;
+  if (all.length > 5) q.many = true;
   return q;
 }
 
@@ -33,9 +33,9 @@ function make(ask, answers, right) {
 export function trouble(q) {
   if (!q.ask) return 'The question is missing.';
   if (!q.all.length) return 'No answers found. You can add them later.';
-  if (q.all.length < 2) return 'Only one answer found. Add a wrong one after adding it.';
+  if (q.all.length < 2) return 'Only one option found. Add another option.';
+  if (q.many) return 'Keep up to five options. Edit this question above.';
   if (!q.right) return 'Which answer is right? Tap it.';
-  if (q.many) return 'More than four answers. The first four are kept.';
   return '';
 }
 
@@ -72,14 +72,17 @@ export function readList(text) {
       return body.map((row) => {
         const rest = row.filter((_, i) => i > 0 && i !== col).map((c) => c.replace(STAR, ''));
         const key = (row[col] ?? '').replace(/^(answer|option)\s*/i, '').trim();
-        const nth = /^[1-4]$/.test(key) ? Number(key) - 1 : /^[a-d]$/i.test(key) ? 'abcd'.indexOf(key.toLowerCase()) : -1;
+        const nth = /^[1-5]$/.test(key) ? Number(key) - 1 : /^[a-e]$/i.test(key) ? 'abcde'.indexOf(key.toLowerCase()) : -1;
         const same = rest.find((c) => c === key) ?? rest.find((c) => c.toLowerCase() === key.toLowerCase());
         return make(row[0], rest, same ?? (nth >= 0 ? rest[nth] : key));
       });
     }
     return body.map((row) => {
       const full = row.filter(Boolean);
-      return make(full[0], full.slice(1).map((c) => c.replace(STAR, '')), full[1].replace(STAR, ''));
+      const choices = full.slice(1);
+      const marked = choices.find((c) => c !== c.replace(STAR, ''));
+      const firstIsKey = !titled || col === 1 || !/^(option )?a$/.test(top[1]);
+      return make(full[0], choices.map((c) => c.replace(STAR, '')), (marked ?? (firstIsKey ? full[1] : '')).replace(STAR, ''));
     });
   }
   // A list: a question, then its answers. A new question begins after an empty line, at a number, or

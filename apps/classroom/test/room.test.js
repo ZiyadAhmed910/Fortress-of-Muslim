@@ -14,13 +14,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function lesson() {
+async function lesson(own) {
   const ctx = { storage: storage(), setWebSocketAutoResponse() {}, getWebSockets: () => [] };
   const room = new Room(ctx, { DIRECTORY: { getByName: () => ({ release() {} }) } });
   const key = newHostKey();
   const id = await roomIdOfHost(key);
   const door = { code: '123456', pass: 'test-pass' };
-  const open = () => room.open(id, door.code, door.pass, cleanSettings({ secs: 45 }), []);
+  const open = () => room.open(id, door.code, door.pass, cleanSettings({ secs: 45 }), [], own);
   await open();
   const post = async (body) => (await room.fetch(new Request(`https://class.test/class/live/${id}/poll`, {
     method: 'POST', body: JSON.stringify(body),
@@ -87,4 +87,33 @@ it('rejects a cancelled ticket, a second scan and a remote from a previous lesso
   await open();
   const stale = await connect({ t: 'remote', token });
   expect((await stale.hear())[0].why).toBe('used');
+});
+
+it('scores E, rejects a sixth choice and reports the result to the screen and paired phone', async () => {
+  const options = ['1', '2', '3', '4', '5'];
+  const questions = [{ id: 'sum', prompt: '2 + 3?', own: true, options, answer: 4, explain: '' }];
+  const { host, connect, join, next } = await lesson({ title: 'Sums', own: 'all', extra: 0, questions });
+  const ticket = 'abcdefghijkmnpqrstuv';
+  await host.say({ t: 'offer', ticket });
+  const phone = await connect({ t: 'borrow', ticket });
+  const [{ number }] = await phone.hear();
+  await host.say({ t: 'lend', ticket, number });
+  const screen = await connect({ t: 'screen', code: '123456', pass: 'test-pass' });
+  const pupil = await join('Amina');
+  await next();
+  for (const client of [pupil, screen]) {
+    const open = (await client.hear()).at(-1);
+    expect(open.q.options).toEqual(options);
+    expect(open.q).not.toHaveProperty('answer');
+  }
+  expect((await phone.hear()).at(-1).q).toMatchObject({ options, answer: 4 });
+  await pupil.say({ t: 'answer', n: 1, choice: 5 });
+  await pupil.say({ t: 'answer', n: 1, choice: 4 });
+  expect((await pupil.hear()).at(-1)).toMatchObject({ phase: 'closed', choice: 4, correct: 1, points: 100 });
+  for (const client of [host, phone, screen]) {
+    expect((await client.hear()).at(-1)).toMatchObject({ counts: [0, 0, 0, 0, 1], q: { answer: 4 } });
+  }
+  vi.setSystemTime(Date.now() + 1000);
+  await phone.say({ t: 'next', from: 'closed:0' });
+  expect((await host.hear()).at(-1)).toMatchObject({ phase: 'final', share: 100, review: [{ answer: '5', right: 1 }] });
 });

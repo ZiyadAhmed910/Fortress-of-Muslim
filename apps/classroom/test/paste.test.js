@@ -59,6 +59,7 @@ describe('pasting a list of questions', () => {
 
   it('reads Excel cells with a header, and with a column for the right answer', () => {
     expect(brief(lines('Question\tRight answer\tWrong\tWrong', 'Which hand?\tRight\tLeft\tBoth'))).toEqual([['Which hand?', ['Right', 'Left', 'Both'], 'Right']]);
+    expect(readList(lines("Question\tA\tB", "One?\tx\ty"))[0].right).toBe("");
     expect(readList(lines('Question\tA\tB\tC\tCorrect', 'One?\tx\ty\tz\tB', 'Two?\tx\ty\tz\t3', 'Three?\tx\ty\tz\tx')).map((q) => q.right)).toEqual(['y', 'z', 'x']);
   });
 
@@ -109,9 +110,18 @@ describe('pasting a list of questions', () => {
     expect(brief(lines('1. Which?', 'a) One', 'b) Two', '2. What?', 'a) Three', 'b) Four', '', 'Answer key', '1. b', '2. a')).map((q) => q[2])).toEqual(['Two', 'Three']);
   });
 
+  it('keeps option E in text and spreadsheets, in input order', () => {
+    const options = ['One', 'Two', 'Three', 'Four', 'Five'];
+    for (const text of [lines('Which?', 'a) One', 'b) Two', 'c) Three', 'd) Four', 'e) Five *'),
+      ...['5', 'E'].map((key) => lines('Question\tA\tB\tC\tD\tE\tCorrect', ['Which?', ...options, key].join('\t')))]) {
+      expect(brief(text)).toEqual([['Which?', options, 'Five']]);
+      expect(trouble(readList(text)[0])).toBe('');
+    }
+  });
+
   it('says what is missing', () => {
     expect(trouble(readList('Only a question?')[0])).toMatch(/No answers/);
-    expect(trouble(readList(lines('One?', '* a', 'b', 'c', 'd', 'e'))[0])).toMatch(/first four/);
+    expect(trouble(readList(lines('One?', '* a', 'b', 'c', 'd', 'e', 'f'))[0])).toMatch(/five options/);
     expect(readList('  \n ')).toEqual([]);
   });
 });

@@ -16,10 +16,11 @@ const SHAPES = [
   ['#93482a', '<path d="M10 97V48C10 24 38 22 50 3C62 22 90 24 90 48V97Z"/>'],
   ['#5a4889', '<circle cx="50" cy="50" r="46"/>'],
   ['#7d6015', '<path d="M50 3L92 26V74L50 97 8 74V26Z"/>'],
+  ['#26578d', '<rect x="6" y="6" width="88" height="88" rx="10"/>'],
 ];
 /** The letter on an answer's badge, for screen readers: the badge itself is a picture. */
-export const letter = (i) => `<b class="sr">${'ABCD'[i]}.</b>`;
-export const badge = (i) => `<svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><g fill="${SHAPES[i][0]}">${SHAPES[i][1]}</g><text x="50" y="${i === 1 ? 74 : 66}" text-anchor="middle" font-size="${i ? 46 : 42}" font-weight="800" fill="#fff">${'ABCD'[i]}</text></svg>`;
+export const letter = (i) => `<b class="sr">${'ABCDE'[i]}.</b>`;
+export const badge = (i) => `<svg class="badge" viewBox="0 0 100 100" aria-hidden="true"><g fill="${SHAPES[i][0]}">${SHAPES[i][1]}</g><text x="50" y="${i === 1 ? 74 : 66}" text-anchor="middle" font-size="${i ? 46 : 42}" font-weight="800" fill="#fff">${'ABCDE'[i]}</text></svg>`;
 
 export const lantern = (cls = '') => `<svg class="lantern ${cls}" viewBox="0 0 60 80" aria-hidden="true"><path class="l-hang" d="M30 1V11"/><path class="l-cap" d="M17 24C19 16 27 16 30 11C33 16 41 16 43 24Z"/><path class="l-glass" d="M17 24H43L50 36V58L43 69H17L10 58V36Z"/><path class="l-bars" d="M22 36V58M38 36V58"/><path class="l-flame" d="M30 35C37 45 39 50 36 56C34 61 26 61 24 56C21 50 27 46 30 35Z"/><path class="l-cap" d="M20 69H40L38 76H22Z"/></svg>`;
 

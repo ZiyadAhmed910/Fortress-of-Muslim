@@ -14,7 +14,7 @@ const GLOW = 'FFF0C5';
 const CREAM = 'FBF4E3';
 const INK = '12292E';
 const SOFT = 'B4D0CC';
-const BADGES = [['star8', '1C6B68'], ['round2SameRect', '93482A'], ['ellipse', '5A4889'], ['hexagon', '7D6015']];
+const BADGES = [['star8', '1C6B68'], ['round2SameRect', '93482A'], ['ellipse', '5A4889'], ['hexagon', '7D6015'], ['roundRect', '26578D']];
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
@@ -59,16 +59,22 @@ function questionSlide(q, n, total, answered) {
   if (q.arabic) add(shape, 'Arabic', { x: 0.6, y: 1.95, w: width, h: 1.15 }, { text: [{ text: q.arabic, size: q.arabic.length > 220 ? 18 : q.arabic.length > 120 ? 24 : q.arabic.length > 60 ? 32 : 44, color: GLOW, align: 'ctr', arabic: true }], inset: [0, 0, 0, 0] });
   if (q.arabic && q.ref) add(shape, 'Where it is from', { x: 0.6, y: 3.05, w: width, h: 0.27 }, { text: [{ text: `Quran ${q.ref}`, size: 12, color: SOFT, align: 'ctr' }], inset: [0, 0, 0, 0] });
   if (q.image) add(picture, q.image.alt, { x: W - 3.35, y: 0.4, w: 2.75, h: 2.75 });
+  // Keep the same space above the explanation. E fills the last row on its own.
+  const five = q.options.length === 5;
+  const badge = five ? 0.58 : 0.75;
   q.options.forEach((text, i) => {
-    const box = { x: i % 2 ? 6.78 : 0.6, y: i < 2 ? 3.35 : 4.8, w: 5.95, h: 1.25 };
+    const box = {
+      x: i % 2 ? 6.78 : 0.6, y: 3.35 + Math.floor(i / 2) * (five ? 0.95 : 1.45),
+      w: i === 4 ? W - 1.2 : 5.95, h: five ? 0.8 : 1.25,
+    };
     const right = answered && i === q.answer;
     const color = !answered ? CREAM : right ? GOLD : '7F918F';
-    add(shape, `Answer ${'ABCD'[i]}`, box, {
-      geom: 'roundRect', color, line: right ? GLOW : null, lineWidth: 6, inset: [1.2, 0.05, 0.2, 0.05],
-      text: [{ text, size: text.length > 42 ? 20 : 26, color: INK, bold: true, own }],
+    add(shape, `Answer ${'ABCDE'[i]}`, box, {
+      geom: 'roundRect', color, line: right ? GLOW : null, lineWidth: 6, inset: [five ? 0.9 : 1.2, 0.05, 0.2, 0.05],
+      text: [{ text, size: five ? (text.length > 30 ? 16 : 21) : text.length > 42 ? 20 : 26, color: INK, bold: true, own }],
     });
     const [geom, tint] = BADGES[i];
-    add(shape, `Letter ${'ABCD'[i]}`, { x: box.x + 0.25, y: box.y + 0.25, w: 0.75, h: 0.75 }, { geom, color: tint, inset: [0, 0, 0, 0], text: [{ text: 'ABCD'[i], size: 20, color: 'FFFFFF', bold: true, align: 'ctr' }] });
+    add(shape, `Letter ${'ABCDE'[i]}`, { x: box.x + (five ? 0.15 : 0.25), y: box.y + (box.h - badge) / 2, w: badge, h: badge }, { geom, color: tint, inset: [0, 0, 0, 0], text: [{ text: 'ABCDE'[i], size: five ? 16 : 20, color: 'FFFFFF', bold: true, align: 'ctr' }] });
   });
   if (answered && (q.explain || q.source)) {
     add(shape, 'Good to know', { x: 0.6, y: 6.2, w: W - 1.2, h: 1.05 }, {

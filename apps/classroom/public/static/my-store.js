@@ -11,30 +11,50 @@ export const copyOf = (value) => JSON.parse(JSON.stringify(value));
 
 export const question = (fields = {}) => ({ kind: 'choice', ask: '', ar: '', ref: '', right: '', wrong: ['', '', ''], unsure: null, note: '', long: false, from: '', ...fields, id: some(8), r: 0, twin: false });
 
+// Old saves padded wrong answers to three. Only the new editor records the
+// position of the marked option, including an empty box still being typed.
+export function optionsOf(x) {
+  const marked = x.slot ?? (x.unsure || !x.right ? -1 : 0);
+  const options = x.unsure ? [...x.unsure] : x.slot == null ? x.wrong.filter(Boolean) : [...x.wrong];
+  if (marked >= 0) options.splice(marked, 0, x.right);
+  while (options.length < 2) options.push('');
+  return { options, marked };
+}
+
+export function answersOf(options, slot) {
+  if (slot < 0) return { slot: -1, right: '', wrong: [], unsure: options };
+  return { slot, right: options[slot], wrong: options.filter((_, i) => i !== slot), unsure: null };
+}
+
+export function optionIssue(x) {
+  const { options, marked } = optionsOf(x);
+  if (marked < 0) return 'Choose the correct option.';
+  const all = options.map(trim);
+  if (all.includes('')) return 'Fill in each option or remove the empty one.';
+  return new Set(all).size < all.length ? 'Two options are the same. Change one.' : '';
+}
+
 /** What a question still needs before a class can see it, or an empty string. */
 export function needs(x) {
   if (x.from) return '';
   if (!x.ask.trim()) return 'Needs a question';
   if (x.kind === 'tf') return x.right ? '' : 'Needs True or False chosen';
-  if (x.unsure) return 'Which answer is right?';
-  if (!x.right.trim()) return 'Needs the right answer';
-  if (!x.wrong.some((w) => w.trim())) return 'Needs a wrong answer';
-  const all = [x.right, ...x.wrong].map(trim).filter(Boolean); // "Co" and "CO" are two different things
-  return new Set(all).size < all.length ? 'Two answers are the same' : '';
+  return optionIssue(x);
+
 }
-export const blank = (x) => !x.from && !x.ask.trim() && !x.unsure && !x.right.trim() && !x.wrong.some((w) => w.trim()) && !x.ar.trim() && !x.note.trim();
+export const blank = (x) => !x.from && !x.ask.trim() && !x.unsure?.some((w) => w.trim()) && !x.right.trim() && !x.wrong.some((w) => w.trim()) && !x.ar.trim() && !x.note.trim();
 export const ready = (quiz) => quiz.qs.filter((x) => !needs(x));
 
 /** The server may leave out what is empty. */
-const whole = (x) => ({ ...question(), ...x, ar: x.ar ?? '', ref: x.ref ?? '', from: x.from ?? '', note: x.note ?? '', right: x.right ?? '', wrong: [...(x.wrong ?? []), '', '', ''].slice(0, 3), unsure: x.unsure?.length ? x.unsure : null, long: Boolean(x.long), twin: Boolean(x.twin) });
+const whole = (x) => ({ ...question(), ...x, ar: x.ar ?? '', ref: x.ref ?? '', from: x.from ?? '', note: x.note ?? '', right: x.right ?? '', wrong: x.wrong ?? [], unsure: x.unsure?.length ? x.unsure : null, long: Boolean(x.long), twin: Boolean(x.twin) });
 const wholeQuiz = (z) => ({ ...z, title: z.title ?? '', by: z.by ?? '', qs: (z.qs ?? []).map(whole) });
 
 const trim = (text) => text.replace(/[ \t]+/g, ' ').trim();
 const words = (x) => JSON.stringify(x.from ? [x.from, x.long, x.twin]
-  : [x.kind, trim(x.ask), trim(x.ar), x.ref, trim(x.right), x.wrong.map(trim), x.unsure?.map(trim) ?? null, trim(x.note), x.long, x.twin]);
+  : [x.kind, trim(x.ask), trim(x.ar), x.ref, trim(x.right), x.wrong.map(trim), x.unsure?.map(trim) ?? null, trim(x.note), x.long, x.twin, x.slot]);
 const same = (a, b) => words(a) === words(b);
 /** A question as it is sent. One from the site keeps its words there, and a few of its notes are longer than ours may be. */
-const outgoing = ({ id, r, kind, ask: asks, ar, ref, right, wrong, unsure, note, long, from, twin }) => ({ id, r, kind, ask: asks, ar, ref, right, wrong, unsure, note: from && note.length > MAX.note ? '' : note, long, from, twin });
+const outgoing = ({ id, r, kind, ask: asks, ar, ref, right, wrong, unsure, slot, note, long, from, twin }) => ({ id, r, kind, ask: asks, ar, ref, right, wrong, unsure, slot, note: from && note.length > MAX.note ? '' : note, long, from, twin });
 
 // ---------------------------------------------------------------- kept in this browser
 

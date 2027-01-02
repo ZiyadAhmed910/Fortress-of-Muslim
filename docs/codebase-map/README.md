@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-01T15:38:40.267Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-02T03:17:25.228Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -145,13 +145,13 @@ Not all of these are bugs; verify before assuming.
 | `apps/auth/test/security.test.ts` | ts | 43 |  |  |
 | `apps/auth/test/webhooks.test.ts` | ts | 195 |  |  |
 | `apps/classroom/public/static/board.js` | js | 145 |  |  |
-| `apps/classroom/public/static/common.js` | js | 136 |  |  |
+| `apps/classroom/public/static/common.js` | js | 137 |  |  |
 | `apps/classroom/public/static/my-board.js` | js | 38 |  |  |
 | `apps/classroom/public/static/my-sets.js` | js | 45 |  |  |
-| `apps/classroom/public/static/my-store.js` | js | 433 |  |  |
-| `apps/classroom/public/static/my.js` | js | 1206 |  |  |
+| `apps/classroom/public/static/my-store.js` | js | 453 |  |  |
+| `apps/classroom/public/static/my.js` | js | 1253 |  |  |
 | `apps/classroom/public/static/own-store.js` | js | 59 |  |  |
-| `apps/classroom/public/static/paste.js` | js | 148 |  |  |
+| `apps/classroom/public/static/paste.js` | js | 151 |  |  |
 | `apps/classroom/public/static/pipe.js` | js | 66 |  |  |
 | `apps/classroom/public/static/powerpoint.js` | js | 63 |  |  |
 | `apps/classroom/public/static/pretend.js` | js | 46 |  |  |
@@ -160,7 +160,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen-view.js` | js | 153 |  |  |
 | `apps/classroom/public/static/screen.js` | js | 68 |  |  |
 | `apps/classroom/public/static/sizes.js` | js | 42 |  |  |
-| `apps/classroom/public/static/slides.js` | js | 215 |  |  |
+| `apps/classroom/public/static/slides.js` | js | 221 |  |  |
 | `apps/classroom/public/static/teach.js` | js | 697 |  |  |
 | `apps/classroom/public/static/try.js` | js | 18 |  |  |
 | `apps/classroom/src/bank.ts` | ts | 124 |  | interface Bank, function shuffle, const optionText, function catalogue, function pick, function ownOf, +1 more |
@@ -173,18 +173,18 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/src/keys.ts` | ts | 40 |  | const ALPHABET, const HOST_KEY, const SHORT_KEY, function newHostKey, const viewKeyOf, const roomIdOf, +3 more |
 | `apps/classroom/src/my.ts` | ts | 192 |  | const SHELF, const refuse, function mine, function lessonFrom |
 | `apps/classroom/src/names.ts` | ts | 40 |  | const MAX_NAME, function cleanName, const nameKey, const nameCore, function friendlyName |
-| `apps/classroom/src/own.ts` | ts | 177 |  | interface Q, interface Sheet, interface Patch, const MAX, const newId, class TooLong, +12 more |
+| `apps/classroom/src/own.ts` | ts | 185 |  | interface Q, interface Sheet, interface Patch, const MAX, const newId, class TooLong, +12 more |
 | `apps/classroom/src/powerpoint.ts` | ts | 47 |  | function manifestFor, const powerpointManifest |
 | `apps/classroom/src/room.ts` | ts | 550 |  | class Room |
 | `apps/classroom/src/rude.ts` | ts | 72 |  | function plain, function isRude, function hasSwearing |
 | `apps/classroom/src/shelf.ts` | ts | 361 |  | type No, interface Card, interface Quiz, function hashOf, class Shelf |
 | `apps/classroom/test/game.test.ts` | ts | 97 |  |  |
-| `apps/classroom/test/own.test.js` | js | 287 |  |  |
-| `apps/classroom/test/parts.test.ts` | ts | 168 |  |  |
-| `apps/classroom/test/paste.test.js` | js | 118 |  |  |
+| `apps/classroom/test/own.test.js` | js | 315 |  |  |
+| `apps/classroom/test/parts.test.ts` | ts | 176 |  |  |
+| `apps/classroom/test/paste.test.js` | js | 128 |  |  |
 | `apps/classroom/test/qr.test.js` | js | 26 |  |  |
-| `apps/classroom/test/room.test.js` | js | 91 |  |  |
-| `apps/classroom/test/slides.test.js` | js | 75 |  |  |
+| `apps/classroom/test/room.test.js` | js | 120 |  |  |
+| `apps/classroom/test/slides.test.js` | js | 104 |  |  |
 | `apps/classroom/test/workers.js` | js | 43 |  |  |
 | `apps/classroom/vitest.config.js` | js | 6 |  |  |
 | `apps/developers/public/app.js` | js | 63 |  |  |

@@ -249,6 +249,12 @@ h1,h2,p{margin:0}
 }
 /* On the answer page leave room for the counts beside longer choices. */
 @media (aspect-ratio > 1/1){
+  /* With three rows of answers, give E the whole last row. */
+  .opts:has(.opt:nth-child(5)){gap:1rem 1.5rem}
+  .opt:nth-child(5){grid-column:1/-1}
+  .opts:has(.opt:nth-child(5)) .opt{padding:.4rem 1.2rem;gap:1rem;font-size:2.25rem}
+  .opts:has(.opt:nth-child(5)) .opt.long{font-size:1.7rem}
+  .opts:has(.opt:nth-child(5)) :is(.badge,.mark2){width:4rem;height:4rem}
   .askrow:has(.pic) .pic{width:15rem}
   .askrow:has(.pic)+.opts .opt:has(em){gap:1rem;font-size:2.35rem;padding:.65rem 1.25rem}
   .askrow:has(.pic)+.opts .opt:has(em) .badge{width:5rem;height:5rem}

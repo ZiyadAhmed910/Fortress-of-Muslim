@@ -14,6 +14,8 @@ export interface Q {
   ask: string;
   ar: string;
   ref: string;
+  /** Original position in the editor, -1 until chosen. Absent on legacy questions. */
+  slot?: number;
   right: string;
   wrong: string[];
   unsure: string[] | null;
@@ -59,12 +61,17 @@ export function cleanQuestion(input: unknown): Q | null {
   const ref = typeof x.ref === 'string' && /^\d{1,3}:\d{1,3}$/.test(x.ref) ? x.ref : '';
   const ar = text(x.ar, ref ? MAX.ayah : MAX.ar);
   const tf = x.kind === 'tf';
-  const unsure = tf ? [] : list(x.unsure, 4).map((t) => text(t, MAX.answer)).filter(Boolean);
+  if (!tf && ((Array.isArray(x.wrong) && x.wrong.length > 4) || (Array.isArray(x.unsure) && x.unsure.length > 5))) throw new TooLong();
+  const wrong = tf ? ['', '', ''] : list(x.wrong, 4).map((t) => text(t, MAX.answer));
+  const unsure = tf ? [] : list(x.unsure, 5).map((t) => text(t, MAX.answer));
+  const slot = tf ? undefined : x.slot;
+  if (slot !== undefined && (typeof slot !== 'number' || !Number.isInteger(slot)
+    || (slot === -1 ? unsure.length < 2 || wrong.length || x.right : slot < 0 || slot > wrong.length || unsure.length || !wrong.length))) return null;
   const right = text(x.right, MAX.answer);
   return {
     ...same, kind: tf ? 'tf' : 'choice', ask: text(x.ask, MAX.ask), ar, ref: ar ? ref : '',
     right: tf && right !== 'True' && right !== 'False' ? '' : right,
-    wrong: tf ? ['', '', ''] : [...list(x.wrong, 3).map((t) => text(t, MAX.answer)), '', '', ''].slice(0, 3),
+    wrong, ...(typeof slot === 'number' ? { slot } : {}),
     unsure: unsure.length ? unsure : null, note: text(x.note, MAX.note), from: '',
   };
 }
@@ -80,12 +87,13 @@ export function finished(q: Q): boolean {
   if (q.from) return true;
   if (!q.ask || q.unsure || !q.right) return false;
   if (q.kind === 'tf') return true;
+  if (q.wrong.length > 4 || (q.slot !== undefined && q.wrong.includes(''))) return false;
   const answers = [q.right, ...q.wrong.filter(Boolean)];
   return answers.length > 1 && new Set(answers).size === answers.length;
 }
 
 const words = ({ id: _id, r: _r, ...rest }: Q) => JSON.stringify(rest.from ? [rest.from, rest.long, rest.twin]
-  : [rest.kind, rest.ask, rest.ar, rest.ref, rest.right, rest.wrong, rest.unsure, rest.note, rest.long, rest.twin]);
+  : [rest.kind, rest.ask, rest.ar, rest.ref, rest.right, rest.wrong, rest.unsure, rest.note, rest.long, rest.twin, rest.slot]);
 
 /**
  * Puts a save into the quiz as it now stands. A question changed on two devices keeps both versions; one

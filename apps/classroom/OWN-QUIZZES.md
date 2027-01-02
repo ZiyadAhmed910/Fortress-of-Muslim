@@ -53,13 +53,21 @@ only). `/questions` then also answers `title`. `/catalogue` says `own: true` whe
 ```
 Card  { id, title, by, count, ready, changed, classes, share, paused, gone }
 Quiz  { id, title, by, rev, changed, share, paused, qs: Q[] }
-Q     { id, r, kind: 'choice' | 'tf', ask, ar, ref, right, wrong: [3 texts], unsure, note, long, from, twin }
+Q     { id, r, kind: 'choice' | 'tf', ask, ar, ref, right, wrong: [up to 4 texts], slot?, unsure, note, long, from, twin }
 ```
 
 - `ready` counts the finished questions, `gone` is when it was deleted (null if it was not), `share` is
   the 20 letters or null, `classes` is how many lessons were started.
 - `id` of a question is made by the page: 8 letters. `r` is the revision the server gave it; 0 for a new one.
-- `right` is `'True'` or `'False'` for `tf`. `unsure` is null, or up to four pasted answers with none marked.
+- `right` is `'True'` or `'False'` for `tf`. `unsure` is null, or up to five options with none marked.
+- Pick an answer starts with two rows. Add up to five, mark exactly one correct, or remove down to two.
+  Removing the marked row clears the choice. Enter moves to the next box. A draft can keep empty rows.
+  New choices store the zero-based position of the correct answer in `slot`. Insert `right` there among
+  `wrong` to recover editing order. With `slot: -1`, `unsure` holds the ordered draft. Older questions
+  omit `slot` and keep the original right-first interpretation, ignoring blank padding.
+- Text paste accepts a star or answer key through E. In a spreadsheet, put the correct answer first
+  or use a Correct column after the options with an answer, A–E or 1–5. Oversized questions stay
+  in the paste box. Live classes still shuffle the choices. The fifth choice uses E.
 - `ref` is `'108:1'` when `ar` was copied from the site's Quran; the page does not let that text be typed over.
 - `from` is the id of a ready question copied unchanged, whose words then always come from the bank
   (`/data/others/quiz/questions.json`). Any change clears it.
