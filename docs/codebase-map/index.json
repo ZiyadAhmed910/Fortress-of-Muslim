@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:17:25.228Z",
+  "generatedAt": "2027-01-02T03:30:49.773Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1292,7 +1292,7 @@
     },
     {
       "path": "apps/classroom/public/static/my.js",
-      "lines": 1253,
+      "lines": 1255,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1388,7 +1388,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 697,
+      "lines": 699,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -7145,6 +7145,7 @@
       "kind": "unknown",
       "definedIn": [],
       "referencedBy": [
+        "apps/classroom/public/static/my.js",
         "apps/classroom/src/index.ts"
       ]
     },

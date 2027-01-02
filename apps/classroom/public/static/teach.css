@@ -200,3 +200,11 @@ dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1r
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.bar i{transition:none}}
 .setup p a{color:var(--gold);font-weight:650}
 .boarding{overflow:hidden}
+.setup .create-quiz{margin-bottom:1rem}
+.setup input{scroll-margin-block:4rem 9rem}
+@media(max-width:600px){
+  .setup .lead{margin-bottom:.75rem}
+  .setup .ways.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .setup .ways.three .way>span{padding:.55rem .25rem;font-size:.94rem;text-align:center}
+  .setup .ways.three svg{display:none}
+}

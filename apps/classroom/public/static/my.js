@@ -425,11 +425,11 @@ function choiceFields(x) {
   const { options, marked } = store.optionsOf(x);
   const issue = store.optionIssue(x);
   return `<div class="field choices" role="group" aria-label="Options" aria-describedby="optionHint">
-    <span>Options <i>${options.length} of 5</i></span>
+    <span>Options <i>Up to 5</i></span>
     <p id="optionHint" class="small ${S.tried && issue ? 'warn' : 'soft'}" role="status">${marked < 0 || S.tried ? issue : ''}</p>
     ${options.map((text, i) => `<div class="choice">
       <input class="in" id="option${i}" data-option="${i}" aria-label="Option ${i + 1}" placeholder="Option ${i + 1}" value="${esc(text)}" maxlength="${MAX.answer}" dir="auto" autocomplete="off" enterkeyhint="next">
-      <button type="button" data-mark="${i}" aria-pressed="${marked === i}" aria-label="Mark option ${i + 1} correct">${marked === i ? '✓ Correct' : '○ Mark'}</button>
+      <button type="button" data-mark="${i}" aria-pressed="${marked === i}" aria-label="Mark option ${i + 1} correct">${marked === i ? '✓ Correct' : '○ Correct?'}</button>
       ${options.length > 2 ? `<button type="button" data-remove-option="${i}" aria-label="Remove option ${i + 1}">×</button>` : ''}
     </div>`).join('')}
     ${options.length < 5 ? '<button class="btn" type="button" data-add-option>+ Add option</button>' : ''}
@@ -782,17 +782,17 @@ function printCard() {
   store.owe(false);
 }
 
-function keepSheet(title = 'Keep your private link') {
-  open(`<h2>${title}</h2><p>Put it where you will find it again. Treat it like a house key: whoever has it can change your quizzes.</p><span class="linkbox">${esc(privateLink())}</span>
+function keepSheet(title = 'Keep your private link', firstTime = false) {
+  const actions = firstTime ? `${schoolBox()}<div class="continue-link"><button class="go" data-do="later">Saved, continue</button><button class="btn" data-do="later">Later</button></div>` : '';
+  open(`<h2>${title}</h2><p>Keep this private. Anyone with it can edit your quizzes. Students join with a different code.</p><details><summary>Show private link</summary><span class="linkbox">${esc(privateLink())}</span></details>
     <div class="items"><button class="item" data-copy="mine"><b>Copy the link</b><small>Paste it into your notes</small></button><button class="item" data-send="mine"><b>Send it to myself</b><small>Opens your own WhatsApp or email. We never see the address.</small></button>${item('print', 'Print a card', 'With the link and a QR code, for your desk drawer')}</div>
-    <h3>If something goes wrong</h3><div class="items">${item('lost', 'I lost my link', 'How to get back in')}${item('leaked', 'Someone else has my link', 'Get a new one, and the old one can change nothing')}</div>`);
+    ${actions}<h3>If something goes wrong</h3><div class="items">${item('lost', 'I lost my link', 'How to get back in')}${item('leaked', 'Someone else has my link', 'Get a new one, and the old one can change nothing')}</div>`);
 }
 /** Once, after the first quiz: the link is the only way back in, so it comes before anything else. */
 function linkFirst(next) {
   if (!store.owed() || !(book() ? ready(quiz()).length : true)) { next(); return; }
   S.after = next;
-  keepSheet('One thing first: keep your link');
-  sheet.insertAdjacentHTML('beforeend', `${schoolBox()}<button class="go full" data-do="later">I have kept it, carry on</button><button class="btn full" data-do="later">Later</button>`);
+  keepSheet('Save your teacher link', true);
 }
 
 async function use(name, button) {
@@ -1248,5 +1248,7 @@ else {
   const mine = fromAddress();
   let words = null;
   try { words = sessionStorage.getItem('classSay'); sessionStorage.removeItem('classSay'); } catch { /* nothing to say */ }
-  (mine ? arrive(mine) : draw()).then(() => { if (words) say(words); return store.resume(); }).then(() => { if (S.view === 'list' && !sheet.open) again(); });
+  const openingCode = !mine && location.hash === '#enter';
+  if (openingCode) over(location.pathname);
+  (mine ? arrive(mine) : draw()).then(() => { if (openingCode) enter(); if (words) say(words); return store.resume(); }).then(() => { if (S.view === 'list' && !sheet.open) again(); });
 }
