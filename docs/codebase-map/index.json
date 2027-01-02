@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:45:54.691Z",
+  "generatedAt": "2027-01-02T03:50:45.574Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1996,7 +1996,7 @@
     },
     {
       "path": "pwa-website/js/others/tajweed.js",
-      "lines": 480,
+      "lines": 484,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -2380,7 +2380,7 @@
     },
     {
       "path": "pwa-website/test/others-tajweed.test.js",
-      "lines": 233,
+      "lines": 237,
       "language": "js",
       "exports": [],
       "imports": [],

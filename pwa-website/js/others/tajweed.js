@@ -319,16 +319,20 @@ export async function mount(root, ctx) {
         <div class="tjg-top"><div class="o-progress" style="--value:${(at / questions.length) * 100}%"></div><span>${at + 1} of ${questions.length}</span></div>
         <h2 class="tjg-ask" tabindex="-1">${escapeHtml(question.prompt)}</h2>
         ${question.note ? `<p class="tjg-asknote">${escapeHtml(question.note)}</p>` : ''}
-        ${lesson && !question.find ? `<details class="tjg-help"><summary>Compare the rules</summary>
-          ${question.options.map((option) => `<p><strong>${escapeHtml(option.text)}</strong> · ${escapeHtml(lessonById.get(option.id).short)}</p>`).join('')}
-        </details>` : ''}
         ${question.find
           ? `<div class="tjg-page tjg-search" dir="rtl" lang="ar" ${wide(words.join(' '))}>${words.map((word, i) => `<button type="button" data-word-at="${i}" aria-pressed="false">${escapeHtml(word)}</button>`).join(' ')}</div>
              <button class="o-button tjg-check" type="button" disabled>Check</button>`
           : `<div class="tjg-page tjg-shown"><p class="tjg-big" lang="ar" dir="rtl" ${wideOf(question.example)}>${exampleHtml(question.example, target, { shown: false })}</p>${markedHtml(question.example)}</div>
-             <div class="tjg-options">${question.options.map((option, i) => `<button type="button" data-option="${escapeHtml(option.id)}"><span class="tjg-key" aria-hidden="true">${'ABCD'[i]}</span><span><strong>${escapeHtml(option.text)}</strong>${option.small ? `<small>${escapeHtml(option.small)}</small>` : ''}</span><span class="tjg-mark"></span></button>`).join('')}</div>`}
+             ${lesson ? '<button type="button" class="o-button is-quiet tjg-help" aria-pressed="false">Compare the rules</button>' : ''}
+             <div class="tjg-options">${question.options.map((option, i) => `<button type="button" data-option="${escapeHtml(option.id)}"><span class="tjg-key" aria-hidden="true">${'ABCD'[i]}</span><span><strong>${escapeHtml(option.text)}</strong>${option.small ? `<small>${escapeHtml(option.small)}</small>` : ''}${lesson ? `<small class="tjg-definition" hidden>${escapeHtml(lessonById.get(option.id).short)}</small>` : ''}</span><span class="tjg-mark"></span></button>`).join('')}</div>`}
         <div class="tjg-sheet" role="status" hidden></div>
       </div>`, { title, subtitle: 'Practice', next: { keys: question.find ? null : (n) => question.options[n] && answer(question.options[n].id) } });
+      const help = $('.tjg-help');
+      help?.addEventListener('click', () => {
+        const showRules = help.getAttribute('aria-pressed') !== 'true';
+        help.setAttribute('aria-pressed', String(showRules));
+        root.querySelectorAll('.tjg-definition').forEach((line) => { line.hidden = !showRules; });
+      });
       // The sound is offered with the answer, so there is time to fetch it, and the next question's.
       getReady({ others: [question, questions[at + 1]].filter(Boolean).map((each) => each.find ?? each.example) });
       if (at) $('.tjg-ask').focus({ preventScroll: true });
