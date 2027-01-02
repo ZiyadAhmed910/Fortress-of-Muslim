@@ -195,7 +195,7 @@ dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1r
   .results .start .go,.results .start .btn{width:100%}
   dialog{padding:1.2rem 1.1rem}
 }
-@media (max-width:360px){.ways,.ways.three{grid-template-columns:1fr}.way svg{display:none}}
+@media (max-width:600px){.way svg{display:none}.ways{gap:.5rem}.way>span{padding:.65rem}}
 @media (max-width:860px){.live{grid-template-columns:1fr}.people ul{max-height:none}.stagebox{min-height:0}.keys{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.bar i{transition:none}}
 .setup p a{color:var(--gold);font-weight:650}

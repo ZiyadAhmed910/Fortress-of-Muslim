@@ -227,8 +227,8 @@ function form(error = '') {
     ${again || lent ? '' : '<p class="lead"><a href="/class/about">How it works</a> <a href="/class/try">Try it with a pretend class</a></p>'}${still && !again ? STILL : ''}
     ${!again && !lent && builder() && !came ? '<a class="btn create-quiz" href="/class/my#new">Make a new quiz</a>' : ''}
     ${again ? '' : `<fieldset><legend>How will the class answer?</legend><div class="ways">
-      ${card('way', wanted.way, 'join', PHONES, 'On phones or tablets', 'Students scan to join. The quickest right answers lead.')}
-      ${card('way', wanted.way, 'board', BOARD, 'Smart board only', 'Nobody needs a phone. The class guesses out loud, then you show the answer.')}</div></fieldset>`}${again || !builder() ? '' : `
+      ${card('way', wanted.way, 'join', PHONES, 'On phones or tablets', 'Scan the code to join.')}
+      ${card('way', wanted.way, 'board', BOARD, 'Smart board only', 'Answer out loud. No phones needed.')}</div></fieldset>`}${again || !builder() ? '' : `
     <fieldset><legend>Which questions?</legend><div class="ways three">
       ${card('source', mine.source, 'site', READY, 'Ready made', 'From Fortress of Muslim, by topic and age.')}
       ${card('source', mine.source, 'own', PEN, 'My own quiz', 'Questions you wrote or chose.')}

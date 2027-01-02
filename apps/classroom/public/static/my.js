@@ -783,8 +783,8 @@ function printCard() {
 }
 
 function keepSheet(title = 'Keep your private link', firstTime = false) {
-  const actions = firstTime ? `${schoolBox()}<div class="continue-link"><button class="go" data-do="later">Saved, continue</button><button class="btn" data-do="later">Later</button></div>` : '';
-  open(`<h2>${title}</h2><p>Keep this private. Anyone with it can edit your quizzes. Students join with a different code.</p><details><summary>Show private link</summary><span class="linkbox">${esc(privateLink())}</span></details>
+  const actions = firstTime ? `<div class="continue-link"><button class="go" data-do="later">Saved, continue</button><button class="btn" data-do="later">Later</button></div>` : '';
+  open(`<h2>${title}</h2><p>Keep this private. Anyone with it can edit your quizzes. Students join with a different code.</p>${firstTime ? schoolBox() : ''}<details><summary>Show private link</summary><span class="linkbox">${esc(privateLink())}</span></details>
     <div class="items"><button class="item" data-copy="mine"><b>Copy the link</b><small>Paste it into your notes</small></button><button class="item" data-send="mine"><b>Send it to myself</b><small>Opens your own WhatsApp or email. We never see the address.</small></button>${item('print', 'Print a card', 'With the link and a QR code, for your desk drawer')}</div>
     ${actions}<h3>If something goes wrong</h3><div class="items">${item('lost', 'I lost my link', 'How to get back in')}${item('leaked', 'Someone else has my link', 'Get a new one, and the old one can change nothing')}</div>`);
 }
