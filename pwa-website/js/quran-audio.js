@@ -723,12 +723,21 @@ function highlightPlaying() {
   const el = (playing.bismillah && document.getElementById(`bismillah-${playing.surah}`))
     || document.getElementById(`ayah-${playing.surah}-${playing.ayah}`);
   if (!el) return;
-  el.classList.add('is-playing');
+  markReading(el, true);
   if (prefs.autoScroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 function clearHighlight() {
-  document.querySelectorAll('.ayah.is-playing, .surah-bismillah.is-playing').forEach((el) => el.classList.remove('is-playing'));
+  document.querySelectorAll('.ayah.is-playing, .surah-bismillah.is-playing').forEach((el) => markReading(el, false));
+}
+
+// Row buttons always start the file again. Pause and resume belong to the player.
+function markReading(el, active) {
+  el.classList.toggle('is-playing', active);
+  const button = el.querySelector('[data-play-ayah], [data-play-bismillah]');
+  if (!button) return;
+  button.textContent = active ? '↻ Replay' : '▶ Play';
+  button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^(Play|Replay)/, active ? 'Replay' : 'Play'));
 }
 
 /** Called by the reader after it re-renders, so the highlight survives a page turn. */

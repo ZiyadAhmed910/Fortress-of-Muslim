@@ -683,7 +683,9 @@
 .ayah-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .ayah-action {
-  padding: 0.3rem 0.65rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.3rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
@@ -692,6 +694,7 @@
   font-weight: 600;
 }
 
+.ayah-action[data-play-ayah], .ayah-action[data-play-bismillah] { min-width: 5rem; }
 .ayah-action.active { border-color: var(--star); color: var(--star); }
 
 .ayah-pager {
