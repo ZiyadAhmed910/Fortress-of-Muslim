@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-02T03:45:54.691Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-02T03:50:45.574Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -260,7 +260,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/js/others/quiz.js` | js | 692 |  |  |
 | `pwa-website/js/others/shared-picture-viewer.js` | js | 286 |  |  |
 | `pwa-website/js/others/tajweed-practice.js` | js | 134 |  |  |
-| `pwa-website/js/others/tajweed.js` | js | 480 |  |  |
+| `pwa-website/js/others/tajweed.js` | js | 484 |  |  |
 | `pwa-website/js/pdf.js` | js | 31 |  |  |
 | `pwa-website/js/player-artwork.js` | js | 216 |  |  |
 | `pwa-website/js/prayer-times.js` | js | 344 |  |  |
@@ -306,7 +306,7 @@ Not all of these are bugs; verify before assuming.
 | `pwa-website/test/others-how-to-pray.test.js` | js | 261 |  |  |
 | `pwa-website/test/others-pdf-books.test.js` | js | 36 |  |  |
 | `pwa-website/test/others-quiz.test.js` | js | 472 |  |  |
-| `pwa-website/test/others-tajweed.test.js` | js | 233 |  |  |
+| `pwa-website/test/others-tajweed.test.js` | js | 237 |  |  |
 | `pwa-website/test/others.test.js` | js | 134 |  |  |
 | `pwa-website/test/pdf-link.test.js` | js | 165 |  |  |
 | `pwa-website/test/player-artwork.test.js` | js | 167 |  |  |

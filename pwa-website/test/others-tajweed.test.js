@@ -192,7 +192,11 @@ describe('the screens', () => {
     ctx.navigate('practice/iqlab');
     for (let i = 0; i < 5; i += 1) {
       const option = root.querySelector('[data-option]');
-      if (option) expect(root.querySelectorAll(".tjg-help p")).toHaveLength(4);
+      if (option) {
+        expect(root.querySelectorAll('.tjg-definition[hidden]')).toHaveLength(4);
+        root.querySelector('.tjg-help').click();
+        expect(root.querySelectorAll('[data-option] .tjg-definition:not([hidden])')).toHaveLength(4);
+      }
       if (option) option.click();
       else { root.querySelector('[data-word-at]').click(); root.querySelector('.tjg-check').click(); }
       expect(root.querySelector('.tjg-sheet').hidden).toBe(false);
