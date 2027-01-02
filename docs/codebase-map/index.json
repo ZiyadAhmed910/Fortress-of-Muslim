@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T03:43:41.809Z",
+  "generatedAt": "2027-01-02T03:45:54.691Z",
   "files": [
     {
       "path": "apps/api/src/app.ts",
@@ -1074,7 +1074,7 @@
     },
     {
       "path": "apps/classroom/src/room.ts",
-      "lines": 550,
+      "lines": 551,
       "language": "ts",
       "exports": [
         "class Room"
@@ -1388,7 +1388,7 @@
     },
     {
       "path": "apps/classroom/public/static/teach.js",
-      "lines": 699,
+      "lines": 706,
       "language": "js",
       "exports": [],
       "imports": [],
@@ -1428,7 +1428,7 @@
     },
     {
       "path": "apps/classroom/test/room.test.js",
-      "lines": 120,
+      "lines": 135,
       "language": "js",
       "exports": [],
       "imports": [],

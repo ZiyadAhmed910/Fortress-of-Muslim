@@ -462,6 +462,7 @@ export class Room extends DurableObject<Env> {
         if (game.settings.solo && game.phase === 'closed' && !last) return this.go('open', game.index + 1);
         if (game.phase === 'ready') return this.go('open');
         if (game.phase === 'open') return this.go('closed');
+        if (game.phase === 'closed' && !last && message.skipBoard === true) return this.go('ready', game.index + 1);
         if (game.phase === 'closed') return this.go(last ? 'final' : 'board');
         if (game.phase === 'board') return this.go('ready', game.index + 1);
         return;

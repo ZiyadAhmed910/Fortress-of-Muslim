@@ -208,3 +208,8 @@ dialog .qr{display:block;width:min(16rem,70vw);margin:1rem auto;border-radius:1r
   .setup .ways.three .way>span{padding:.55rem .25rem;font-size:.94rem;text-align:center}
   .setup .ways.three svg{display:none}
 }
+@media(max-width:640px){
+  .dock:has([data-do="direct"]) :is(.main,[data-do="direct"]){flex:1 1 0;min-width:0;padding:0 3px;white-space:normal;font-size:15px}
+  .drive:has([data-do="direct"]){gap:.5rem}
+  .drive:has([data-do="direct"]) button{flex:1;min-height:3.5rem;padding:0 .4rem;font-size:1rem}
+}

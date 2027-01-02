@@ -1,6 +1,6 @@
 # Codebase Map (generated)
 
-Generated 2027-01-02T03:43:41.809Z by `tools/generate-codebase-map.mjs`. Regenerate with:
+Generated 2027-01-02T03:45:54.691Z by `tools/generate-codebase-map.mjs`. Regenerate with:
 
 ```powershell
 npm run map:build
@@ -161,7 +161,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/public/static/screen.js` | js | 68 |  |  |
 | `apps/classroom/public/static/sizes.js` | js | 42 |  |  |
 | `apps/classroom/public/static/slides.js` | js | 221 |  |  |
-| `apps/classroom/public/static/teach.js` | js | 699 |  |  |
+| `apps/classroom/public/static/teach.js` | js | 706 |  |  |
 | `apps/classroom/public/static/try.js` | js | 18 |  |  |
 | `apps/classroom/src/bank.ts` | ts | 124 |  | interface Bank, function shuffle, const optionText, function catalogue, function pick, function ownOf, +1 more |
 | `apps/classroom/src/desk.ts` | ts | 180 |  | const DAILY, const FROM_ONE_PLACE, const PAUSE_AT, const REASONS, interface Report, class Desk |
@@ -175,7 +175,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/src/names.ts` | ts | 40 |  | const MAX_NAME, function cleanName, const nameKey, const nameCore, function friendlyName |
 | `apps/classroom/src/own.ts` | ts | 185 |  | interface Q, interface Sheet, interface Patch, const MAX, const newId, class TooLong, +12 more |
 | `apps/classroom/src/powerpoint.ts` | ts | 47 |  | function manifestFor, const powerpointManifest |
-| `apps/classroom/src/room.ts` | ts | 550 |  | class Room |
+| `apps/classroom/src/room.ts` | ts | 551 |  | class Room |
 | `apps/classroom/src/rude.ts` | ts | 72 |  | function plain, function isRude, function hasSwearing |
 | `apps/classroom/src/shelf.ts` | ts | 361 |  | type No, interface Card, interface Quiz, function hashOf, class Shelf |
 | `apps/classroom/test/game.test.ts` | ts | 97 |  |  |
@@ -183,7 +183,7 @@ Not all of these are bugs; verify before assuming.
 | `apps/classroom/test/parts.test.ts` | ts | 176 |  |  |
 | `apps/classroom/test/paste.test.js` | js | 128 |  |  |
 | `apps/classroom/test/qr.test.js` | js | 26 |  |  |
-| `apps/classroom/test/room.test.js` | js | 120 |  |  |
+| `apps/classroom/test/room.test.js` | js | 135 |  |  |
 | `apps/classroom/test/slides.test.js` | js | 104 |  |  |
 | `apps/classroom/test/workers.js` | js | 43 |  |  |
 | `apps/classroom/vitest.config.js` | js | 6 |  |  |

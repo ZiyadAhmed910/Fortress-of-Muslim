@@ -414,8 +414,12 @@ function answers(s) {
     ${over ? (q.explain || q.source ? `<p class="explain" dir="auto">${esc(q.explain)}${q.source ? ` <b>${esc(q.source)}</b>` : ''}</p>` : '') : `<button class="link" data-do="peek">${peek ? 'Hide the answer' : s.solo ? 'Show the answer only to me' : 'Show me the answer'}</button>`}`;
 }
 
+// Keep Space and Show the leaders unchanged. A teacher can also continue directly.
+const directNext = (s) => !s.solo && s.phase === 'closed' && s.n < s.total
+  ? '<button class="btn" data-do="direct">Next question</button>' : '';
+
 function stagebox(s) {
-  const drive = `<div class="drive"><button class="go" data-do="next">${(s.solo ? SOLO : NEXT)[s.phase](s)}</button><span class="hint keys">or press <kbd>Space</kbd></span></div>`;
+  const drive = `<div class="drive"><button class="go" data-do="next">${(s.solo ? SOLO : NEXT)[s.phase](s)}</button>${directNext(s)}<span class="hint keys">or press <kbd>Space</kbd></span></div>`;
   const step = `<div class="step"><span>Question <b>${s.n}</b> of ${s.total}</span>${s.solo ? '' : `<span><b data-n>${s.answered}</b> of <span data-p>${s.players.length}</span> answered</span>`}</div>`;
   const timer = s.span ? '<div class="bar"><i></i></div>' : '';
   const ask = `<div class="askrow"><p class="ask" dir="auto">${esc(s.q.prompt)}</p>${s.q.image ? `<img class="pic" src="/${esc(s.q.image.src.replace(/^\/+/, ''))}" alt="${esc(s.q.image.alt)}">` : ''}</div>${s.q.arabic ? `<p class="ar" dir="rtl" lang="ar">${esc(s.q.arabic)}</p>${s.q.ref ? `<p class="hint">Quran ${esc(s.q.ref)}</p>` : ''}` : ''}`;
@@ -448,7 +452,7 @@ const count = (n) => `${n} ${n === 1 ? 'student' : 'students'}`;
 function drawDock(s) {
   const main = s.phase === 'lobby' ? [s.players.length ? `Start with ${count(s.players.length)}` : 'Waiting for students', 'next', !s.players.length]
     : s.phase === 'final' ? ['Play again', 'again'] : [NEXT[s.phase](s), 'next'];
-  const side = s.phase === 'final' ? '<button data-do="results">Results</button>' : '';
+  const side = s.phase === 'final' ? '<button data-do="results">Results</button>' : directNext(s);
   // The buttons themselves stay put while names and answers pour in: one replaced between a finger
   // going down and coming up would lose the press.
   const same = `${main[1]} ${main[2]} ${side}`;
@@ -582,6 +586,9 @@ const item = (action, title, text) => `<button class="item" data-do="${action}">
 
 const actions = {
   next() { if (state) line.say({ t: 'next', from: `${state.phase}:${state.n - 1}` }); },
+  direct() {
+    if (state?.phase === 'closed') line.say({ t: 'next', from: `closed:${state.n - 1}`, skipBoard: true });
+  },
   peek() { peek = !peek; draw(); },
   more() {
     const lobby = state.phase === 'lobby';
